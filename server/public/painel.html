@@ -506,6 +506,63 @@
   .ge-tab td.n, .ge-tab th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .ge-tab td:last-child:not(.n) { padding-left:14px; }
   .ge-mini.q i { background:var(--sage); }
+  /* ===== horários, pacotes e caixa: ajustes visuais (crítica de design) ===== */
+  .h-top { display:flex; flex-wrap:wrap; align-items:end; gap:10px 16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .h-prof { flex:0 1 320px; } .h-prof select { margin:0; }
+  .h-tot { flex:1; font-size:13px; color:var(--muted); padding-bottom:8px; } .h-tot b { color:var(--ink); font-size:15px; }
+  .h-acoes { display:flex; align-items:center; gap:10px; }
+  .h-dias { margin-top:2px; }
+  .h-dia { display:grid; grid-template-columns:96px 104px 1fr 64px; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); min-height:46px; }
+  .h-dia.folga .h-nome { color:var(--muted); }
+  .h-trab { display:flex; align-items:center; gap:6px; font-size:13px; margin:0; cursor:pointer; }
+  .h-trab input { accent-color:#B5502F; width:16px; height:16px; margin:0; }
+  .h-ints { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+  .h-int { display:inline-flex; align-items:center; gap:6px; }
+  .h-int input[type=time] { width:auto; min-height:32px; padding:4px 8px; margin:0; }
+  .h-x { min-height:0 !important; width:26px; height:26px; padding:0; border-radius:50%; background:transparent; color:var(--muted); border:1px solid var(--line); box-shadow:none !important; font-size:16px; line-height:1; }
+  .h-x:hover { color:var(--danger); border-color:#f1b8b0; background:#fdecea; }
+  .h-add { min-height:28px !important; padding:3px 10px; font-size:12.5px; }
+  .h-dtot { text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .h-copiar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+  .h-copiar label { margin:0; font-size:13px; } .h-copiar select { margin:0; min-height:32px; }
+  .h-equipe { width:100%; } .h-equipe td, .h-equipe th { white-space:nowrap; font-size:12.5px; }
+  .h-equipe td { font-variant-numeric:tabular-nums; } .h-equipe .n { text-align:right; }
+  .h-equipe td.h-folga { color:#b9ada2; }
+  .h-equipe tbody tr { cursor:pointer; } .h-equipe tbody tr:hover td { background:var(--tint); }
+  .h-equipe tbody tr.on td { background:var(--tint); } .h-equipe tbody tr.on td:first-child { box-shadow:inset 3px 0 0 var(--brand); }
+  @media (max-width:700px) { .h-dia { grid-template-columns:1fr auto; } .h-ints { grid-column:1 / -1; } .h-dtot { display:none; } }
+  .pa-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  #paCard.pa-modelo { border-color:var(--brand); box-shadow:0 0 0 3px rgba(180,83,47,.10); }
+  .pa-serv { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-top:4px; }
+  .pa-serv input { margin-bottom:0; }
+  .pa-itens { margin-top:8px; max-width:720px; } .pa-itens td { padding:5px 8px; } .pa-itens td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pa-resumo { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:8px; padding:9px 12px; border-radius:10px; background:var(--tint); font-size:13px; max-width:720px; font-variant-numeric:tabular-nums; }
+  .pa-resumo b { color:var(--ink); } .pa-resumo.alerta { background:#fdecea; color:#8a1f17; } .pa-resumo.alerta b { color:#8a1f17; }
+  .pa-tab th.n, .pa-tab td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pa-tab tr.pa-inativo td { color:var(--muted); }
+  .pa-acoes button { margin-left:6px; }
+  .pa-vence { color:#b3261e; font-weight:600; } .pa-vence small { font-weight:500; }
+  .pa-saldo { font-size:13px; white-space:nowrap; } .pa-saldo b { font-variant-numeric:tabular-nums; }
+  .cd-kpis { display:grid; grid-template-columns:3fr 4fr; gap:14px; margin-top:10px; }
+  .cd-kg { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; } .cd-kg.op { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  .cd-kpis .ge-grp { margin-top:0; }
+  .cd-kg.op .ge-k { border-top-color:var(--sage); } .cd-kg.op .ge-k.dest { background:#e9efe8; }
+  .cd-kpis .ge-k.dest b { font-size:22px; }
+  .cd-kpis .ge-k.alerta { background:#fdecea; border-color:#f1b8b0; border-top-color:#b3261e; } .cd-kpis .ge-k.alerta b { color:#b3261e; }
+  .cd-ksub { display:block; font-size:11.5px; color:var(--muted); }
+  .cd-cols3 { grid-template-columns:repeat(3, minmax(0, 1fr)); align-items:start; }
+  .cd-h { margin-top:0; font-family:inherit; font-weight:700; font-size:17px; letter-spacing:-.01em; display:flex; align-items:baseline; gap:6px; }
+  .cd-h small { font-weight:500; font-size:12.5px; }
+  .cd-tab td:last-child { font-variant-numeric:tabular-nums; }
+  .cd-tab tr.alerta td { color:#b3261e; font-weight:600; }
+  .cd-tab tr.cd-res td { font-size:15px; border-top:2px solid var(--brand); }
+  .cx-tab th.n, .cx-tab td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .cx-tab td { vertical-align:top; } .cx-tab small { font-size:11.5px; }
+  .pill.cx-ab { background:#e2efe4; color:#1d6b33; }
+  .cx-fbt { min-height:26px !important; padding:2px 10px; margin-left:4px; }
+  .cx-vazio { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:6px 0; }
+  @media (max-width:1200px) { .cd-cols3 { grid-template-columns:1fr 1fr; } .cd-cols3 .cd-din { grid-column:1 / -1; } .cd-kpis { grid-template-columns:1fr; } }
+  @media (max-width:700px) { .cd-cols3 { grid-template-columns:1fr; } .cd-kg, .cd-kg.op { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -688,42 +745,48 @@
 
     <!-- Pacotes de serviços -->
     <div id="tab-pacotes" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0">Montar pacote</h2>
+      <div class="card" id="paCard">
+        <div class="pa-cab">
+          <h2 style="margin:0" id="paTitulo">Vender pacote</h2>
+          <button class="ghost hidden" id="paCancelarModelo" type="button">Cancelar</button>
+        </div>
         <p class="muted">Pacote é uma cesta de serviços que a cliente paga antes e usa dentro da validade. Ao vender, o pacote entra na comanda da cliente para ela pagar; depois, cada vez que ela fizer um desses serviços, a comanda usa uma sessão do pacote sem cobrar de novo. O profissional recebe comissão sobre o valor da sessão.</p>
-        <div class="row">
-          <div><label for="paModelo">Modelo</label><select id="paModelo"></select></div>
-          <div><label for="paNomePac">Nome do pacote</label><input id="paNomePac" placeholder="Ex.: 4 escovas"></div>
-          <div><label for="paDias">Validade (dias)</label><input id="paDias" inputmode="numeric" value="90"></div>
-          <div><label for="paPreco">Preço do pacote (R$)</label><input id="paPreco" inputmode="decimal"></div>
-        </div>
-        <div class="row">
-          <div><label for="paServBusca">Serviço</label><input id="paServBusca" placeholder="Digite para filtrar" autocomplete="off" style="margin-bottom:4px"><select id="paServ"></select></div>
-          <div><label for="paQtd">Sessões</label><input id="paQtd" inputmode="numeric" value="1"></div>
-          <div style="display:flex;align-items:end"><button class="ghost" id="paAddServ">+ Incluir serviço</button></div>
-          <div></div>
-        </div>
-        <table style="margin-top:6px"><tbody id="paItens"></tbody></table>
-        <div class="row" style="margin-top:10px">
+        <div class="row" id="paCliRow">
           <div style="position:relative"><label for="paNome">Cliente (nome ou celular)</label><input id="paNome" placeholder="Nome ou celular" autocomplete="off"><div id="paSug" class="sug hidden"></div></div>
           <div><label for="paTel">Celular (WhatsApp)</label><input id="paTel" inputmode="tel" placeholder="41 99999-9999"></div>
+          <div id="paModeloBox"><label for="paModelo">Pacote</label><select id="paModelo"></select></div>
         </div>
+        <div class="row">
+          <div><label for="paNomePac">Nome do pacote</label><input id="paNomePac" placeholder="Ex.: 4 escovas"></div>
+          <div><label for="paDias">Validade (dias)</label><input id="paDias" inputmode="numeric" value="90"></div>
+          <div><label for="paPreco">Preço do pacote (R$)</label><input id="paPreco" inputmode="decimal" placeholder="0,00"></div>
+        </div>
+        <div class="pa-serv" id="paServBox">
+          <div style="position:relative;flex:1 1 280px"><label for="paServBusca">Incluir serviço</label><input id="paServBusca" placeholder="Digite o nome do serviço" autocomplete="off"><div id="paServSug" class="sug hidden"></div></div>
+          <div style="flex:0 0 110px"><label for="paQtd">Sessões</label><input id="paQtd" inputmode="numeric" value="1"></div>
+        </div>
+        <table class="pa-itens"><tbody id="paItens"></tbody></table>
+        <div id="paResumo" class="pa-resumo hidden"></div>
         <div class="actions">
           <button id="paVender">Vender para a cliente</button>
-          <button class="ghost" id="paSalvarModelo">Salvar como modelo</button>
+          <button class="hidden" id="paSalvarModelo">Salvar modelo</button>
           <button class="ghost" id="paLimpar">Limpar</button>
         </div>
       </div>
       <div class="card" id="paModelosCard">
-        <b>Modelos de pacote</b>
-        <table style="margin-top:8px"><thead><tr><th>Pacote</th><th>Serviços</th><th>Validade</th><th>Preço</th><th></th></tr></thead><tbody id="paModelos"></tbody></table>
+        <div class="pa-cab">
+          <h2 style="margin:0">Modelos de pacote</h2>
+          <button class="ghost" id="paNovoModelo" type="button">+ Novo modelo</button>
+        </div>
+        <table class="pa-tab" style="margin-top:8px"><thead><tr><th>Pacote</th><th>Serviços</th><th class="n">Validade</th><th class="n">Preço</th><th class="n">Desconto</th><th></th></tr></thead><tbody id="paModelos"></tbody></table>
       </div>
       <div class="card">
+        <h2 style="margin-top:0">Pacotes das clientes</h2>
         <div class="row">
-          <div><label for="paFiltro">Pacotes das clientes</label><select id="paFiltro"><option value="abertos">Abertos (válidos com saldo)</option><option value="vencidos">Vencidos com saldo</option><option value="usados">Usados por completo</option><option value="cancelados">Cancelados</option><option value="todos">Todos (histórico)</option></select></div>
+          <div><label for="paFiltro">Situação</label><select id="paFiltro"><option value="abertos">Abertos (válidos com saldo)</option><option value="vencidos">Vencidos com saldo</option><option value="usados">Usados por completo</option><option value="cancelados">Cancelados</option><option value="todos">Todos (histórico)</option></select></div>
           <div><label for="paBusca">Cliente</label><input id="paBusca" placeholder="Filtrar pelo nome"></div>
         </div>
-        <table style="margin-top:8px"><thead><tr><th>Cliente</th><th>Pacote</th><th>Comprado</th><th>Vence</th><th>Saldo</th><th></th></tr></thead><tbody id="paLista"></tbody></table>
+        <table class="pa-tab" style="margin-top:8px"><thead><tr><th>Cliente</th><th>Pacote</th><th class="n">Preço</th><th>Comprado</th><th>Vence</th><th>Saldo</th><th></th></tr></thead><tbody id="paLista"></tbody></table>
       </div>
     </div>
 
@@ -894,32 +957,31 @@
           <button class="ghost" id="cdAntes" aria-label="Período anterior">‹</button>
           <input type="date" id="cdDe" aria-label="De"><span class="muted">até</span><input type="date" id="cdAte" aria-label="Até">
           <button class="ghost" id="cdDepois" aria-label="Próximo período">›</button>
-          <button class="ghost" id="cdHoje">Hoje</button>
-          <button class="ghost" id="cdOntem">Ontem</button>
-          <button class="ghost" id="cdAmanha">Amanhã</button>
-          <button class="ghost" id="cdSemana">Esta semana</button>
-          <button class="ghost" id="cdMes">Este mês</button>
+          <button class="ghost ge-per" id="cdHoje" data-cdper="hoje">Hoje</button>
+          <button class="ghost ge-per" id="cdOntem" data-cdper="ontem">Ontem</button>
+          <button class="ghost ge-per" id="cdSemana" data-cdper="semana">Esta semana</button>
+          <button class="ghost ge-per" id="cdMes" data-cdper="mes">Este mês</button>
           <select id="cdFiltroCx" aria-label="Filtrar por caixa" style="width:auto"><option value="">Todos os caixas</option></select>
           <b id="cdTitulo" style="flex:1"></b>
         </div>
         <div class="actions" style="margin-top:6px">
-          <button data-abrepop="cdAbPop">Abrir caixa</button>
-          <button data-abrepop="cdFechaPop">Fechar caixa</button>
+          <button id="cdBtFechar" data-abrepop="cdFechaPop" class="hidden">Fechar caixa</button>
+          <button id="cdBtAbrir" data-abrepop="cdAbPop">Abrir caixa</button>
           <button class="ghost" data-abrepop="cdLancPop">Lançar no caixa</button>
           <button class="ghost" data-abrepop="cdSedePop">Despesas da sede</button>
         </div>
-        <div class="kpis" id="cdKpis"></div>
+        <div id="cdKpis" class="cd-kpis"></div>
       </div>
-      <div class="cd-cols">
-        <div class="card"><h2 style="margin-top:0">Receitas</h2><table class="cd-tab"><tbody id="cdRec"></tbody></table>
-          <h3 style="margin:14px 0 4px;font-size:15px">Por forma de pagamento</h3><table class="cd-tab"><tbody id="cdMet"></tbody></table></div>
-        <div class="card"><h2 style="margin-top:0">Despesas</h2><table class="cd-tab"><tbody id="cdDesp"></tbody></table>
-          <h3 style="margin:14px 0 4px;font-size:15px">Resultado</h3><table class="cd-tab"><tbody id="cdRes"></tbody></table></div>
+      <div class="cd-cols cd-cols3">
+        <div class="card"><h2 class="cd-h"><span class="ge-tit">Receitas</span> <small class="muted">faturado</small></h2><table class="cd-tab"><tbody id="cdRec"></tbody></table></div>
+        <div class="card"><h2 class="cd-h"><span class="ge-tit">Despesas e resultado</span></h2><table class="cd-tab"><tbody id="cdDesp"></tbody></table>
+          <table class="cd-tab" style="margin-top:4px"><tbody id="cdRes"></tbody></table></div>
+        <div class="card cd-din"><h2 class="cd-h"><span class="ge-tit op">Dinheiro do caixa</span> <small class="muted">recebido</small></h2><table class="cd-tab"><tbody id="cdMet"></tbody></table></div>
       </div>
       <div class="card hidden" id="cxCard">
         <h2 style="margin-top:0">Caixas abertos no período</h2>
-        <p class="muted" style="font-size:12.5px;margin-top:0">Só o administrador abre e fecha caixas e escolhe o responsável. Fica gravado o login de quem abriu e fechou, com data e hora. O que o responsável recebe entra no caixa dele. Dinheiro esperado = valor inicial + recebido em dinheiro.</p>
-        <div style="overflow-x:auto"><table class="cx-tab"><thead><tr><th>Caixa</th><th>Dia</th><th>Responsável</th><th>Aberto por</th><th>Valor inicial</th><th>Pix</th><th>Dinheiro</th><th>Débito</th><th>Crédito</th><th>Outros</th><th>Total recebido</th><th>Dinheiro esperado</th><th>Contado</th><th>Diferença</th><th>Fechamento</th></tr></thead><tbody id="cxTab"></tbody></table></div>
+        <p class="muted" style="font-size:12.5px;margin-top:0">Só o administrador abre e fecha caixas e escolhe o responsável. Fica gravado o login de quem abriu e fechou, com data e hora. O que o responsável recebe entra no caixa dele. Dinheiro esperado = valor inicial + recebido em dinheiro − retiradas.</p>
+        <div style="overflow-x:auto"><table class="cx-tab"><thead id="cxHead"></thead><tbody id="cxTab"></tbody></table></div>
         <p class="muted" id="cxSem" style="font-size:12.5px;margin-bottom:0"></p>
       </div>
       <div class="card hidden" id="cdDetCard">
@@ -1055,16 +1117,18 @@
 <p>Cabeçalho com período, filtro <b>por caixa</b> e os botões:</p>
 <ul>
 <li><b>Abrir caixa</b>: dia, nome livre (Caixa 1, Caixa especial, Caixa do Paulo...), responsável (administrador) e valor inicial. Grava o login, a data e a hora.</li>
-<li><b>Fechar caixa</b>: só fecha quando todas as comandas daquele caixa estão fechadas. Mostra valor inicial, receitas, despesas, resultado, retiradas, saldo do dia, dívidas e dinheiro esperado na gaveta; você informa o dinheiro contado e o sistema mostra a diferença.</li>
+<li><b>Fechar caixa</b>: aparece quando há caixa aberto (aí o botão de abrir vira "+ Abrir outro caixa"). Só fecha quando todas as comandas daquele caixa estão fechadas. Mostra valor inicial, o que foi recebido, retiradas e o dinheiro esperado na gaveta; você informa o dinheiro contado e o sistema mostra a diferença.</li>
 <li><b>Lançar no caixa</b>: despesa extra, limpeza, adiantamento a profissional (desconta na comissão) ou retirada. Pode ser ligado a um caixa.</li>
 <li><b>Despesas da sede</b>: aluguel, luz, contador... por mês; o caixa divide pelos dias do mês.</li>
 </ul>
-<p><b>Receitas</b> = serviços, produtos, pacotes vendidos e créditos recebidos (o crédito conta no dia do depósito; o uso depois não conta de novo). Cortesias e sessões de pacote aparecem só como informação.</p>
-<p><b>Despesas</b> = comissões, custo dos produtos, taxas de cartão, lançamentos e sede. Clique em uma linha para ver as comandas.</p>
+<p>A tela separa duas contas diferentes:</p>
+<p><b>Resultado (gestão)</b>: <b>Receitas</b> = o que foi faturado nas comandas fechadas (serviços, produtos, pacotes vendidos e créditos recebidos), tenha sido pago ou não. O crédito conta no dia do depósito; o uso depois não conta de novo. Cortesias e sessões de pacote aparecem só como informação. <b>Despesas</b> = comissões, custo dos produtos, taxas de cartão, lançamentos e sede. Resultado = faturado − despesas.</p>
+<p><b>Dinheiro do caixa</b>: o que de fato entrou, por forma de pagamento (inclui dívidas antigas recebidas no dia). Mostra em vermelho o que foi faturado e não recebido (dívida) e o <b>dinheiro esperado na gaveta</b> = valor inicial + recebido em dinheiro − retiradas.</p>
+<p>Clique em uma linha para ver as comandas. O atalho de período escolhido (Hoje, Ontem, Esta semana, Este mês) fica destacado.</p>
 </details>
 
 <details><summary>6. Pacotes e créditos antecipados</summary>
-<p><b>Pacote</b>: cesta de serviços paga antes. Ao vender, entra na comanda para pagamento. Cada sessão usada vale o preço do pacote rateado pelo preço avulso dos serviços (ex.: pacote R$ 200 de serviços que somam R$ 300 → cada serviço vale 2/3 do avulso). A comissão é sobre esse valor.</p>
+<p><b>Pacote</b>: cesta de serviços paga antes. Para vender: Agenda › Pacotes › <b>Vender pacote</b>, escolha a cliente e o pacote (um modelo ou "Personalizado") e clique em Vender. O quadro mostra o valor avulso e o desconto. O administrador cria modelos em <b>+ Novo modelo</b> e pode vender direto pelo botão <b>Vender</b> da lista. Na lista das clientes, o saldo aparece como "8 de 10 restantes" e a validade fica em vermelho quando faltam 15 dias ou menos. Ao vender, o pacote entra na comanda para pagamento. Cada sessão usada vale o preço do pacote rateado pelo preço avulso dos serviços (ex.: pacote R$ 200 de serviços que somam R$ 300 → cada serviço vale 2/3 do avulso). A comissão é sobre esse valor.</p>
 <p><b>Crédito antecipado</b>: a cliente deposita um valor (Finanças › Créditos). Vira receita no dia do depósito. Nas comandas, pague com "Crédito antecipado" para descontar do saldo.</p>
 </details>
 
@@ -1082,7 +1146,7 @@
 <details><summary>9. Cadastros</summary>
 <p><b>Serviços</b>: nome, categoria, preço e duração padrão (a Kiara e a agenda usam esses dados). No quadro <b>Profissionais que fazem este serviço</b>, marque quem faz e, se alguém cobra ou demora diferente, preencha o preço e a duração dessa pessoa (em branco vale o padrão). Assim não é preciso criar um serviço por profissional: a agenda, a comanda e a Kiara usam o preço e a duração de quem atende, e a comissão em % acompanha o valor cobrado.</p>
 <p><b>Profissionais</b>: serviços que faz, comissão padrão e por serviço, login (liga a pessoa da Equipe).</p>
-<p><b>Horários</b>: escala de trabalho de cada profissional. Use dois intervalos no mesmo dia para o almoço.</p>
+<p><b>Horários</b>: escala de trabalho de cada profissional, uma linha por dia. Desmarque "Trabalha" nos dias de folga, use "+ intervalo" para o almoço e "Copiar o horário de..." para repetir um dia nos outros. O total de horas por semana aparece no topo e o aviso "Alterações não salvas" lembra de clicar em Salvar. Abaixo, a <b>Escala da equipe</b> mostra todos os profissionais; clique em um para editar.</p>
 <p><b>Produtos</b>: preço de venda, custo, estoque e descrição. O estoque baixa no fechamento da comanda.</p>
 <p><b>Clientes</b>: dados, quem trouxe, classificação (pontos por visitas, cancelamentos e faltas) e histórico.</p>
 <p><b>Equipe</b>: convites, funções e acesso.</p>
@@ -1395,13 +1459,26 @@
     <!-- Horários -->
     <div id="tab-horarios" class="hidden">
       <div class="card">
-        <label for="hProf">Profissional</label>
-        <select id="hProf"></select>
-        <div id="hDias" style="margin-top:12px"></div>
-        <div class="actions">
-          <button id="hSalvar">Salvar horários</button>
+        <div class="h-top">
+          <div class="h-prof"><label for="hProf">Profissional</label><select id="hProf"></select></div>
+          <div class="h-tot" id="hTot"></div>
+          <div class="h-acoes">
+            <span class="pill off hidden" id="hSujo">Alterações não salvas</span>
+            <button id="hSalvar">Salvar horários</button>
+          </div>
         </div>
-        <p class="muted" style="font-size:13px">Use dois intervalos no mesmo dia para marcar o almoço. Exemplo: 09:00–12:00 e 13:00–19:00.</p>
+        <div id="hDias" class="h-dias"></div>
+        <div class="h-copiar">
+          <label for="hCopiarDe" class="muted">Copiar o horário de</label>
+          <select id="hCopiarDe" style="width:auto"></select>
+          <button class="ghost" id="hCopiar">para os outros dias de trabalho</button>
+        </div>
+        <p class="muted" style="font-size:13px;margin-bottom:0">Desmarque "Trabalha" nos dias de folga. Use "+ intervalo" para marcar o almoço. Exemplo: 09:00–12:00 e 13:00–19:00.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Escala da equipe</h2>
+        <p class="muted" style="font-size:13px;margin-top:0">Clique em um profissional para editar o horário dele.</p>
+        <div style="overflow-x:auto"><table class="h-equipe"><thead><tr><th>Profissional</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th><th>Dom</th><th class="n">Horas/semana</th></tr></thead><tbody id="hEquipe"></tbody></table></div>
       </div>
     </div>
     <!-- Conversas -->
@@ -1593,6 +1670,10 @@ function marcarGrupo() {
   });
 }
 document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () => {
+  if (typeof hSujo !== "undefined" && hSujo && b.dataset.tab !== "horarios" && !$("tab-horarios").classList.contains("hidden")) {
+    if (!confirm("Há alterações não salvas nos horários. Sair sem salvar?")) return;
+    marcarSujo(false);
+  }
   document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".grp").forEach(x => x.classList.remove("aberto")); marcarGrupo();
   const aba = b.dataset.tab === "projecao" ? "caixa" : b.dataset.tab;
@@ -1622,7 +1703,7 @@ const MAPA = {
     { t: "Cadastros", n: [
       ["equipe", "Equipe", "Logins e funções (administrador, recepção, profissional)."],
       ["profissionais", "Profissionais", "Serviços que cada um faz e comissão por serviço."],
-      ["horarios", "Horários", "Escala de trabalho de cada profissional."],
+      ["horarios", "Horários", "Escala de cada profissional e da equipe."],
       ["servicos", "Serviços", "Preço, duração e categoria; preço e duração próprios por profissional."],
       ["produtos", "Produtos", "Preço, custo e estoque."],
       ["clientes", "Clientes", "Cadastro, classificação e histórico."],
@@ -1634,7 +1715,7 @@ const MAPA = {
       ["creditos", "Créditos", "Depósito antecipado da cliente (receita no depósito)."],
       ["comandas", "Comandas", "Itens do dia, pagamentos, dívidas; fechamento baixa estoque e gera comissões."]] },
     { t: "Financeiro", n: [
-      ["caixadia", "Caixa", "Abrir e fechar caixas, receitas, despesas, saldo do dia."],
+      ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
       ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional."],
       ["caixa", "Faturamento", "Relatório de faturamento por período."]] },
     { t: "Gestão", n: [
@@ -2284,39 +2365,103 @@ $("pModelo").onclick = () => {
 };
 
 // ---------- Horários ----------
-let escala = [];
+// Uma linha por dia (chave "Trabalha" + intervalos na mesma linha), aviso de alteração não salva,
+// total de horas por semana e uma grade com a escala de toda a equipe.
+let escala = [], hProfAtual = "", hSujo = false, hGuardado = {}, hEquipeDados = [];
+const H_ORDEM = [1, 2, 3, 4, 5, 6, 0];
+const hMin = (t) => { const [h, m] = String(t).slice(0, 5).split(":").map(Number); return h * 60 + (m || 0); };
+const hFmtH = (min) => { const h = Math.floor(min / 60), m = min % 60; return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`; };
+const hTotal = (lista) => lista.reduce((t, s) => t + Math.max(0, hMin(s.end) - hMin(s.start)), 0);
 function desenharSelectHorarios() {
   const atual = $("hProf").value;
   $("hProf").innerHTML = profissionais.filter(p => p.active).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")
     || '<option value="">Cadastre um profissional primeiro</option>';
   if (atual) $("hProf").value = atual;
 }
-$("hProf").onchange = desenharHorarios;
+function marcarSujo(v) { hSujo = v; $("hSujo").classList.toggle("hidden", !v); }
+$("hProf").onchange = () => {
+  if (hSujo && !confirm("Há alterações não salvas neste horário. Trocar de profissional e descartar?")) { $("hProf").value = hProfAtual; return; }
+  desenharHorarios();
+};
 async function desenharHorarios() {
   const prof = $("hProf").value;
-  if (!prof) { $("hDias").innerHTML = ""; return; }
+  hProfAtual = prof; marcarSujo(false); hGuardado = {};
+  carregarEscalaEquipe();
+  if (!prof) { $("hDias").innerHTML = ""; $("hTot").textContent = ""; return; }
   const { data, error } = await sb.from("work_schedules").select("weekday, start_time, end_time").eq("professional_id", prof).order("start_time");
   if (error) return erro(error);
   escala = data.map(r => ({ weekday: r.weekday, start: r.start_time.slice(0,5), end: r.end_time.slice(0,5) }));
   renderDias();
 }
 function renderDias() {
-  $("hDias").innerHTML = [1,2,3,4,5,6,0].map(d => {
-    const slots = escala.map((s, i) => ({ ...s, i })).filter(s => s.weekday === d);
-    return `<div class="day"><b>${DIAS[d]}</b><div>
-      ${slots.map(s => `<div class="slot">
-        <input type="time" value="${s.start}" data-i="${s.i}" data-k="start"> até
-        <input type="time" value="${s.end}" data-i="${s.i}" data-k="end">
-        <button class="danger" data-rm="${s.i}">Remover</button></div>`).join("") || '<span class="muted">Folga</span>'}
-      <div><button class="ghost" data-add="${d}">+ intervalo</button></div></div></div>`;
+  $("hDias").innerHTML = H_ORDEM.map(d => {
+    const slots = escala.map((s, i) => ({ ...s, i })).filter(s => s.weekday === d), trab = slots.length > 0;
+    return `<div class="h-dia${trab ? "" : " folga"}">
+      <b class="h-nome">${DIAS[d]}</b>
+      <label class="h-trab"><input type="checkbox" data-trab="${d}" ${trab ? "checked" : ""}> Trabalha</label>
+      <div class="h-ints">${trab ? slots.map(s => `<span class="h-int">
+          <input type="time" value="${s.start}" data-i="${s.i}" data-k="start" aria-label="${DIAS[d]}: início"><span class="muted">até</span><input type="time" value="${s.end}" data-i="${s.i}" data-k="end" aria-label="${DIAS[d]}: fim">
+          <button type="button" class="h-x" data-rm="${s.i}" title="Tirar este intervalo" aria-label="Tirar este intervalo">×</button></span>`).join("")
+        + `<button type="button" class="ghost h-add" data-add="${d}">+ intervalo</button>` : '<span class="muted">Folga</span>'}</div>
+      <span class="h-dtot muted">${trab ? hFmtH(hTotal(slots)) : ""}</span>
+    </div>`;
   }).join("");
-  $("hDias").querySelectorAll("input[type=time]").forEach(inp => inp.onchange = () => { escala[inp.dataset.i][inp.dataset.k] = inp.value; });
-  $("hDias").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { escala.splice(Number(b.dataset.rm), 1); renderDias(); });
-  $("hDias").querySelectorAll("[data-add]").forEach(b => b.onclick = () => { escala.push({ weekday: Number(b.dataset.add), start: "09:00", end: "18:00" }); renderDias(); });
+  const trabDias = H_ORDEM.filter(d => escala.some(s => s.weekday === d)), selDe = $("hCopiarDe").value;
+  $("hCopiarDe").innerHTML = trabDias.map(d => `<option value="${d}">${DIAS[d]}</option>`).join("") || '<option value="">—</option>';
+  if (trabDias.includes(Number(selDe))) $("hCopiarDe").value = selDe;
+  $("hCopiar").disabled = !trabDias.length;
+  $("hTot").innerHTML = `<b>${hFmtH(hTotal(escala))}</b> por semana · ${trabDias.length} dia${trabDias.length === 1 ? "" : "s"}`;
+  $("hDias").querySelectorAll("input[type=time]").forEach(inp => inp.onchange = () => { escala[inp.dataset.i][inp.dataset.k] = inp.value; marcarSujo(true); renderDias(); });
+  $("hDias").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { escala.splice(Number(b.dataset.rm), 1); marcarSujo(true); renderDias(); });
+  $("hDias").querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    const d = Number(b.dataset.add), ult = escala.filter(s => s.weekday === d).sort((x, y) => hMin(x.end) - hMin(y.end)).pop();
+    const ini = ult ? Math.min(hMin(ult.end) + 60, 23 * 60) : 9 * 60, fim = Math.min(ini + 180, 23 * 60 + 59);
+    const hh = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    escala.push({ weekday: d, start: hh(ini), end: hh(fim) }); marcarSujo(true); renderDias();
+  });
+  $("hDias").querySelectorAll("[data-trab]").forEach(cb => cb.onchange = () => {
+    const d = Number(cb.dataset.trab);
+    if (cb.checked) {
+      // volta o horário que estava antes de desmarcar; se não tinha, copia o de outro dia de trabalho (ou 09:00–18:00)
+      const base = hGuardado[d] || (() => { const o = H_ORDEM.find(x => x !== d && escala.some(s => s.weekday === x)); return o != null ? escala.filter(s => s.weekday === o).map(s => ({ start: s.start, end: s.end })) : [{ start: "09:00", end: "18:00" }]; })();
+      escala.push(...base.map(s => ({ weekday: d, start: s.start, end: s.end })));
+    } else {
+      hGuardado[d] = escala.filter(s => s.weekday === d).map(s => ({ start: s.start, end: s.end }));
+      escala = escala.filter(s => s.weekday !== d);
+    }
+    marcarSujo(true); renderDias();
+  });
+}
+$("hCopiar").onclick = () => {
+  const de = Number($("hCopiarDe").value), base = escala.filter(s => s.weekday === de);
+  if (!base.length) return;
+  const alvo = H_ORDEM.filter(d => d !== de && escala.some(s => s.weekday === d));
+  if (!alvo.length) return aviso("Marque \"Trabalha\" nos outros dias antes de copiar.", "err");
+  escala = escala.filter(s => !alvo.includes(s.weekday)).concat(alvo.flatMap(d => base.map(s => ({ weekday: d, start: s.start, end: s.end }))));
+  marcarSujo(true); renderDias();
+  aviso(`Horário de ${DIAS[de]} copiado para ${alvo.map(d => DIAS[d]).join(", ")}. Clique em Salvar horários.`);
+};
+async function carregarEscalaEquipe() {
+  const { data, error } = await sb.from("work_schedules").select("professional_id, weekday, start_time, end_time").eq("tenant_id", tenantId).order("start_time");
+  if (error) return;
+  hEquipeDados = data;
+  const ativos = profissionais.filter(p => p.active), curto = (t) => t.slice(0, 5).replace(/^0/, "").replace(/:00$/, "h").replace(":", "h");
+  $("hEquipe").innerHTML = ativos.map(p => {
+    const ls = data.filter(x => x.professional_id === p.id).map(x => ({ weekday: x.weekday, start: x.start_time.slice(0, 5), end: x.end_time.slice(0, 5) }));
+    const cel = H_ORDEM.map(d => { const ds = ls.filter(s => s.weekday === d).sort((a, b) => hMin(a.start) - hMin(b.start));
+      return ds.length ? `<td>${ds.map(s => `${curto(s.start)}–${curto(s.end)}`).join("<br>")}</td>` : '<td class="h-folga">folga</td>'; }).join("");
+    return `<tr data-hp="${p.id}" class="${p.id === hProfAtual ? "on" : ""}"><td><b>${esc(p.name)}</b></td>${cel}<td class="n">${ls.length ? hFmtH(hTotal(ls)) : "—"}</td></tr>`;
+  }).join("") || '<tr><td colspan="9" class="muted">Nenhum profissional ativo.</td></tr>';
+  $("hEquipe").querySelectorAll("[data-hp]").forEach(tr => tr.onclick = () => {
+    if (tr.dataset.hp === hProfAtual) return;
+    $("hProf").value = tr.dataset.hp; $("hProf").onchange(); $("tab-horarios").scrollIntoView({ behavior: "smooth" });
+  });
 }
 $("hSalvar").onclick = async () => {
   const prof = $("hProf").value; if (!prof) return;
   for (const s of escala) if (!s.start || !s.end || s.end <= s.start) return aviso(`Confira o horário de ${DIAS[s.weekday]}: o fim precisa ser depois do início.`, "err");
+  for (const d of H_ORDEM) { const ds = escala.filter(s => s.weekday === d).sort((a, b) => hMin(a.start) - hMin(b.start));
+    for (let i = 1; i < ds.length; i++) if (hMin(ds[i].start) < hMin(ds[i - 1].end)) return aviso(`Confira ${DIAS[d]}: os intervalos estão sobrepostos.`, "err"); }
   const { error: e1 } = await sb.from("work_schedules").delete().eq("professional_id", prof);
   if (e1) return erro(e1);
   if (escala.length) {
@@ -3762,7 +3907,6 @@ const nBusca = ligarBuscaCliente("nNome", "nSug", "nTel", (c) => {
   if (c) $("nServBusca").focus();
 });
 filtrarSelect("nServBusca", "nServ");
-filtrarSelect("paServBusca", "paServ");
 let kNovaServ = null;
 ligarBuscaItens("kServBusca", "kServSug", () => "servico", ({ serv, prof }) => {
   kNovaServ = serv; $("kServBusca").value = serv.name;
@@ -3818,30 +3962,76 @@ $("txSalvar").onclick = async () => {
 };
 
 // ---------- Pacotes de serviços ----------
-let paModelos = [], paMontagem = [], paClientes = [];
+// O quadro principal vende o pacote para a cliente (escolhendo um modelo ou montando na hora);
+// criar modelo (só administrador) usa o mesmo quadro no modo "modelo", aberto por "+ Novo modelo".
+let paModelos = [], paMontagem = [], paClientes = [], paModo = "venda";
 const paBusca = ligarBuscaCliente("paNome", "paSug", "paTel");
+const paPrecoServ = (id) => servicos.find(s => s.id === id)?.price_cents || 0;
+const paSomaAvulsa = (itens) => itens.reduce((t, i) => t + i.qtd * paPrecoServ(i.service_id), 0);
+const paPct = (soma, preco) => soma > 0 && preco >= 0 ? Math.round((soma - preco) / soma * 100) : null;
+function paDoModelo() { return paModo === "venda" && !!$("paModelo").value; }
 function desenharMontagem() {
-  const soma = paMontagem.reduce((t, i) => t + i.qtd * (servicos.find(s => s.id === i.service_id)?.price_cents || 0), 0);
-  $("paItens").innerHTML = paMontagem.map((i, k) => `<tr><td>${esc(servicos.find(s => s.id === i.service_id)?.name || "Serviço")}</td><td>${i.qtd} sessão(ões)</td>
-      <td class="muted">${reais((servicos.find(s => s.id === i.service_id)?.price_cents || 0) * i.qtd)} avulso</td><td><button class="danger" data-parm="${k}">Tirar</button></td></tr>`).join("")
-    + (paMontagem.length ? `<tr><td colspan="4" class="muted">Valor avulso total: ${reais(soma)}${paraCentavos($("paPreco").value) > 0 ? ` · desconto do pacote: ${reais(soma - paraCentavos($("paPreco").value))}` : ""}</td></tr>` : '<tr><td class="muted">Inclua os serviços do pacote.</td></tr>');
+  const fixo = paDoModelo();
+  $("paServBox").classList.toggle("hidden", fixo);
+  $("paItens").innerHTML = paMontagem.map((i, k) => `<tr><td>${esc(servicos.find(s => s.id === i.service_id)?.name || "Serviço")}</td><td class="n">${i.qtd} ${i.qtd === 1 ? "sessão" : "sessões"}</td>
+      <td class="n muted">${reais(paPrecoServ(i.service_id) * i.qtd)} avulso</td><td class="n">${fixo ? "" : `<button type="button" class="h-x" data-parm="${k}" title="Tirar do pacote" aria-label="Tirar do pacote">×</button>`}</td></tr>`).join("")
+    || `<tr><td class="muted">${paModo === "venda" ? "Escolha um pacote acima ou inclua os serviços." : "Inclua os serviços do modelo."}</td></tr>`;
   $("paItens").querySelectorAll("[data-parm]").forEach(b => b.onclick = () => { paMontagem.splice(Number(b.dataset.parm), 1); desenharMontagem(); });
+  // referência de preço: soma avulsa x preço do pacote
+  const soma = paSomaAvulsa(paMontagem), txt = $("paPreco").value.trim(), preco = txt ? paraCentavos(txt) : NaN, r = $("paResumo");
+  r.classList.toggle("hidden", !paMontagem.length);
+  if (!paMontagem.length) return;
+  const pct = paPct(soma, preco);
+  r.className = "pa-resumo" + (preco > soma ? " alerta" : "");
+  r.innerHTML = `<span>Valor avulso <b>${reais(soma)}</b></span><span>Preço do pacote <b>${preco >= 0 ? reais(preco) : "—"}</b></span>`
+    + (preco >= 0 ? (preco > soma ? `<span><b>Atenção:</b> o pacote está mais caro que os serviços avulsos.</span>` : `<span>Desconto <b>${reais(soma - preco)}</b> (${pct}%)</span>`) : `<span class="muted">Informe o preço do pacote.</span>`);
 }
 $("paPreco").oninput = desenharMontagem;
-$("paAddServ").onclick = () => {
-  const sid = $("paServ").value, q = parseInt($("paQtd").value, 10);
-  if (!sid || !(q > 0)) return aviso("Escolha o serviço e o número de sessões.", "err");
+function paIncluir(sid) {
+  const q = parseInt($("paQtd").value, 10);
+  if (!sid) return;
+  if (!(q > 0)) return aviso("Informe o número de sessões.", "err");
   const ja = paMontagem.find(i => i.service_id === sid);
   if (ja) ja.qtd += q; else paMontagem.push({ service_id: sid, qtd: q });
-  $("paQtd").value = 1; desenharMontagem();
-};
-$("paModelo").onchange = () => {
-  const m = paModelos.find(x => x.id === $("paModelo").value);
-  if (!m) { paMontagem = []; $("paNomePac").value = ""; $("paPreco").value = ""; $("paDias").value = 90; $("paQtd").value = 1; desenharMontagem(); $("paNomePac").focus(); return; }
+  $("paQtd").value = 1; $("paServBusca").value = ""; $("paServSug").classList.add("hidden"); desenharMontagem(); $("paServBusca").focus();
+}
+{ // busca única de serviço (como na agenda): digite, escolha e o serviço entra com o número de sessões informado
+  const inp = $("paServBusca"), sug = $("paServSug");
+  const achados = () => { const t = semAcento(inp.value.trim()); return t ? servicos.filter(s => s.active && semAcento(s.name).includes(t)).slice(0, 8) : []; };
+  inp.oninput = () => {
+    const ls = achados();
+    if (!inp.value.trim()) { sug.classList.add("hidden"); return; }
+    sug.innerHTML = ls.map(x => `<div class="sl"><div class="chips"><button type="button" data-pas="${x.id}">${esc(x.name)} · ${reais(x.price_cents)}</button></div></div>`).join("")
+      || '<div class="muted" style="padding:8px 10px;font-size:13px">Nenhum serviço com esse nome.</div>';
+    sug.classList.remove("hidden");
+    sug.querySelectorAll("[data-pas]").forEach(b => b.onmousedown = (ev) => { ev.preventDefault(); paIncluir(b.dataset.pas); });
+  };
+  inp.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); const ls = achados(); if (ls.length) paIncluir(ls[0].id); } };
+  inp.onblur = () => setTimeout(() => sug.classList.add("hidden"), 150);
+}
+function paLimparCampos() { paMontagem = []; $("paNomePac").value = ""; $("paPreco").value = ""; $("paDias").value = 90; $("paQtd").value = 1; $("paServBusca").value = ""; }
+function paAplicarModelo(id) {
+  const m = paModelos.find(x => x.id === id);
+  if (!m) { paLimparCampos(); desenharMontagem(); return; }
   $("paNomePac").value = m.name; $("paDias").value = m.validity_days; $("paPreco").value = (m.price_cents / 100).toFixed(2).replace(".", ",");
   paMontagem = m.package_template_items.map(i => ({ service_id: i.service_id, qtd: i.quantity })); desenharMontagem();
-};
-$("paLimpar").onclick = () => { paMontagem = []; $("paNomePac").value = ""; $("paPreco").value = ""; $("paDias").value = 90; $("paModelo").value = ""; paBusca.limpar(); desenharMontagem(); };
+}
+$("paModelo").onchange = () => { paAplicarModelo($("paModelo").value); if (!$("paModelo").value) $("paNomePac").focus(); };
+function paModoPara(modo) {
+  paModo = modo; const mod = modo === "modelo";
+  $("paTitulo").textContent = mod ? "Novo modelo de pacote" : "Vender pacote";
+  $("paCliRow").classList.toggle("hidden", mod);
+  $("paVender").classList.toggle("hidden", mod);
+  $("paSalvarModelo").classList.toggle("hidden", !mod);
+  $("paCancelarModelo").classList.toggle("hidden", !mod);
+  $("paNovoModelo").classList.toggle("hidden", mod);
+  $("paCard").classList.toggle("pa-modelo", mod);
+  if (mod) { $("paModelo").value = ""; paLimparCampos(); }
+  desenharMontagem();
+}
+$("paNovoModelo").onclick = () => { paModoPara("modelo"); $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNomePac").focus(); };
+$("paCancelarModelo").onclick = () => paModoPara("venda");
+$("paLimpar").onclick = () => { paLimparCampos(); $("paModelo").value = ""; paBusca.limpar(); desenharMontagem(); };
 function lerMontagem() {
   const nome = $("paNomePac").value.trim(), dias = parseInt($("paDias").value, 10), preco = paraCentavos($("paPreco").value);
   if (!nome) throw new Error("dê um nome ao pacote");
@@ -3856,7 +4046,7 @@ $("paSalvarModelo").onclick = async () => {
   if (n.error) return erro(n.error);
   const it = await sb.from("package_template_items").insert(paMontagem.map(i => ({ tenant_id: tenantId, template_id: n.data.id, service_id: i.service_id, quantity: i.qtd })));
   if (it.error) return erro(it.error);
-  aviso("Modelo de pacote salvo."); carregarPacotes();
+  aviso("Modelo de pacote salvo. Ele já aparece na lista de pacotes para vender."); paModoPara("venda"); carregarPacotes();
 };
 // Valor de cada sessão = preço do pacote rateado pelo preço avulso dos serviços (base da comissão quando a sessão for usada)
 function valoresSessao(preco, itens) {
@@ -3883,16 +4073,15 @@ $("paVender").onclick = async () => {
     const ci = await sb.from("comanda_items").insert({ tenant_id: tenantId, comanda_id: cid, description: `Pacote: ${m.nome} (vale até ${exp.toLocaleDateString("pt-BR")})`, quantity: 1, unit_price_cents: m.preco, sold_package_id: pk.data.id });
     if (ci.error) throw ci.error;
     aviso(`Pacote ${m.nome} vendido. Ele está na comanda da cliente para receber o pagamento.`);
-    $("paLimpar").onclick();
+    paBusca.limpar(); paAplicarModelo($("paModelo").value);
     comandaAberta = cid; irParaAba("comandas");
   } catch (e) { aviso("Não deu para vender: " + (e.message || e), "err"); }
   finally { $("paVender").disabled = false; }
 };
 $("paFiltro").onchange = $("paBusca").oninput = () => desenharPacotesClientes();
 async function carregarPacotes() {
-  $("paServ").innerHTML = servicos.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)} · ${reais(s.price_cents)}</option>`).join("");
   $("paModelosCard").classList.toggle("hidden", !ehAdmin());
-  $("paSalvarModelo").classList.toggle("hidden", !ehAdmin());
+  if (!ehAdmin() && paModo === "modelo") paModoPara("venda");
   const [m, c] = await Promise.all([
     sb.from("package_templates").select("*, package_template_items(service_id, quantity)").eq("tenant_id", tenantId).order("name"),
     sb.from("client_packages").select("*, clients(full_name), client_package_items(service_id, quantity_total, quantity_used)").eq("tenant_id", tenantId).order("bought_at", { ascending: false }).limit(500),
@@ -3900,15 +4089,23 @@ async function carregarPacotes() {
   for (const r of [m, c]) if (r.error) return erro(r.error);
   paModelos = m.data; paClientes = c.data;
   const atual = $("paModelo").value;
-  $("paModelo").innerHTML = '<option value="">Novo pacote</option>' + paModelos.filter(x => x.active).map(x => `<option value="${x.id}">${esc(x.name)} · ${reais(x.price_cents)}</option>`).join("");
-  $("paModelo").value = paModelos.some(x => x.id === atual) ? atual : "";
+  $("paModelo").innerHTML = paModelos.filter(x => x.active).map(x => `<option value="${x.id}">${esc(x.name)} · ${reais(x.price_cents)}</option>`).join("") + '<option value="">Personalizado (montar agora)</option>';
+  $("paModelo").value = paModelos.some(x => x.id === atual && x.active) ? atual : ($("paModelo").options[0]?.value ?? "");
+  if (paModo === "venda" && ($("paModelo").value !== atual || !paMontagem.length)) paAplicarModelo($("paModelo").value);
   const nomeServ = (id) => servicos.find(s => s.id === id)?.name || "serviço";
-  $("paModelos").innerHTML = paModelos.map(x => `<tr><td><b>${esc(x.name)}</b>${x.active ? "" : ' <span class="pill off">inativo</span>'}</td>
-      <td class="muted">${x.package_template_items.map(i => `${i.quantity}× ${esc(nomeServ(i.service_id))}`).join(", ")}</td><td>${x.validity_days} dias</td><td>${reais(x.price_cents)}</td>
-      <td><button class="ghost" data-pmativo="${x.id}">${x.active ? "Desativar" : "Ativar"}</button></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Nenhum modelo. Monte um pacote acima e clique em "Salvar como modelo".</td></tr>';
+  $("paModelos").innerHTML = paModelos.map(x => { const its = x.package_template_items.map(i => ({ service_id: i.service_id, qtd: i.quantity })), pct = paPct(paSomaAvulsa(its), x.price_cents);
+    return `<tr class="${x.active ? "" : "pa-inativo"}"><td><b>${esc(x.name)}</b>${x.active ? "" : ' <span class="pill off">inativo</span>'}</td>
+      <td class="muted">${x.package_template_items.map(i => `${i.quantity}× ${esc(nomeServ(i.service_id))}`).join(", ")}</td><td class="n">${x.validity_days} dias</td><td class="n">${reais(x.price_cents)}</td>
+      <td class="n">${pct == null ? "—" : pct < 0 ? '<span style="color:var(--danger)">mais caro</span>' : pct + "%"}</td>
+      <td class="n pa-acoes">${x.active ? `<button class="ghost" data-pmvende="${x.id}">Vender</button>` : ""}<button class="ghost" data-pmativo="${x.id}">${x.active ? "Desativar" : "Ativar"}</button></td></tr>`; }).join("")
+    || '<tr><td colspan="6" class="muted">Nenhum modelo. Clique em "+ Novo modelo" para criar o primeiro.</td></tr>';
   $("paModelos").querySelectorAll("[data-pmativo]").forEach(b => b.onclick = async () => {
     const x = paModelos.find(y => y.id === b.dataset.pmativo);
     const { error } = await sb.from("package_templates").update({ active: !x.active }).eq("id", x.id); if (error) return erro(error); carregarPacotes();
+  });
+  $("paModelos").querySelectorAll("[data-pmvende]").forEach(b => b.onclick = () => {
+    paModoPara("venda"); $("paModelo").value = b.dataset.pmvende; paAplicarModelo(b.dataset.pmvende);
+    $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNome").focus();
   });
   desenharMontagem(); desenharPacotesClientes();
 }
@@ -3923,11 +4120,14 @@ function desenharPacotesClientes() {
   const nomeServ = (id) => servicos.find(s => s.id === id)?.name || "serviço";
   const lista = paClientes.filter(p => (f === "todos" || situacaoPacote(p) === f) && (!t || semAcento(p.clients?.full_name).includes(t)));
   const rot = { abertos: "", vencidos: '<span class="pill off">vencido</span>', usados: '<span class="pill">usado</span>', cancelados: '<span class="pill off">cancelado</span>' };
-  $("paLista").innerHTML = lista.map(p => `<tr><td><b>${esc(p.clients?.full_name || "Cliente")}</b></td><td>${esc(p.name)} <span class="muted">${reais(p.price_cents)}</span> ${rot[situacaoPacote(p)]}</td>
-      <td class="muted">${dataBr(p.bought_at)}</td><td>${dataBr(p.expires_at)}</td>
-      <td class="muted">${p.client_package_items.map(i => `${esc(nomeServ(i.service_id))}: ${i.quantity_total - i.quantity_used}/${i.quantity_total}`).join("<br>")}</td>
-      <td>${p.comanda_id ? `<button class="ghost" data-pak="${p.comanda_id}">Comanda</button>` : ""}</td></tr>`).join("")
-    || '<tr><td colspan="6" class="muted">Nenhum pacote nessa situação.</td></tr>';
+  $("paLista").innerHTML = lista.map(p => {
+    const sit = situacaoPacote(p), dias = Math.ceil((new Date(p.expires_at) - new Date()) / 86400000), perto = sit === "abertos" && dias <= 15;
+    return `<tr><td><b>${esc(p.clients?.full_name || "Cliente")}</b></td><td>${esc(p.name)} ${rot[sit]}</td><td class="n">${reais(p.price_cents)}</td>
+      <td class="muted">${dataBr(p.bought_at)}</td><td class="${perto ? "pa-vence" : ""}">${dataBr(p.expires_at)}${perto ? `<br><small>${dias <= 0 ? "vence hoje" : `faltam ${dias} dia${dias === 1 ? "" : "s"}`}</small>` : ""}</td>
+      <td>${p.client_package_items.map(i => { const r = i.quantity_total - i.quantity_used;
+        return `<div class="pa-saldo"><span>${esc(nomeServ(i.service_id))}</span> <b>${r} de ${i.quantity_total}</b> <span class="muted">${r === 1 ? "restante" : "restantes"}</span></div>`; }).join("")}</td>
+      <td class="n">${p.comanda_id ? `<button class="ghost" data-pak="${p.comanda_id}">Ver comanda</button>` : ""}</td></tr>`; }).join("")
+    || '<tr><td colspan="7" class="muted">Nenhum pacote nessa situação.</td></tr>';
   $("paLista").querySelectorAll("[data-pak]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.pak; irParaAba("comandas"); });
 }
 
@@ -4019,11 +4219,17 @@ let cd = null, cdSede = [];
 const diasNoMes = (d) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)), 0).getDate();
 const fmtDia = (d) => d.split("-").reverse().join("/");
 function cdPer() { const de = $("cdDe").value || hojeLocal(); let ate = $("cdAte").value || de; if (ate < de) ate = de; return { de, ate }; }
+// atalho de período que corresponde às datas escolhidas fica destacado (igual ao Gerencial)
+function cdPreset(t) { const h = hojeLocal();
+  if (t === "ontem") { const o = somarDias(h, -1); return { de: o, ate: o }; }
+  if (t === "semana") { const dw = (diaSemana(h) + 6) % 7, seg = somarDias(h, -dw); return { de: seg, ate: somarDias(seg, 6) }; }
+  if (t === "mes") return { de: h.slice(0, 8) + "01", ate: h.slice(0, 8) + String(diasNoMes(h)).padStart(2, "0") };
+  return { de: h, ate: h }; }
+function cdMarcarPer(de, ate) { document.querySelectorAll("[data-cdper]").forEach(b => { const p = cdPreset(b.dataset.cdper); b.classList.toggle("on", p.de === de && p.ate === ate); }); }
 function cdIr(de, ate) { $("cdDe").value = de; $("cdAte").value = ate || de; carregarCaixaDia(); }
 function cdDias(de, ate) { const r = []; for (let d = de; d <= ate && r.length < 400; d = somarDias(d, 1)) r.push(d); return r; }
 $("cdHoje").onclick = () => cdIr(hojeLocal());
 $("cdOntem").onclick = () => cdIr(somarDias(hojeLocal(), -1));
-$("cdAmanha").onclick = () => cdIr(somarDias(hojeLocal(), 1));
 $("cdSemana").onclick = () => { const h = hojeLocal(), dw = (diaSemana(h) + 6) % 7, seg = somarDias(h, -dw); cdIr(seg, somarDias(seg, 6)); };
 $("cdMes").onclick = () => { const h = hojeLocal(), i = h.slice(0, 8) + "01"; cdIr(i, h.slice(0, 8) + String(diasNoMes(h)).padStart(2, "0")); };
 $("cdAntes").onclick = () => { const { de, ate } = cdPer(), n = cdDias(de, ate).length; cdIr(somarDias(de, -n), somarDias(ate, -n)); };
@@ -4041,12 +4247,14 @@ $("cdTipo").onchange = () => {
 async function cdCalcular(de, ate, settings, caixa) {
   const taxas = settings.taxas_cartao || {};
   const ini = localParaUtc(de, "00:00"), fim = localParaUtc(somarDias(ate, 1), "00:00");
-  const [k, ag, ce] = await Promise.all([
+  const [k, ag, ce, dv] = await Promise.all([
     sb.from("comandas").select("*, clients(full_name), comanda_items(id, description, quantity, unit_price_cents, discount_cents, commission_cents, service_id, product_id, product_use, client_package_item_id, sold_package_id, is_gift, professional_id), payments(method, amount_cents, installments, comanda_item_id)")
       .eq("tenant_id", tenantId).eq("status", "closed").gte("closed_at", ini.toISOString()).lt("closed_at", fim.toISOString()).order("closed_at"),
     sb.from("appointments").select("id, period, status, price_cents, client_id, professional_id, service_id, clients(full_name), services(name)")
       .eq("tenant_id", tenantId).in("status", ["scheduled", "confirmed", "checked_in", "in_service"]).overlaps("period", faixa(ini, fim)),
     sb.from("cash_entries").select("*").eq("tenant_id", tenantId).gte("entry_date", de).lte("entry_date", ate).order("entry_date").order("created_at"),
+    // pagamentos de dívidas: recebidos no período em comandas fechadas antes dele (entram no dinheiro, não no faturamento)
+    sb.from("payments").select("method, amount_cents, cash_register_id, paid_at, comanda_id, comandas(closed_at, number, clients(full_name))").eq("tenant_id", tenantId).gte("paid_at", ini.toISOString()).lt("paid_at", fim.toISOString()),
   ]);
   for (const r of [k, ag, ce]) if (r.error) { erro(r.error); return null; }
   if (caixa) { k.data = k.data.filter(c => c.cash_register_id === caixa); ce.data = ce.data.filter(e => e.cash_register_id === caixa); ag.data = []; }
@@ -4082,6 +4290,11 @@ async function cdCalcular(de, ate, settings, caixa) {
     const f = lerFaixa(a.period);
     add("aReceber", a.price_cents || 0, { quem: `${a.clients?.full_name || "Cliente"} · ${a.services?.name || ""} · ${nomeProf(a.professional_id)}`, quando: f.ini.toISOString(), ag: a.id });
   }
+  if (!dv.error) for (const g of dv.data || []) {
+    const fc = g.comandas?.closed_at; if (!fc || new Date(fc) >= ini || (caixa && g.cash_register_id !== caixa)) continue;
+    const d = { quem: `${g.comandas?.clients?.full_name || "Cliente"} · dívida da comanda${g.comandas?.number ? " nº " + g.comandas.number : ""} de ${dataBr(fc)}`, quando: g.paid_at, comanda: g.comanda_id };
+    add("m_" + g.method, g.amount_cents, d); add("divRec", g.amount_cents, d);
+  }
   for (const e of ce.data) add("ce_" + e.kind, e.amount_cents, { quem: `${e.description}${e.professional_id ? " · " + nomeProf(e.professional_id) : ""} · por ${e.created_by_name || "?"}`, quando: e.created_at, dia: e.entry_date, entrada: e.id });
   // sede: parte de cada dia do período
   const dias = cdDias(de, ate), mensal = cdSede.reduce((t, x) => t + (x.mensal_cents || 0), 0);
@@ -4091,7 +4304,7 @@ async function cdCalcular(de, ate, settings, caixa) {
   const rec = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros"].reduce((t, ch) => t + val(ch), 0) - val("prepUso");
   const desp = ["comissao", "custoUso", "custoProd", "taxa", "ce_advance", "ce_cleaning", "ce_expense", "sede"].reduce((t, ch) => t + val(ch), 0);
   const res = rec - desp, ret = val("ce_withdrawal");
-  return { L, val, rec, desp, res, ret, dias, nComandas: k.data.length, comandas: k.data };
+  return { L, val, rec, desp, res, ret, dias, nComandas: k.data.length, comandas: k.data, ces: ce.data };
 }
 
 const sedeDe = (settings) => Array.isArray(settings.caixa_sede) ? settings.caixa_sede
@@ -4421,12 +4634,15 @@ async function resumoFechamento() {
     sb.from("payments").select("method, amount_cents, cash_register_id").eq("cash_register_id", cx.id)]);
   if (!C) return;
   const din = (pg.data || []).filter(g => g.cash_register_id === cx.id && g.method === "cash").reduce((t, g) => t + g.amount_cents, 0);
-  const ret = C.ret, esp = cx.opening_cents + din - ret, saldo = cx.opening_cents + C.res - ret;
+  const ret = C.ret, esp = cx.opening_cents + din - ret;
+  const recebido = (pg.data || []).filter(g => g.cash_register_id === cx.id && !["package", "prepaid"].includes(g.method)).reduce((t, g) => t + g.amount_cents, 0);
   const linha = (t, v, cls) => `<tr class="${cls || ""}"><td>${t}</td><td style="${v < 0 ? "color:var(--danger)" : ""}">${reais(v)}</td></tr>`;
   $("cfResumo").innerHTML = (pend.length ? `<div class="kdiv"><b>⚠ ${pend.length} comanda(s) aberta(s) neste caixa.</b> Feche todas antes de fechar o caixa (se a cliente não pagou, feche com dívida): ${pend.map(c => esc(c.clients?.full_name || "Cliente")).join(", ")}.</div>` : "")
-    + `<table class="cd-tab"><tbody>${linha(`Valor inicial (aberto por ${esc(cx.opened_by_name || "")} às ${horaDe(cx.opened_at)})`, cx.opening_cents, "info")}${linha("Receitas do dia", C.rec)}${linha("Despesas do dia", C.desp)}`
-    + `${linha("Resultado do dia", C.res, "tot")}${linha("Retiradas", ret)}${linha("Saldo do dia (inicial + resultado − retiradas)", saldo, "tot")}`
-    + `${C.val("divida") ? linha("Dívidas de clientes (faturado e não recebido)", C.val("divida"), "info") : ""}${linha("Dinheiro esperado na gaveta (inicial + dinheiro recebido − retiradas)", esp, "info")}</tbody></table>`;
+    + `<table class="cd-tab"><tbody>${linha(`Valor inicial (aberto por ${esc(cx.opened_by_name || "")} às ${horaDe(cx.opened_at)})`, cx.opening_cents, "info")}`
+    + `${linha("Recebido neste caixa (Pix, dinheiro, cartão)", recebido)}${linha("dos quais, em dinheiro", din, "info")}${linha("Retiradas", -ret)}`
+    + `${linha("Dinheiro esperado na gaveta (inicial + dinheiro − retiradas)", esp, "tot")}`
+    + `${C.val("divida") ? linha("Faturado e não recebido (dívida)", C.val("divida"), "alerta") : ""}`
+    + `${linha("Faturado no dia", C.rec, "info")}${linha("Resultado deste caixa (faturado − despesas, sem a sede)", C.res, "info")}</tbody></table>`;
   $("cfOk").disabled = !!pend.length;
 }
 async function confirmarFechamento() {
@@ -4462,20 +4678,27 @@ async function caixasDoPeriodo(de, ate) {
   if (ids.length) { const p = await sb.from("payments").select("cash_register_id, method, amount_cents").in("cash_register_id", ids); if (!p.error) pags = (p.data || []).filter(x => ids.includes(x.cash_register_id)); }
   return regs.map(c => { const m = {}; for (const x of pags.filter(x => x.cash_register_id === c.id)) m[x.method] = (m[x.method] || 0) + x.amount_cents; return { ...c, m }; });
 }
-function desenharCaixas(regs) {
+function desenharCaixas(regs, retCx = {}, multiDia = false) {
   const card = $("cxCard");
   if (!regs) { card.classList.add("hidden"); return; }
   card.classList.remove("hidden");
   const cor = (v) => v < 0 ? "color:var(--danger)" : v > 0 ? "color:#1a7f37" : "";
+  const NOMES = { pix: "Pix", cash: "Dinheiro", debit: "Débito", credit: "Crédito" };
+  $("cxHead").innerHTML = `<tr><th>Caixa</th>${multiDia ? "<th>Dia</th>" : ""}<th>Responsável</th><th>Aberto</th><th class="n">Inicial</th><th class="n">Recebido</th><th class="n">Dinheiro esperado</th><th class="n">Contado</th><th class="n">Diferença</th><th>Situação</th></tr>`;
   $("cxTab").innerHTML = regs.length ? regs.map(c => {
-    const pix = c.m.pix || 0, din = c.m.cash || 0, deb = c.m.debit || 0, cre = c.m.credit || 0;
-    const out = Object.entries(c.m).filter(([k]) => !["pix", "cash", "debit", "credit", "package", "prepaid"].includes(k)).reduce((t, [, v]) => t + v, 0);
-    const tot = pix + din + deb + cre + out, esp = c.opening_cents + din, dif = c.closing_counted_cents != null ? c.closing_counted_cents - esp : null;
-    const fech = c.closed_at ? `${esc(c.closed_by_name || "")} às ${horaDe(c.closed_at)}${c.notes ? ` <span class="muted" title="${esc(c.notes)}">· obs.</span>` : ""}`
-      : `<span style="color:#1a7f37">aberto</span> <button class="ghost" data-cxf="${c.id}" style="min-height:26px;padding:2px 8px">Fechar caixa</button>`;
-    return `<tr><td><b>${esc(c.name)}</b></td><td>${fmtDia(c.business_date)}</td><td>${esc(c.responsible_name || c.opened_by_name || "")}</td><td>${esc(c.opened_by_name || "")} às ${horaDe(c.opened_at)}</td><td>${reais(c.opening_cents)}</td><td>${reais(pix)}</td><td>${reais(din)}</td><td>${reais(deb)}</td><td>${reais(cre)}</td><td>${reais(out)}</td><td><b>${reais(tot)}</b></td><td>${reais(esp)}</td><td>${c.closing_counted_cents != null ? reais(c.closing_counted_cents) : "—"}</td><td style="${dif != null ? cor(dif) : ""}">${dif != null ? (dif > 0 ? "+" : "") + reais(dif) : "—"}</td><td>${fech}</td></tr>`;
-  }).join("") : `<tr><td colspan="15" class="muted">Nenhum caixa aberto neste período. Abra os caixas na tela Comandas, escolhendo o responsável de cada um.</td></tr>`;
+    const din = c.m.cash || 0, ret = retCx[c.id] || 0;
+    const formas = Object.entries(c.m).filter(([k]) => !["package", "prepaid"].includes(k)), tot = formas.reduce((t, [, v]) => t + v, 0);
+    const det = formas.filter(([, v]) => v).map(([k, v]) => `${NOMES[k] || METODOS[k] || k} ${reais(v)}`).join(" · ");
+    const esp = c.opening_cents + din - ret, dif = c.closing_counted_cents != null ? c.closing_counted_cents - esp : null;
+    const sit = c.closed_at ? `<span class="pill">fechado</span> <span class="muted">${esc(c.closed_by_name || "")} às ${horaDe(c.closed_at)}</span>${c.notes ? ` <span class="muted" title="${esc(c.notes)}">· obs.</span>` : ""}`
+      : `<span class="pill cx-ab">aberto</span> <button class="ghost cx-fbt" data-cxf="${c.id}">Fechar caixa</button>`;
+    return `<tr><td><b>${esc(c.name)}</b></td>${multiDia ? `<td>${fmtDia(c.business_date)}</td>` : ""}<td>${esc(c.responsible_name || c.opened_by_name || "")}</td><td class="muted">${esc((c.opened_by_name || "").split(" ")[0])} às ${horaDe(c.opened_at)}</td>
+      <td class="n">${reais(c.opening_cents)}</td><td class="n"><b>${reais(tot)}</b>${det ? `<br><small class="muted">${det}</small>` : ""}</td>
+      <td class="n" title="inicial + dinheiro${ret ? " − retiradas " + reais(ret) : ""}">${reais(esp)}</td><td class="n">${c.closing_counted_cents != null ? reais(c.closing_counted_cents) : "—"}</td>
+      <td class="n" style="${dif != null ? cor(dif) : ""}">${dif != null ? (dif > 0 ? "+" : "") + reais(dif) : "—"}</td><td>${sit}</td></tr>`;
+  }).join("") : `<tr><td colspan="${multiDia ? 10 : 9}"><div class="cx-vazio"><span class="muted">Nenhum caixa aberto ${multiDia ? "neste período" : "neste dia"}.</span>${ehAdmin() ? ' <button type="button" id="cxVazioAbrir">Abrir caixa</button>' : ""}</div></td></tr>`;
   $("cxSem").textContent = regs.length ? "Pacote e crédito antecipado não aparecem aqui porque não entra dinheiro." : "";
+  $("cxVazioAbrir") && ($("cxVazioAbrir").onclick = () => $("cdBtAbrir").click());
   document.querySelectorAll("#cxTab [data-cxf]").forEach(b => b.onclick = () => { document.querySelectorAll(".cd-pop").forEach(x => x.classList.add("hidden")); $("cdFechaPop").classList.remove("hidden"); prepararFechamento(b.dataset.cxf); });
 }
 
@@ -4498,40 +4721,58 @@ async function carregarCaixaDia() {
   const regsT = await caixasDoPeriodo(de, ate);
   { const sel = $("cdFiltroCx").value; $("cdFiltroCx").innerHTML = `<option value="">Todos os caixas</option>` + (regsT || []).map(c => `<option value="${c.id}">${esc(c.name)} · ${fmtDia(c.business_date)}${c.closed_at ? " (fechado)" : ""}</option>`).join("");
     $("cdFiltroCx").value = (regsT || []).some(c => c.id === sel) ? sel : ""; $("cdFiltroCx").classList.toggle("hidden", !(regsT || []).length); }
-  const regs = regsT && fcx ? regsT.filter(c => c.id === fcx) : regsT; desenharCaixas(regs);
+  const regs = regsT && fcx ? regsT.filter(c => c.id === fcx) : regsT;
+  const retCx = {}; for (const e of C.ces || []) if (e.kind === "withdrawal" && e.cash_register_id) retCx[e.cash_register_id] = (retCx[e.cash_register_id] || 0) + e.amount_cents;
+  desenharCaixas(regs, retCx, de !== ate);
+  // um só botão principal: com caixa aberto, "Fechar caixa"; sem caixa aberto, "Abrir caixa"
+  { const ab = await sb.from("cash_registers").select("id, closed_at").eq("tenant_id", tenantId).is("closed_at", null);
+    const temAberto = !ab.error && (ab.data || []).some(c => !c.closed_at);
+    $("cdBtFechar").classList.toggle("hidden", !temAberto);
+    $("cdBtAbrir").classList.toggle("ghost", temAberto); $("cdBtAbrir").textContent = temAberto ? "+ Abrir outro caixa" : "Abrir caixa"; }
   const regsDe = (regs || []).filter(c => c.business_date === de || (fcx && c.id === fcx));
   const abs = settings.caixa_aberturas || {}, inicial = regsDe.length ? regsDe.reduce((t, c) => t + c.opening_cents, 0) : Number(abs[de] || 0);
   settingsAtuais = settings;
   if (!$("cdAbData").value) $("cdAbData").value = hojeLocal();
   prepararAbertura();
   cd = { L, de, ate };
+  cdMarcarPer(de, ate);
 
   const lin = (ch, txt, op = {}) => { const v = op.v ?? val(ch); if (!v && !op.sempre) return "";
     return `<tr class="${L[ch]?.det.length ? "cl" : ""} ${op.cls || ""}" ${L[ch]?.det.length ? `data-cd="${ch}" data-cdt="${esc(txt)}"` : ""}><td>${txt}</td><td>${op.neg ? "− " : ""}${reais(v)}</td></tr>`; };
-  const saldoFim = inicial + res - ret, cor = (v) => v < 0 ? "color:var(--danger)" : "";
-  const linAnt = `<tr class="info"><td>Valor inicial (${regsDe.length ? (regsDe.length > 1 ? "soma dos " + regsDe.length + " caixas" : regsDe[0].name) : "abertura do caixa"}${de !== ate ? " de " + fmtDia(de) : ""})</td><td style="${cor(inicial)}">${reais(inicial)}</td></tr>`;
-  $("cdRec").innerHTML = linAnt + lin("serv", "Serviços realizados (comandas)", { sempre: true }) + lin("prod", "Produtos vendidos") + lin("prodUso", "Produtos usados no serviço (cobrados)")
+  const cor = (v) => v < 0 ? "color:var(--danger)" : "";
+  const umDia = dias.length === 1;
+  // Receitas = faturado (regime de competência): o que foi vendido nas comandas fechadas, recebido ou não
+  $("cdRec").innerHTML = lin("serv", "Serviços realizados", { sempre: true }) + lin("prod", "Produtos vendidos") + lin("prodUso", "Produtos usados no serviço (cobrados)")
     + lin("pacVenda", "Pacotes vendidos") + lin("cred", "Créditos antecipados recebidos") + lin("outros", "Outros")
     + lin("prepUso", "Pago com crédito antecipado (já faturado no depósito)", { neg: true })
-    + `<tr class="tot"><td>Receitas realizadas</td><td>${reais(rec)}</td></tr>`
+    + `<tr class="tot"><td>Faturado</td><td>${reais(rec)}</td></tr>`
     + lin("cortesia", "Cortesias (valor de tabela, não somam)", { cls: "info" })
     + lin("pacUso", "Sessões de pacote usadas (já faturadas na venda)", { cls: "info" })
-    + lin("divida", "Dívidas de clientes (faturado e não recebido)", { cls: "info" })
-    + lin("aReceber", `Agendamentos a receber (${L.aReceber?.det.length || 0})`, { sempre: !fcx, cls: "info" });
-  const metodos = Object.keys(METODOS).filter(m => val("m_" + m));
-  $("cdMet").innerHTML = metodos.map(m => lin("m_" + m, METODOS[m] + (m === "package" || m === "prepaid" ? " <span class='muted'>(não entra dinheiro)</span>" : ""))).join("")
-    + `<tr class="tot"><td>Entrou de dinheiro novo</td><td>${reais(metodos.filter(m => m !== "package" && m !== "prepaid").reduce((t, m) => t + val("m_" + m), 0))}</td></tr>`;
+    + `<tr class="info"><td>Comandas fechadas</td><td>${C.nComandas}</td></tr>`;
   $("cdDesp").innerHTML = lin("comissao", "Comissões", { sempre: true }) + lin("custoUso", "Produtos usados (custo)") + lin("custoProd", "Produtos vendidos (custo)")
     + lin("taxa", "Taxas de cartão") + lin("ce_advance", "Adiantamentos a profissionais") + lin("ce_cleaning", "Limpeza") + lin("ce_expense", "Despesas extras")
     + lin("sede", `Despesas da sede (${dias.length} dia${dias.length > 1 ? "s" : ""})`) + `<tr class="tot"><td>Total de despesas</td><td>${reais(desp)}</td></tr>`;
-  $("cdRes").innerHTML = linAnt
-    + `<tr class="tot"><td>Resultado ${dias.length > 1 ? "do período" : "do dia"} (receitas − despesas)</td><td style="${cor(res)}">${reais(res)}</td></tr>`
+  $("cdRes").innerHTML = `<tr class="tot cd-res"><td>Resultado ${umDia ? "do dia" : "do período"} (faturado − despesas)</td><td style="${cor(res)}">${reais(res)}</td></tr>`
+    + (val("aReceber") ? `<tr class="info"><td>Previsto com os agendamentos a receber (antes das comissões deles)</td><td>${reais(res + val("aReceber"))}</td></tr>` : "");
+  // Dinheiro do caixa (regime de caixa): o que de fato entrou, por forma de pagamento
+  const metodos = Object.keys(METODOS).filter(m => val("m_" + m));
+  const novos = metodos.filter(m => m !== "package" && m !== "prepaid"), recebido = novos.reduce((t, m) => t + val("m_" + m), 0);
+  const divida = val("divida"), gaveta = inicial + val("m_cash") - ret;
+  const linIni = `<tr class="info"><td>Valor inicial (${regsDe.length ? (regsDe.length > 1 ? "soma dos " + regsDe.length + " caixas" : esc(regsDe[0].name)) : "abertura do caixa"}${de !== ate ? " de " + fmtDia(de) : ""})</td><td style="${cor(inicial)}">${reais(inicial)}</td></tr>`;
+  $("cdMet").innerHTML = linIni
+    + (novos.length ? novos.map(m => lin("m_" + m, METODOS[m])).join("") : `<tr class="info"><td>Nenhum pagamento recebido</td><td>${reais(0)}</td></tr>`)
+    + lin("divRec", "dos quais, dívidas antigas recebidas", { cls: "info" })
+    + `<tr class="tot"><td>Recebido</td><td>${reais(recebido)}</td></tr>`
+    + metodos.filter(m => m === "package" || m === "prepaid").map(m => lin("m_" + m, `${METODOS[m]} (não entra dinheiro)`, { cls: "info" })).join("")
+    + lin("divida", "Faturado e não recebido (dívida)", { cls: "alerta" })
     + lin("ce_withdrawal", "Retiradas de caixa", { sempre: true, neg: true })
-    + `<tr class="tot"><td>Saldo final (valor inicial + resultado − retiradas)</td><td style="${cor(saldoFim)}">${reais(saldoFim)}</td></tr>`
-    + `<tr class="info"><td>Previsto (resultado + agendamentos a receber, antes das comissões deles)</td><td>${reais(res + val("aReceber"))}</td></tr>`;
+    + `<tr class="tot"><td>Dinheiro esperado na gaveta</td><td style="${cor(gaveta)}">${reais(gaveta)}</td></tr>`
+    + `<tr class="info"><td>valor inicial + recebido em dinheiro − retiradas</td><td></td></tr>`
+    + lin("aReceber", `Agendamentos a receber (${L.aReceber?.det.length || 0})`, { sempre: !fcx, cls: "info" });
   $("cdTitulo").textContent = de === ate ? `${DIAS[diaSemana(de)]}, ${fmtDia(de)}${de === hojeLocal() ? " · hoje" : de > hojeLocal() ? " · futuro" : ""}` : `${fmtDia(de)} a ${fmtDia(ate)} (${dias.length} dias)`;
-  $("cdKpis").innerHTML = `<div class="kpi"><b>${reais(rec)}</b>Receitas</div><div class="kpi"><b>${reais(desp)}</b>Despesas</div><div class="kpi"><b>${reais(res)}</b>Resultado</div><div class="kpi"><b style="${cor(saldoFim)}">${reais(saldoFim)}</b>Saldo final</div>`
-    + `<div class="kpi"><b>${reais(val("aReceber"))}</b>A receber (agendados)</div><div class="kpi"><b>${k.data.length}</b>Comandas fechadas</div>`;
+  const kp = (t, v, op = {}) => `<div class="ge-k${op.dest ? " dest" : ""}${op.cls ? " " + op.cls : ""}"><span class="ge-t">${t}</span><b style="${op.st || ""}">${v}</b>${op.sub ? `<span class="cd-ksub">${op.sub}</span>` : ""}</div>`;
+  $("cdKpis").innerHTML = `<div><div class="ge-grp">Resultado (gestão)</div><div class="cd-kg">${kp("Faturado", reais(rec), { sub: `${C.nComandas} comanda${C.nComandas === 1 ? "" : "s"} fechada${C.nComandas === 1 ? "" : "s"}` })}${kp("Despesas", reais(desp))}${kp(`Resultado ${umDia ? "do dia" : "do período"}`, reais(res), { dest: true, st: cor(res) })}</div></div>`
+    + `<div><div class="ge-grp op">Dinheiro (caixa)</div><div class="cd-kg op">${kp("Recebido", reais(recebido), { dest: true })}${kp("Não recebido (dívida)", reais(divida), { cls: divida > 0 ? "alerta" : "" })}${kp("Dinheiro na gaveta", reais(gaveta), { st: cor(gaveta), sub: "esperado" })}${kp("A receber", reais(val("aReceber")), { sub: `${L.aReceber?.det.length || 0} agendamento${(L.aReceber?.det.length || 0) === 1 ? "" : "s"}` })}</div></div>`;
   document.querySelectorAll("#tab-caixadia [data-cd]").forEach(tr => tr.onclick = () => cdDetalhe(tr.dataset.cd, tr.dataset.cdt));
   if (!$("cdDetCard").classList.contains("hidden") && cd.aberto) { const tr = document.querySelector(`#tab-caixadia [data-cd="${cd.aberto}"]`); tr ? cdDetalhe(cd.aberto, tr.dataset.cdt) : $("cdDetCard").classList.add("hidden"); }
 }
