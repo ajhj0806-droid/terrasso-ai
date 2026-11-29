@@ -563,6 +563,37 @@
   .cx-vazio { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:6px 0; }
   @media (max-width:1200px) { .cd-cols3 { grid-template-columns:1fr 1fr; } .cd-cols3 .cd-din { grid-column:1 / -1; } .cd-kpis { grid-template-columns:1fr; } }
   @media (max-width:700px) { .cd-cols3 { grid-template-columns:1fr; } .cd-kg, .cd-kg.op { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  /* ===== comissões, projeção e cadastros: ajustes visuais (crítica de design) ===== */
+  #tab-comissoes .row.periodo { grid-template-columns:160px 160px auto minmax(160px,220px) 1fr; }
+  #tab-comissoes .m-csv { justify-self:end; }
+  @media (max-width:900px) { #tab-comissoes .m-csv { justify-self:start; } }
+  .m-alerta { margin-top:10px; padding:8px 12px; border-radius:10px; background:#fff6dc; border:1px solid #ecd58f; color:#6b5313; font-size:13px; }
+  .m-alerta a { color:var(--brand); font-weight:600; }
+  .m-tab th.n, .m-tab td.n, .num-tab th.n, .num-tab td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .m-tab td:last-child .ghost { white-space:nowrap; }
+  .m-deve { color:var(--danger); font-weight:600; }
+  .kpi.m-kpi-pagar { border-color:var(--brand); background:var(--tint); }
+  .kpi.m-kpi-pagar b { color:var(--brand); }
+  details.m-taxas > summary { cursor:pointer; list-style:none; }
+  details.m-taxas > summary::-webkit-details-marker { display:none; }
+  details.m-taxas > summary::before { content:"▸ "; color:var(--muted); }
+  details.m-taxas[open] > summary::before { content:"▾ "; }
+  .tit-info { display:inline-flex; align-items:center; gap:8px; }
+  .tit-info .info-bt { vertical-align:middle; }
+  .info-bt.on { background:var(--sage); color:#fff; }
+  #pjSalvar.pj-salvar-sujo { border-color:var(--brand); color:var(--brand); }
+  #cxProj .actions { align-items:center; }
+  .pj-exc { color:var(--muted) !important; text-decoration:none !important; font-size:13px !important; margin-left:4px; }
+  .pj-exc:hover { color:var(--danger) !important; text-decoration:underline !important; }
+  .pj-rm { background:transparent !important; border:0 !important; box-shadow:none !important; color:#a99f96 !important; font-size:20px; line-height:1; padding:2px 8px !important; min-height:0 !important; border-radius:8px; }
+  .pj-rm:hover { color:var(--danger) !important; background:#fbeceb !important; }
+  .pj-barra-pct { display:block; height:6px; border-radius:4px; background:var(--line); margin-top:6px; overflow:hidden; min-width:80px; }
+  .pj-barra-pct > i { display:block; height:100%; background:var(--sage); border-radius:4px; }
+  .pj-barra-pct.ruim > i { background:var(--danger); }
+  .pj-carga { display:flex; align-items:center; gap:10px; } .pj-carga .pj-barra-pct { margin:0; width:140px; flex:none; }
+  .s-lista tr.s-grp { cursor:pointer; background:#faf6f1; } .s-lista tr.s-grp:hover { background:var(--tint); }
+  .s-lista .pj-mais { display:inline-block; width:18px; height:18px; line-height:16px; text-align:center; border:1px solid var(--line); border-radius:4px; background:#fff; margin-right:6px; font-weight:700; }
+  .ajuda-box.sem-bt { margin:0; } .ajuda-box.sem-bt.aberta { margin:6px 0 8px; } .ajuda-box.sem-bt > p { margin:0 !important; }
 </style>
 </head>
 <body>
@@ -796,11 +827,11 @@
         <h2 style="margin-top:0">Receber crédito antecipado</h2>
         <p class="muted">A cliente paga um valor agora e vai usando nos próximos atendimentos. O valor entra no faturamento do dia em que foi recebido; na comanda, use a forma de pagamento "Crédito antecipado" para descontar do saldo.</p>
         <div class="row">
-          <div style="position:relative"><label for="crNome">Cliente (nome ou celular)</label><input id="crNome" placeholder="Nome ou celular" autocomplete="off"><div id="crSug" class="sug hidden"></div></div>
-          <div><label for="crTel">Celular (WhatsApp)</label><input id="crTel" inputmode="tel" placeholder="41 99999-9999"></div>
+          <div style="position:relative"><label for="crNome">Cliente</label><input id="crNome" placeholder="Busque pelo nome ou celular" autocomplete="off"><div id="crSug" class="sug hidden"></div></div>
+          <div id="crTelBox" class="hidden"><label for="crTel">Nova cliente: celular (WhatsApp)</label><input id="crTel" inputmode="tel" placeholder="41 99999-9999"></div>
         </div>
         <div class="row pags">
-          <div><label for="crValor">Valor (R$)</label><input id="crValor" inputmode="decimal"></div>
+          <div><label for="crValor">Valor (R$)</label><input id="crValor" inputmode="decimal" placeholder="Ex.: 500,00"></div>
           <div><label for="crMetodo">Forma</label><select id="crMetodo"></select></div>
           <div id="crParcBox" class="hidden"><label for="crParc">Parcelas</label><select id="crParc"><option>1</option><option>2</option><option>3</option></select></div>
           <div><label for="crObs">Observação</label><input id="crObs" placeholder="Opcional"></div>
@@ -809,7 +840,7 @@
       </div>
       <div class="card">
         <b>Clientes com saldo</b>
-        <table style="margin-top:8px"><thead><tr><th>Cliente</th><th>Saldo</th><th>Último movimento</th><th></th></tr></thead><tbody id="crSaldos"></tbody></table>
+        <table class="num-tab" style="margin-top:8px"><thead><tr><th>Cliente</th><th class="n">Saldo</th><th>Último movimento</th><th></th></tr></thead><tbody id="crSaldos"></tbody></table>
       </div>
       <div class="card hidden" id="crHistCard">
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><b id="crHistTitulo"></b><button class="ghost" id="crHistFechar">Fechar</button></div>
@@ -1129,25 +1160,26 @@
 
 <details><summary>6. Pacotes e créditos antecipados</summary>
 <p><b>Pacote</b>: cesta de serviços paga antes. Para vender: Agenda › Pacotes › <b>Vender pacote</b>, escolha a cliente e o pacote (um modelo ou "Personalizado") e clique em Vender. O quadro mostra o valor avulso e o desconto. O administrador cria modelos em <b>+ Novo modelo</b> e pode vender direto pelo botão <b>Vender</b> da lista. Na lista das clientes, o saldo aparece como "8 de 10 restantes" e a validade fica em vermelho quando faltam 15 dias ou menos. Ao vender, o pacote entra na comanda para pagamento. Cada sessão usada vale o preço do pacote rateado pelo preço avulso dos serviços (ex.: pacote R$ 200 de serviços que somam R$ 300 → cada serviço vale 2/3 do avulso). A comissão é sobre esse valor.</p>
-<p><b>Crédito antecipado</b>: a cliente deposita um valor (Finanças › Créditos). Vira receita no dia do depósito. Nas comandas, pague com "Crédito antecipado" para descontar do saldo.</p>
+<p><b>Crédito antecipado</b>: a cliente deposita um valor (Finanças › Créditos). Busque a cliente pelo nome ou celular; se ela ainda não existir, aparece o campo do celular para cadastrar na hora. Vira receita no dia do depósito. Nas comandas, pague com "Crédito antecipado" para descontar do saldo.</p>
 </details>
 
 <details><summary>7. Comissões</summary>
 <p>A comissão é por profissional e por serviço (cadastro do profissional; se vazio, vale a comissão padrão). É calculada no fechamento da comanda sobre o valor do item menos a parte da taxa do cartão. Produtos não pagam comissão.</p>
-<p>A tela mostra o devido, os adiantamentos e o <b>a pagar</b>. Quando o administrador marca como paga, a comissão entra no fluxo do profissional na Área do Profissional.</p>
+<p>A tela mostra a comissão do período, o que já foi pago, os adiantamentos e o <b>a pagar</b> (comissão em aberto − adiantamentos). Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. Para pagar, use o botão <b>Pagar R$ X</b> na linha do profissional (marca todas as comissões em aberto dele como pagas); o link "marcar paga" em cada atendimento serve para casos avulsos. Paga, a comissão entra no fluxo do profissional na Área do Profissional.</p>
+<p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional. As <b>taxas do cartão</b> ficam no fim da tela; enquanto não forem preenchidas, um aviso amarelo lembra que a comissão não está descontando a taxa.</p>
 </details>
 
 <details><summary>8. Gerencial, Faturamento e Projeções (administrador)</summary>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), rankings de clientes, profissionais, serviços e produtos (com ticket médio) e exportação para Excel. Os atalhos de período (Hoje, Este mês...) ficam destacados quando estão em uso. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> é contada a partir do primeiro agendamento real (não cancelado) no sistema, para que os dias anteriores ao uso da agenda não derrubem a taxa.</p>
 <p><b>Faturamento</b>: relatório por período com planilha.</p>
-<p><b>Projeções</b>: simula a meta (resultado ou faturamento), calcula quantos atendimentos cada profissional precisa e compara com o que já está agendado.</p>
+<p><b>Projeções</b>: simula a meta (resultado ou faturamento), calcula quantos atendimentos cada profissional precisa (botão <b>Calcular quantidades para a meta</b>) e compara com o que já está agendado (barra de % do planejado). O aviso "Alterações não salvas" lembra de clicar em Salvar estudo. A barra de cada profissional mostra quanto das horas livres a meta usa (vermelha quando passa de 100%).</p>
 </details>
 
 <details><summary>9. Cadastros</summary>
-<p><b>Serviços</b>: nome, categoria, preço e duração padrão (a Kiara e a agenda usam esses dados). No quadro <b>Profissionais que fazem este serviço</b>, marque quem faz e, se alguém cobra ou demora diferente, preencha o preço e a duração dessa pessoa (em branco vale o padrão). Assim não é preciso criar um serviço por profissional: a agenda, a comanda e a Kiara usam o preço e a duração de quem atende, e a comissão em % acompanha o valor cobrado.</p>
-<p><b>Profissionais</b>: serviços que faz, comissão padrão e por serviço, login (liga a pessoa da Equipe).</p>
+<p><b>Serviços</b>: nome, categoria, preço e duração padrão (a Kiara e a agenda usam esses dados). No quadro <b>Profissionais que fazem este serviço</b>, marque quem faz e, se alguém cobra ou demora diferente, preencha o preço e a duração dessa pessoa (em branco vale o padrão). Assim não é preciso criar um serviço por profissional: a agenda, a comanda e a Kiara usam o preço e a duração de quem atende, e a comissão em % acompanha o valor cobrado. Em <b>Ver serviços</b>, busque pelo nome ou abra cada categoria no +.</p>
+<p><b>Profissionais</b>: serviços que faz (escolha a categoria ou busque pelo nome; cada categoria mostra quantos estão marcados), comissão padrão e por serviço, login (liga a pessoa da Equipe). A lista de profissionais fica sempre abaixo, com o número de serviços por categoria e os % próprios.</p>
 <p><b>Horários</b>: escala de trabalho de cada profissional, uma linha por dia. Desmarque "Trabalha" nos dias de folga, use "+ intervalo" para o almoço e "Copiar o horário de..." para repetir um dia nos outros. O total de horas por semana aparece no topo e o aviso "Alterações não salvas" lembra de clicar em Salvar. Abaixo, a <b>Escala da equipe</b> mostra todos os profissionais; clique em um para editar.</p>
-<p><b>Produtos</b>: preço de venda, custo, estoque e descrição. O estoque baixa no fechamento da comanda.</p>
+<p><b>Produtos</b>: preço de venda, custo, estoque e descrição. A lista mostra a margem (preço − custo) e o estoque abaixo do mínimo em vermelho. O estoque baixa no fechamento da comanda.</p>
 <p><b>Clientes</b>: dados, quem trouxe, classificação (pontos por visitas, cancelamentos e faltas) e histórico.</p>
 <p><b>Equipe</b>: convites, funções e acesso.</p>
 </details>
@@ -1202,7 +1234,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <h2 style="margin:0">Projeção de resultado</h2>
           <div class="actions" style="margin:0">
-            <button id="pjSalvar">Salvar estudo</button>
+            <span class="pill off hidden" id="pjSujo">Alterações não salvas</span>
+            <button class="ghost" id="pjSalvar">Salvar estudo</button>
             <button class="ghost" id="pjVerDre">Ver DRE</button>
             <button class="ghost" id="pjXlsx">Gerar planilha (xlsx)</button>
             <button class="ghost" id="pjRestaurar">Novo estudo</button>
@@ -1212,7 +1245,7 @@
         <div class="pj-estudo">
           <div><label for="pjNome">Nome do estudo</label><input id="pjNome" placeholder="Ex.: Meta dezembro"></div>
           <div><label for="pjEstudos">Estudos salvos</label><select id="pjEstudos"></select></div>
-          <div class="actions" style="margin:0"><button class="ghost" id="pjCarregar">Carregar</button><button class="danger" id="pjExcluirEst">Excluir</button></div>
+          <div class="actions" style="margin:0"><button class="ghost" id="pjCarregar">Carregar</button><button class="lnk pj-exc" id="pjExcluirEst" title="Excluir o estudo escolhido">excluir</button></div>
           <span class="muted" id="pjSalvoEm" style="font-size:13px"></span>
         </div>
         <div id="pjVeredito" class="pj-veredito"></div>
@@ -1252,8 +1285,38 @@
 
     <!-- Comissões -->
     <div id="tab-comissoes" class="hidden">
-      <div class="card hidden" id="txCard">
-        <b>Taxas do cartão (descontadas da comissão)</b>
+      <div class="card">
+        <h2 style="margin-top:0" id="mTitulo">Comissões</h2>
+        <div class="row periodo">
+          <div><label for="mDe">De</label><input type="date" id="mDe"></div>
+          <div><label for="mAte">Até</label><input type="date" id="mAte"></div>
+          <div class="actions" style="margin:0">
+            <button class="ghost ge-per" id="mHoje" data-mper="hoje">Hoje</button>
+            <button class="ghost ge-per" id="mMes" data-mper="mes">Este mês</button>
+            <button class="ghost ge-per" id="mMesAnt" data-mper="mesant">Mês passado</button>
+          </div>
+          <div id="mProfBox"><label for="mProf">Profissional</label><select id="mProf"></select></div>
+          <div class="m-csv"><button class="ghost" id="mCsv">Baixar planilha</button></div>
+        </div>
+        <div class="m-alerta hidden" id="mTaxaAviso">Taxas do cartão não configuradas: a comissão está sendo calculada sem descontar a taxa da maquininha. <a href="#" id="mTaxaLink">Configurar taxas</a></div>
+        <div class="m-alerta hidden" id="mSemPct"></div>
+        <div class="kpis" id="mResumo"></div>
+        <p class="muted" style="font-size:12px;margin-bottom:0">Conta os serviços de comandas fechadas no período. A comissão usa o % do profissional no momento em que o serviço foi lançado na comanda. A pagar = comissão em aberto − adiantamentos do período.</p>
+      </div>
+      <div class="card tabela-wrap" id="mPorProfCard">
+        <table class="m-tab"><thead id="mPorProfCab"></thead><tbody id="mPorProf"></tbody></table>
+      </div>
+      <div class="card tabela-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b>Atendimentos</b>
+          <button class="ghost hidden" id="mPagarTudo">Marcar todas do período como pagas</button></div>
+        <table class="m-tab"><thead><tr><th>Data</th><th>Cliente</th><th>Serviço</th><th>Profissional</th><th class="n">Valor</th><th class="n">%</th><th class="n">Comissão</th><th>Pagamento</th></tr></thead><tbody id="mItens"></tbody></table>
+      </div>
+      <div class="card tabela-wrap hidden" id="mAvalCard">
+        <b>Avaliações das clientes</b>
+        <table><thead><tr><th>Data</th><th>Cliente</th><th>Profissional</th><th>Nota</th><th>Comentário</th></tr></thead><tbody id="mAval"></tbody></table>
+      </div>
+      <details class="card hidden m-taxas" id="txCard">
+        <summary><b>Taxas do cartão</b> <span class="muted" id="txResumo" style="font-size:13px"></span></summary>
         <p class="muted" style="font-size:13px">Ao fechar a comanda, a taxa da maquininha é dividida entre os itens pelo valor de cada um. A comissão do serviço é calculada sobre o valor do item menos essa parte da taxa. Produtos não pagam comissão.</p>
         <div class="row">
           <div><label for="txDeb">Débito (%)</label><input id="txDeb" inputmode="decimal" placeholder="Ex.: 1,5"></div>
@@ -1261,35 +1324,7 @@
           <div><label for="txParc">Crédito parcelado (%)</label><input id="txParc" inputmode="decimal" placeholder="Ex.: 4,5"></div>
           <div style="display:flex;align-items:end"><button class="ghost" id="txSalvar">Salvar taxas</button></div>
         </div>
-      </div>
-      <div class="card">
-        <h2 style="margin-top:0" id="mTitulo">Comissões</h2>
-        <div class="row periodo">
-          <div><label for="mDe">De</label><input type="date" id="mDe"></div>
-          <div><label for="mAte">Até</label><input type="date" id="mAte"></div>
-          <div class="actions" style="margin:0">
-            <button class="ghost" id="mHoje">Hoje</button>
-            <button class="ghost" id="mMes">Este mês</button>
-            <button class="ghost" id="mMesAnt">Mês passado</button>
-            <button class="ghost" id="mCsv">Baixar planilha</button>
-          </div>
-        </div>
-        <div class="row" id="mProfBox"><div><label for="mProf">Profissional</label><select id="mProf"></select></div><div></div></div>
-        <div class="kpis" id="mResumo"></div>
-        <p class="muted" style="font-size:12px;margin-bottom:0">Conta os serviços de comandas fechadas no período. A comissão usa o % do profissional no momento em que o serviço foi lançado na comanda.</p>
-      </div>
-      <div class="card tabela-wrap" id="mPorProfCard">
-        <table><thead><tr><th>Profissional</th><th>Atendimentos</th><th>Faturado</th><th>Comissão</th><th>Adiantado</th><th>A pagar</th><th>Avaliação</th><th>Clientes trazidas</th></tr></thead><tbody id="mPorProf"></tbody></table>
-      </div>
-      <div class="card tabela-wrap">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b>Atendimentos</b>
-          <button class="ghost hidden" id="mPagarTudo">Marcar comissões do período como pagas</button></div>
-        <table><thead><tr><th>Data</th><th>Cliente</th><th>Serviço</th><th>Profissional</th><th>Valor</th><th>%</th><th>Comissão</th><th>Pagamento</th></tr></thead><tbody id="mItens"></tbody></table>
-      </div>
-      <div class="card tabela-wrap">
-        <b>Avaliações das clientes</b>
-        <table><thead><tr><th>Data</th><th>Cliente</th><th>Profissional</th><th>Nota</th><th>Comentário</th></tr></thead><tbody id="mAval"></tbody></table>
-      </div>
+      </details>
     </div>
 
     <!-- Clientes -->
@@ -1352,7 +1387,7 @@
         <div class="row">
           <div><label for="prNome">Nome</label><input id="prNome" placeholder="Ex.: Shampoo reconstrutor 300 ml"></div>
           <div><label for="prCat">Categoria <a href="#" class="gerCat" style="font-size:12px;color:var(--brand)">gerenciar</a></label><select id="prCat"></select></div>
-          <div><label for="prPreco">Preço de venda (R$)</label><input id="prPreco" inputmode="decimal" placeholder="89,90"></div>
+          <div><label for="prPreco">Preço de venda (R$)</label><input id="prPreco" inputmode="decimal" placeholder="Ex.: 89,90"></div>
           <div><label for="prCusto">Custo (R$, opcional)</label><input id="prCusto" inputmode="decimal"></div>
           <div><label for="prDesc">Características (opcional)</label><input id="prDesc" placeholder="Ex.: frasco 1 L, uso profissional"></div>
           <div id="prEstBox"><label for="prEst">Estoque atual</label><input id="prEst" inputmode="decimal" value="0"></div>
@@ -1365,7 +1400,7 @@
         </div>
       </div>
       <div class="card">
-        <table><thead><tr><th>Produto</th><th>Preço</th><th>Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
+        <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
       </div>
     </div>
 
@@ -1377,8 +1412,8 @@
         <div class="row">
           <div><label for="sNome">Nome</label><input id="sNome" placeholder="Ex.: Corte feminino"></div>
           <div><label for="sCat">Categoria <a href="#" class="gerCat" style="font-size:12px;color:var(--brand)">gerenciar</a></label><select id="sCat"></select></div>
-          <div><label for="sDur">Duração (minutos)</label><input id="sDur" type="number" min="5" step="5" placeholder="60"></div>
-          <div><label for="sPreco">Preço (R$)</label><input id="sPreco" inputmode="decimal" placeholder="120,00"></div>
+          <div><label for="sDur">Duração (minutos)</label><input id="sDur" type="number" min="5" step="5" placeholder="Ex.: 60"></div>
+          <div><label for="sPreco">Preço (R$)</label><input id="sPreco" inputmode="decimal" placeholder="Ex.: 120,00"></div>
         </div>
         <div class="s-profs">
           <b>Profissionais que fazem este serviço</b>
@@ -1396,19 +1431,20 @@
       </div>
       <div class="card admin-only">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span><b>Importar planilha</b> <span class="muted" style="font-size:13px">.xlsx ou .csv. Serviço com o mesmo nome é atualizado; os demais são criados. Campo em branco mantém o valor atual.</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="sModelo">Baixar modelo (com os serviços atuais)</button><button id="sImportar">Importar planilha</button></span>
+          <span><b>Importar planilha</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="sModelo">Baixar modelo (com os serviços atuais)</button><button class="ghost" id="sImportar">Importar planilha</button></span>
         </div>
+        <p class="muted" style="font-size:13px">Baixe o modelo, preencha e importe. Serviço com o mesmo nome é atualizado; os demais são criados. Campo em branco mantém o valor atual, e nenhum serviço é apagado pela importação.</p>
         <input type="file" id="sArq" accept=".xlsx,.csv,.txt" class="hidden">
         <div id="sPrevia"></div>
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Ver serviços</b><button class="danger admin-only" id="sExcluir" disabled>Excluir marcados</button></div>
         <div class="row" style="margin-top:4px">
+          <div><label for="sfBusca">Buscar serviço</label><input id="sfBusca" type="search" placeholder="Digite parte do nome" autocomplete="off"></div>
           <div><label for="sfCat">Categoria</label><select id="sfCat"></select></div>
-          <div><label for="sfServ">Serviço</label><select id="sfServ"></select></div>
         </div>
-        <table style="margin-top:10px"><thead><tr><th style="width:28px"><input type="checkbox" id="sTodos" class="admin-only" title="Marcar todos da lista" style="width:auto"></th><th>Serviço</th><th>Duração</th><th>Preço</th><th></th></tr></thead><tbody id="sLista"></tbody></table>
+        <table class="num-tab s-lista" style="margin-top:10px"><thead><tr><th style="width:28px"><input type="checkbox" id="sTodos" class="admin-only" title="Marcar todos da lista" style="width:auto"></th><th>Serviço</th><th class="n">Duração</th><th class="n">Preço</th><th></th></tr></thead><tbody id="sLista"></tbody></table>
         <p class="muted admin-only" style="font-size:12px;margin:8px 0 0">Só é excluído o serviço sem histórico (sem agendamentos nem comandas). Os que têm histórico continuam; nesse caso, desmarque "Ativo" para tirar da lista das clientes.</p>
       </div>
     </div>
@@ -1418,20 +1454,21 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <h2 style="margin:0" id="fpTitulo">Novo profissional</h2>
-          <button class="ghost" id="pListar">Listar profissionais</button>
+          <button class="ghost" id="pListar">Ver lista de profissionais ↓</button>
         </div>
         <input type="hidden" id="pId">
         <div class="row">
           <div><label for="pNome">Nome</label><input id="pNome" placeholder="Ex.: Ana"></div>
           <div><label for="pCor">Cor na agenda</label><input id="pCor" type="color" value="#b4532f"></div>
-          <div><label for="pComissao" title="Usada nos serviços que não têm comissão própria">Comissão padrão (%)</label><input id="pComissao" type="number" min="0" max="100" step="0.5" placeholder="40"></div>
+          <div><label for="pComissao" title="Usada nos serviços que não têm comissão própria">Comissão padrão (%)</label><input id="pComissao" type="number" min="0" max="100" step="0.5" placeholder="Ex.: 40"></div>
           <div><label for="pLogin">Login do profissional</label><select id="pLogin"></select></div>
         </div>
         <p class="muted" style="font-size:12px;margin:6px 0 0">O login liga o profissional a uma pessoa da aba Equipe: com ele, o profissional entra no painel e vê só a própria agenda e as próprias comissões.</p>
         <label>Serviços que faz</label>
-        <div class="row" style="grid-template-columns:minmax(200px,320px) auto;align-items:end">
+        <div class="row" style="grid-template-columns:minmax(200px,320px) minmax(180px,260px) auto;align-items:end">
           <div><select id="pFiltroCat"></select></div>
-          <div class="actions hidden" id="pCatBts" style="margin:0"><button class="ghost" id="pMarcarCat">Marcar todos da categoria</button><button class="ghost" id="pDesmarcarCat">Desmarcar todos</button></div>
+          <div><input id="pBuscaServ" type="search" placeholder="Buscar serviço pelo nome" autocomplete="off"></div>
+          <div class="actions hidden" id="pCatBts" style="margin:0"><button class="ghost" id="pMarcarCat">Marcar todos da lista</button><button class="ghost" id="pDesmarcarCat">Desmarcar todos</button></div>
         </div>
         <div class="checks" id="pServicos" style="margin-top:10px"></div>
         <div class="muted" id="pResumoServ" style="font-size:13px;margin-top:8px"></div>
@@ -1443,14 +1480,15 @@
       </div>
       <div class="card admin-only">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span><b>Importar planilha</b> <span class="muted" style="font-size:13px">.xlsx ou .csv. Profissional com o mesmo nome é atualizado; os demais são criados. Os serviços da planilha são somados aos que o profissional já faz (nenhum é removido). Pode usar uma linha por serviço repetindo o nome, ou vários serviços na mesma célula separados por ponto e vírgula.</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="pModelo">Baixar modelo (com os profissionais atuais)</button><button id="pImportar">Importar planilha</button></span>
+          <span><b>Importar planilha</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="pModelo">Baixar modelo (com os profissionais atuais)</button><button class="ghost" id="pImportar">Importar planilha</button></span>
         </div>
+        <p class="muted" style="font-size:13px">Profissional com o mesmo nome é atualizado; os demais são criados. Os serviços da planilha são somados aos que o profissional já faz (nenhum é removido). Pode usar uma linha por serviço repetindo o nome, ou vários serviços na mesma célula separados por ponto e vírgula.</p>
         <input type="file" id="pArq" accept=".xlsx,.csv,.txt" class="hidden">
         <div id="pPrevia"></div>
       </div>
-      <div class="card hidden" id="pListaCard">
-        <div style="display:flex;justify-content:flex-end"><button class="danger admin-only" id="pExcluir" disabled>Excluir marcados</button></div>
+      <div class="card" id="pListaCard">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>Profissionais cadastrados</b><button class="danger admin-only" id="pExcluir" disabled>Excluir marcados</button></div>
         <table><thead><tr><th style="width:28px"><input type="checkbox" id="pTodos" class="admin-only" title="Marcar todos" style="width:auto"></th><th>Profissional</th><th>Comissão</th><th>Serviços</th><th></th></tr></thead><tbody id="pLista"></tbody></table>
         <p class="muted admin-only" style="font-size:12px;margin:8px 0 0">Só é excluído o profissional sem histórico (sem agendamentos, comandas, avaliações, clientes indicados ou lançamentos no fluxo pessoal). Com histórico, desmarque "Ativo".</p>
       </div>
@@ -1571,8 +1609,13 @@ for (const p of document.querySelectorAll("main p.muted")) {
   const box = document.createElement("div"); box.className = "ajuda-box";
   if (p.classList.contains("admin-only")) { p.classList.remove("admin-only"); box.classList.add("admin-only"); }
   const bt = document.createElement("button"); bt.type = "button"; bt.className = "info-bt"; bt.textContent = "i"; bt.title = "Como funciona";
-  bt.onclick = () => box.classList.toggle("aberta");
+  bt.onclick = () => { box.classList.toggle("aberta"); bt.classList.toggle("on", box.classList.contains("aberta")); };
   p.replaceWith(box); box.append(bt, p);
+  // o "i" fica ao lado do título do quadro (o texto continua abrindo no mesmo lugar)
+  if (p.id === "agAjuda") continue;
+  const card = box.closest(".card, .s-profs");
+  const tit = card && [...card.querySelectorAll(":scope > h2, :scope > b, :scope > summary > b, :scope > div > h2, :scope > div > b, :scope > div > span > b")].find(h => h.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING);
+  if (tit) { const w = document.createElement("span"); w.className = "tit-info"; tit.replaceWith(w); w.append(tit, bt); box.classList.add("sem-bt"); }
 }
 { const ajAg = $("agAjuda")?.closest(".ajuda-box"); if (ajAg) document.querySelector("#tab-agenda .ag-vis").append(ajAg); }
 let avisoTimer = null;
@@ -1844,6 +1887,7 @@ async function carregar() {
   desenharCategorias();
   desenharProdutos();
   desenharServicos(); desenharProfissionais(); desenharSelectHorarios();
+  if (!$("sId").value) desenharProfsDoServico();
 }
 
 // ---------- Serviços ----------
@@ -1860,28 +1904,38 @@ function opcoesFiltroCat(selId, lista, atual, rotulo) {
   $(selId).value = [...$(selId).options].some(o => o.value === atual) ? atual : "";
 }
 const naCategoria = (x, cat) => cat === "*" || (cat === "-" ? !x.category : x.category === cat);
-function desenharServicos() {
-  const cat = $("sfCat").value, serv = $("sfServ").value;
-  opcoesFiltroCat("sfCat", servicos, cat, "Escolha a categoria");
-  const daCat = cat ? servicos.filter(x => naCategoria(x, cat)) : servicos;
-  $("sfServ").innerHTML = '<option value="">Escolha o serviço</option>' + daCat.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
-  $("sfServ").value = daCat.some(x => x.id === serv) ? serv : "";
-  const lista = $("sfServ").value ? servicos.filter(x => x.id === $("sfServ").value) : cat ? daCat : null;
-  if (!lista) {
-    sVisiveis = []; ligarMarcacao("s", sDel, sVisiveis);
-    $("sLista").innerHTML = `<tr><td colspan="5" class="muted">${servicos.length ? `Escolha uma categoria ou um serviço para ver a lista (${servicos.length} cadastrados).` : "Nenhum serviço ainda. Cadastre o primeiro acima."}</td></tr>`;
-    return;
-  }
-  sVisiveis = lista.map(s => s.id);
-  $("sLista").innerHTML = lista.length ? lista.map(s => `
+let sAbertas = new Set();
+function linhaServico(s) {
+  return `
     <tr>
       <td>${ehAdmin() ? `<input type="checkbox" data-sdel="${s.id}" ${sDel.has(s.id) ? "checked" : ""} style="width:auto">` : ""}</td>
       <td><b>${esc(s.name)}</b>${s.category ? ` <span class="muted">· ${esc(s.category)}</span>` : ""}
         ${s.active ? "" : ' <span class="pill off">inativo</span>'}</td>
-      <td>${s.duration_min} min</td>
-      <td>${reais(s.price_cents)}${temVariacao(s.id) ? '<br><span class="muted" style="font-size:12px" title="Algum profissional tem preço ou duração próprios">varia por profissional</span>' : ""}</td>
-      <td><button class="ghost" data-edit-s="${s.id}">Editar</button></td>
-    </tr>`).join("") : '<tr><td colspan="5" class="muted">Nenhum serviço nesse filtro.</td></tr>';
+      <td class="n">${s.duration_min} min</td>
+      <td class="n">${reais(s.price_cents)}${temVariacao(s.id) ? '<br><span class="muted" style="font-size:12px" title="Algum profissional tem preço ou duração próprios">varia por profissional</span>' : ""}</td>
+      <td class="n"><button class="ghost" data-edit-s="${s.id}">Editar</button></td>
+    </tr>`;
+}
+function desenharServicos() {
+  const cat = $("sfCat").value, busca = semAcento($("sfBusca").value.trim());
+  opcoesFiltroCat("sfCat", servicos, cat, "Todas, por categoria");
+  const daCat = $("sfCat").value ? servicos.filter(x => naCategoria(x, $("sfCat").value)) : servicos;
+  if (!servicos.length) { sVisiveis = []; ligarMarcacao("s", sDel, sVisiveis); $("sLista").innerHTML = '<tr><td colspan="5" class="muted">Nenhum serviço ainda. Cadastre o primeiro acima.</td></tr>'; return; }
+  // sem busca nem categoria: lista agrupada por categoria, cada uma abre no +
+  if (!busca && !$("sfCat").value) {
+    const grupos = {}; for (const x of servicos) (grupos[x.category || "Sem categoria"] ||= []).push(x);
+    const nomes = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    sVisiveis = nomes.filter(c => sAbertas.has(c)).flatMap(c => grupos[c].map(x => x.id));
+    $("sLista").innerHTML = nomes.map(c => `<tr class="s-grp" data-sgrp="${esc(c)}"><td></td><td colspan="4"><span class="pj-mais">${sAbertas.has(c) ? "−" : "+"}</span><b>${esc(c)}</b> <span class="muted">${grupos[c].length} serviço${grupos[c].length > 1 ? "s" : ""}</span></td></tr>`
+      + (sAbertas.has(c) ? grupos[c].map(linhaServico).join("") : "")).join("");
+    $("sLista").querySelectorAll("[data-sgrp]").forEach(tr => tr.onclick = () => { const c = tr.dataset.sgrp; sAbertas.has(c) ? sAbertas.delete(c) : sAbertas.add(c); desenharServicos(); });
+    document.querySelectorAll("[data-edit-s]").forEach(b => b.onclick = () => editarServico(b.dataset.editS));
+    ligarMarcacao("s", sDel, sVisiveis);
+    return;
+  }
+  const lista = busca ? daCat.filter(x => semAcento(x.name).includes(busca)) : daCat;
+  sVisiveis = lista.map(s => s.id);
+  $("sLista").innerHTML = lista.length ? lista.map(linhaServico).join("") : '<tr><td colspan="5" class="muted">Nenhum serviço encontrado.</td></tr>';
   document.querySelectorAll("[data-edit-s]").forEach(b => b.onclick = () => editarServico(b.dataset.editS));
   ligarMarcacao("s", sDel, sVisiveis);
 }
@@ -1915,8 +1969,8 @@ function editarServico(id) {
   $("fsTitulo").textContent = "Editar serviço"; desenharProfsDoServico(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("sLimpar").onclick = limparServico;
-$("sfCat").onchange = () => { $("sfServ").value = ""; desenharServicos(); };
-$("sfServ").onchange = desenharServicos;
+$("sfCat").onchange = desenharServicos;
+$("sfBusca").oninput = desenharServicos;
 $("sSalvar").onclick = async () => {
   const row = {
     tenant_id: tenantId, name: $("sNome").value.trim(), category: $("sCat").value.trim() || null,
@@ -1975,16 +2029,25 @@ function carregarMarcados() {
   pComServ = new Map(meus.filter(v => v.commission_pct != null).map(v => [v.service_id, Number(v.commission_pct)]));
 }
 function desenharServicosDoProf() {
-  const ativos = servicos.filter(s => s.active), cat = $("pFiltroCat").value;
+  const ativos = servicos.filter(s => s.active), cat = $("pFiltroCat").value, busca = semAcento($("pBuscaServ").value.trim());
   opcoesFiltroCat("pFiltroCat", ativos, cat, "Escolha a categoria dos serviços");
-  const daCat = $("pFiltroCat").value ? ativos.filter(x => naCategoria(x, $("pFiltroCat").value)) : [];
+  // cada categoria mostra quantos já estão marcados
+  for (const o of $("pFiltroCat").options) if (o.value && o.value !== "*") { const l = ativos.filter(x => naCategoria(x, o.value)), m = l.filter(x => pMarcados.has(x.id)).length; o.textContent = `${o.value === "-" ? "Sem categoria" : o.value} (${m ? m + " de " : ""}${l.length})`; }
+  const base = $("pFiltroCat").value ? ativos.filter(x => naCategoria(x, $("pFiltroCat").value)) : busca ? ativos : [];
+  const daCat = busca ? base.filter(x => semAcento(x.name).includes(busca)) : base;
   $("pCatBts").classList.toggle("hidden", !daCat.length);
   $("pServicos").innerHTML = !ativos.length ? '<span class="muted">Cadastre os serviços primeiro.</span>'
-    : !$("pFiltroCat").value ? '<span class="muted">Escolha uma categoria para ver e marcar os serviços.</span>'
-    : daCat.map(s => `<label><input type="checkbox" value="${s.id}" ${pMarcados.has(s.id) ? "checked" : ""}> ${esc(s.name)}</label>`).join("");
-  $("pServicos").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? pMarcados.add(i.value) : pMarcados.delete(i.value); resumoServicosDoProf(); });
+    : !$("pFiltroCat").value && !busca ? '<span class="muted">Escolha uma categoria ou busque pelo nome para ver e marcar os serviços.</span>'
+    : !daCat.length ? '<span class="muted">Nenhum serviço encontrado.</span>'
+    : daCat.map(s => `<label><input type="checkbox" value="${s.id}" ${pMarcados.has(s.id) ? "checked" : ""}> ${esc(s.name)}${busca && !$("pFiltroCat").value && s.category ? ` <span class="muted">· ${esc(s.category)}</span>` : ""}</label>`).join("");
+  $("pServicos").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? pMarcados.add(i.value) : pMarcados.delete(i.value); resumoServicosDoProf(); desenharServicosDoProfCats(); });
   resumoServicosDoProf();
 }
+function desenharServicosDoProfCats() {
+  const ativos = servicos.filter(s => s.active);
+  for (const o of $("pFiltroCat").options) if (o.value && o.value !== "*") { const l = ativos.filter(x => naCategoria(x, o.value)), m = l.filter(x => pMarcados.has(x.id)).length; o.textContent = `${o.value === "-" ? "Sem categoria" : o.value} (${m ? m + " de " : ""}${l.length})`; }
+}
+$("pBuscaServ").oninput = desenharServicosDoProf;
 function resumoServicosDoProf() {
   const sel = servicos.filter(s => pMarcados.has(s.id));
   const padrao = pctF($("pComissao").value.trim() === "" ? 0 : Number($("pComissao").value.replace(",", ".")) || 0);
@@ -2006,10 +2069,7 @@ $("pFiltroCat").onchange = desenharServicosDoProf;
 $("pComissao").addEventListener("change", resumoServicosDoProf);
 $("pMarcarCat").onclick = () => { $("pServicos").querySelectorAll("input").forEach(i => pMarcados.add(i.value)); desenharServicosDoProf(); };
 $("pDesmarcarCat").onclick = () => { $("pServicos").querySelectorAll("input").forEach(i => pMarcados.delete(i.value)); desenharServicosDoProf(); };
-$("pListar").onclick = () => {
-  const ver = $("pListaCard").classList.toggle("hidden") === false;
-  $("pListar").textContent = ver ? "Ocultar lista" : "Listar profissionais";
-};
+$("pListar").onclick = () => $("pListaCard").scrollIntoView({ behavior: "smooth" });
 function desenharProfissionais() {
   carregarMarcados();
   desenharServicosDoProf();
@@ -2023,7 +2083,7 @@ function desenharProfissionais() {
       <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(p.color || "#ccc")}"></span>
         <b>${esc(p.name)}</b>${p.active ? "" : ' <span class="pill off">inativo</span>'}${login ? `<br><span class="muted" style="font-size:12px">login: ${esc(login.full_name)}</span>` : ""}</td>
       <td>${Number(p.commission_pct || 0).toLocaleString("pt-BR")}%${excecoes ? `<br><span class="muted" style="font-size:12px">${excecoes} serviço${excecoes > 1 ? "s" : ""} com % próprio</span>` : ""}</td>
-      <td class="muted">${nomes.length ? esc(nomes.join(", ")) : "nenhum"}</td>
+      <td class="muted" title="${esc(nomes.join(", "))}">${nomes.length ? `<b style="color:var(--ink)">${nomes.length} serviço${nomes.length > 1 ? "s" : ""}</b> · ${esc(Object.entries(meus.reduce((o, v) => { const c = servicos.find(x => x.id === v.service_id)?.category || "Sem categoria"; o[c] = (o[c] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(" · "))}${excecoes ? `<br><span style="font-size:12px">% próprio: ${esc(meus.filter(v => v.commission_pct != null).map(v => `${servicos.find(x => x.id === v.service_id)?.name || ""} ${pctF(v.commission_pct)}%`).join(", "))}</span>` : ""}` : "nenhum"}</td>
       <td><button class="ghost" data-edit-p="${p.id}">Editar</button></td>
     </tr>`;
   }).join("") : '<tr><td colspan="5" class="muted">Nenhum profissional ainda.</td></tr>';
@@ -2038,14 +2098,14 @@ function opcoesLogin(atual) {
 }
 function limparProfissional() {
   $("pId").value = ""; $("pNome").value = ""; $("pCor").value = "#b4532f"; $("pAtivo").checked = true; $("pComissao").value = ""; opcoesLogin("");
-  pMarcadosDe = null; $("pFiltroCat").value = "";
+  pMarcadosDe = null; $("pFiltroCat").value = ""; $("pBuscaServ").value = "";
   $("fpTitulo").textContent = "Novo profissional"; desenharProfissionais();
 }
 function editarProfissional(id) {
   const p = profissionais.find(x => x.id === id); if (!p) return;
   $("pId").value = p.id; $("pNome").value = p.name; $("pCor").value = p.color || "#b4532f"; $("pAtivo").checked = p.active;
   $("pComissao").value = p.commission_pct ? String(p.commission_pct) : ""; opcoesLogin(p.user_id);
-  pMarcadosDe = null; $("pFiltroCat").value = "";
+  pMarcadosDe = null; $("pFiltroCat").value = ""; $("pBuscaServ").value = "";
   $("fpTitulo").textContent = "Editar profissional"; desenharProfissionais(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("pLimpar").onclick = limparProfissional;
@@ -3948,6 +4008,9 @@ async function carregarTaxas() {
   const tx = data?.settings?.taxas_cartao || {};
   const f = (n) => n == null ? "" : String(n).replace(".", ",");
   $("txDeb").value = f(tx.debit); $("txCred").value = f(tx.credit); $("txParc").value = f(tx.credit_parc);
+  const vazio = tx.debit == null && tx.credit == null && tx.credit_parc == null;
+  if ($("mTaxaAviso")) $("mTaxaAviso").classList.toggle("hidden", !vazio);
+  if ($("txResumo")) $("txResumo").textContent = vazio ? "não configuradas" : `débito ${f(tx.debit) || "0"}% · crédito ${f(tx.credit) || "0"}% · parcelado ${f(tx.credit_parc) || "0"}%`;
 }
 $("txSalvar").onclick = async () => {
   const v = { debit: pctBr($("txDeb").value), credit: pctBr($("txCred").value), credit_parc: pctBr($("txParc").value) };
@@ -3959,6 +4022,7 @@ $("txSalvar").onclick = async () => {
   if (error) return erro(error);
   if (!data?.length) return aviso("Só o administrador grava as taxas.", "err");
   settingsAtuais = novo; aviso("Taxas salvas. Valem para as próximas comandas fechadas.");
+  carregarTaxas();
 };
 
 // ---------- Pacotes de serviços ----------
@@ -4133,7 +4197,10 @@ function desenharPacotesClientes() {
 
 // ---------- Créditos antecipados ----------
 // ao escolher a cliente, mostra o histórico dela também
-const crBusca = ligarBuscaCliente("crNome", "crSug", "crTel", (c) => { if (c) abrirHistoricoCliente(c.id, c.full_name); });
+const crBusca = ligarBuscaCliente("crNome", "crSug", "crTel", (c) => { $("crTelBox").classList.toggle("hidden", !!c || !$("crNome").value.trim()); if (c) abrirHistoricoCliente(c.id, c.full_name); });
+// o celular só aparece quando a cliente digitada não está na lista (cadastro na hora)
+$("crNome").addEventListener("input", () => setTimeout(() => { const t = $("crNome").value.trim(); if (!/[a-z]/i.test(t) && t.replace(/\D/g, "").length >= 10 && !$("crTel").value) $("crTel").value = t; }, 400));
+$("crNome").addEventListener("input", () => setTimeout(() => $("crTelBox").classList.toggle("hidden", !$("crNome").value.trim() || $("crTel").readOnly || !!$("crSug").querySelector("[data-csug]")), 400));
 $("crMetodo").innerHTML = Object.entries(METODOS).filter(([k]) => !["package", "prepaid"].includes(k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 $("crMetodo").onchange = () => $("crParcBox").classList.toggle("hidden", $("crMetodo").value !== "credit");
 let crHistCliente = null;
@@ -4147,7 +4214,7 @@ $("crReceber").onclick = async () => {
     p_installments: metodo === "credit" ? parseInt($("crParc").value, 10) : 1, p_notes: $("crObs").value.trim() || null });
   if (error) return aviso(error.message, "err");
   aviso(`Crédito de ${reais(valor)} recebido. Entrou no faturamento de hoje e no saldo da cliente.`);
-  $("crValor").value = ""; $("crObs").value = ""; crBusca.limpar();
+  $("crValor").value = ""; $("crObs").value = ""; crBusca.limpar(); $("crTelBox").classList.add("hidden");
   await carregarCreditos(); abrirHistoricoCliente(clientId, nome);
 };
 async function carregarCreditos() {
@@ -4157,9 +4224,9 @@ async function carregarCreditos() {
   const nomes = ids.length ? (await sb.from("clients").select("id, full_name").in("id", ids)).data || [] : [];
   const nomeDe = (id) => nomes.find(c => c.id === id)?.full_name || "Cliente";
   const total = data.reduce((t, x) => t + Number(x.balance_cents), 0);
-  $("crSaldos").innerHTML = data.map(x => `<tr><td><b>${esc(nomeDe(x.client_id))}</b></td><td>${reais(Number(x.balance_cents))}</td><td class="muted">${quando(x.last_move)}</td>
-      <td><button class="ghost" data-crh="${x.client_id}">Histórico</button></td></tr>`).join("")
-    + (data.length ? `<tr><td class="muted">Total em créditos a usar</td><td><b>${reais(total)}</b></td><td></td><td></td></tr>` : '<tr><td colspan="4" class="muted">Nenhuma cliente com saldo. Para ver o histórico de pagamentos de qualquer cliente, digite o nome no campo acima.</td></tr>');
+  $("crSaldos").innerHTML = data.map(x => `<tr><td><b>${esc(nomeDe(x.client_id))}</b></td><td class="n">${reais(Number(x.balance_cents))}</td><td class="muted">${quando(x.last_move)}</td>
+      <td class="n"><button class="ghost" data-crh="${x.client_id}">Histórico</button></td></tr>`).join("")
+    + (data.length ? `<tr><td class="muted">Total em créditos a usar</td><td class="n"><b>${reais(total)}</b></td><td></td><td></td></tr>` : '<tr><td colspan="4" class="muted">Nenhuma cliente com saldo. Para ver o histórico de pagamentos de qualquer cliente, digite o nome no campo acima.</td></tr>');
   $("crSaldos").querySelectorAll("[data-crh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.crh, nomeDe(b.dataset.crh)));
 }
 async function abrirHistoricoCliente(clientId, nome) {
@@ -4910,12 +4977,20 @@ $("fCsv").onclick = () => {
 // ---------- Comissões ----------
 let comissoes = [];
 $("mHoje").onclick = () => { $("mDe").value = $("mAte").value = hojeLocal(); carregarComissoes(); };
+// destaca o atalho de período que corresponde às datas escolhidas
+function mMarcarPer() {
+  const h = hojeLocal(), de = $("mDe").value, ate = $("mAte").value;
+  const per = { hoje: [h, h], mes: [inicioMes(h, 0), h], mesant: [inicioMes(h, -1), somarDias(inicioMes(h, 0), -1)] };
+  document.querySelectorAll("[data-mper]").forEach(b => b.classList.toggle("on", per[b.dataset.mper][0] === de && per[b.dataset.mper][1] === ate));
+}
+$("mTaxaLink").onclick = (ev) => { ev.preventDefault(); $("txCard").open = true; $("txCard").scrollIntoView({ behavior: "smooth" }); $("txDeb").focus(); };
 $("mMes").onclick = () => { $("mDe").value = inicioMes(hojeLocal(), 0); $("mAte").value = hojeLocal(); carregarComissoes(); };
 $("mMesAnt").onclick = () => { $("mDe").value = inicioMes(hojeLocal(), -1); $("mAte").value = somarDias(inicioMes(hojeLocal(), 0), -1); carregarComissoes(); };
 $("mDe").onchange = $("mAte").onchange = $("mProf").onchange = () => carregarComissoes();
 async function carregarComissoes() {
   if (!$("mDe").value) { $("mDe").value = inicioMes(hojeLocal(), 0); $("mAte").value = hojeLocal(); }
   if (!$("mAte").value || $("mAte").value < $("mDe").value) $("mAte").value = $("mDe").value;
+  mMarcarPer();
   const meus = meusProfs();
   $("mProfBox").classList.toggle("hidden", ehProf());
   $("mTitulo").textContent = ehProf() ? "Meus atendimentos e comissões" : "Comissões";
@@ -4923,7 +4998,7 @@ async function carregarComissoes() {
   if (ehProf() && !meus.length) { $("mItens").innerHTML = '<tr><td colspan="7" class="muted">Seu login ainda não está ligado a um profissional. Peça ao administrador.</td></tr>'; return; }
   $("mPagarTudo").classList.toggle("hidden", !ehAdmin());
   $("txCard").classList.toggle("hidden", !ehAdmin());
-  if (ehAdmin()) carregarTaxas();
+  if (ehAdmin()) carregarTaxas(); else $("mTaxaAviso").classList.add("hidden");
   const filtro = ehProf() ? meus : ($("mProf").value ? [$("mProf").value] : null);
   const ini = localParaUtc($("mDe").value, "00:00").toISOString(), fim = localParaUtc(somarDias($("mAte").value, 1), "00:00").toISOString();
   let q = sb.from("comanda_items")
@@ -4942,28 +5017,60 @@ async function carregarComissoes() {
   const adiant = (id) => (ad.data || []).filter(a => !id ? (!filtro || filtro.includes(a.professional_id)) : a.professional_id === id).reduce((s, a) => s + a.amount_cents, 0);
   comissoes = r.data.map(i => ({ ...i, data: i.comandas.closed_at, cliente: i.comandas.clients?.full_name || "Cliente", valor: totalItem(i),
     prof: profissionais.find(p => p.id === i.professional_id)?.name || "" })).sort((a, b) => a.data < b.data ? 1 : -1);
-  const tot = (l, k) => l.reduce((s, i) => s + i[k], 0);
-  const notas = f.data;
-  const media = (l) => l.length ? (l.reduce((s, x) => s + x.rating, 0) / l.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + ` (${l.length})` : "—";
-  $("mResumo").innerHTML = `<div class="kpi"><b>${comissoes.length}</b>Atendimentos</div><div class="kpi"><b>${reais(tot(comissoes, "valor"))}</b>Faturado em serviços</div>`
-    + `<div class="kpi"><b>${reais(tot(comissoes, "commission_cents"))}</b>Comissão</div>`
-    + `<div class="kpi"><b>${reais(tot(comissoes.filter(i => !i.commission_paid_at), "commission_cents"))}</b>Comissão em aberto</div>`
-    + (ehAdmin() ? `<div class="kpi"><b>${reais(adiant())}</b>Adiantado</div><div class="kpi"><b>${reais(tot(comissoes.filter(i => !i.commission_paid_at), "commission_cents") - adiant())}</b>A pagar (em aberto − adiantado)</div>` : "")
-    + `<div class="kpi"><b>${media(notas)}</b>Nota média</div>`;
+  const tot = (l, k) => l.reduce((s, i) => s + (i[k] || 0), 0);
+  const notas = f.data, admin = ehAdmin();
+  const aberto = (l) => tot(l.filter(i => !i.commission_paid_at), "commission_cents");
+  // por profissional: a pagar = em aberto − adiantado; se o adiantamento passa da comissão, a pessoa deve a diferença (não abate dos outros)
   const ids = [...new Set([...comissoes.map(i => i.professional_id), ...notas.map(n => n.professional_id), ...(ad.data || []).map(a => a.professional_id)])].filter(Boolean);
+  const porProf = ids.map(id => {
+    const l = comissoes.filter(i => i.professional_id === id), ab = aberto(l), adi = admin ? adiant(id) : 0, dif = ab - adi;
+    return { id, nome: profissionais.find(p => p.id === id)?.name || "", l, n: notas.filter(x => x.professional_id === id), ab, adi,
+      pagar: ab > 0 && dif > 0 ? dif : 0, deve: ab > 0 && dif < 0 ? -dif : 0, abertos: l.filter(i => !i.commission_paid_at && i.commission_cents > 0).map(i => i.id) };
+  });
+  const comTot = tot(comissoes, "commission_cents"), paga = comTot - aberto(comissoes);
+  const kpi = (v, t, cls) => `<div class="kpi${cls ? " " + cls : ""}"><b>${v}</b>${t}</div>`;
+  $("mResumo").innerHTML = kpi(comissoes.length, "Atendimentos") + kpi(reais(tot(comissoes, "valor")), "Faturado em serviços")
+    + kpi(reais(comTot), "Comissão do período") + kpi(reais(paga), "Já paga")
+    + (admin ? kpi(reais(adiant()), "Adiantado") + kpi(reais(porProf.reduce((s, x) => s + x.pagar, 0)), "A pagar", "m-kpi-pagar")
+      : kpi(reais(aberto(comissoes)), "A receber", "m-kpi-pagar"))
+    + (notas.length ? kpi(media(notas), "Nota média") : "");
+  // atendimentos sem % (lançados antes de existir a comissão no cadastro): saem com R$ 0,00
+  const semPct = comissoes.filter(i => i.commission_pct == null && i.valor > 0 && !i.commission_paid_at);
+  $("mSemPct").classList.toggle("hidden", !semPct.length || !admin);
+  if (semPct.length && admin) {
+    $("mSemPct").innerHTML = `${semPct.length} atendimento${semPct.length > 1 ? "s" : ""} sem % de comissão (lançado${semPct.length > 1 ? "s" : ""} antes do % existir no cadastro), por isso aparece${semPct.length > 1 ? "m" : ""} com R$ 0,00. <a href="#" id="mSemPctBt">Aplicar o % atual do profissional</a>`;
+    $("mSemPctBt").onclick = async (ev) => {
+      ev.preventDefault();
+      if (!confirm(`Aplicar o % de comissão atual de cada profissional a ${semPct.length} atendimento${semPct.length > 1 ? "s" : ""}?`)) return;
+      // gravar o % vazio faz o banco preencher com o % atual do profissional (ou do serviço)
+      const { error } = await sb.from("comanda_items").update({ commission_pct: null }).in("id", semPct.map(i => i.id));
+      if (error) return erro(error);
+      aviso("Comissão recalculada."); carregarComissoes();
+    };
+  }
+  const temAval = porProf.some(x => x.n.length), temTraz = admin && porProf.some(x => t.data.some(c => c.referred_by_professional_id === x.id));
   $("mPorProfCard").classList.toggle("hidden", ehProf());
-  $("mPorProf").innerHTML = ids.map(id => {
-    const l = comissoes.filter(i => i.professional_id === id), n = notas.filter(x => x.professional_id === id);
-    return `<tr><td><b>${esc(profissionais.find(p => p.id === id)?.name || "")}</b></td><td>${l.length}</td><td>${reais(tot(l, "valor"))}</td>
-      <td><b>${reais(tot(l, "commission_cents"))}</b></td><td>${reais(adiant(id))}</td><td><b>${reais(tot(l.filter(i => !i.commission_paid_at), "commission_cents") - adiant(id))}</b></td><td>${media(n)}</td><td>${t.data.filter(c => c.referred_by_professional_id === id).length}</td></tr>`;
-  }).join("") || '<tr><td colspan="8" class="muted">Nenhum atendimento no período.</td></tr>';
+  $("mPorProfCab").innerHTML = `<tr><th>Profissional</th><th class="n">Atendimentos</th><th class="n">Faturado</th><th class="n">Comissão</th>${admin ? '<th class="n">Adiantado</th>' : ""}<th class="n">A pagar</th>${temAval ? '<th class="n">Avaliação</th>' : ""}${temTraz ? '<th class="n">Clientes trazidas</th>' : ""}${admin ? "<th></th>" : ""}</tr>`;
+  $("mPorProf").innerHTML = porProf.map(x => `<tr><td><b>${esc(x.nome)}</b></td><td class="n">${x.l.length}</td><td class="n">${reais(tot(x.l, "valor"))}</td>
+      <td class="n">${reais(tot(x.l, "commission_cents"))}</td>${admin ? `<td class="n">${x.adi ? reais(x.adi) : '<span class="muted">—</span>'}</td>` : ""}
+      <td class="n">${x.deve ? `<span class="m-deve" title="O adiantamento do período passou da comissão">deve ${reais(x.deve)}</span>` : `<b>${reais(x.ab > 0 ? x.pagar : 0)}</b>`}</td>
+      ${temAval ? `<td class="n">${media(x.n)}</td>` : ""}${temTraz ? `<td class="n">${t.data.filter(c => c.referred_by_professional_id === x.id).length}</td>` : ""}
+      ${admin ? `<td class="n">${x.abertos.length ? `<button class="ghost" data-mpprof="${x.id}">${x.pagar ? `Pagar ${reais(x.pagar)}` : "Quitar"}</button>` : x.l.some(i => i.commission_paid_at) ? '<span class="pill">Paga</span>' : ""}</td>` : ""}</tr>`).join("")
+    || `<tr><td colspan="9" class="muted">Nenhum atendimento no período.</td></tr>`;
+  $("mPorProf").querySelectorAll("[data-mpprof]").forEach(b => b.onclick = () => {
+    const x = porProf.find(y => y.id === b.dataset.mpprof);
+    const txt = x.pagar ? `Pagar ${reais(x.pagar)} a ${x.nome}?\n\nMarca ${x.abertos.length} comiss${x.abertos.length > 1 ? "ões" : "ão"} (${reais(x.ab)})${x.adi ? `, já descontado o adiantamento de ${reais(x.adi)}` : ""}, como paga${x.abertos.length > 1 ? "s" : ""} hoje.`
+      : `Quitar as comissões de ${x.nome} com o adiantamento?\n\nO adiantamento (${reais(x.adi)}) cobre a comissão em aberto (${reais(x.ab)})${x.deve ? `; ${x.nome} fica devendo ${reais(x.deve)}` : ""}.`;
+    if (confirm(txt)) marcarPago(x.abertos, true);
+  });
   $("mItens").innerHTML = comissoes.map(i => `<tr><td class="muted">${quando(i.data)}</td><td>${esc(i.cliente)}</td><td>${esc(i.description)}${Number(i.quantity) !== 1 ? ` (${fmtQ(i.quantity)}x)` : ""}</td>
-      <td>${esc(i.prof)}</td><td>${reais(i.valor)}${i.card_fee_cents ? `<br><span class="muted" style="font-size:12px">taxa cartão − ${reais(i.card_fee_cents)}</span>` : ""}${i.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}</td><td>${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : "—"}</td><td><b>${reais(i.commission_cents || 0)}</b></td>
-      <td>${!i.commission_cents ? "" : i.commission_paid_at ? `<span class="pill">Paga ${new Date(i.commission_paid_at).toLocaleDateString("pt-BR")}</span>${ehAdmin() ? ` <button class="ghost" data-mpago="${i.id}" data-v="0" title="Desfazer pagamento">↺</button>` : ""}`
-        : ehAdmin() ? `<button class="ghost" data-mpago="${i.id}" data-v="1">Marcar paga</button>` : '<span class="muted">A receber</span>'}</td></tr>`).join("")
+      <td>${esc(i.prof)}</td><td class="n">${reais(i.valor)}${i.card_fee_cents ? `<br><span class="muted" style="font-size:12px">taxa cartão − ${reais(i.card_fee_cents)}</span>` : ""}${i.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}</td><td class="n">${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : '<span class="m-deve" title="Sem % de comissão">—</span>'}</td><td class="n"><b>${reais(i.commission_cents || 0)}</b></td>
+      <td>${!i.commission_cents ? "" : i.commission_paid_at ? `<span class="pill">Paga ${new Date(i.commission_paid_at).toLocaleDateString("pt-BR")}</span>${admin ? ` <button class="lnk" data-mpago="${i.id}" data-v="0" title="Desfazer pagamento">desfazer</button>` : ""}`
+        : admin ? `<button class="lnk" data-mpago="${i.id}" data-v="1">marcar paga</button>` : '<span class="muted">A receber</span>'}</td></tr>`).join("")
     || '<tr><td colspan="8" class="muted">Nenhum atendimento em comanda fechada no período.</td></tr>';
   $("mItens").querySelectorAll("[data-mpago]").forEach(b => b.onclick = () => marcarPago([b.dataset.mpago], b.dataset.v === "1"));
   const rotulo = { 5: "Ótimo", 3: "Bom", 1: "Pode melhorar" };
+  $("mAvalCard").classList.toggle("hidden", !notas.length);
   $("mAval").innerHTML = notas.map(n => `<tr><td class="muted">${quando(n.created_at)}</td><td>${esc(n.clients?.full_name || "Cliente")}</td>
       <td>${esc(profissionais.find(p => p.id === n.professional_id)?.name || "")}</td>
       <td><span class="pill ${n.rating <= 2 ? "off" : ""}">${rotulo[n.rating] || n.rating}</span></td><td>${esc(n.comment || "")}</td></tr>`).join("")
@@ -5161,10 +5268,12 @@ $("catAdd").onclick = async () => {
 function desenharProdutos() {
   $("prLista").innerHTML = produtos.length ? produtos.map(p => `<tr>
       <td><b>${esc(p.name)}</b>${p.category ? ` <span class="muted">· ${esc(p.category)}</span>` : ""}${p.active ? "" : ' <span class="pill off">inativo</span>'}</td>
-      <td>${reais(p.price_cents)}${p.cost_cents != null ? `<br><span class="muted" style="font-size:12px">custo ${reais(p.cost_cents)}</span>` : ""}</td>
-      <td>${fmtQ(p.stock_qty)}${Number(p.stock_qty) <= Number(p.min_stock) ? ' <span class="pill off">repor</span>' : ""}</td>
-      <td><span class="actions" style="margin:0"><button class="ghost" data-ent="${p.id}">+ Entrada</button><button class="ghost" data-edit-pr="${p.id}">Editar</button></span></td></tr>`).join("")
-    : '<tr><td colspan="4" class="muted">Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão.</td></tr>';
+      <td class="n">${reais(p.price_cents)}</td>
+      <td class="n">${p.cost_cents != null ? reais(p.cost_cents) : '<span class="muted">—</span>'}</td>
+      <td class="n">${p.cost_cents != null ? `${reais(p.price_cents - p.cost_cents)}<br><span class="muted" style="font-size:12px">${p.price_cents ? Math.round((p.price_cents - p.cost_cents) / p.price_cents * 100) : 0}%</span>` : '<span class="muted">—</span>'}</td>
+      <td class="n">${Number(p.stock_qty) <= Number(p.min_stock) ? `<span class="m-deve">${fmtQ(p.stock_qty)}</span> <span class="pill off">repor</span>` : fmtQ(p.stock_qty)}</td>
+      <td class="n"><span class="actions" style="margin:0;justify-content:flex-end"><button class="ghost" data-ent="${p.id}">+ Entrada</button><button class="ghost" data-edit-pr="${p.id}">Editar</button></span></td></tr>`).join("")
+    : '<tr><td colspan="6" class="muted">Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão.</td></tr>';
   $("prLista").querySelectorAll("[data-edit-pr]").forEach(b => b.onclick = () => editarProduto(b.dataset.editPr));
   $("prLista").querySelectorAll("[data-ent]").forEach(b => b.onclick = () => entradaEstoque(b.dataset.ent));
 }
@@ -5355,7 +5464,11 @@ function usarEstudo(e) {
   pjAbertas = new Set(servicos.filter(s => s.active && pj.sel[s.id]).map(pjCat));
   $("pjNome").value = pjSalvo?.nome || "";
   $("pjSalvoEm").textContent = pjSalvo?.salvoEm ? `Estudo "${pjSalvo.nome || "sem nome"}" salvo em ${pjQuando(pjSalvo.salvoEm)}.` : "Estudo ainda não salvo.";
+  pjSnap = JSON.stringify(pj);
 }
+// compara o estudo aberto com o que foi salvo, para avisar de alterações pendentes
+let pjSnap = null;
+function pjMarcarSujo() { const sujo = pjSnap !== null && JSON.stringify(pj) !== pjSnap; $("pjSujo").classList.toggle("hidden", !sujo); $("pjSalvar").classList.toggle("pj-salvar-sujo", sujo); }
 async function gravarEstudos(mudar) {
   const { data, error } = await sb.from("tenants").select("settings").eq("id", tenantId).single();
   if (error) { erro(error); return false; }
@@ -5456,9 +5569,9 @@ function desenharProjecao() {
   const cats = {}; for (const s of ativos) (cats[pjCat(s)] ||= []).push(s);
   $("pjResS").innerHTML = Object.entries(cats).map(([c, l]) => {
     const marc = l.filter(s => pj.sel[s.id]).length, aberta = pjAbertas.has(c);
-    const ag = l.reduce((a, s) => a + (pjAg.porS[s.id] || 0), 0), vm = l.reduce((a, s) => a + (metaServ[s.id] || 0), 0);
+    const ag = l.filter(s => pj.sel[s.id]).reduce((a, s) => a + (pjAg.porS[s.id] || 0), 0), vm = l.reduce((a, s) => a + (metaServ[s.id] || 0), 0);
     let h = `<tr class="pj-cat" data-pjcat="${esc(c)}"><td><span class="pj-mais">${aberta ? "−" : "+"}</span><input type="checkbox" class="pj-chk" data-pjcatchk="${esc(c)}" title="Marcar todos os serviços da categoria" ${marc === l.length ? "checked" : ""} ${marc && marc < l.length ? 'data-parcial="1"' : ""}>${esc(c)} <span class="muted" style="font-weight:400">${marc}/${l.length} escolhidos</span></td>
-      <td></td><td></td><td class="n">${ag}</td><td class="n">${vm ? pjR(vm) : ""}</td></tr>`;
+      <td></td><td></td><td class="n">${marc ? ag : ""}</td><td class="n">${vm ? pjR(vm) : ""}</td></tr>`;
     if (aberta) h += l.map(s => `<tr class="pj-sv${pj.sel[s.id] ? "" : " desm"}"><td class="pj-nome"><label style="display:inline;margin:0;color:inherit;font-size:inherit"><input type="checkbox" class="pj-chk" data-pjsel="${s.id}" ${pj.sel[s.id] ? "checked" : ""}>${esc(s.name)}</label></td>
       <td class="n">${reais(s.price_cents)}</td><td class="n">${pjF(s.duration_min / 60, 2)} h</td><td class="n">${pjAg.porS[s.id] || 0}</td><td class="n">${metaServ[s.id] ? pjR(metaServ[s.id]) : ""}</td></tr>`).join("");
     return h;
@@ -5478,19 +5591,22 @@ function desenharProjecao() {
     <td>${pjInput(l.m.qtd || "", `data-pjk="${l.i}:qtd" placeholder="0"`, 1)}</td>
     <td class="n">${pjF(l.horas)}</td><td class="n">${pjR(l.valor)}</td><td class="n">${l.agend}</td>
     <td class="n ${l.falta > 0 ? "ruim" : "ok"}">${l.ok ? l.falta : ""}</td><td class="n">${pjR(l.valorFalta)}</td><td class="n">${pjR(l.com)}${l.ok ? `<br><span class="muted" style="font-size:11px">${pjF(l.pct * 100)}%</span>` : ""}</td><td class="n">${pjR(l.imp)}${l.ok ? `<br><span class="muted" style="font-size:11px">${pjF(P.imposto)}%</span>` : ""}</td><td class="n"><b>${pjR(l.liq)}</b></td>
-    <td><button class="danger" data-pjkrm="${l.i}">Remover</button></td></tr>`).join("")
+    <td><button class="pj-rm" data-pjkrm="${l.i}" title="Remover linha" aria-label="Remover linha">×</button></td></tr>`).join("")
     + (r.linhas.length ? "" : '<tr><td colspan="12" class="muted">Nenhuma linha. Escolha os serviços no quadro 3 e clique em "Criar linhas dos serviços escolhidos" ou "+ linha".</td></tr>')
     + `<tr class="tot"><td>Total</td><td></td><td>${t.qtd}</td><td class="n">${pjF(t.horas)}</td><td class="n">${pjR(t.valor)}</td><td class="n">${t.agend}</td><td class="n">${t.falta}</td><td class="n">${pjR(t.valorFalta)}</td><td class="n">${pjR(t.com)}</td><td class="n">${pjR(t.imp)}</td><td class="n">${pjR(t.liq)}</td><td></td></tr>`;
-  $("pjCapAvisos").innerHTML = r.cargas.length ? `<table class="pj" style="margin-top:10px"><thead><tr><th>Profissional</th><th class="n">Horas da meta</th><th class="n">Horas na escala do período (ocupação ${pjF(P.ocupacao, 0)}%)</th><th>Situação</th></tr></thead><tbody>`
-    + r.cargas.map(c => `<tr><td>${esc(c.p.nome)}</td><td class="n">${pjF(c.horas)}</td><td class="n">${pjF(c.disp)}</td><td class="${c.disp === 0 ? (c.horas ? "ruim" : "muted") : c.ok ? "ok" : "ruim"}">${c.disp === 0 ? "sem horário cadastrado" : c.ok ? `ok, sobram ${pjF(c.disp - c.horas)} h` : `faltam ${pjF(c.horas - c.disp)} h`}</td></tr>`).join("") + "</tbody></table>" : "";
+  $("pjCapAvisos").innerHTML = r.cargas.length ? `<table class="pj pj-cargas" style="margin-top:10px"><thead><tr><th>Profissional</th><th class="n">Horas da meta</th><th class="n">Horas livres (ocupação ${pjF(P.ocupacao, 0)}%)</th><th>Uso das horas livres</th></tr></thead><tbody>`
+    + r.cargas.map(c => { const pct = c.disp > 0 ? c.horas / c.disp * 100 : 0;
+      return `<tr><td>${esc(c.p.nome)}</td><td class="n">${pjF(c.horas)}</td><td class="n">${pjF(c.disp)}</td><td class="${c.disp === 0 ? (c.horas ? "ruim" : "muted") : c.ok ? "ok" : "ruim"}">${c.disp === 0 ? "sem horário cadastrado"
+        : `<span class="pj-carga"><span class="pj-barra-pct${c.ok ? "" : " ruim"}"><i style="width:${Math.min(100, pct)}%"></i></span><span>${pjF(pct, 0)}% · ${c.ok ? `sobram ${pjF(c.disp - c.horas)} h` : `faltam ${pjF(c.horas - c.disp)} h`}</span></span>`}</td></tr>`; }).join("") + "</tbody></table>" : "";
   $("pjResP").innerHTML = r.prod.map(p => `<tr><td><b>${esc(p.nome)}</b></td><td>${pjInput(p.qtd || "", `data-pjq="${p.id}" placeholder="0"`, "any")}</td><td class="n">${pjR(p.bruto)}</td><td class="n">${pjR(p.liq)}</td>
     <td class="${p.qtd > p.estoque ? "ruim" : ""}">${p.qtd > p.estoque ? `faltam ${fmtQ(p.qtd - p.estoque)} (${fmtQ(p.estoque)})` : fmtQ(p.estoque)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Nenhum produto ativo.</td></tr>';
   // Resumo
+  const jaAg = t.valor - t.valorFalta, pctAg = t.valor > 0 ? Math.min(100, jaAg / t.valor * 100) : 0;
   $("pjResKpi").innerHTML = [
     [pjR(P.meta), P.metaTipo === "faturamento" ? "Meta de faturamento" : "Meta de resultado líquido"],
-    [pjR(r.atingido), P.metaTipo === "faturamento" ? "Faturamento das metas" : "Resultado líquido das metas"],
-    [pjR(Math.max(0, r.faltaMeta)), "Falta para a meta"],
-    [pjR(t.valor - t.valorFalta), "Já agendado (valor)"], [`${t.falta} · ${pjR(t.valorFalta)}`, "Falta agendar (qtde · valor)"],
+    [pjR(r.atingido), (P.metaTipo === "faturamento" ? "Planejado nas metas" : "Resultado planejado") + (r.faltaMeta > 0 ? ` <span class="m-deve">faltam ${pjR(r.faltaMeta)}</span>` : "")],
+    [pjR(jaAg), `Já agendado · ${pjF(pctAg, 0)}% do planejado<span class="pj-barra-pct"><i style="width:${pctAg}%"></i></span>`],
+    [`${t.falta} · ${pjR(t.valorFalta)}`, "Falta agendar (qtde · valor)"],
     [pjF(t.horas, 0) + " h", "Horas das metas"],
   ].map(([v, x]) => `<div class="kpi"><b>${v}</b>${x}</div>`).join("");
   const lin = (tx, v, forte) => `<tr${forte ? ' class="forte"' : ""}><td>${tx}</td><td>${pjR(v)}</td></tr>`;
@@ -5502,7 +5618,7 @@ function desenharProjecao() {
   v.className = "pj-veredito " + (r.problemas.length ? "ruim" : "ok");
   v.innerHTML = r.problemas.length ? `A meta ainda não fecha.${lista([...r.problemas, ...r.alertas])}`
     : `A meta fecha: ${P.metaTipo === "faturamento" ? "faturamento" : "resultado líquido"} de ${pjR(r.atingido)}. Falta agendar ${t.falta} atendimento${t.falta === 1 ? "" : "s"} (${pjR(t.valorFalta)}).${lista(r.alertas)}`;
-  ligarProjecao();
+  ligarProjecao(); pjMarcarSujo();
 }
 function ligarProjecao() {
   const tab = $("cxProj");
@@ -5591,7 +5707,7 @@ $("pjSalvar").onclick = async () => {
   if (existe && pjSalvo?.nome?.toLowerCase() !== nome.toLowerCase() && !confirm(`Já existe um estudo "${nome}". Substituir?`)) return;
   const salvar = { ...pj, nome, salvoEm: new Date().toISOString() };
   if (!await gravarEstudos(l => ({ lista: [salvar, ...l.filter(x => x.nome.toLowerCase() !== nome.toLowerCase())], atual: salvar }))) return;
-  pjSalvo = salvar; listarEstudos(nome);
+  pjSalvo = salvar; listarEstudos(nome); pjSnap = JSON.stringify(pj); pjMarcarSujo();
   $("pjSalvoEm").textContent = `Estudo "${nome}" salvo em ${pjQuando(salvar.salvoEm)}.`;
   aviso(`Estudo "${nome}" salvo.`);
 };
