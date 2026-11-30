@@ -5,6 +5,7 @@ import { schedule } from "./queue.js";
 import { processConversation } from "./worker.js";
 import { sendText } from "./whatsapp.js";
 import { handleFeedbackButton, handleFeedbackComment } from "./feedback.js";
+import { handlePackageButton } from "./packages.js";
 
 interface WaNumber { id: string; tenant_id: string; phone_number_id: string }
 const numberCache = new Map<string, WaNumber | null>();
@@ -117,6 +118,10 @@ async function handleMessage(number: WaNumber, contacts: any[], msg: any) {
   if (payload?.startsWith("confirmar:")) {
     const done = await confirmFromReminder(number, clientId, conv.id, payload.slice(10), phone);
     if (done) return;
+  }
+  // Aviso de renovação de pacote: "Quero renovar" / "Agora não"
+  if (payload?.startsWith("renovar:") || payload?.startsWith("naorenovar:")) {
+    if (await handlePackageButton(number.tenant_id, number.phone_number_id, clientId, conv.id, phone, payload)) return;
   }
   // Pesquisa de avaliação: botão com a nota, e depois o comentário de quem não deu nota máxima
   if (payload?.startsWith("aval:")) {
