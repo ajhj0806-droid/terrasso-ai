@@ -594,6 +594,26 @@
   .s-lista tr.s-grp { cursor:pointer; background:#faf6f1; } .s-lista tr.s-grp:hover { background:var(--tint); }
   .s-lista .pj-mais { display:inline-block; width:18px; height:18px; line-height:16px; text-align:center; border:1px solid var(--line); border-radius:4px; background:#fff; margin-right:6px; font-weight:700; }
   .ajuda-box.sem-bt { margin:0; } .ajuda-box.sem-bt.aberta { margin:6px 0 8px; } .ajuda-box.sem-bt > p { margin:0 !important; }
+  /* calculadora de valor de serviço */
+  .calc-pop:not(.hidden) { width:min(900px, calc(100vw - 32px)); }
+  .calc-topo { grid-template-columns:1.1fr 1.4fr .6fr .8fr; }
+  @media (max-width:700px) { .calc-topo { grid-template-columns:1fr 1fr; } }
+  .calc-tab { margin-top:10px; width:100%; }
+  .calc-tab td { vertical-align:middle; padding:5px 8px; }
+  .calc-tab .calc-dica { font-size:12px; }
+  .calc-tab input.calc-pct { width:80px; text-align:right; }
+  .calc-tab input.calc-rs, .calc-prod input.calc-rs { width:110px; text-align:right; }
+  .calc-prof { width:auto; max-width:200px; margin-left:6px; font-size:13px; padding:2px 6px; min-height:0; height:28px; }
+  .calc-sub > td { background:#faf6f1; padding:6px 8px 10px 24px !important; }
+  .calc-prod { width:100%; } .calc-prod td, .calc-prod th { padding:3px 6px; } .calc-prod select { min-width:160px; }
+  .calc-tot td { font-weight:700; border-top:2px solid var(--line); }
+  .calc-margem td { font-weight:700; font-size:15px; background:#e9f2ea; color:var(--ok); }
+  .calc-margem.aviso td { background:#fff6dc; color:#6b5313; }
+  .calc-margem.ruim td { background:#fbeceb; color:var(--danger); }
+  .calc-sug { display:flex; align-items:end; gap:12px; flex-wrap:wrap; margin-top:12px; padding:10px 12px; border:1px dashed var(--line); border-radius:12px; }
+  .calc-sug > div:first-child { width:170px; } .calc-sug-res { flex:1; min-width:220px; padding-bottom:8px; }
+  .calc-sug .ruim { color:var(--danger); }
+  .calc-mini { font-size:12px; color:var(--ok); } .calc-mini.aviso { color:#8a6a10; } .calc-mini.ruim { color:var(--danger); }
 </style>
 </head>
 <body>
@@ -1177,6 +1197,7 @@
 
 <details><summary>9. Cadastros</summary>
 <p><b>Serviços</b>: nome, categoria, preço e duração padrão (a Kiara e a agenda usam esses dados). No quadro <b>Profissionais que fazem este serviço</b>, marque quem faz e, se alguém cobra ou demora diferente, preencha o preço e a duração dessa pessoa (em branco vale o padrão). Assim não é preciso criar um serviço por profissional: a agenda, a comanda e a Kiara usam o preço e a duração de quem atende, e a comissão em % acompanha o valor cobrado. Em <b>Ver serviços</b>, busque pelo nome ou abra cada categoria no +.</p>
+<p><b>Calculadora de preço</b> (só administrador): no cadastro de serviço, clique em <b>Calculadora de preço</b> ou no link <b>calculadora</b> ao lado do preço. Escolha um serviço existente ou "Novo serviço", informe o valor e os custos: taxa do cartão, tributos e custo do salão em % do valor; produtos pela parte usada da embalagem (ex.: shampoo de R$ 100 com 500 ml, usando 150 ml = R$ 30) ou por um valor digitado; toalhas e descartáveis em R$; comissão do profissional (escolha quem faz ou informe o %). A comissão é calculada sobre o valor menos a taxa do cartão, igual ao fechamento da comanda. A tela mostra o custo do serviço e a margem de lucro (amarela abaixo da margem desejada, vermelha se der prejuízo). Informe a <b>margem desejada</b> para ver o preço sugerido e use <b>Usar este preço</b> para aplicá-lo. <b>Gravar serviço</b> cria o serviço novo ou atualiza o existente e guarda os custos para a próxima vez; a lista de serviços passa a mostrar a margem de cada um.</p>
 <p><b>Profissionais</b>: serviços que faz (escolha a categoria ou busque pelo nome; cada categoria mostra quantos estão marcados), comissão padrão e por serviço, login (liga a pessoa da Equipe). A lista de profissionais fica sempre abaixo, com o número de serviços por categoria e os % próprios.</p>
 <p><b>Horários</b>: escala de trabalho de cada profissional, uma linha por dia. Desmarque "Trabalha" nos dias de folga, use "+ intervalo" para o almoço e "Copiar o horário de..." para repetir um dia nos outros. O total de horas por semana aparece no topo e o aviso "Alterações não salvas" lembra de clicar em Salvar. Abaixo, a <b>Escala da equipe</b> mostra todos os profissionais; clique em um para editar.</p>
 <p><b>Produtos</b>: preço de venda, custo, estoque e descrição. A lista mostra a margem (preço − custo) e o estoque abaixo do mínimo em vermelho. O estoque baixa no fechamento da comanda.</p>
@@ -1413,7 +1434,7 @@
           <div><label for="sNome">Nome</label><input id="sNome" placeholder="Ex.: Corte feminino"></div>
           <div><label for="sCat">Categoria <a href="#" class="gerCat" style="font-size:12px;color:var(--brand)">gerenciar</a></label><select id="sCat"></select></div>
           <div><label for="sDur">Duração (minutos)</label><input id="sDur" type="number" min="5" step="5" placeholder="Ex.: 60"></div>
-          <div><label for="sPreco">Preço (R$)</label><input id="sPreco" inputmode="decimal" placeholder="Ex.: 120,00"></div>
+          <div><label for="sPreco">Preço (R$) <a href="#" class="admin-only" id="sCalcLink" style="font-size:12px;color:var(--brand)">calculadora</a></label><input id="sPreco" inputmode="decimal" placeholder="Ex.: 120,00"></div>
         </div>
         <div class="s-profs">
           <b>Profissionais que fazem este serviço</b>
@@ -1427,6 +1448,40 @@
         <div class="actions">
           <button id="sSalvar">Salvar serviço</button>
           <button class="ghost" id="sLimpar">Limpar</button>
+          <button class="ghost admin-only" id="sCalcBt">Calculadora de preço</button>
+        </div>
+      </div>
+      <div class="card pop hidden cd-pop calc-pop" id="calcPop">
+        <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">Calculadora de valor de serviço</h2><button class="ghost" type="button" data-fechapop="calcPop">Fechar</button></div>
+        <div class="row calc-topo">
+          <div><label for="cServ">Serviço</label><select id="cServ"></select></div>
+          <div><label for="cNome">Nome do serviço</label><input id="cNome" placeholder="Ex.: Mechas especiais"></div>
+          <div><label for="cDur">Duração (min)</label><input id="cDur" type="number" min="5" step="5" placeholder="Ex.: 60"></div>
+          <div><label for="cValor">Valor do serviço (R$)</label><input id="cValor" inputmode="decimal" placeholder="Ex.: 550,00"></div>
+        </div>
+        <table class="calc-tab num-tab">
+          <thead><tr><th>Custo</th><th class="n">%</th><th class="n">R$</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Taxa do cartão</td><td class="n"><input class="calc-pct" id="cCartao" inputmode="decimal"></td><td class="n" id="cCartaoR"></td><td class="muted calc-dica">sobre o valor</td></tr>
+            <tr><td>Tributos</td><td class="n"><input class="calc-pct" id="cTrib" inputmode="decimal"></td><td class="n" id="cTribR"></td><td class="muted calc-dica">sobre o valor</td></tr>
+            <tr><td>Custo de produtos</td><td></td><td class="n" id="cProdR"></td><td class="muted calc-dica">detalhe abaixo</td></tr>
+            <tr class="calc-sub"><td colspan="4"><table class="calc-prod num-tab"><thead><tr><th>Produto</th><th class="n">Custo da embalagem</th><th class="n">Volume da embalagem</th><th class="n">Volume usado</th><th class="n">R$</th><th></th></tr></thead><tbody id="cProds"></tbody></table>
+              <button class="ghost" type="button" id="cProdAdd">+ produto</button></td></tr>
+            <tr><td>Toalhas e descartáveis</td><td></td><td class="n"><input class="calc-rs" id="cToalha" inputmode="decimal" placeholder="0,00"></td><td class="muted calc-dica">valor por atendimento</td></tr>
+            <tr><td>Comissão do profissional <select id="cProf" class="calc-prof"></select></td><td class="n"><input class="calc-pct" id="cCom" inputmode="decimal"></td><td class="n" id="cComR"></td><td class="muted calc-dica">sobre o valor menos a taxa do cartão</td></tr>
+            <tr><td>Custo do salão</td><td class="n"><input class="calc-pct" id="cSalao" inputmode="decimal"></td><td class="n" id="cSalaoR"></td><td class="muted calc-dica">sobre o valor</td></tr>
+            <tr class="calc-tot"><td>Custo do serviço</td><td></td><td class="n" id="cCustoR"></td><td></td></tr>
+            <tr class="calc-margem" id="cMargemLin"><td>Margem de lucro</td><td class="n" id="cMargemP"></td><td class="n" id="cMargemR"></td><td></td></tr>
+          </tbody>
+        </table>
+        <div class="calc-sug">
+          <div><label for="cAlvo">Margem desejada (%)</label><input id="cAlvo" inputmode="decimal" placeholder="Ex.: 30"></div>
+          <div class="calc-sug-res" id="cSug"></div>
+          <button class="ghost" type="button" id="cUsarSug">Usar este preço</button>
+        </div>
+        <div class="actions" style="justify-content:space-between;align-items:center">
+          <span class="muted" style="font-size:12.5px">Gravar salva o nome, a duração e o valor no cadastro (cria o serviço se for novo) e guarda estes custos para a próxima vez.</span>
+          <button id="cGravar">Gravar serviço</button>
         </div>
       </div>
       <div class="card admin-only">
@@ -1747,7 +1802,7 @@ const MAPA = {
       ["equipe", "Equipe", "Logins e funções (administrador, recepção, profissional)."],
       ["profissionais", "Profissionais", "Serviços que cada um faz e comissão por serviço."],
       ["horarios", "Horários", "Escala de cada profissional e da equipe."],
-      ["servicos", "Serviços", "Preço, duração e categoria; preço e duração próprios por profissional."],
+      ["servicos", "Serviços", "Preço, duração e categoria; preço e duração próprios por profissional; calculadora de preço com custos e margem."],
       ["produtos", "Produtos", "Preço, custo e estoque."],
       ["clientes", "Clientes", "Cadastro, classificação e histórico."],
       ["perfil", "Perfil da IA", "Instruções da Kiara."]] },
@@ -1881,6 +1936,7 @@ async function carregar() {
   temPrecoProf = !v.error;
   if (v.error) { const v2 = await sb.from("professional_services").select("professional_id, service_id, commission_pct").eq("tenant_id", tenantId); v.data = v2.data; v.error = v2.error; }
   for (const r of [s, p, v, pr, ct]) if (r.error) return erro(r.error);
+  if (ehAdmin()) { const st = await sb.from("tenants").select("settings").eq("id", tenantId).single(); calcSt = st.data?.settings || {}; }
   cats = ct.data;
   if (!$("sId").value) opcoesCategoria("sCat", $("sCat").value); if (!$("prId").value) opcoesCategoria("prCat", $("prCat").value);
   servicos = s.data; profissionais = p.data; vinculos = v.data; produtos = pr.data;
@@ -1912,7 +1968,7 @@ function linhaServico(s) {
       <td><b>${esc(s.name)}</b>${s.category ? ` <span class="muted">· ${esc(s.category)}</span>` : ""}
         ${s.active ? "" : ' <span class="pill off">inativo</span>'}</td>
       <td class="n">${s.duration_min} min</td>
-      <td class="n">${reais(s.price_cents)}${temVariacao(s.id) ? '<br><span class="muted" style="font-size:12px" title="Algum profissional tem preço ou duração próprios">varia por profissional</span>' : ""}</td>
+      <td class="n">${reais(s.price_cents)}${calcMargemTxt(s)}${temVariacao(s.id) ? '<br><span class="muted" style="font-size:12px" title="Algum profissional tem preço ou duração próprios">varia por profissional</span>' : ""}</td>
       <td class="n"><button class="ghost" data-edit-s="${s.id}">Editar</button></td>
     </tr>`;
 }
@@ -1969,9 +2025,121 @@ function editarServico(id) {
   $("fsTitulo").textContent = "Editar serviço"; desenharProfsDoServico(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("sLimpar").onclick = limparServico;
+
+// ---------- Calculadora de valor de serviço (administrador) ----------
+// Custos por atendimento: % sobre o valor (cartão, tributos, salão), comissão sobre o valor menos a taxa do cartão
+// (igual ao fechamento da comanda), produtos pela parte usada da embalagem e toalhas em R$.
+// A composição fica em settings.calc_servicos[id do serviço]; os % usados por último em settings.calc_padrao.
+let calcSt = {}, cProdLinhas = [];
+const cNum = (t) => { const n = Number(String(t ?? "").replace(/\s|R\$|%/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Number.isFinite(n) ? n : 0; };
+const cBr = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: d });
+function calcMargemTxt(s) {
+  const c = calcSt.calc_servicos?.[s.id]; if (!c || !s.price_cents) return "";
+  const m = calcResultado({ ...c, valor: s.price_cents / 100 }).margemP;
+  return `<br><span class="calc-mini ${m < 0 ? "ruim" : m < (c.alvo || 0) ? "aviso" : ""}" title="Margem calculada na calculadora de preço">margem ${cBr(m, 0)}%</span>`;
+}
+function calcResultado(c) {
+  const v = c.valor || 0, cartao = v * (c.cartao || 0) / 100, trib = v * (c.trib || 0) / 100, salao = v * (c.salao || 0) / 100;
+  const prod = (c.produtos || []).reduce((a, l) => a + calcProdValor(l), 0), toalha = c.toalha || 0;
+  const com = (v - cartao) * (c.com || 0) / 100, custo = cartao + trib + salao + prod + toalha + com, margem = v - custo;
+  // preço para a margem desejada: P·(1 − cartão − trib − salão − com·(1 − cartão) − alvo) = produtos + toalhas
+  const k = 1 - ((c.cartao || 0) + (c.trib || 0) + (c.salao || 0)) / 100 - (c.com || 0) / 100 * (1 - (c.cartao || 0) / 100) - (c.alvo || 0) / 100;
+  return { cartao, trib, salao, prod, toalha, com, custo, margem, margemP: v ? margem / v * 100 : 0, sugerido: c.alvo != null && c.alvo !== "" && k > 0 ? (prod + toalha) / k : null, k };
+}
+function calcProdValor(l) { return l.product_id === "outro" ? (l.valor || 0) : (l.vol_emb > 0 ? (l.emb || 0) / l.vol_emb * (l.vol_uso || 0) : 0); }
+function calcLer() {
+  return { valor: cNum($("cValor").value), cartao: cNum($("cCartao").value), trib: cNum($("cTrib").value), salao: cNum($("cSalao").value),
+    toalha: cNum($("cToalha").value), com: cNum($("cCom").value), prof: $("cProf").value, alvo: $("cAlvo").value.trim() === "" ? null : cNum($("cAlvo").value), produtos: cProdLinhas };
+}
+function calcRecalcular() {
+  const c = calcLer(), r = calcResultado(c), R = (n) => reais(Math.round(n * 100));
+  $("cCartaoR").textContent = R(r.cartao); $("cTribR").textContent = R(r.trib); $("cSalaoR").textContent = R(r.salao);
+  $("cProdR").textContent = R(r.prod); $("cComR").textContent = R(r.com); $("cCustoR").textContent = R(r.custo);
+  $("cMargemR").textContent = R(r.margem); $("cMargemP").textContent = c.valor ? cBr(r.margemP, 1) + "%" : "—";
+  $("cMargemLin").classList.toggle("ruim", r.margem < 0);
+  $("cMargemLin").classList.toggle("aviso", r.margem >= 0 && c.alvo != null && r.margemP < c.alvo);
+  $("cProds").querySelectorAll("[data-cpv]").forEach(td => { const l = cProdLinhas[td.dataset.cpv]; if (l) td.textContent = R(calcProdValor(l)); });
+  $("cUsarSug").disabled = !(r.sugerido > 0);
+  $("cSug").innerHTML = c.alvo == null ? '<span class="muted">Informe a margem que quer ter para ver o preço sugerido.</span>'
+    : r.sugerido > 0 ? `Preço sugerido: <b>${R(r.sugerido)}</b>${c.valor ? ` <span class="muted">(${r.sugerido > c.valor ? "+" : ""}${cBr((r.sugerido / c.valor - 1) * 100, 1)}% sobre o atual)</span>` : ""}`
+    : '<span class="ruim">Os percentuais somados passam de 100%: não há preço que dê essa margem.</span>';
+}
+function calcDesenharProdutos() {
+  const opt = (sel) => '<option value="">Escolha o produto</option>' + produtos.filter(p => p.active || p.id === sel).map(p => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${esc(p.name)}</option>`).join("")
+    + `<option value="outro" ${sel === "outro" ? "selected" : ""}>Outro (informar o valor)</option>`;
+  $("cProds").innerHTML = cProdLinhas.map((l, i) => `<tr><td><select data-cpk="${i}:product_id">${opt(l.product_id)}</select>${l.product_id === "outro" ? `<input data-cpk="${i}:desc" value="${esc(l.desc || "")}" placeholder="Descrição" style="margin-top:4px">` : ""}</td>`
+    + (l.product_id === "outro" ? `<td colspan="3" class="n"><input class="calc-rs" data-cpk="${i}:valor" inputmode="decimal" value="${l.valor ? cBr(l.valor) : ""}" placeholder="R$ 0,00"></td>`
+      : `<td class="n"><input class="calc-rs" data-cpk="${i}:emb" inputmode="decimal" value="${l.emb ? cBr(l.emb) : ""}" placeholder="R$"></td><td class="n"><input class="calc-rs" data-cpk="${i}:vol_emb" inputmode="decimal" value="${l.vol_emb || ""}" placeholder="Ex.: 500"></td><td class="n"><input class="calc-rs" data-cpk="${i}:vol_uso" inputmode="decimal" value="${l.vol_uso || ""}" placeholder="Ex.: 150"></td>`)
+    + `<td class="n" data-cpv="${i}"></td><td class="n"><button class="pj-rm" type="button" data-cprm="${i}" title="Tirar produto">×</button></td></tr>`).join("")
+    || '<tr><td colspan="6" class="muted">Nenhum produto. Clique em "+ produto" para incluir o que é usado no serviço.</td></tr>';
+  $("cProds").querySelectorAll("[data-cpk]").forEach(i => {
+    const [n, k] = i.dataset.cpk.split(":");
+    i.oninput = i.onchange = () => {
+      const l = cProdLinhas[n];
+      if (k === "product_id") {
+        l.product_id = i.value; const p = produtos.find(x => x.id === i.value);
+        if (p) l.emb = (p.cost_cents ?? p.price_cents) / 100; // custo do produto; sem custo, usa o preço de venda
+        calcDesenharProdutos();
+      } else l[k] = k === "desc" ? i.value : cNum(i.value);
+      calcRecalcular();
+    };
+  });
+  $("cProds").querySelectorAll("[data-cprm]").forEach(b => b.onclick = () => { cProdLinhas.splice(Number(b.dataset.cprm), 1); calcDesenharProdutos(); calcRecalcular(); });
+}
+function calcOpcoesProf(sid, sel) {
+  const faz = profissionais.filter(p => p.active && (sid ? vinculoDe(p.id, sid) : true) || p.id === sel);
+  const lista = (faz.length ? faz : profissionais.filter(p => p.active)).map(p => ({ p, pct: comissaoDe(p.id, sid) })).sort((a, b) => b.pct - a.pct);
+  $("cProf").innerHTML = '<option value="">Informar %</option>' + lista.map(x => `<option value="${x.p.id}" data-pct="${x.pct}">${esc(x.p.name)} · ${pctF(x.pct)}%</option>`).join("");
+  $("cProf").value = sel && lista.some(x => x.p.id === sel) ? sel : (lista[0]?.p.id || "");
+  const o = $("cProf").selectedOptions[0]; if (o?.dataset.pct != null && o.value) $("cCom").value = cBr(Number(o.dataset.pct), 2);
+}
+function calcAbrir() {
+  const sid = $("sId").value, salvo = sid ? calcSt.calc_servicos?.[sid] : null, pad = calcSt.calc_padrao || {}, tx = calcSt.taxas_cartao || {};
+  $("cServ").innerHTML = '<option value="">Novo serviço</option>' + [...servicos].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map(s => `<option value="${s.id}">${esc(s.name)}${s.active ? "" : " (inativo)"}</option>`).join("");
+  $("cServ").value = sid;
+  $("cNome").value = $("sNome").value; $("cDur").value = $("sDur").value; $("cValor").value = $("sPreco").value;
+  const base = salvo || pad;
+  $("cCartao").value = cBr(base.cartao ?? tx.credit ?? 0); $("cTrib").value = cBr(base.trib ?? 0); $("cSalao").value = cBr(base.salao ?? 0);
+  $("cToalha").value = base.toalha ? cBr(base.toalha) : ""; $("cAlvo").value = base.alvo != null ? cBr(base.alvo) : "";
+  cProdLinhas = JSON.parse(JSON.stringify(salvo?.produtos || []));
+  calcOpcoesProf(sid, salvo?.prof);
+  if (salvo && !salvo.prof) $("cCom").value = cBr(salvo.com ?? 0);
+  calcDesenharProdutos(); calcRecalcular();
+  $("calcPop").classList.remove("hidden"); $("cValor").focus();
+}
+$("sCalcBt").onclick = calcAbrir;
+$("sCalcLink").onclick = (ev) => { ev.preventDefault(); calcAbrir(); };
+$("cServ").onchange = () => { if ($("cServ").value) editarServico($("cServ").value); else limparServico(); calcAbrir(); };
+$("cProdAdd").onclick = () => { cProdLinhas.push({ product_id: "", emb: 0, vol_emb: 0, vol_uso: 0 }); calcDesenharProdutos(); calcRecalcular(); };
+$("cProf").onchange = () => { const o = $("cProf").selectedOptions[0]; if (o?.value) $("cCom").value = cBr(Number(o.dataset.pct), 2); calcRecalcular(); };
+$("cCom").addEventListener("input", () => { const o = $("cProf").selectedOptions[0]; if (o?.value && cNum($("cCom").value) !== Number(o.dataset.pct)) $("cProf").value = ""; });
+for (const id of ["cValor", "cCartao", "cTrib", "cSalao", "cToalha", "cCom", "cAlvo"]) $(id).addEventListener("input", calcRecalcular);
+$("cUsarSug").onclick = () => { const r = calcResultado(calcLer()); if (r.sugerido > 0) { $("cValor").value = cBr(Math.ceil(r.sugerido * 100) / 100); calcRecalcular(); } };
+$("cGravar").onclick = async () => {
+  const c = calcLer();
+  if (!$("cNome").value.trim()) { $("cNome").focus(); return aviso("Informe o nome do serviço.", "err"); }
+  if (!(c.valor > 0)) { $("cValor").focus(); return aviso("Informe o valor do serviço, por exemplo 550,00.", "err"); }
+  if (!(parseInt($("cDur").value, 10) > 0)) { $("cDur").focus(); return aviso("Informe a duração em minutos.", "err"); }
+  $("sNome").value = $("cNome").value.trim(); $("sDur").value = $("cDur").value; $("sPreco").value = cBr(c.valor).replace(/\./g, "");
+  await $("sSalvar").onclick();
+  if (!sUltimoSalvo) return; // o cadastro avisou o que faltou
+  const comp = { cartao: c.cartao, trib: c.trib, salao: c.salao, toalha: c.toalha, com: c.com, prof: c.prof || null, alvo: c.alvo,
+    produtos: cProdLinhas.filter(l => l.product_id).map(l => ({ ...l })), salvoEm: new Date().toISOString() };
+  const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+  if (atual.error) return erro(atual.error);
+  const st = atual.data.settings || {};
+  const novo = { ...st, calc_servicos: { ...(st.calc_servicos || {}), [sUltimoSalvo]: comp }, calc_padrao: { cartao: c.cartao, trib: c.trib, salao: c.salao, toalha: c.toalha, alvo: c.alvo } };
+  const { error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId);
+  if (error) return erro(error);
+  calcSt = novo; desenharServicos();
+  $("calcPop").classList.add("hidden");
+  aviso(`Serviço "${$("cNome").value.trim()}" gravado por ${reais(Math.round(c.valor * 100))}, margem de ${cBr(calcResultado(c).margemP, 1)}%.`);
+};
 $("sfCat").onchange = desenharServicos;
 $("sfBusca").oninput = desenharServicos;
+let sUltimoSalvo = null;
 $("sSalvar").onclick = async () => {
+  sUltimoSalvo = null;
   const row = {
     tenant_id: tenantId, name: $("sNome").value.trim(), category: $("sCat").value.trim() || null,
     duration_min: parseInt($("sDur").value, 10), price_cents: paraCentavos($("sPreco").value),
@@ -2001,6 +2169,7 @@ $("sSalvar").onclick = async () => {
       r = await sb.from("professional_services").update(extra).eq("professional_id", m.pid).eq("service_id", id);
     if (r?.error) return erro(r.error);
   }
+  sUltimoSalvo = id;
   aviso("Serviço salvo."); await carregar(); limparServico();
 };
 
