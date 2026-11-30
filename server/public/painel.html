@@ -636,6 +636,19 @@
   .pa-fim-txt { color:#8a5a10; font-size:12.5px; }
   .pa-acoes, .m-acoes { white-space:nowrap; } .m-acoes button + button { margin-left:6px; }
   @media (max-width:900px) { .al-faixa { order:10; flex-basis:100%; max-width:none; } }
+  /* manual: passo a passo, função de cada seção e glossário */
+  .mn-filtro { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; font-size:13px; }
+  .mn summary { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .mn summary::before { content:"▸"; color:var(--muted); font-size:12px; transition:transform .15s; } .mn details[open] > summary::before { transform:rotate(90deg); }
+  .mn summary::-webkit-details-marker { display:none; }
+  .mn-pap { font-size:11px; font-weight:500; color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:1px 8px; }
+  .mn-passo { border-left:3px solid var(--brand); background:var(--tint); border-radius:0 10px 10px 0; padding:8px 12px 4px; margin:10px 0; }
+  .mn-passo > b { font-size:13.5px; }
+  .mn-passo ol { margin:6px 0 6px; padding-left:22px; } .mn-passo li { margin-bottom:3px; }
+  .mn-dica { font-size:12.5px !important; color:#6b5313; background:#fff6dc; border-radius:8px; padding:6px 10px; margin:4px 0 8px; }
+  .mn-dica::before { content:"Dica: "; font-weight:700; }
+  .mn-gloss { columns:2 360px; column-gap:28px; padding-left:18px; } .mn-gloss li { break-inside:avoid; margin-bottom:6px; }
+  @media print { .mn-filtro { display:none !important; } .mn-passo { background:none; } }
 </style>
 </head>
 <body>
@@ -1169,105 +1182,410 @@
           <h2 style="margin:0">Manual do sistema</h2>
           <span class="actions" style="margin:0"><input id="mnBusca" placeholder="Buscar no manual (ex.: dívida, pacote)" style="width:260px"><button class="ghost" id="mnAbrir">Abrir tudo</button><button class="ghost" id="mnImprimir">Imprimir</button></span>
         </div>
-        <p class="muted" style="font-size:13px">Terrasso.AI é o sistema do salão: agenda, atendimento pelo WhatsApp com a Kiara, comandas, caixa, comissões e relatórios. Cada pessoa entra com o próprio e-mail e vê só o que a função dela permite.</p>
+        <p class="muted" style="font-size:13px">Terrasso.AI é o sistema do salão: agenda, atendimento pelo WhatsApp com a Kiara, comandas, caixa, comissões e relatórios. Cada pessoa entra com o próprio e-mail e vê só o que a função dela permite. Cada assunto explica para que serve e traz caixas <b>"Como..."</b> com o passo a passo. Os termos do sistema estão no <b>Glossário</b>, no fim.</p>
+        <div class="mn-filtro"><span class="muted">Mostrar para:</span><span class="seg" id="mnPapel"><button type="button" data-mnp="" class="on">Todos</button><button type="button" data-mnp="rec">Recepção</button><button type="button" data-mnp="adm">Administrador</button><button type="button" data-mnp="pro">Profissional</button></span></div>
         <div id="mnCorpo" class="mn">
 
-<details><summary>1. Acessos e funções</summary>
-<p><b>Administrador</b> (dono ou gerente): vê e faz tudo, inclusive Caixa, Gerencial, Faturamento, Projeções, Equipe e cadastros.</p>
-<p><b>Recepção</b>: Agenda, Clientes, Pacotes, Créditos, Comandas, Produtos e Conversas. Não vê caixa, saldo nem resultado.</p>
+<details data-p="rec adm pro"><summary>1. Acessos e funções <span class="mn-pap">todos</span></summary>
+<p><b>Administrador</b> (dono ou gerente): vê e faz tudo, inclusive Caixa, Gerencial, Faturamento, Projeções, Comissões, taxas do cartão, Equipe e cadastros.</p>
+<p><b>Recepção</b>: Agenda, Clientes, Pacotes, Créditos, Comandas, Alertas, Produtos e Conversas. Não vê caixa, saldo nem resultado.</p>
 <p><b>Profissional</b>: vê só a própria agenda e as próprias comissões. Pelo celular, usa a Área do Profissional (endereço /pro).</p>
-<p>Para dar acesso: <b>Serviços › Equipe › Convidar</b>. A pessoa abre o painel, digita o mesmo e-mail, cria a senha e já entra com a função escolhida.</p>
+<div class="mn-passo"><b>Como dar acesso a uma pessoa nova</b>
+<ol>
+<li>O administrador abre <b>Serviços › Equipe</b>.</li>
+<li>Preenche nome, e-mail e a função (Recepção, Profissional ou Administrador) e clica em <b>Convidar</b>.</li>
+<li>A pessoa abre o painel, digita <b>o mesmo e-mail</b>, escolhe uma senha (mínimo 8 caracteres) e clica em <b>Criar meu acesso</b>.</li>
+<li>Se for profissional, ligue o login ao cadastro dela: <b>Serviços › Profissionais</b>, abra o profissional, escolha o <b>Login do profissional</b> e salve.</li>
+</ol>
+<p class="mn-dica">Se aparecer "Acesso aguardando liberação", o e-mail usado não é o mesmo do convite. Confira a grafia em Equipe.</p></div>
 </details>
 
-<details><summary>2. Rotina do dia (passo a passo)</summary>
+<details data-p="adm"><summary>2. Primeira configuração do salão <span class="mn-pap">administrador</span></summary>
+<p>Faça nesta ordem, porque cada passo usa o anterior:</p>
 <ol>
-<li>Administrador abre o caixa: <b>Finanças › Caixa › Abrir caixa</b>.</li>
-<li>Recepção acompanha a <b>Agenda</b> e confirma quem chegou.</li>
-<li>No agendamento, clique em <b>Abrir comanda</b>. Escolha o <b>Caixa desta comanda</b>.</li>
-<li>Lance produtos e serviços extras e registre os pagamentos.</li>
-<li>Clique em <b>Fechar comanda</b>. Se a cliente não pagou tudo, confirme o fechamento como <b>dívida</b>.</li>
-<li>No fim do dia, o administrador clica em <b>Fechar caixa</b>, confere o resumo e informa o dinheiro contado.</li>
+<li><b>Categorias</b> (dentro de Serviços ou Produtos): ex.: Cabelo, Unhas, Estética.</li>
+<li><b>Serviços</b>: nome, categoria, duração e preço. Para muitos serviços, use <b>Importar planilha</b> (seção 14).</li>
+<li><b>Profissionais</b>: nome, cor na agenda, comissão padrão e os serviços que cada um faz.</li>
+<li><b>Horários</b>: a escala de trabalho de cada profissional. Sem horário, a pessoa não aparece livre na agenda nem para a Kiara.</li>
+<li><b>Equipe</b>: convide recepção e profissionais (seção 1).</li>
+<li><b>Taxas do cartão</b>: Finanças › Comissões › botão <b>💳 Taxas do cartão</b>.</li>
+<li><b>Produtos</b>: preço, custo, estoque e o mínimo para avisar.</li>
+<li><b>Perfil da IA</b>: o jeito de falar e as regras do salão para a Kiara.</li>
+<li><b>Modelos de pacote</b> e <b>Classificação de clientes</b>, se o salão usar.</li>
 </ol>
 </details>
 
-<details><summary>3. Agenda</summary>
-<p>Mostra os horários por profissional. O painel lateral tem calendário e filtros por categoria e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo.</p>
-<p><b>Cores dos cartões</b>: verde 🕒 = sem comanda; amarelo 🧾 = comanda aberta; vermelho ✓ = comanda fechada; listrado com 🔒 = bloqueio; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional (quem tem cor repetida ganha uma cor própria na agenda). A linha terracota com o horário marca a hora atual.</p>
-<p><b>Novo agendamento</b>: cliente (busca por nome ou celular), serviço, profissional ou <b>profissional da vez</b>, data e hora. Cliente nova é cadastrada na hora.</p>
-<p><b>Popup do agendamento</b>: edita serviço, profissional, horário, valor e desconto; adiciona serviços; usa pacote ou crédito; muda a situação (confirmado, atendendo, feito, cancelado, faltou); remarca e abre a comanda.</p>
+<details data-p="rec adm"><summary>3. Rotina do dia (passo a passo) <span class="mn-pap">recepção e administrador</span></summary>
+<ol>
+<li>Administrador abre o caixa: <b>Finanças › Caixa › Abrir caixa</b>.</li>
+<li>Recepção acompanha a <b>Agenda</b> e confere a faixa de <b>Alertas</b> no topo.</li>
+<li>Quando a cliente chega, clique no horário dela e mude para <b>Atendendo</b>.</li>
+<li>No popup do agendamento, clique em <b>Abrir comanda</b> e escolha o <b>Caixa desta comanda</b>.</li>
+<li>Lance produtos e serviços extras e registre os pagamentos.</li>
+<li>Clique em <b>Fechar comanda</b>. Se a cliente não pagou tudo, confirme o fechamento como <b>dívida</b>.</li>
+<li>No fim do dia, confira em <b>Comandas</b> (situação "Abertas") se ficou alguma aberta.</li>
+<li>O administrador clica em <b>Fechar caixa</b>, conta o dinheiro da gaveta, informa o valor e confere a diferença.</li>
+</ol>
+</details>
+
+<details data-p="rec adm pro"><summary>4. Agenda <span class="mn-pap">todos</span></summary>
+<p>Mostra os horários por profissional (ou "Por serviço"). O painel lateral tem calendário e filtros por categoria e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
+<p><b>Cores dos cartões</b>: verde 🕒 = sem comanda; amarelo 🧾 = comanda aberta; vermelho ✓ = comanda fechada; listrado com 🔒 = bloqueio; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha terracota com o horário marca a hora atual.</p>
+<p><b>Situações</b>: Agendado → Atendendo → Concluído. "Atrasado" é um agendado cujo horário já passou. Também existem Faltou e Cancelado, que contam na classificação da cliente.</p>
+<div class="mn-passo"><b>Como marcar um horário</b>
+<ol>
+<li>Clique num espaço livre da grade (ou em <b>+ Novo horário</b>).</li>
+<li>Digite o nome ou o celular da cliente e escolha na lista. Cliente nova: escreva o nome e o WhatsApp, e ela é cadastrada na hora.</li>
+<li>Escolha o serviço (digite para filtrar) e o profissional, ou <b>Profissional da vez</b> para a fila escolher.</li>
+<li>Confira data, hora e preço (o preço vem do serviço e do profissional) e clique em <b>Marcar horário</b>.</li>
+</ol></div>
+<div class="mn-passo"><b>Como remarcar, mudar a situação ou cancelar</b>
+<ol>
+<li><b>Remarcar</b>: arraste o cartão para o novo horário ou profissional e confirme.</li>
+<li><b>Mudar a situação</b>: clique na situação do cartão para avançar, ou abra o horário e escolha Atendendo, Cliente confirmou, Faltou ou Cancelar.</li>
+<li><b>Editar</b>: clique no horário. No popup dá para trocar serviço, profissional, início, fim, valor e desconto, adicionar serviços, usar pacote ou crédito e escrever observação. Clique em <b>Salvar</b>. Se a comanda estiver aberta, ela acompanha a mudança.</li>
+</ol></div>
+<div class="mn-passo"><b>Como bloquear um horário (folga, férias, curso, almoço)</b>
+<ol>
+<li>Clique em <b>Bloquear horário</b>.</li>
+<li>Escolha o profissional, o motivo e as datas (de / até).</li>
+<li>Deixe "Dia inteiro" marcado, ou desmarque e informe das / até as.</li>
+<li>Clique em <b>Bloquear</b>. Para desfazer, clique no bloqueio listrado da agenda.</li>
+</ol></div>
 <p><b>Profissional da vez</b>: a fila escolhe quem faz o serviço, está livre no horário e atendeu há mais tempo. Quando a cliente escolhe a profissional, a fila não anda.</p>
-<p><b>Bloquear</b>: folga, férias ou curso de um profissional. O horário some da agenda livre e da Kiara.</p>
 <p><b>Regra</b>: só se abre comanda de atendimento do dia.</p>
 </details>
 
-<details><summary>4. Comandas</summary>
-<p>A comanda nasce na Agenda ("Abrir comanda") e recebe <b>só serviços do dia</b>. Uma comanda de outro dia não aceita itens novos.</p>
-<p><b>Caixa desta comanda</b>: escolha um caixa aberto; os pagamentos vão para ele. Caixa fechado não recebe comandas.</p>
-<p><b>Itens</b>: serviço, produto vendido ou produto usado no serviço (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador). Quantidade, preço, desconto e profissional podem ser alterados e salvos sem fechar.</p>
-<p><b>Pagamentos</b>: Pix, dinheiro, débito, crédito (parcelas), vale, crédito antecipado (desconta do saldo da cliente) e pacote.</p>
-<p><b>Fechar comanda</b>: baixa o estoque, marca os atendimentos como feitos e calcula as comissões. Se faltar pagamento, o sistema pergunta se fecha como <b>DÍVIDA</b>.</p>
-<p><b>Dívidas</b>: aparecem em vermelho na próxima comanda da cliente, com o botão <b>Receber</b> (o valor entra no caixa da comanda atual). Comandas de dias anteriores que ficaram abertas são fechadas automaticamente: pagas, vazias (canceladas) ou como dívida.</p>
+<details data-p="rec adm"><summary>5. Clientes <span class="mn-pap">recepção e administrador</span></summary>
+<p>Ficha com nome, WhatsApp, e-mail, aniversário, quem trouxe (profissional), observações, classificação e histórico. A busca não liga para acentos e aceita o celular em qualquer formato (com ou sem DDD, traço ou espaço).</p>
+<div class="mn-passo"><b>Como cadastrar ou editar uma cliente</b>
+<ol>
+<li>Abra <b>Agenda › Clientes</b> e clique em <b>+ Novo cliente</b> (ou em <b>Editar</b> na linha de uma cliente).</li>
+<li>Preencha nome e WhatsApp (obrigatórios) e o resto se quiser. Em <b>Trazida por</b>, escolha o profissional que indicou a cliente.</li>
+<li>Clique em <b>Salvar cliente</b>.</li>
+</ol>
+<p class="mn-dica">A cliente também é cadastrada sozinha quando marca pela Kiara ou quando a recepção digita um nome novo na agenda, na venda de pacote ou no crédito.</p></div>
+<div class="mn-passo"><b>Como configurar a classificação (administrador)</b>
+<ol>
+<li>Em Clientes, clique em <b>Classificação</b>.</li>
+<li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
+<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, nos últimos 12 meses.</li>
+</ol></div>
+</details>
+
+<details data-p="rec adm"><summary>6. Comandas <span class="mn-pap">recepção e administrador</span></summary>
+<p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Abrir comanda") e recebe <b>só serviços do dia</b>. Uma comanda de outro dia não aceita itens novos.</p>
+<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador).</p>
+<p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
+<div class="mn-passo"><b>Como abrir a comanda</b>
+<ol>
+<li>Na <b>Agenda</b>, clique no horário da cliente (precisa ser de hoje e estar com a situação Cliente confirmou, Atendendo ou Concluído).</li>
+<li>Clique em <b>Abrir comanda</b>. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda.</li>
+<li>Confira o <b>Caixa desta comanda</b>. O sistema sugere o seu caixa ou o único aberto.</li>
+</ol></div>
+<div class="mn-passo"><b>Como lançar itens</b>
+<ol>
+<li>Em <b>Buscar serviço, produto ou profissional</b>, digite 3 letras (ex.: "esc", "tinta", "Ana") e escolha.</li>
+<li>Confira o <b>Tipo</b>: Serviço, Produto vendido (a cliente leva) ou Produto usado no procedimento (gasto no serviço, pode ser 0,5 ou 0,25).</li>
+<li>Ajuste profissional, quantidade, preço e desconto em R$.</li>
+<li>Se a cliente tem pacote com esse serviço, deixe marcado <b>Usar o pacote</b> (mostra quantas sessões restam e a validade). Para dar de presente, marque <b>Cortesia</b> (só administrador).</li>
+<li>Clique em <b>+ Adicionar item</b>. Mudou algo depois? Clique em <b>Salvar alterações</b>: a comanda continua aberta.</li>
+</ol></div>
+<div class="mn-passo"><b>Como receber e fechar</b>
+<ol>
+<li>Em <b>Pagamentos</b>, escolha a forma, o valor (e as parcelas, no crédito) e clique em <b>+ Registrar pagamento</b>. Pode usar mais de uma forma (ex.: parte no Pix, parte no cartão).</li>
+<li>Confira o quadro de totais: total, pago e falta.</li>
+<li>Clique em <b>Fechar comanda</b>. O sistema baixa o estoque, marca os atendimentos como concluídos e calcula as comissões.</li>
+<li>Se ainda falta valor, ele pergunta se fecha como <b>DÍVIDA</b>. Confirme só se a cliente vai pagar depois.</li>
+</ol></div>
+<div class="mn-passo"><b>Como receber uma dívida antiga</b>
+<ol>
+<li>Abra uma comanda nova da cliente (ela aparece em vermelho, em "Dívidas").</li>
+<li>Escolha a forma, confira o valor e clique em <b>Receber</b>. O dinheiro entra no caixa da comanda atual.</li>
+</ol></div>
+<p><b>Cancelar comanda</b>: use quando foi aberta por engano. Comandas de dias anteriores que ficaram abertas são fechadas sozinhas: pagas, vazias (canceladas) ou como dívida.</p>
 <p><b>Filtros</b>: situação, datas, cliente, serviço, profissional e caixa. A lista mostra o número da comanda, o caixa, o total e o que falta.</p>
 </details>
 
-<details><summary>5. Caixa (só administrador)</summary>
-<p>Cabeçalho com período, filtro <b>por caixa</b> e os botões:</p>
-<ul>
-<li><b>Abrir caixa</b>: dia, nome livre (Caixa 1, Caixa especial, Caixa do Paulo...), responsável (administrador) e valor inicial. Grava o login, a data e a hora.</li>
-<li><b>Fechar caixa</b>: aparece quando há caixa aberto (aí o botão de abrir vira "+ Abrir outro caixa"). Só fecha quando todas as comandas daquele caixa estão fechadas. Mostra valor inicial, o que foi recebido, retiradas e o dinheiro esperado na gaveta; você informa o dinheiro contado e o sistema mostra a diferença.</li>
-<li><b>Lançar no caixa</b>: despesa extra, limpeza, adiantamento a profissional (desconta na comissão) ou retirada. Pode ser ligado a um caixa.</li>
-<li><b>Despesas da sede</b>: aluguel, luz, contador... por mês; o caixa divide pelos dias do mês.</li>
-</ul>
+<details data-p="adm"><summary>7. Caixa (só administrador) <span class="mn-pap">administrador</span></summary>
+<p>O salão pode ter <b>vários caixas</b> no mesmo dia (ex.: Caixa 1 e Caixa 2). Só o administrador abre, fecha e escolhe o responsável. A recepção só vê em qual caixa está e lança os pagamentos nele. Caixa fechado não recebe comandas nem pagamentos.</p>
+<div class="mn-passo"><b>Como abrir o caixa</b>
+<ol>
+<li>Abra <b>Finanças › Caixa</b> e clique em <b>Abrir caixa</b> (ou "+ Abrir outro caixa").</li>
+<li>Informe o dia, o nome (Caixa 1, Caixa especial...), o responsável e o <b>valor inicial</b> (o troco que está na gaveta).</li>
+<li>Clique em <b>Abrir caixa</b>. O sistema grava quem abriu, a data e a hora.</li>
+</ol></div>
+<div class="mn-passo"><b>Como lançar despesa, adiantamento ou retirada</b>
+<ol>
+<li>Clique em <b>Lançar no caixa</b>.</li>
+<li>Escolha o tipo: despesa extra, limpeza, <b>adiantamento</b> a profissional (é descontado da comissão) ou <b>retirada</b> (dinheiro que sai da gaveta, ex.: para o banco).</li>
+<li>Informe valor, descrição, profissional (no adiantamento) e o caixa, e salve.</li>
+</ol></div>
+<div class="mn-passo"><b>Como fechar o caixa</b>
+<ol>
+<li>Confira em Comandas se todas as comandas desse caixa estão fechadas. Com alguma aberta, o sistema não deixa fechar.</li>
+<li>Clique em <b>Fechar caixa</b> e escolha o caixa.</li>
+<li>Veja o resumo: valor inicial, recebido por forma, retiradas e <b>dinheiro esperado na gaveta</b>.</li>
+<li>Conte o dinheiro, digite o <b>valor contado</b> e confira a diferença. Clique em <b>Fechar caixa</b>.</li>
+</ol></div>
+<div class="mn-passo"><b>Como cadastrar as despesas da sede</b>
+<ol>
+<li>Clique em <b>Despesas da sede</b>.</li>
+<li>Clique em <b>+ Despesa</b> e lance cada conta mensal: aluguel, luz, água, internet, contador...</li>
+<li>Clique em <b>Salvar despesas da sede</b>. O caixa divide cada conta pelos dias do mês e mostra a parte do dia.</li>
+</ol></div>
 <p>A tela separa duas contas diferentes:</p>
 <p><b>Resultado (gestão)</b>: <b>Receitas</b> = o que foi faturado nas comandas fechadas (serviços, produtos, pacotes vendidos e créditos recebidos), tenha sido pago ou não. O crédito conta no dia do depósito; o uso depois não conta de novo. Cortesias e sessões de pacote aparecem só como informação. <b>Despesas</b> = comissões, custo dos produtos, taxas de cartão, lançamentos e sede. Resultado = faturado − despesas.</p>
 <p><b>Dinheiro do caixa</b>: o que de fato entrou, por forma de pagamento (inclui dívidas antigas recebidas no dia). Mostra em vermelho o que foi faturado e não recebido (dívida) e o <b>dinheiro esperado na gaveta</b> = valor inicial + recebido em dinheiro − retiradas.</p>
-<p>Clique em uma linha para ver as comandas. O atalho de período escolhido (Hoje, Ontem, Esta semana, Este mês) fica destacado.</p>
+<p>Use o filtro <b>por caixa</b> para ver um caixa só. Clique em uma linha para ver as comandas.</p>
 </details>
 
-<details><summary>6. Pacotes e créditos antecipados</summary>
-<p><b>Pacote</b>: cesta de serviços paga antes. Para vender: Agenda › Pacotes › <b>Vender pacote</b>, escolha a cliente e o pacote (um modelo ou "Personalizado") e clique em Vender. O quadro mostra o valor avulso e o desconto. O administrador cria modelos em <b>+ Novo modelo</b> e pode vender direto pelo botão <b>Vender</b> da lista. Na lista das clientes, o saldo aparece como "8 de 10 restantes" e a validade fica em vermelho quando faltam 15 dias ou menos. Ao vender, o pacote entra na comanda para pagamento. Cada sessão usada vale o preço do pacote rateado pelo preço avulso dos serviços (ex.: pacote R$ 200 de serviços que somam R$ 300 → cada serviço vale 2/3 do avulso). A comissão é sobre esse valor.</p>
+<details data-p="rec adm"><summary>8. Pacotes <span class="mn-pap">recepção e administrador</span></summary>
+<p><b>Pacote</b> é uma cesta de serviços que a cliente paga antes e usa dentro da validade (ex.: 4 escovas em 90 dias). Cada sessão usada vale o preço do pacote rateado pelo preço avulso dos serviços (ex.: pacote de R$ 200 com serviços que somam R$ 300 → cada sessão vale 2/3 do avulso). A comissão é sobre esse valor.</p>
+<div class="mn-passo"><b>Como vender um pacote</b>
+<ol>
+<li>Abra <b>Agenda › Pacotes</b>.</li>
+<li>Digite o nome ou o celular da cliente (cliente nova: informe também o celular).</li>
+<li>Em <b>Pacote</b>, escolha um modelo, ou "Personalizado" e monte: nome, validade em dias, preço e os serviços com o número de sessões.</li>
+<li>Confira o quadro com o valor avulso e o desconto e clique em <b>Vender para a cliente</b>.</li>
+<li>O pacote entra na comanda da cliente para ela pagar. Abra a comanda e registre o pagamento.</li>
+</ol></div>
+<div class="mn-passo"><b>Como criar um modelo de pacote (administrador)</b>
+<ol>
+<li>Em Modelos de pacote, clique em <b>+ Novo modelo</b>.</li>
+<li>Preencha nome, validade, preço e os serviços com as sessões.</li>
+<li>Clique em <b>Salvar modelo</b>. Ele aparece na lista com o botão <b>Vender</b>.</li>
+</ol></div>
+<div class="mn-passo"><b>Como usar uma sessão</b>
+<ol>
+<li>Marque o horário normalmente na Agenda e abra a comanda.</li>
+<li>No item do serviço, deixe marcado <b>Usar o pacote</b>. O pagamento sai como "Pacote" e não cobra de novo.</li>
+</ol></div>
 <p><b>Pacote perto do fim</b>: quando falta 1 sessão, quando vence em até 7 dias, ou quando terminou (todas as sessões usadas ou vencido há até 30 dias), o pacote ganha a etiqueta "perto do fim" ou "terminado" na lista de Pacotes (filtro "Perto do fim ou terminados"), na lista de Clientes e no painel da cliente na comanda, e gera um alerta. O botão <b>Renovar</b> prepara a venda de um pacote novo para a mesma cliente. Se o aviso pela Kiara estiver ligado, ela manda à cliente uma mensagem oferecendo a renovação, com os botões "Quero renovar" (gera um alerta urgente e passa a conversa para a equipe) e "Agora não".</p>
-<p><b>Crédito antecipado</b>: a cliente deposita um valor (Finanças › Créditos). Busque a cliente pelo nome ou celular; se ela ainda não existir, aparece o campo do celular para cadastrar na hora. Vira receita no dia do depósito. Nas comandas, pague com "Crédito antecipado" para descontar do saldo.</p>
 </details>
 
-<details><summary>7. Comissões</summary>
-<p>A comissão é por profissional e por serviço (cadastro do profissional; se vazio, vale a comissão padrão). É calculada no fechamento da comanda sobre o valor do item menos a parte da taxa do cartão. Produtos não pagam comissão.</p>
-<p>A tela mostra a comissão do período, o que já foi pago, os adiantamentos e o <b>a pagar</b> (comissão em aberto − adiantamentos). Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. Para pagar, use o botão <b>Pagar R$ X</b> na linha do profissional (marca todas as comissões em aberto dele como pagas); o link "marcar paga" em cada atendimento serve para casos avulsos. Paga, a comissão entra no fluxo do profissional na Área do Profissional.</p>
-<p><b>Termo de acerto</b>: o botão <b>Termo</b> na linha do profissional abre para imprimir um termo com cada atendimento do período (data, cliente, serviço, valor, taxa do cartão, %, comissão e se já foi paga), os adiantamentos, o resumo (comissão, já paga, adiantamentos, a pagar) e as linhas de assinatura do profissional e do salão. Imprima antes de clicar em Pagar, para o profissional conferir e assinar.</p>
-<p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional. As <b>taxas do cartão</b> abrem pelo botão <b>💳 Taxas do cartão</b> no cabeçalho de Comissões (só administrador), que já mostra as taxas atuais; enquanto não forem preenchidas, um aviso amarelo lembra que a comissão não está descontando a taxa.</p>
+<details data-p="rec adm"><summary>9. Créditos antecipados <span class="mn-pap">recepção e administrador</span></summary>
+<p>A cliente deposita um valor agora e vai usando nos próximos atendimentos. O valor entra no faturamento <b>no dia do depósito</b>; o uso depois não conta de novo.</p>
+<div class="mn-passo"><b>Como receber um crédito</b>
+<ol>
+<li>Abra <b>Finanças › Créditos</b>.</li>
+<li>Busque a cliente pelo nome ou celular. Se ela não existir, aparece o campo do celular para cadastrar na hora.</li>
+<li>Informe valor, forma (e parcelas, no crédito) e observação. Clique em <b>Receber crédito</b> e confirme.</li>
+</ol></div>
+<div class="mn-passo"><b>Como usar o saldo</b>
+<ol>
+<li>Na comanda da cliente, em Pagamentos, escolha <b>Crédito antecipado (saldo)</b>.</li>
+<li>Informe o valor (até o saldo dela) e registre. O saldo baixa sozinho.</li>
+</ol></div>
+<p><b>Ajustes</b>: em "Clientes com saldo", clique na cliente para ver os movimentos. Ali dá para lançar devolução à cliente ou um ajuste para somar ou tirar do saldo, sempre com o motivo.</p>
 </details>
 
-<details><summary>8. Gerencial, Faturamento e Projeções (administrador)</summary>
-<p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), rankings de clientes, profissionais, serviços e produtos (com ticket médio) e exportação para Excel. Os atalhos de período (Hoje, Este mês...) ficam destacados quando estão em uso. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> é contada a partir do primeiro agendamento real (não cancelado) no sistema, para que os dias anteriores ao uso da agenda não derrubem a taxa.</p>
-<p><b>Faturamento</b>: relatório por período com planilha.</p>
-<p><b>Projeções</b>: simula a meta (resultado ou faturamento), calcula quantos atendimentos cada profissional precisa (botão <b>Calcular quantidades para a meta</b>) e compara com o que já está agendado (barra de % do planejado). O aviso "Alterações não salvas" lembra de clicar em Salvar estudo. A barra de cada profissional mostra quanto das horas livres a meta usa (vermelha quando passa de 100%).</p>
+<details data-p="adm pro"><summary>10. Comissões e taxas do cartão <span class="mn-pap">administrador</span></summary>
+<p>A comissão é por profissional e por serviço (cadastro do profissional; se vazio, vale a comissão padrão). É calculada no fechamento da comanda sobre o valor do item <b>menos a parte da taxa do cartão</b>. Produtos não pagam comissão. O % fica gravado no dia em que o serviço foi lançado: mudar o cadastro depois não muda o que já foi lançado.</p>
+<p><b>Exemplo</b>: escova de R$ 100 paga no crédito à vista com taxa de 3% → taxa R$ 3,00 → base R$ 97,00 → comissão de 40% = R$ 38,80.</p>
+<div class="mn-passo"><b>Como configurar as taxas do cartão</b>
+<ol>
+<li>Abra <b>Finanças › Comissões</b> e clique no botão <b>💳 Taxas do cartão</b> no cabeçalho (só administrador). O botão já mostra as taxas atuais.</li>
+<li>Informe as taxas da maquininha em %: <b>Débito</b>, <b>Crédito à vista</b> e <b>Crédito parcelado</b>.</li>
+<li>Clique em <b>Salvar taxas</b>. Vale para as comandas fechadas daqui em diante.</li>
+</ol>
+<p class="mn-dica">Enquanto as taxas não forem preenchidas, um aviso amarelo lembra que a comissão não está descontando a taxa. Pix, dinheiro, vale, pacote e crédito antecipado não têm taxa.</p></div>
+<div class="mn-passo"><b>Como acertar a comissão de um profissional</b>
+<ol>
+<li>Escolha o período (Hoje, Este mês, Mês passado ou datas) e, se quiser, o profissional.</li>
+<li>Confira: comissão do período, já paga, adiantamentos e <b>a pagar</b> (comissão em aberto − adiantamentos).</li>
+<li>Clique em <b>Termo</b> na linha do profissional e imprima o termo de acerto para ele conferir e assinar.</li>
+<li>Pague e clique em <b>Pagar R$ X</b> (ou <b>Quitar</b>). Todas as comissões em aberto dele ficam pagas e entram no fluxo da Área do Profissional.</li>
+</ol></div>
+<p>Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. O link "marcar paga" em cada atendimento serve para casos avulsos.</p>
+<p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional.</p>
+<p><b>Avaliações das clientes</b>: no fim da tela aparecem as notas que as clientes deram pela Kiara depois do atendimento.</p>
 </details>
 
-<details><summary>9. Cadastros</summary>
-<p><b>Serviços</b>: nome, categoria, preço e duração padrão (a Kiara e a agenda usam esses dados). No quadro <b>Profissionais que fazem este serviço</b>, marque quem faz e, se alguém cobra ou demora diferente, preencha o preço e a duração dessa pessoa (em branco vale o padrão). Assim não é preciso criar um serviço por profissional: a agenda, a comanda e a Kiara usam o preço e a duração de quem atende, e a comissão em % acompanha o valor cobrado. Em <b>Ver serviços</b>, busque pelo nome ou abra cada categoria no +.</p>
-<p><b>Calculadora de preço</b> (só administrador): no cadastro de serviço, clique em <b>Calculadora de preço</b> ou no link <b>calculadora</b> ao lado do preço. Escolha um serviço existente ou "Novo serviço", informe o valor e os custos: taxa do cartão, tributos e custo do salão em % do valor; produtos pela parte usada da embalagem (ex.: shampoo de R$ 100 com 500 ml, usando 150 ml = R$ 30) ou por um valor digitado; toalhas e descartáveis em R$; comissão do profissional (escolha quem faz ou informe o %). A comissão é calculada sobre o valor menos a taxa do cartão, igual ao fechamento da comanda. A tela mostra o custo do serviço e a margem de lucro (amarela abaixo da margem desejada, vermelha se der prejuízo). Informe a <b>margem desejada</b> para ver o preço sugerido e use <b>Usar este preço</b> para aplicá-lo. <b>Gravar serviço</b> cria o serviço novo ou atualiza o existente e guarda os custos para a próxima vez; a lista de serviços passa a mostrar a margem de cada um.</p>
-<p><b>Profissionais</b>: serviços que faz (escolha a categoria ou busque pelo nome; cada categoria mostra quantos estão marcados), comissão padrão e por serviço, login (liga a pessoa da Equipe). A lista de profissionais fica sempre abaixo, com o número de serviços por categoria e os % próprios.</p>
-<p><b>Horários</b>: escala de trabalho de cada profissional, uma linha por dia. Desmarque "Trabalha" nos dias de folga, use "+ intervalo" para o almoço e "Copiar o horário de..." para repetir um dia nos outros. O total de horas por semana aparece no topo e o aviso "Alterações não salvas" lembra de clicar em Salvar. Abaixo, a <b>Escala da equipe</b> mostra todos os profissionais; clique em um para editar.</p>
-<p><b>Produtos</b>: preço de venda, custo, estoque e descrição. A lista mostra a margem (preço − custo) e o estoque abaixo do mínimo em vermelho. O estoque baixa no fechamento da comanda.</p>
-<p><b>Clientes</b>: dados, quem trouxe, classificação (pontos por visitas, cancelamentos e faltas) e histórico.</p>
-<p><b>Equipe</b>: convites, funções e acesso.</p>
+<details data-p="adm"><summary>11. Gerencial, Faturamento e Projeções <span class="mn-pap">administrador</span></summary>
+<p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
+<p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
+<div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
+<ol>
+<li>Abra <b>Finanças › Projeções</b> e clique em <b>Novo estudo</b> (ou carregue um estudo salvo).</li>
+<li><b>1. Premissas</b>: tipo de meta (resultado líquido ou faturamento), início e prazo, dias de atendimento, valor da meta, estrutura e extras por mês, impostos + cartão e ocupação máxima da agenda. Os campos amarelos podem ser alterados.</li>
+<li><b>3. Serviços escolhidos</b>: abra cada categoria no + e marque os serviços que entram na meta.</li>
+<li><b>4. Profissional x Serviço</b>: clique em <b>Criar linhas dos serviços escolhidos</b> e depois em <b>Calcular quantidades para a meta</b>. O sistema distribui pelas horas livres de cada profissional.</li>
+<li>Confira a barra de cada profissional (vermelha passa de 100% das horas livres) e a comparação com o que já está agendado.</li>
+<li>Clique em <b>Salvar estudo</b>. Use <b>Ver DRE</b> para o resumo e <b>Gerar planilha (xlsx)</b> para levar ao Excel.</li>
+</ol></div>
 </details>
 
-<details><summary>10. Kiara (WhatsApp) e Conversas</summary>
-<p>A Kiara responde as clientes no WhatsApp, consulta horários livres e marca na Agenda. Ela segue o que estiver escrito em <b>Perfil da IA</b> (escreva como para uma recepcionista nova).</p>
-<p>O botão no topo liga ou desliga a Kiara. Em <b>Conversas</b>, a equipe assume uma conversa e responde pelo painel (até 24 horas depois da última mensagem da cliente).</p>
-<p>Também envia lembrete na véspera, pede avaliação depois do atendimento e oferece a renovação do pacote perto do fim, quando ligados.</p>
-<p><b>Alertas</b>: a faixa no topo do painel mostra os alertas pendentes, trocando a cada 30 segundos (o número ao lado diz quantos são). Clique no texto para abrir Agenda › Alertas, onde ficam todos guardados, ou em <b>OK</b> para marcar que já foi visto. Pacote terminado e cliente que quer renovar aparecem em vermelho.</p>
+<details data-p="adm"><summary>12. Serviços, preço por profissional e calculadora <span class="mn-pap">administrador</span></summary>
+<div class="mn-passo"><b>Como cadastrar um serviço</b>
+<ol>
+<li>Abra <b>Serviços › Serviços</b>.</li>
+<li>Preencha nome, categoria, duração em minutos e preço. A Kiara e a agenda usam esses dados.</li>
+<li>Em <b>Profissionais que fazem este serviço</b>, marque quem faz.</li>
+<li>Se alguém cobra ou demora diferente, preencha o preço e a duração dessa pessoa. Em branco vale o padrão.</li>
+<li>Se quiser, escreva a <b>descrição para a recepcionista IA</b> (o que a Kiara deve explicar à cliente) e clique em <b>Salvar serviço</b>.</li>
+</ol>
+<p class="mn-dica">Com o <b>preço por profissional</b> não é preciso criar "Corte – Ana" e "Corte – Paulo": a agenda, a comanda e a Kiara usam o preço e a duração de quem atende, e a comissão em % acompanha o valor cobrado.</p></div>
+<div class="mn-passo"><b>Como usar a calculadora de preço</b>
+<ol>
+<li>No cadastro de serviço, clique em <b>Calculadora de preço</b> (ou no link <b>calculadora</b> ao lado do preço).</li>
+<li>Escolha um serviço existente ou "Novo serviço" e informe o valor.</li>
+<li>Preencha os custos: taxa do cartão, tributos e custo do salão em %; produtos pela parte usada da embalagem (ex.: shampoo de R$ 100 com 500 ml, usando 150 ml = R$ 30); toalhas e descartáveis em R$; comissão do profissional.</li>
+<li>Veja o custo e a <b>margem</b> (amarela abaixo da desejada, vermelha se der prejuízo).</li>
+<li>Informe a <b>margem desejada</b> para ver o preço sugerido e clique em <b>Usar este preço</b>.</li>
+<li>Clique em <b>Gravar serviço</b>. Os custos ficam guardados e a lista de serviços passa a mostrar a margem.</li>
+</ol></div>
+<p>Em <b>Ver serviços</b>, busque pelo nome ou abra cada categoria no +. Para apagar vários, marque e clique em <b>Excluir marcados</b>.</p>
 </details>
 
-<details><summary>11. Glossário</summary>
+<details data-p="adm"><summary>13. Profissionais, horários, produtos e equipe <span class="mn-pap">administrador</span></summary>
+<div class="mn-passo"><b>Como cadastrar um profissional</b>
+<ol>
+<li>Abra <b>Serviços › Profissionais</b>.</li>
+<li>Preencha nome, cor na agenda e <b>comissão padrão (%)</b>.</li>
+<li>Em <b>Serviços que faz</b>, escolha a categoria ou busque pelo nome e marque os serviços. Se um serviço tem comissão diferente, preencha o % dele.</li>
+<li>Escolha o <b>Login do profissional</b> (a pessoa convidada em Equipe) e clique em <b>Salvar profissional</b>.</li>
+</ol></div>
+<div class="mn-passo"><b>Como montar os horários de trabalho</b>
+<ol>
+<li>Abra <b>Agenda › Horários</b> e escolha o profissional (ou clique nele na <b>Escala da equipe</b>).</li>
+<li>Desmarque <b>Trabalha</b> nos dias de folga.</li>
+<li>Informe início e fim. Use <b>+ intervalo</b> para o almoço (ex.: 09:00–12:00 e 13:00–19:00).</li>
+<li>Use <b>Copiar o horário de...</b> para repetir um dia nos outros e clique em <b>Salvar horários</b>.</li>
+</ol></div>
+<div class="mn-passo"><b>Como cadastrar um produto</b>
+<ol>
+<li>Abra <b>Serviços › Produtos</b>.</li>
+<li>Preencha nome, categoria, preço de venda, custo, características e o estoque atual.</li>
+<li>Em <b>Avisar quando ficar com</b>, informe o estoque mínimo: abaixo dele, o sistema cria um alerta.</li>
+<li>Clique em <b>Salvar produto</b>. O estoque baixa sozinho no fechamento da comanda, inclusive em fração (produto usado).</li>
+</ol></div>
+<p><b>Equipe</b>: convites, funções e acesso (seção 1).</p>
+</details>
+
+<details data-p="adm"><summary>14. Importar planilhas (serviços e profissionais) <span class="mn-pap">administrador</span></summary>
+<p>Serve para cadastrar muita coisa de uma vez, por exemplo ao trazer os dados de outro sistema.</p>
+<div class="mn-passo"><b>Como importar</b>
+<ol>
+<li>Em <b>Serviços</b> (ou <b>Profissionais</b>), clique em <b>Baixar modelo</b>. A planilha já vem com o que está cadastrado.</li>
+<li>Preencha no Excel ou no Google Planilhas, uma linha por serviço (ou por profissional), e salve em .xlsx ou .csv.</li>
+<li>Clique em <b>Importar planilha</b> e escolha o arquivo.</li>
+<li><b>Confira os campos</b>: para cada campo do sistema, escolha de qual coluna da planilha ele vem ("não importar" deixa como está).</li>
+<li>Veja a prévia: o que será criado, atualizado ou tem erro. Confirme a importação.</li>
+</ol></div>
+<p><b>Regras</b>: item com o mesmo nome é atualizado; os demais são criados. Campo em branco mantém o valor atual, e nada é apagado pela importação. Em Profissionais, os serviços da planilha são somados aos que a pessoa já faz; pode usar uma linha por serviço repetindo o nome, ou vários serviços na mesma célula separados por ponto e vírgula.</p>
+</details>
+
+<details data-p="pro adm"><summary>15. Área do Profissional (celular) <span class="mn-pap">profissional</span></summary>
+<p>O profissional abre o endereço <b>/pro</b> no celular e entra com o mesmo e-mail e senha do painel. Dica: no navegador do celular, use "Adicionar à tela inicial" para virar um ícone.</p>
 <ul>
-<li><b>Dívida</b>: valor que faltou pagar numa comanda fechada. Fica com a cliente até ser recebido.</li>
-<li><b>Cortesia</b>: item com 100% de desconto, mostrado pelo valor de tabela, sem somar na receita.</li>
-<li><b>Ticket médio</b>: valor ÷ número de atendimentos.</li>
-<li><b>Ocupação</b>: minutos agendados ÷ minutos de escala (menos bloqueios).</li>
-<li><b>Dinheiro esperado</b>: valor inicial + dinheiro recebido − retiradas.</li>
-<li><b>Profissional da vez</b>: escolha automática de quem atende, por fila.</li>
+<li><b>Agenda</b>: os próprios horários, dia a dia (só consulta).</li>
+<li><b>Comissões</b>: o que já recebeu e o que tem a receber, atendimento por atendimento.</li>
+<li><b>Fluxo</b>: controle financeiro pessoal. A comissão paga pelo salão entra sozinha. Em <b>+ Lançar</b>, registre receitas e despesas próprias, previstas ou realizadas. Só o profissional vê o fluxo dele.</li>
+<li><b>Feedback</b>: as avaliações que as clientes deram pelo WhatsApp.</li>
+</ul>
+</details>
+
+<details data-p="rec adm"><summary>16. Kiara (WhatsApp), Conversas e Perfil da IA <span class="mn-pap">recepção e administrador</span></summary>
+<p>A Kiara responde as clientes no WhatsApp, consulta horários livres e marca na Agenda. Ela segue o que estiver escrito em <b>Perfil da IA</b>. O botão no topo liga ou desliga a Kiara para todas as conversas.</p>
+<p>Também envia lembrete na véspera, pede avaliação depois do atendimento e oferece a renovação do pacote perto do fim, quando ligados.</p>
+<div class="mn-passo"><b>Como atender uma conversa pela equipe</b>
+<ol>
+<li>Abra <b>Perfil de IA › Conversas</b>. O número vermelho no menu mostra quem está esperando resposta.</li>
+<li>Clique em <b>Abrir</b> na conversa e leia o histórico.</li>
+<li>Clique em <b>Assumir conversa</b> (ou só responda: responder já assume). A Kiara para de responder nessa conversa.</li>
+<li>Escreva e clique em <b>Enviar pelo WhatsApp</b>.</li>
+<li>Terminou? Clique em <b>Devolver para a Kiara</b> para ela voltar a atender. <b>Pedido resolvido</b> só tira a etiqueta "pedido para a equipe".</li>
+</ol>
+<p class="mn-dica">O WhatsApp só deixa responder até 24 horas depois da última mensagem da cliente. Depois disso, espere ela escrever de novo.</p></div>
+<p><b>Bloquear</b> um número faz a Kiara e a equipe pararem de responder a ele. <b>Excluir</b> (só administrador) apaga a conversa.</p>
+<div class="mn-passo"><b>Como ajustar o Perfil da IA (administrador)</b>
+<ol>
+<li>Abra <b>Perfil de IA › Perfil da IA</b>.</li>
+<li>Preencha nome da assistente, jeito de falar, políticas do salão (atrasos, cancelamento, sinal), informações e perguntas frequentes e diferenciais.</li>
+<li>Em <b>Antecedência mínima</b>, diga com quantos minutos de antecedência a Kiara pode marcar (60 = às 16:20 ela só marca a partir das 17:20; 0 = encaixe imediato).</li>
+<li>Ligue ou desligue o lembrete e o pedido de avaliação e clique em <b>Salvar perfil</b>. Vale a partir da próxima mensagem.</li>
+</ol></div>
+</details>
+
+<details data-p="rec adm"><summary>17. Alertas <span class="mn-pap">recepção e administrador</span></summary>
+<p>A faixa no topo do painel mostra os alertas pendentes, trocando a cada 30 segundos (o número ao lado diz quantos são). Avisam: pacote perto do fim ou terminado, cliente que quer renovar pelo WhatsApp, aviso da Kiara que não foi entregue e estoque baixo. Pacote terminado e cliente que quer renovar aparecem em vermelho.</p>
+<div class="mn-passo"><b>Como tratar um alerta</b>
+<ol>
+<li>Clique no texto da faixa para abrir <b>Agenda › Alertas</b>, onde ficam todos guardados.</li>
+<li>Resolva o assunto (ex.: ofereça a renovação, programe a compra do produto).</li>
+<li>Clique em <b>OK</b>. O alerta sai da faixa e fica em "Vistos".</li>
+</ol></div>
+<p><b>Verificar agora</b> procura alertas novos na hora; <b>Marcar todos como OK</b> limpa a lista de pendentes.</p>
+</details>
+
+<details data-p="rec adm pro"><summary>18. Problemas comuns <span class="mn-pap">todos</span></summary>
+<ul>
+<li><b>Não aparece "Abrir comanda"</b>: o agendamento precisa ser de hoje e estar como Cliente confirmou, Atendendo ou Concluído. Se ainda está só Agendado, mude a situação primeiro. Cancelado e Faltou não abrem comanda.</li>
+<li><b>O caixa não fecha</b>: ainda há comanda aberta nesse caixa. Em Comandas, filtre por "Abertas" e pelo caixa, e feche (ou feche como dívida).</li>
+<li><b>"Este recebimento ficou sem caixa"</b>: não havia caixa aberto. Peça ao administrador para abrir o caixa e escolha-o na comanda.</li>
+<li><b>Comissão aparece "—" ou R$ 0,00</b>: o profissional não tinha % no cadastro. Preencha o % e use o aviso amarelo em Comissões para aplicar.</li>
+<li><b>Comissão maior do que deveria no cartão</b>: as taxas do cartão não estão configuradas (botão 💳 em Comissões).</li>
+<li><b>A Kiara não oferece um horário</b>: confira os Horários do profissional, os bloqueios, se ele faz o serviço e a antecedência mínima no Perfil da IA.</li>
+<li><b>Não consigo responder no WhatsApp</b>: passaram 24 horas desde a última mensagem da cliente, ou o número está bloqueado.</li>
+<li><b>Não acho a cliente</b>: busque pelas primeiras letras do nome ou pelos últimos números do celular. Acentos não importam.</li>
+<li><b>Comanda de ontem não aceita item</b>: comanda só recebe serviços do dia. Abra uma comanda nova pela agenda de hoje.</li>
+</ul>
+</details>
+
+<details data-p="rec adm pro" data-gloss="1"><summary>19. Glossário <span class="mn-pap">todos</span></summary>
+<p class="muted" style="font-size:12.5px;margin-top:6px">Em ordem alfabética. Digite na busca acima para achar um termo.</p>
+<ul class="mn-gloss">
+<li><b>Adiantamento</b>: dinheiro pago ao profissional antes do acerto. É lançado no Caixa e descontado da comissão a pagar.</li>
+<li><b>Agendado, Atendendo, Concluído</b>: as situações do horário na agenda, nesta ordem. "Atrasado" é agendado com o horário já passado.</li>
+<li><b>Alerta</b>: aviso do sistema que precisa de atenção (pacote no fim, estoque baixo, mensagem não entregue). Fica na faixa do topo até alguém clicar em OK.</li>
+<li><b>Antecedência mínima</b>: quanto tempo antes a Kiara pode marcar um horário pelo WhatsApp.</li>
+<li><b>Bloqueio</b>: período em que o profissional não atende (folga, férias, curso, almoço). A Kiara não oferece esse horário.</li>
+<li><b>Caixa</b>: a "gaveta" do dia, aberta e fechada pelo administrador, com nome, responsável e valor inicial. Pode haver vários no mesmo dia.</li>
+<li><b>Cancelado</b>: horário desmarcado. Tira 1 ponto da classificação da cliente.</li>
+<li><b>Categoria</b>: grupo de serviços ou produtos (Cabelo, Unhas...). Organiza listas, filtros da agenda e a projeção.</li>
+<li><b>Classificação da cliente</b>: estrela automática por pontos nos últimos 12 meses (+1 visita, −1 cancelamento, −2 falta).</li>
+<li><b>Comanda</b>: a conta da cliente no dia, com serviços, produtos e pagamentos. Ao fechar, baixa o estoque e gera as comissões.</li>
+<li><b>Comissão</b>: a parte do valor do serviço que vai para o profissional, em %. Calculada sobre o valor menos a taxa do cartão. Produto não paga comissão.</li>
+<li><b>Comissão padrão</b>: o % do profissional para todos os serviços que não têm % próprio.</li>
+<li><b>Comissão por serviço</b>: % diferente para um serviço específico de um profissional. Tem prioridade sobre a padrão.</li>
+<li><b>Cortesia</b>: item com 100% de desconto (só administrador). Aparece pelo valor de tabela, mas não soma na receita.</li>
+<li><b>Crédito antecipado</b>: valor que a cliente deposita antes e vai usando. Vira receita no dia do depósito.</li>
+<li><b>Custo do produto</b>: quanto o salão pagou pelo produto. Entra como despesa quando o produto é vendido ou usado.</li>
+<li><b>Desconto</b>: valor em R$ abatido de um item da comanda ou do agendamento.</li>
+<li><b>Despesas da sede</b>: contas mensais fixas (aluguel, luz, contador). O caixa divide pelos dias do mês.</li>
+<li><b>Dinheiro esperado na gaveta</b>: valor inicial + recebido em dinheiro − retiradas. É o que deve ser contado ao fechar o caixa.</li>
+<li><b>Dívida</b>: valor que faltou pagar numa comanda fechada. Fica com a cliente e aparece em vermelho na próxima comanda dela até ser recebido.</li>
+<li><b>DRE</b>: demonstrativo de resultado: receitas, menos custos e despesas, igual a lucro. Usado na Projeção.</li>
+<li><b>Escala</b>: os dias e horários de trabalho de cada profissional (aba Horários).</li>
+<li><b>Estoque mínimo</b>: quantidade abaixo da qual o sistema cria um alerta para repor o produto.</li>
+<li><b>Faltou</b>: cliente que não veio e não avisou. Tira 2 pontos da classificação.</li>
+<li><b>Faturamento</b>: soma do que foi vendido nas comandas fechadas, pago ou não.</li>
+<li><b>Fluxo</b>: controle financeiro pessoal do profissional na Área do Profissional. Só ele vê.</li>
+<li><b>Fora do expediente</b>: área cinza clara da agenda, fora da escala do profissional.</li>
+<li><b>Janela de 24 horas</b>: regra do WhatsApp: a equipe só pode responder até 24 h depois da última mensagem da cliente.</li>
+<li><b>Kiara</b>: a recepcionista virtual (inteligência artificial) que atende as clientes pelo WhatsApp.</li>
+<li><b>Margem</b>: o que sobra do preço depois dos custos. Em Produtos é preço − custo; na calculadora é o lucro do serviço em %.</li>
+<li><b>Modelo de pacote</b>: pacote pronto (serviços, sessões, validade e preço) para vender com um clique.</li>
+<li><b>Ocupação</b>: minutos agendados ÷ minutos de escala (menos bloqueios). Mostra quanto da agenda está sendo usado.</li>
+<li><b>Pacote</b>: cesta de serviços paga antes e usada em sessões dentro da validade.</li>
+<li><b>Pacote perto do fim</b>: pacote com 1 sessão restante ou que vence em até 7 dias. "Terminado" é o que acabou ou venceu há até 30 dias.</li>
+<li><b>Preço por profissional</b>: preço e duração diferentes do padrão para quem cobra ou demora diferente num mesmo serviço.</li>
+<li><b>Produto usado no procedimento</b>: produto gasto no serviço (tinta, máscara). Baixa o estoque e entra como custo, sem cobrar da cliente à parte.</li>
+<li><b>Produto vendido</b>: produto que a cliente compra e leva. Soma na comanda e baixa o estoque.</li>
+<li><b>Profissional da vez</b>: escolha automática de quem atende, por fila: quem faz o serviço, está livre e atendeu há mais tempo.</li>
+<li><b>Projeção</b>: estudo de metas: quantos atendimentos cada profissional precisa fazer para chegar ao resultado desejado.</li>
+<li><b>Quantidade fracionada</b>: quantidade com vírgula (0,5 ou 0,25) para produto usado em parte, como meio frasco. O estoque e o custo seguem a fração.</li>
+<li><b>Resultado</b>: faturamento − despesas (comissões, custo dos produtos, taxas do cartão, lançamentos e sede).</li>
+<li><b>Retirada</b>: dinheiro tirado da gaveta (ex.: depósito no banco). Não é despesa, mas reduz o dinheiro esperado.</li>
+<li><b>Sessão de pacote</b>: um uso do pacote. Vale o preço do pacote rateado pelo preço avulso dos serviços; é sobre esse valor que se paga a comissão.</li>
+<li><b>Taxa do cartão</b>: % que a maquininha cobra no débito, crédito à vista e crédito parcelado. Entra como despesa e é descontada da base da comissão.</li>
+<li><b>Termo de acerto</b>: documento para imprimir com os atendimentos, adiantamentos e o valor a pagar ao profissional, com linhas de assinatura.</li>
+<li><b>Ticket médio</b>: valor ÷ número de atendimentos. Mostra quanto cada atendimento rende em média.</li>
+<li><b>Trazida por</b>: o profissional que indicou a cliente ao salão.</li>
+<li><b>Vale-presente</b>: forma de pagamento para quem paga com um vale dado ou vendido pelo salão.</li>
+<li><b>Validade</b>: número de dias que a cliente tem para usar o pacote, contados da compra.</li>
+<li><b>Valor inicial</b>: o troco que está na gaveta quando o caixa é aberto.</li>
 </ul>
 </details>
         </div>
@@ -1935,10 +2253,23 @@ function marcarMapa() {
     + `<div><b>Entrega para</b>${sai.length ? sai.map(e => `<div>→ ${nome(e[1])} <span class="muted">(${e[2]})</span></div>`).join("") : '<div class="muted">—</div>'}</div></div>`;
   if ($("mpAbrir")) $("mpAbrir").onclick = () => s === "pro" ? window.open("/pro", "_blank") : document.querySelector(`.tabs button[data-tab="${s}"]`).click();
 }
-$("mnBusca").oninput = () => {
+// busca e filtro por função; no glossário, mostra só os termos que batem com a busca
+let mnPapel = "";
+function mnFiltrar() {
   const t = semAcento($("mnBusca").value.trim());
-  document.querySelectorAll("#mnCorpo details").forEach(d => { const bate = !t || semAcento(d.textContent).includes(t); d.classList.toggle("hidden", !bate); d.open = !!t && bate; });
-};
+  document.querySelectorAll("#mnCorpo details").forEach(d => {
+    const papelOk = !mnPapel || (d.dataset.p || "").split(" ").includes(mnPapel);
+    let bate = !t || semAcento(d.textContent).includes(t);
+    if (d.dataset.gloss) {
+      const todos = !t || semAcento(d.querySelector("summary").textContent).includes(t); let n = 0;
+      d.querySelectorAll(".mn-gloss li").forEach(li => { const ok = todos || semAcento(li.textContent).includes(t); li.classList.toggle("hidden", !ok); if (ok) n++; });
+      bate = n > 0;
+    }
+    d.classList.toggle("hidden", !(papelOk && bate)); d.open = !!t && bate && papelOk;
+  });
+}
+$("mnBusca").oninput = mnFiltrar;
+document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mnPapel = b.dataset.mnp; document.querySelectorAll("#mnPapel button").forEach(x => x.classList.toggle("on", x === b)); mnFiltrar(); });
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
