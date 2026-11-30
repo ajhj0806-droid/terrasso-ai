@@ -72,7 +72,7 @@ async function packagesTenant(t: { id: string; timezone: string; settings: any }
         .select("id").single();
       if (conv) {
         await db.from("messages").insert({ tenant_id: t.id, conversation_id: conv.id, direction: "outbound", author: "system", wa_message_id: waId,
-          body: `Olá, ${nome}! Seu pacote ${p.name} ${s.texto}. Quer renovar para continuar seus cuidados com a gente? [botões: Quero renovar | Agora não]`, status: "sent" });
+          body: `Olá, ${nome}! Sobre o seu pacote ${p.name}: ele ${s.texto}. Quer renovar para continuar seus cuidados com a gente? [botões: Quero renovar | Agora não]`, status: "sent" });
         await db.from("conversations").update({ last_outbound_at: new Date().toISOString() }).eq("id", conv.id);
       }
       await audit(t.id, "system", "package.renewal_sent", "client_packages", p.id);
