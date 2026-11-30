@@ -574,10 +574,9 @@
   .m-deve { color:var(--danger); font-weight:600; }
   .kpi.m-kpi-pagar { border-color:var(--brand); background:var(--tint); }
   .kpi.m-kpi-pagar b { color:var(--brand); }
-  details.m-taxas > summary { cursor:pointer; list-style:none; }
-  details.m-taxas > summary::-webkit-details-marker { display:none; }
-  details.m-taxas > summary::before { content:"▸ "; color:var(--muted); }
-  details.m-taxas[open] > summary::before { content:"▾ "; }
+  .m-topo { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .m-topo #txResumo { font-size:12px; font-weight:400; margin-left:4px; }
+  .m-taxas-pop:not(.hidden), body.lateral .m-taxas-pop:not(.hidden) { width:min(620px, calc(100vw - 32px)); }
   .tit-info { display:inline-flex; align-items:center; gap:8px; }
   .tit-info .info-bt { vertical-align:middle; }
   .info-bt.on { background:var(--sage); color:#fff; }
@@ -1235,7 +1234,7 @@
 <p>A comissão é por profissional e por serviço (cadastro do profissional; se vazio, vale a comissão padrão). É calculada no fechamento da comanda sobre o valor do item menos a parte da taxa do cartão. Produtos não pagam comissão.</p>
 <p>A tela mostra a comissão do período, o que já foi pago, os adiantamentos e o <b>a pagar</b> (comissão em aberto − adiantamentos). Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. Para pagar, use o botão <b>Pagar R$ X</b> na linha do profissional (marca todas as comissões em aberto dele como pagas); o link "marcar paga" em cada atendimento serve para casos avulsos. Paga, a comissão entra no fluxo do profissional na Área do Profissional.</p>
 <p><b>Termo de acerto</b>: o botão <b>Termo</b> na linha do profissional abre para imprimir um termo com cada atendimento do período (data, cliente, serviço, valor, taxa do cartão, %, comissão e se já foi paga), os adiantamentos, o resumo (comissão, já paga, adiantamentos, a pagar) e as linhas de assinatura do profissional e do salão. Imprima antes de clicar em Pagar, para o profissional conferir e assinar.</p>
-<p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional. As <b>taxas do cartão</b> ficam no fim da tela; enquanto não forem preenchidas, um aviso amarelo lembra que a comissão não está descontando a taxa.</p>
+<p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional. As <b>taxas do cartão</b> abrem pelo botão <b>💳 Taxas do cartão</b> no cabeçalho de Comissões (só administrador), que já mostra as taxas atuais; enquanto não forem preenchidas, um aviso amarelo lembra que a comissão não está descontando a taxa.</p>
 </details>
 
 <details><summary>8. Gerencial, Faturamento e Projeções (administrador)</summary>
@@ -1357,7 +1356,8 @@
     <!-- Comissões -->
     <div id="tab-comissoes" class="hidden">
       <div class="card">
-        <h2 style="margin-top:0" id="mTitulo">Comissões</h2>
+        <div class="m-topo"><h2 style="margin:0" id="mTitulo">Comissões</h2>
+          <button class="ghost hidden" type="button" id="txAbrir" title="Taxas da maquininha descontadas da base da comissão">💳 Taxas do cartão <span class="muted" id="txResumo"></span></button></div>
         <div class="row periodo">
           <div><label for="mDe">De</label><input type="date" id="mDe"></div>
           <div><label for="mAte">Até</label><input type="date" id="mAte"></div>
@@ -1386,16 +1386,16 @@
         <b>Avaliações das clientes</b>
         <table><thead><tr><th>Data</th><th>Cliente</th><th>Profissional</th><th>Nota</th><th>Comentário</th></tr></thead><tbody id="mAval"></tbody></table>
       </div>
-      <details class="card hidden m-taxas" id="txCard">
-        <summary><b>Taxas do cartão</b> <span class="muted" id="txResumo" style="font-size:13px"></span></summary>
+      <div class="card pop hidden cd-pop m-taxas-pop" id="txPop">
+        <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">Taxas do cartão</h2><button class="ghost" type="button" data-fechapop="txPop">Fechar</button></div>
         <p class="muted" style="font-size:13px">Ao fechar a comanda, a taxa da maquininha é dividida entre os itens pelo valor de cada um. A comissão do serviço é calculada sobre o valor do item menos essa parte da taxa. Produtos não pagam comissão.</p>
         <div class="row">
           <div><label for="txDeb">Débito (%)</label><input id="txDeb" inputmode="decimal" placeholder="Ex.: 1,5"></div>
           <div><label for="txCred">Crédito à vista (%)</label><input id="txCred" inputmode="decimal" placeholder="Ex.: 3,2"></div>
           <div><label for="txParc">Crédito parcelado (%)</label><input id="txParc" inputmode="decimal" placeholder="Ex.: 4,5"></div>
-          <div style="display:flex;align-items:end"><button class="ghost" id="txSalvar">Salvar taxas</button></div>
         </div>
-      </details>
+        <div class="actions"><button id="txSalvar">Salvar taxas</button></div>
+      </div>
     </div>
 
     <!-- Clientes -->
@@ -4270,8 +4270,11 @@ $("txSalvar").onclick = async () => {
   if (error) return erro(error);
   if (!data?.length) return aviso("Só o administrador grava as taxas.", "err");
   settingsAtuais = novo; aviso("Taxas salvas. Valem para as próximas comandas fechadas.");
+  $("txPop").classList.add("hidden");
   carregarTaxas();
 };
+function abrirTaxas() { document.querySelectorAll(".cd-pop").forEach(x => x.classList.add("hidden")); carregarTaxas(); $("txPop").classList.remove("hidden"); $("txDeb").focus(); }
+$("txAbrir").onclick = abrirTaxas;
 
 // ---------- Pacotes de serviços ----------
 // O quadro principal vende o pacote para a cliente (escolhendo um modelo ou montando na hora);
@@ -5243,7 +5246,7 @@ function mMarcarPer() {
   const per = { hoje: [h, h], mes: [inicioMes(h, 0), h], mesant: [inicioMes(h, -1), somarDias(inicioMes(h, 0), -1)] };
   document.querySelectorAll("[data-mper]").forEach(b => b.classList.toggle("on", per[b.dataset.mper][0] === de && per[b.dataset.mper][1] === ate));
 }
-$("mTaxaLink").onclick = (ev) => { ev.preventDefault(); $("txCard").open = true; $("txCard").scrollIntoView({ behavior: "smooth" }); $("txDeb").focus(); };
+$("mTaxaLink").onclick = (ev) => { ev.preventDefault(); abrirTaxas(); };
 $("mMes").onclick = () => { $("mDe").value = inicioMes(hojeLocal(), 0); $("mAte").value = hojeLocal(); carregarComissoes(); };
 $("mMesAnt").onclick = () => { $("mDe").value = inicioMes(hojeLocal(), -1); $("mAte").value = somarDias(inicioMes(hojeLocal(), 0), -1); carregarComissoes(); };
 $("mDe").onchange = $("mAte").onchange = $("mProf").onchange = () => carregarComissoes();
@@ -5257,7 +5260,7 @@ async function carregarComissoes() {
   if (!$("mProf").options.length) { $("mProf").innerHTML = '<option value="">Todos</option>' + profissionais.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(""); }
   if (ehProf() && !meus.length) { $("mItens").innerHTML = '<tr><td colspan="7" class="muted">Seu login ainda não está ligado a um profissional. Peça ao administrador.</td></tr>'; return; }
   $("mPagarTudo").classList.toggle("hidden", !ehAdmin());
-  $("txCard").classList.toggle("hidden", !ehAdmin());
+  $("txAbrir").classList.toggle("hidden", !ehAdmin());
   if (ehAdmin()) carregarTaxas(); else $("mTaxaAviso").classList.add("hidden");
   const filtro = ehProf() ? meus : ($("mProf").value ? [$("mProf").value] : null);
   const ini = localParaUtc($("mDe").value, "00:00").toISOString(), fim = localParaUtc(somarDias($("mAte").value, 1), "00:00").toISOString();
