@@ -620,6 +620,23 @@
   .ag-filtro select.on { border-color:var(--brand); background:var(--tint); font-weight:600; }
   .ag-lado-bt { min-width:32px; padding:0 8px; font-size:18px; line-height:1; font-weight:700; }
   @media (max-width:900px) { .ag-filtro { width:100%; } .ag-filtro select { flex:1; min-width:0; max-width:none; } }
+  /* alertas do sistema, pacote perto do fim e termo de acerto */
+  .al-faixa { display:flex; align-items:center; gap:6px; flex:1 1 200px; max-width:440px; min-width:0; background:#fff6dc; border:1px solid #ecd9a0; border-radius:999px; padding:2px 4px 2px 12px; }
+  .al-faixa.urgente { background:#fbeceb; border-color:#efc2bc; }
+  .al-faixa.info { background:var(--tint); border-color:var(--line); }
+  #alFaixa .al-txt { flex:1; min-width:0; background:none; border:0; box-shadow:none; color:var(--ink); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13px; font-weight:400; padding:4px 0; height:auto; min-height:0; cursor:pointer; }
+  #alFaixa .al-txt b { font-weight:700; } #alFaixa .al-corpo { color:var(--muted); } #alFaixa .al-ic { margin-right:6px; }
+  #alFaixa .al-anim { animation:alEntra .5s ease; }
+  @keyframes alEntra { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  .al-n { font-size:11px; color:var(--muted); white-space:nowrap; }
+  #alFaixa .al-ok { padding:0 10px; min-height:0; height:26px; font-size:12px; border-radius:999px; }
+  .al-tab td { vertical-align:top; }
+  .al-visto td { opacity:.7; }
+  .pill.al-urg { background:#fbeceb; color:var(--danger); } .pill.al-avi { background:#fff6dc; color:#6b5313; }
+  .pill.pa-fim { background:#fff6dc; color:#6b5313; } .pill.pa-fim.urg { background:#fbeceb; color:var(--danger); }
+  .pa-fim-txt { color:#8a5a10; font-size:12.5px; }
+  .pa-acoes, .m-acoes { white-space:nowrap; } .m-acoes button + button { margin-left:6px; }
+  @media (max-width:900px) { .al-faixa { order:10; flex-basis:100%; max-width:none; } }
 </style>
 </head>
 <body>
@@ -635,6 +652,7 @@
       <button data-tab="clientes">Clientes</button>
       <button data-tab="pacotes">Pacotes</button>
       <button data-tab="comandas">Comandas</button>
+      <button data-tab="alertas">Alertas</button>
     </div></div>
     <div class="grp" data-grp="financas"><button type="button" class="grp-bt">Finanças</button><div class="grp-menu">
       <button data-tab="gerencial">Gerencial</button>
@@ -659,6 +677,7 @@
       <button data-tab="manual">Manual</button>
     </div></div>
   </nav>
+  <div class="al-faixa hidden" id="alFaixa" role="status" aria-live="polite"><button type="button" class="al-txt" id="alTxt" title="Abrir a área de alertas"></button><span class="al-n" id="alN"></span><button type="button" class="al-ok" id="alOk" title="Marcar este alerta como visto: ele sai da faixa">OK</button></div>
   <button class="hidden" id="btnKiara" title="Liga ou desliga as respostas automáticas no WhatsApp"></button>
   <span class="who" id="who"></span>
   <button class="ghost hidden" id="btnSair">Sair</button>
@@ -805,6 +824,23 @@
     </div>
 
     <!-- Pacotes de serviços -->
+    <!-- Alertas do sistema -->
+    <div id="tab-alertas" class="hidden">
+      <div class="card">
+        <div class="pa-cab">
+          <h2 style="margin:0">Alertas</h2>
+          <span class="actions" style="margin:0;align-items:center">
+            <select id="alFiltro" aria-label="Quais alertas mostrar"><option value="pend">Pendentes</option><option value="ok">Vistos (OK)</option><option value="todos">Todos</option></select>
+            <button class="ghost" id="alTodosOk">Marcar todos como OK</button>
+            <button class="ghost" id="alVerificar">Verificar agora</button>
+          </span>
+        </div>
+        <p class="muted" style="font-size:13px">O sistema grava aqui os avisos que precisam de atenção: pacotes perto do fim ou terminados, cliente que quer renovar pelo WhatsApp, aviso da Kiara que não foi entregue e estoque baixo. Os pendentes passam na faixa do topo, um a cada 30 segundos. Clique em <b>OK</b> quando já tiver cuidado do assunto: o alerta sai da faixa e fica guardado em "Vistos".</p>
+        <div class="m-alerta hidden" id="alSemTabela">A central de alertas precisa de uma atualização do banco de dados. Peça ao administrador para rodar o arquivo 20261130000100_alertas_e_pacotes.sql no Supabase.</div>
+        <table class="al-tab" style="margin-top:8px"><thead><tr><th>Quando</th><th>Alerta</th><th></th><th>Situação</th></tr></thead><tbody id="alLista"></tbody></table>
+      </div>
+    </div>
+
     <div id="tab-pacotes" class="hidden">
       <div class="card" id="paCard">
         <div class="pa-cab">
@@ -844,9 +880,10 @@
       <div class="card">
         <h2 style="margin-top:0">Pacotes das clientes</h2>
         <div class="row">
-          <div><label for="paFiltro">Situação</label><select id="paFiltro"><option value="abertos">Abertos (válidos com saldo)</option><option value="vencidos">Vencidos com saldo</option><option value="usados">Usados por completo</option><option value="cancelados">Cancelados</option><option value="todos">Todos (histórico)</option></select></div>
+          <div><label for="paFiltro">Situação</label><select id="paFiltro"><option value="abertos">Abertos (válidos com saldo)</option><option value="fim">Perto do fim ou terminados (ofereça renovação)</option><option value="vencidos">Vencidos com saldo</option><option value="usados">Usados por completo</option><option value="cancelados">Cancelados</option><option value="todos">Todos (histórico)</option></select></div>
           <div><label for="paBusca">Cliente</label><input id="paBusca" placeholder="Filtrar pelo nome"></div>
         </div>
+        <div class="m-alerta hidden" id="paFimAviso"></div>
         <table class="pa-tab" style="margin-top:8px"><thead><tr><th>Cliente</th><th>Pacote</th><th class="n">Preço</th><th>Comprado</th><th>Vence</th><th>Saldo</th><th></th></tr></thead><tbody id="paLista"></tbody></table>
       </div>
     </div>
@@ -1190,12 +1227,14 @@
 
 <details><summary>6. Pacotes e créditos antecipados</summary>
 <p><b>Pacote</b>: cesta de serviços paga antes. Para vender: Agenda › Pacotes › <b>Vender pacote</b>, escolha a cliente e o pacote (um modelo ou "Personalizado") e clique em Vender. O quadro mostra o valor avulso e o desconto. O administrador cria modelos em <b>+ Novo modelo</b> e pode vender direto pelo botão <b>Vender</b> da lista. Na lista das clientes, o saldo aparece como "8 de 10 restantes" e a validade fica em vermelho quando faltam 15 dias ou menos. Ao vender, o pacote entra na comanda para pagamento. Cada sessão usada vale o preço do pacote rateado pelo preço avulso dos serviços (ex.: pacote R$ 200 de serviços que somam R$ 300 → cada serviço vale 2/3 do avulso). A comissão é sobre esse valor.</p>
+<p><b>Pacote perto do fim</b>: quando falta 1 sessão, quando vence em até 7 dias, ou quando terminou (todas as sessões usadas ou vencido há até 30 dias), o pacote ganha a etiqueta "perto do fim" ou "terminado" na lista de Pacotes (filtro "Perto do fim ou terminados"), na lista de Clientes e no painel da cliente na comanda, e gera um alerta. O botão <b>Renovar</b> prepara a venda de um pacote novo para a mesma cliente. Se o aviso pela Kiara estiver ligado, ela manda à cliente uma mensagem oferecendo a renovação, com os botões "Quero renovar" (gera um alerta urgente e passa a conversa para a equipe) e "Agora não".</p>
 <p><b>Crédito antecipado</b>: a cliente deposita um valor (Finanças › Créditos). Busque a cliente pelo nome ou celular; se ela ainda não existir, aparece o campo do celular para cadastrar na hora. Vira receita no dia do depósito. Nas comandas, pague com "Crédito antecipado" para descontar do saldo.</p>
 </details>
 
 <details><summary>7. Comissões</summary>
 <p>A comissão é por profissional e por serviço (cadastro do profissional; se vazio, vale a comissão padrão). É calculada no fechamento da comanda sobre o valor do item menos a parte da taxa do cartão. Produtos não pagam comissão.</p>
 <p>A tela mostra a comissão do período, o que já foi pago, os adiantamentos e o <b>a pagar</b> (comissão em aberto − adiantamentos). Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. Para pagar, use o botão <b>Pagar R$ X</b> na linha do profissional (marca todas as comissões em aberto dele como pagas); o link "marcar paga" em cada atendimento serve para casos avulsos. Paga, a comissão entra no fluxo do profissional na Área do Profissional.</p>
+<p><b>Termo de acerto</b>: o botão <b>Termo</b> na linha do profissional abre para imprimir um termo com cada atendimento do período (data, cliente, serviço, valor, taxa do cartão, %, comissão e se já foi paga), os adiantamentos, o resumo (comissão, já paga, adiantamentos, a pagar) e as linhas de assinatura do profissional e do salão. Imprima antes de clicar em Pagar, para o profissional conferir e assinar.</p>
 <p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional. As <b>taxas do cartão</b> ficam no fim da tela; enquanto não forem preenchidas, um aviso amarelo lembra que a comissão não está descontando a taxa.</p>
 </details>
 
@@ -1218,7 +1257,8 @@
 <details><summary>10. Kiara (WhatsApp) e Conversas</summary>
 <p>A Kiara responde as clientes no WhatsApp, consulta horários livres e marca na Agenda. Ela segue o que estiver escrito em <b>Perfil da IA</b> (escreva como para uma recepcionista nova).</p>
 <p>O botão no topo liga ou desliga a Kiara. Em <b>Conversas</b>, a equipe assume uma conversa e responde pelo painel (até 24 horas depois da última mensagem da cliente).</p>
-<p>Também envia lembrete na véspera e pede avaliação depois do atendimento, quando ligados.</p>
+<p>Também envia lembrete na véspera, pede avaliação depois do atendimento e oferece a renovação do pacote perto do fim, quando ligados.</p>
+<p><b>Alertas</b>: a faixa no topo do painel mostra os alertas pendentes, trocando a cada 30 segundos (o número ao lado diz quantos são). Clique no texto para abrir Agenda › Alertas, onde ficam todos guardados, ou em <b>OK</b> para marcar que já foi visto. Pacote terminado e cliente que quer renovar aparecem em vermelho.</p>
 </details>
 
 <details><summary>11. Glossário</summary>
@@ -1666,7 +1706,7 @@ const SUPABASE_KEY = "sb_publishable_apq4DYqUCLSr82maiLjIiQ_PmknYK9b";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
 const $ = (id) => document.getElementById(id);
-let meuNome = "", kiaraLigada = true, equipe = [], cats = [], meuPapel = null, produtos = [], tenantId = null, usuarioId = null, TZ = "America/Sao_Paulo", servicos = [], profissionais = [], vinculos = [], temPrecoProf = false;
+let salaoNome = "", meuNome = "", kiaraLigada = true, equipe = [], cats = [], meuPapel = null, produtos = [], tenantId = null, usuarioId = null, TZ = "America/Sao_Paulo", servicos = [], profissionais = [], vinculos = [], temPrecoProf = false;
 
 // Textos de ajuda longos ficam escondidos atrás de um ícone "i"
 for (const p of document.querySelectorAll("main p.muted")) {
@@ -1738,8 +1778,9 @@ async function iniciar() {
   }
   if (!staff.length) { $("emailPend").textContent = user.email; mostrar("vSemAcesso"); return; }
   tenantId = staff[0].tenant_id; usuarioId = user.id; meuPapel = staff[0].role; meuNome = staff[0].full_name || user.email;
-  const { data: t } = await sb.from("tenants").select("timezone, ai_enabled").eq("id", tenantId).single();
+  const { data: t } = await sb.from("tenants").select("name, timezone, ai_enabled").eq("id", tenantId).single();
   if (t?.timezone) TZ = t.timezone;
+  salaoNome = t?.name || "";
   $("who").textContent = staff[0].full_name + " · " + user.email;
   aplicarPermissoes();
   document.querySelectorAll(".admin-only").forEach(e => e.classList.toggle("hidden", !ehAdmin()));
@@ -1750,6 +1791,7 @@ async function iniciar() {
   await carregar();
   if (!$("agData").value) $("agData").value = hojeLocal();
   carregarAgenda();
+  iniciarAlertas();
 }
 
 // ---------- Abas ----------
@@ -1803,6 +1845,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "pacotes") carregarPacotes();
   if (b.dataset.tab === "creditos") carregarCreditos();
   if (b.dataset.tab === "mapa") desenharMapa();
+  if (b.dataset.tab === "alertas") carregarAlertas(true);
 });
 
 // ---------- Ajuda: mapa do sistema e manual ----------
@@ -1821,7 +1864,8 @@ const MAPA = {
       ["agenda", "Agenda", "Horários, profissional da vez, bloqueios; abre a comanda do dia."],
       ["pacotes", "Pacotes", "Venda de cestas de serviços e uso das sessões."],
       ["creditos", "Créditos", "Depósito antecipado da cliente (receita no depósito)."],
-      ["comandas", "Comandas", "Itens do dia, pagamentos, dívidas; fechamento baixa estoque e gera comissões."]] },
+      ["comandas", "Comandas", "Itens do dia, pagamentos, dívidas; fechamento baixa estoque e gera comissões."],
+      ["alertas", "Alertas", "Pacotes perto do fim, renovação pedida no WhatsApp, estoque baixo; faixa no topo e OK da recepção."]] },
     { t: "Financeiro", n: [
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
       ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional."],
@@ -1836,7 +1880,7 @@ const MAPA = {
     ["profissionais", "agenda", "quem atende"], ["servicos", "agenda", "preço e duração"], ["clientes", "agenda", "cliente"],
     ["perfil", "conversas", "instruções"], ["conversas", "agenda", "marca horário"], ["conversas", "clientes", "cadastra cliente nova"],
     ["agenda", "comandas", "abrir comanda"], ["pacotes", "comandas", "venda e sessões"], ["creditos", "comandas", "saldo de crédito"],
-    ["produtos", "comandas", "venda e uso"], ["comandas", "produtos", "baixa de estoque"], ["creditos", "caixadia", "receita do depósito"],
+    ["produtos", "comandas", "venda e uso"], ["pacotes", "alertas", "pacote acabando"], ["conversas", "alertas", "quer renovar"], ["produtos", "alertas", "estoque baixo"], ["comandas", "produtos", "baixa de estoque"], ["creditos", "caixadia", "receita do depósito"],
     ["caixadia", "comandas", "caixa aberto recebe"], ["comandas", "caixadia", "receitas, pagamentos, dívidas"], ["comandas", "comissoes", "comissão no fechamento"],
     ["caixadia", "comissoes", "adiantamentos"], ["comandas", "caixa", "faturamento"], ["comandas", "gerencial", "vendas e atendimentos"],
     ["caixadia", "gerencial", "despesas e resultado"], ["agenda", "gerencial", "ocupação e faltas"], ["servicos", "projecao", "preços"],
@@ -1898,9 +1942,9 @@ $("mnBusca").oninput = () => {
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["mapa","manual","agenda","pacotes","creditos","comandas","gerencial","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
-  reception: ["agenda", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
+  reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
 };
 const ehAdmin = () => ["owner", "manager"].includes(meuPapel);
@@ -3876,7 +3920,8 @@ async function desenharClienteComanda(c) {
     box("Gasto da cliente", `<div>No mês: <b>${reais(gMes)}</b></div><div>No ano: <b>${reais(gAno)}</b></div><div>Total: <b>${reais(gTot)}</b></div><div class="muted">${(gs.data || []).length} comanda(s) fechada(s)</div>`)
     + box("Agendados e em andamento", ags.map(a => `<div>${a.ini.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${a.ini.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${esc(a.services?.name || nomeServ(a.service_id))} · ${esc(nomeProf(a.professional_id))} <span class="pill">${esc(STATUS[a.status] || a.status)}</span>
         ${naComanda.has(a.id) ? '<span class="muted">na comanda</span>' : c.status === "open" ? ` <button class="ghost" data-kag="${a.id}" style="padding:2px 8px">Lançar</button>` : ""}</div>`).join("") || '<span class="muted">Nada agendado.</span>')
-    + box("Pacotes", (validos.map(p => `<div><b>${esc(p.name)}</b> · vence ${dataBr(p.expires_at)}<br><span class="muted">${p.client_package_items.map(i => `${esc(nomeServ(i.service_id))}: ${i.quantity_total - i.quantity_used} de ${i.quantity_total}`).join(" · ")}</span></div>`).join("") || '<span class="muted">Nenhum pacote em aberto.</span>')
+    + box("Pacotes", (validos.map(p => { const fi = pacoteFimInfo(p); return `<div><b>${esc(p.name)}</b> · vence ${dataBr(p.expires_at)}<br><span class="muted">${p.client_package_items.map(i => `${esc(nomeServ(i.service_id))}: ${i.quantity_total - i.quantity_used} de ${i.quantity_total}`).join(" · ")}</span>${fi ? `<br><span class="pa-fim-txt">⚠ ${esc(fi.texto)}: ofereça a renovação</span>` : ""}</div>`; }).join("")
+        + pacs.filter(p => !validos.includes(p) && pacoteFimInfo(p)?.fim).map(p => `<div class="pa-fim-txt">⚠ ${esc(p.name)} ${esc(pacoteFimInfo(p).texto)}: ofereça a renovação</div>`).join("") || '<span class="muted">Nenhum pacote em aberto.</span>')
         + (pacs.length > validos.length ? `<div class="muted">${pacs.length - validos.length} pacote(s) encerrado(s) no histórico</div>` : ""))
     + box("Crédito antecipado", kSaldo > 0 ? `<div><b>${reais(kSaldo)}</b> de saldo</div><div class="muted">Use a forma "Crédito antecipado" no pagamento.</div>` : '<span class="muted">Sem saldo.</span>')
     + box("Comandas", (cm.data || []).map(k => `<div>${k.number ? `<b>#${k.number}</b> ` : ""}${k.status === "open" ? '<span class="pill off">aberta</span>' : dataBr(k.closed_at)} · ${reais(tot(k))} <span class="muted">${esc(k.comanda_items.map(i => i.description + (i.professional_id && nomeProf(i.professional_id) ? ` (${nomeProf(i.professional_id)})` : "")).slice(0, 4).join(", "))}</span> <button class="ghost" data-kver="${k.id}" style="padding:2px 8px">Ver</button></div>`).join("") || '<span class="muted">Primeira comanda da cliente.</span>')
@@ -4351,7 +4396,7 @@ async function carregarPacotes() {
   if (!ehAdmin() && paModo === "modelo") paModoPara("venda");
   const [m, c] = await Promise.all([
     sb.from("package_templates").select("*, package_template_items(service_id, quantity)").eq("tenant_id", tenantId).order("name"),
-    sb.from("client_packages").select("*, clients(full_name), client_package_items(service_id, quantity_total, quantity_used)").eq("tenant_id", tenantId).order("bought_at", { ascending: false }).limit(500),
+    sb.from("client_packages").select("*, clients(full_name, phone_e164), client_package_items(service_id, quantity_total, quantity_used)").eq("tenant_id", tenantId).order("bought_at", { ascending: false }).limit(500),
   ]);
   for (const r of [m, c]) if (r.error) return erro(r.error);
   paModelos = m.data; paClientes = c.data;
@@ -4385,17 +4430,29 @@ function situacaoPacote(p) {
 function desenharPacotesClientes() {
   const f = $("paFiltro").value, t = semAcento($("paBusca").value.trim());
   const nomeServ = (id) => servicos.find(s => s.id === id)?.name || "serviço";
-  const lista = paClientes.filter(p => (f === "todos" || situacaoPacote(p) === f) && (!t || semAcento(p.clients?.full_name).includes(t)));
+  const lista = paClientes.filter(p => (f === "todos" || (f === "fim" ? !!pacoteFimInfo(p) : situacaoPacote(p) === f)) && (!t || semAcento(p.clients?.full_name).includes(t)));
+  const nFim = paClientes.filter(p => pacoteFimInfo(p)).length;
+  $("paFimAviso").classList.toggle("hidden", !nFim || f === "fim");
+  if (nFim) { $("paFimAviso").innerHTML = `${nFim} pacote${nFim > 1 ? "s" : ""} perto do fim ou terminado${nFim > 1 ? "s" : ""}: boa hora para oferecer a renovação. <a href="#" id="paFimVer">Ver quais</a>`; $("paFimVer").onclick = (ev) => { ev.preventDefault(); $("paFiltro").value = "fim"; desenharPacotesClientes(); }; }
   const rot = { abertos: "", vencidos: '<span class="pill off">vencido</span>', usados: '<span class="pill">usado</span>', cancelados: '<span class="pill off">cancelado</span>' };
   $("paLista").innerHTML = lista.map(p => {
     const sit = situacaoPacote(p), dias = Math.ceil((new Date(p.expires_at) - new Date()) / 86400000), perto = sit === "abertos" && dias <= 15;
-    return `<tr><td><b>${esc(p.clients?.full_name || "Cliente")}</b></td><td>${esc(p.name)} ${rot[sit]}</td><td class="n">${reais(p.price_cents)}</td>
+    const fi = pacoteFimInfo(p);
+    return `<tr class="${fi ? "pa-fim-lin" : ""}"><td><b>${esc(p.clients?.full_name || "Cliente")}</b></td><td>${esc(p.name)} ${rot[sit]}${fi ? `<br><span class="pill pa-fim ${fi.fim ? "urg" : ""}">${fi.fim ? "terminado" : "perto do fim"}</span> <small class="muted">${esc(fi.texto)}</small>` : ""}</td><td class="n">${reais(p.price_cents)}</td>
       <td class="muted">${dataBr(p.bought_at)}</td><td class="${perto ? "pa-vence" : ""}">${dataBr(p.expires_at)}${perto ? `<br><small>${dias <= 0 ? "vence hoje" : `faltam ${dias} dia${dias === 1 ? "" : "s"}`}</small>` : ""}</td>
       <td>${p.client_package_items.map(i => { const r = i.quantity_total - i.quantity_used;
         return `<div class="pa-saldo"><span>${esc(nomeServ(i.service_id))}</span> <b>${r} de ${i.quantity_total}</b> <span class="muted">${r === 1 ? "restante" : "restantes"}</span></div>`; }).join("")}</td>
-      <td class="n">${p.comanda_id ? `<button class="ghost" data-pak="${p.comanda_id}">Ver comanda</button>` : ""}</td></tr>`; }).join("")
+      <td class="n pa-acoes">${fi ? `<button class="ghost" data-paren="${p.id}" title="Prepara a venda de um novo pacote para esta cliente">Renovar</button>` : ""}${p.comanda_id ? `<button class="ghost" data-pak="${p.comanda_id}">Ver comanda</button>` : ""}</td></tr>`; }).join("")
     || '<tr><td colspan="7" class="muted">Nenhum pacote nessa situação.</td></tr>';
   $("paLista").querySelectorAll("[data-pak]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.pak; irParaAba("comandas"); });
+  $("paLista").querySelectorAll("[data-paren]").forEach(b => b.onclick = () => {
+    const p = paClientes.find(x => x.id === b.dataset.paren); if (!p) return;
+    paModoPara("venda");
+    if (p.template_id && paModelos.some(m => m.id === p.template_id && m.active)) { $("paModelo").value = p.template_id; paAplicarModelo(p.template_id); }
+    paBusca.escolher({ id: p.client_id, full_name: p.clients?.full_name || "", phone_e164: p.clients?.phone_e164 || "" });
+    $("paCard").scrollIntoView({ behavior: "smooth" });
+    aviso(`Renovação de ${p.clients?.full_name || "cliente"}: confira o pacote e clique em "Vender para a cliente".`);
+  });
 }
 
 // ---------- Créditos antecipados ----------
@@ -5214,7 +5271,7 @@ async function carregarComissoes() {
   if (filtro) fq = fq.in("professional_id", filtro);
   const [r, f, t, ad] = await Promise.all([q, fq,
     ehAdmin() ? sb.from("clients").select("referred_by_professional_id").eq("tenant_id", tenantId).not("referred_by_professional_id", "is", null) : Promise.resolve({ data: [] }),
-    ehAdmin() ? sb.from("cash_entries").select("professional_id, amount_cents").eq("tenant_id", tenantId).eq("kind", "advance").gte("entry_date", $("mDe").value).lte("entry_date", $("mAte").value) : Promise.resolve({ data: [] })]);
+    ehAdmin() ? sb.from("cash_entries").select("professional_id, amount_cents, entry_date, description").eq("tenant_id", tenantId).eq("kind", "advance").gte("entry_date", $("mDe").value).lte("entry_date", $("mAte").value) : Promise.resolve({ data: [] })]);
   for (const x of [r, f, t, ad]) if (x.error) return erro(x.error);
   // adiantamentos lançados no Caixa no período (por profissional)
   const adiant = (id) => (ad.data || []).filter(a => !id ? (!filtro || filtro.includes(a.professional_id)) : a.professional_id === id).reduce((s, a) => s + a.amount_cents, 0);
@@ -5258,7 +5315,7 @@ async function carregarComissoes() {
       <td class="n">${reais(tot(x.l, "commission_cents"))}</td>${admin ? `<td class="n">${x.adi ? reais(x.adi) : '<span class="muted">—</span>'}</td>` : ""}
       <td class="n">${x.deve ? `<span class="m-deve" title="O adiantamento do período passou da comissão">deve ${reais(x.deve)}</span>` : `<b>${reais(x.ab > 0 ? x.pagar : 0)}</b>`}</td>
       ${temAval ? `<td class="n">${media(x.n)}</td>` : ""}${temTraz ? `<td class="n">${t.data.filter(c => c.referred_by_professional_id === x.id).length}</td>` : ""}
-      ${admin ? `<td class="n">${x.abertos.length ? `<button class="ghost" data-mpprof="${x.id}">${x.pagar ? `Pagar ${reais(x.pagar)}` : "Quitar"}</button>` : x.l.some(i => i.commission_paid_at) ? '<span class="pill">Paga</span>' : ""}</td>` : ""}</tr>`).join("")
+      ${admin ? `<td class="n m-acoes">${x.l.length || x.adi ? `<button class="ghost" data-mtermo="${x.id}" title="Imprimir o termo de acerto com os serviços e valores, para o profissional conferir e assinar">Termo</button>` : ""}${x.abertos.length ? `<button class="ghost" data-mpprof="${x.id}">${x.pagar ? `Pagar ${reais(x.pagar)}` : "Quitar"}</button>` : x.l.some(i => i.commission_paid_at) ? '<span class="pill">Paga</span>' : ""}</td>` : ""}</tr>`).join("")
     || `<tr><td colspan="9" class="muted">Nenhum atendimento no período.</td></tr>`;
   $("mPorProf").querySelectorAll("[data-mpprof]").forEach(b => b.onclick = () => {
     const x = porProf.find(y => y.id === b.dataset.mpprof);
@@ -5266,6 +5323,7 @@ async function carregarComissoes() {
       : `Quitar as comissões de ${x.nome} com o adiantamento?\n\nO adiantamento (${reais(x.adi)}) cobre a comissão em aberto (${reais(x.ab)})${x.deve ? `; ${x.nome} fica devendo ${reais(x.deve)}` : ""}.`;
     if (confirm(txt)) marcarPago(x.abertos, true);
   });
+  $("mPorProf").querySelectorAll("[data-mtermo]").forEach(b => b.onclick = () => imprimirTermo(porProf.find(y => y.id === b.dataset.mtermo), (ad.data || []).filter(a => a.professional_id === b.dataset.mtermo)));
   $("mItens").innerHTML = comissoes.map(i => `<tr><td class="muted">${quando(i.data)}</td><td>${esc(i.cliente)}</td><td>${esc(i.description)}${Number(i.quantity) !== 1 ? ` (${fmtQ(i.quantity)}x)` : ""}</td>
       <td>${esc(i.prof)}</td><td class="n">${reais(i.valor)}${i.card_fee_cents ? `<br><span class="muted" style="font-size:12px">taxa cartão − ${reais(i.card_fee_cents)}</span>` : ""}${i.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}</td><td class="n">${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : '<span class="m-deve" title="Sem % de comissão">—</span>'}</td><td class="n"><b>${reais(i.commission_cents || 0)}</b></td>
       <td>${!i.commission_cents ? "" : i.commission_paid_at ? `<span class="pill">Paga ${new Date(i.commission_paid_at).toLocaleDateString("pt-BR")}</span>${admin ? ` <button class="lnk" data-mpago="${i.id}" data-v="0" title="Desfazer pagamento">desfazer</button>` : ""}`
@@ -5278,6 +5336,41 @@ async function carregarComissoes() {
       <td>${esc(profissionais.find(p => p.id === n.professional_id)?.name || "")}</td>
       <td><span class="pill ${n.rating <= 2 ? "off" : ""}">${rotulo[n.rating] || n.rating}</span></td><td>${esc(n.comment || "")}</td></tr>`).join("")
     || '<tr><td colspan="5" class="muted">Nenhuma avaliação no período.</td></tr>';
+}
+// Termo de acerto de contas: serviços, comissões, pagamentos e adiantamentos do período, para o profissional conferir e assinar
+function imprimirTermo(x, adiants) {
+  if (!x) return;
+  const de = $("mDe").value, ate = $("mAte").value, br = (d) => d.split("-").reverse().join("/");
+  const l = [...x.l].sort((a, b) => a.data < b.data ? -1 : 1), soma = (f) => l.reduce((t, i) => t + (f(i) || 0), 0);
+  const fat = soma(i => i.valor), com = soma(i => i.commission_cents), paga = soma(i => i.commission_paid_at ? i.commission_cents : 0), aberta = com - paga;
+  const final = x.pagar ? `<b>Valor a receber neste acerto: ${reais(x.pagar)}</b>` : x.deve ? `<b>Saldo devedor do profissional: ${reais(x.deve)}</b> (o adiantamento passou da comissão em aberto)` : aberta > 0 ? "<b>Comissão em aberto quitada com o adiantamento.</b>" : "<b>Nada a receber: as comissões do período já foram pagas.</b>";
+  const linhas = l.map(i => `<tr><td>${new Date(i.data).toLocaleDateString("pt-BR", { timeZone: TZ })}</td><td>${esc(i.cliente)}</td><td>${esc(i.description)}${Number(i.quantity) !== 1 ? ` (${fmtQ(i.quantity)}x)` : ""}${i.client_package_item_id ? " <i>(pacote)</i>" : ""}</td>
+    <td class="n">${reais(i.valor)}</td><td class="n">${i.card_fee_cents ? reais(i.card_fee_cents) : "—"}</td><td class="n">${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : "—"}</td><td class="n">${reais(i.commission_cents || 0)}</td>
+    <td>${i.commission_paid_at ? "paga em " + new Date(i.commission_paid_at).toLocaleDateString("pt-BR", { timeZone: TZ }) : "em aberto"}</td></tr>`).join("") || '<tr><td colspan="8">Nenhum atendimento no período.</td></tr>';
+  const adLin = adiants.map(a => `<tr><td>${br(a.entry_date)}</td><td colspan="5">${esc(a.description || "Adiantamento")}</td><td class="n">${reais(a.amount_cents)}</td><td></td></tr>`).join("");
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Termo de acerto - ${esc(x.nome)}</title><style>
+    body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:28px;font-size:12.5px} h1{font-size:18px;margin:0 0 4px} .sub{color:#555;margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;margin:8px 0 14px} th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top} th{background:#f1ece6;font-size:11.5px} .n{text-align:right;white-space:nowrap}
+    .res td{border:none;padding:2px 6px} .res td.n{width:140px} .decl{margin:16px 0 40px;line-height:1.5} .ass{display:flex;gap:60px;margin-top:50px} .ass div{flex:1;border-top:1px solid #333;padding-top:4px;text-align:center}
+    .bt{margin-bottom:14px} @media print{.bt{display:none} body{margin:12mm}}</style></head><body>
+    <div class="bt"><button onclick="print()">Imprimir</button></div>
+    <h1>Termo de acerto de comissões</h1>
+    <div class="sub">${esc(salaoNome || "Salão")} · Profissional: <b>${esc(x.nome)}</b> · Período: ${br(de)} a ${br(ate)} · Emitido em ${new Date().toLocaleString("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" })}</div>
+    <table><thead><tr><th>Data</th><th>Cliente</th><th>Serviço</th><th class="n">Valor</th><th class="n">Taxa do cartão</th><th class="n">%</th><th class="n">Comissão</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
+    ${adiants.length ? `<b>Adiantamentos recebidos no período</b><table><thead><tr><th>Data</th><th colspan="5">Descrição</th><th class="n">Valor</th><th></th></tr></thead><tbody>${adLin}</tbody></table>` : ""}
+    <table class="res"><tbody>
+      <tr><td>Atendimentos</td><td class="n">${l.length}</td></tr><tr><td>Total dos serviços</td><td class="n">${reais(fat)}</td></tr>
+      <tr><td>Comissão do período</td><td class="n">${reais(com)}</td></tr><tr><td>(−) Comissão já paga</td><td class="n">${reais(paga)}</td></tr>
+      <tr><td>(=) Comissão em aberto</td><td class="n">${reais(aberta)}</td></tr><tr><td>(−) Adiantamentos do período</td><td class="n">${reais(x.adi)}</td></tr>
+    </tbody></table>
+    <p>${final}</p>
+    <p class="decl">Declaro que conferi os atendimentos, as comissões e os adiantamentos listados acima, referentes ao período de ${br(de)} a ${br(ate)}, e que estou de acordo com os valores apresentados${x.pagar ? `, recebendo nesta data a quantia de ${reais(x.pagar)}` : ""}.</p>
+    <p>Data: ____/____/________</p>
+    <div class="ass"><div>${esc(x.nome)}<br><small>Profissional</small></div><div>${esc(salaoNome || "Salão")}<br><small>Responsável</small></div></div>
+    </body></html>`;
+  const w = window.open("", "_blank");
+  if (!w) return aviso("O navegador bloqueou a janela do termo. Permita pop-ups para este site e tente de novo.", "err");
+  w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
 }
 async function marcarPago(ids, pago) {
   if (!ids.length) return aviso("Não há comissões a pagar no período.", "err");
@@ -5341,14 +5434,18 @@ $("tSalvar").onclick = async () => {
   aviso("Classificação salva."); $("tLimpar").onclick(); carregarClientes();
 };
 let listaClientes = [];
+let clPacFim = {};
 async function carregarClientes() {
   await carregarCategorias();
-  const [c, s] = await Promise.all([
+  const [c, s, pkc] = await Promise.all([
     sb.from("clients").select(ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id" : "id, full_name, phone_e164, referred_by_professional_id").eq("tenant_id", tenantId).order("full_name").limit(1000),
     sb.from("client_stats").select("*").eq("tenant_id", tenantId).limit(1000),
+    sb.from("client_packages").select("client_id, name, expires_at, status, client_package_items(quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("status", "active").gte("expires_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(1000),
   ]);
   for (const r of [c, s]) if (r.error) return erro(r.error);
   for (const x of s.data) clientStats[x.client_id] = x;
+  clPacFim = {};
+  for (const p of pkc.data || []) { const fi = pacoteFimInfo(p); if (fi && (!clPacFim[p.client_id] || fi.fim)) clPacFim[p.client_id] = { ...fi, nome: p.name }; }
   listaClientes = c.data; desenharClientes();
 }
 $("clBusca").oninput = desenharClientes;
@@ -5405,16 +5502,17 @@ function desenharClientes() {
   const q = $("clBusca").value.trim();
   const lista = listaClientes.filter(c => clienteBate(c, q))
     .sort((a, b) => (clientStats[b.id]?.points ?? 0) - (clientStats[a.id]?.points ?? 0));
+  const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">📦 ${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
   $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto 12 meses</th><th>Última visita</th><th></th></tr>"
     : "<tr><th>Cliente</th><th>Classificação</th></tr>";
   if (!adm) {
-    $("clLista").innerHTML = lista.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td></tr>`).join("")
+    $("clLista").innerHTML = lista.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td></tr>`).join("")
       || '<tr><td colspan="2" class="muted">Nenhum cliente encontrado.</td></tr>';
     return;
   }
   $("clLista").innerHTML = lista.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
-    return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}</td>
+    return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
       <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
       <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${st.last_visit ? quando(st.last_visit) : "—"}</td>
       <td><button class="ghost" data-cle="${c.id}">Editar</button></td></tr>`; }).join("")
@@ -5422,6 +5520,110 @@ function desenharClientes() {
   $("clLista").querySelectorAll("[data-cle]").forEach(b => b.onclick = () => abrirCliente(b.dataset.cle));
 }
 
+
+// ---------- Pacote perto do fim (mesma regra do servidor, server/src/packages.ts) ----------
+function pacoteFimInfo(p, agora = new Date()) {
+  if (p.status && p.status !== "active") return null;
+  const its = p.client_package_items || [], total = its.reduce((t, i) => t + i.quantity_total, 0);
+  const resta = its.reduce((t, i) => t + Math.max(0, i.quantity_total - i.quantity_used), 0);
+  const vence = new Date(p.expires_at), dias = (vence - agora) / 86400000;
+  if (dias < -30 || !total) return null; // vencido há mais de 30 dias: já saiu da lista de renovação
+  const dia = vence.toLocaleDateString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit" }), ss = (n) => `${n} sess${n > 1 ? "ões" : "ão"}`;
+  if (resta === 0) return { fim: true, resta, total, texto: "chegou ao fim: todas as sessões foram usadas" };
+  if (dias < 0) return { fim: true, resta, total, texto: `venceu em ${dia}, com ${ss(resta)} sem usar` };
+  if (resta <= 1) return { fim: false, resta, total, texto: "está na última sessão" };
+  if (dias <= 7) return { fim: false, resta, total, texto: `vence em ${dia}, ainda com ${ss(resta)}` };
+  return null;
+}
+
+// ---------- Alertas do sistema: faixa rotativa no topo e Agenda › Alertas ----------
+let alertas = [], alIdx = 0, alSemTabela = false, alIniciado = false;
+const AL_IC = { urgente: "⚠️", aviso: "🔔", info: "ℹ️" }, AL_ORD = { urgente: 0, aviso: 1, info: 2 };
+const alPendentes = () => alertas.filter(a => !a.ok_at).sort((a, b) => AL_ORD[a.level] - AL_ORD[b.level] || (a.created_at < b.created_at ? 1 : -1));
+const alTabelaFalta = (e) => e && (e.code === "42P01" || e.code === "PGRST205" || /system_alerts/.test(e.message || ""));
+async function gerarAlertas() {
+  if (ehProf() || alSemTabela || !tenantId) return;
+  const pk = await sb.from("client_packages").select("id, name, expires_at, status, clients(full_name), client_package_items(quantity_total, quantity_used)")
+    .eq("tenant_id", tenantId).eq("status", "active").gte("expires_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(500);
+  const linhas = [];
+  for (const p of pk.data || []) {
+    const fi = pacoteFimInfo(p); if (!fi) continue;
+    const cli = p.clients?.full_name || "Cliente";
+    linhas.push({ tenant_id: tenantId, kind: fi.fim ? "pacote_fim" : "pacote_acabando", ref_key: p.id, level: fi.fim ? "urgente" : "aviso",
+      title: `${fi.fim ? "Pacote terminado" : "Pacote perto do fim"}: ${cli}`, body: `${p.name} ${fi.texto} (${fi.total - fi.resta} de ${fi.total} sessões usadas). Ofereça a renovação.`, link_tab: "pacotes" });
+  }
+  for (const p of produtos) if (p.active && Number(p.min_stock) > 0 && Number(p.stock_qty) <= Number(p.min_stock))
+    linhas.push({ tenant_id: tenantId, kind: "estoque", ref_key: `${p.id}:${p.stock_qty}`, level: "aviso", title: `Estoque baixo: ${p.name}`,
+      body: `Restam ${fmtQ(p.stock_qty)} (mínimo ${fmtQ(p.min_stock)}). Programe a reposição.`, link_tab: "produtos" });
+  if (!linhas.length) return;
+  const { error } = await sb.from("system_alerts").upsert(linhas, { onConflict: "tenant_id,kind,ref_key", ignoreDuplicates: true });
+  if (alTabelaFalta(error)) alSemTabela = true; else if (error) console.warn("alertas", error.message);
+}
+async function carregarAlertas(tela) {
+  if (ehProf() || !tenantId) return;
+  const { data, error } = alSemTabela ? { data: null, error: { code: "42P01" } } : await sb.from("system_alerts").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false }).limit(300);
+  $("alSemTabela").classList.toggle("hidden", !alTabelaFalta(error));
+  if (error) { if (alTabelaFalta(error)) alSemTabela = true; else if (tela) erro(error); alertas = []; desenharFaixa(); desenharAlertas(); return; }
+  alertas = data;
+  // resolve sozinho o que deixou de valer: estoque reposto, "perto do fim" que virou "terminado"
+  const agora = new Date().toISOString(), auto = alertas.filter(a => !a.ok_at && (
+    (a.kind === "estoque" && !produtos.some(p => `${p.id}:${p.stock_qty}` === a.ref_key && p.active && Number(p.stock_qty) <= Number(p.min_stock))) ||
+    (a.kind === "pacote_acabando" && alertas.some(b => b.kind === "pacote_fim" && b.ref_key === a.ref_key))));
+  if (auto.length) {
+    const { error: e2 } = await sb.from("system_alerts").update({ ok_at: agora, ok_name: "Sistema (resolvido)" }).in("id", auto.map(a => a.id));
+    if (!e2) auto.forEach(a => { a.ok_at = agora; a.ok_name = "Sistema (resolvido)"; });
+  }
+  desenharFaixa();
+  if (tela || !$("tab-alertas").classList.contains("hidden")) desenharAlertas();
+}
+function desenharFaixa() {
+  const pend = alPendentes(), f = $("alFaixa");
+  f.classList.toggle("hidden", !pend.length);
+  if (!pend.length) return;
+  alIdx = alIdx % pend.length;
+  const a = pend[alIdx];
+  f.className = "al-faixa " + a.level; f.dataset.id = a.id;
+  $("alTxt").innerHTML = `<span class="al-ic">${AL_IC[a.level] || "🔔"}</span><b>${esc(a.title)}</b>${a.body ? ` <span class="al-corpo">${esc(a.body)}</span>` : ""}`;
+  $("alTxt").title = a.title + (a.body ? "\n" + a.body : "") + "\n\nClique para abrir os alertas";
+  $("alN").textContent = pend.length > 1 ? `${alIdx + 1}/${pend.length}` : "";
+  $("alTxt").classList.remove("al-anim"); void $("alTxt").offsetWidth; $("alTxt").classList.add("al-anim");
+}
+async function marcarAlertasOk(ids) {
+  if (!ids.length) return;
+  const { error } = await sb.from("system_alerts").update({ ok_at: new Date().toISOString(), ok_by: usuarioId, ok_name: meuNome }).in("id", ids);
+  if (error) return erro(error);
+  await carregarAlertas();
+}
+function desenharAlertas() {
+  const f = $("alFiltro").value;
+  const lista = (f === "pend" ? alPendentes() : alertas.filter(a => f === "todos" || a.ok_at));
+  $("alTodosOk").classList.toggle("hidden", f === "ok" || !alPendentes().length);
+  const nivel = { urgente: '<span class="pill al-urg">urgente</span>', aviso: '<span class="pill al-avi">aviso</span>', info: '<span class="pill">info</span>' };
+  $("alLista").innerHTML = lista.map(a => `<tr class="${a.ok_at ? "al-visto" : ""}"><td class="muted" style="white-space:nowrap">${quando(a.created_at)}</td>
+      <td>${nivel[a.level] || ""} <b>${esc(a.title)}</b>${a.body ? `<br><span class="muted">${esc(a.body)}</span>` : ""}</td>
+      <td class="n">${a.link_tab && podeVer(a.link_tab) ? `<button class="ghost" data-alabre="${a.link_tab}">Abrir</button>` : ""}</td>
+      <td>${a.ok_at ? `<span class="pill">OK</span> <span class="muted" style="font-size:12px">${esc(a.ok_name || "")} · ${quando(a.ok_at)}</span>${ehAdmin() ? ` <button class="lnk" data-alreabre="${a.id}">reabrir</button>` : ""}` : `<button data-alok="${a.id}">OK</button>`}</td></tr>`).join("")
+    || `<tr><td colspan="4" class="muted">${f === "pend" ? "Nenhum alerta pendente. Tudo em dia!" : "Nenhum alerta."}</td></tr>`;
+  $("alLista").querySelectorAll("[data-alok]").forEach(b => b.onclick = () => marcarAlertasOk([b.dataset.alok]));
+  $("alLista").querySelectorAll("[data-alabre]").forEach(b => b.onclick = () => irParaAba(b.dataset.alabre));
+  $("alLista").querySelectorAll("[data-alreabre]").forEach(b => b.onclick = async () => {
+    const { error } = await sb.from("system_alerts").update({ ok_at: null, ok_by: null, ok_name: null }).eq("id", b.dataset.alreabre);
+    if (error) return erro(error); carregarAlertas(true);
+  });
+}
+$("alFiltro").onchange = desenharAlertas;
+$("alVerificar").onclick = async () => { await gerarAlertas(); await carregarAlertas(true); aviso("Alertas verificados."); };
+$("alTodosOk").onclick = () => { const ids = alPendentes().map(a => a.id); if (ids.length && confirm(`Marcar ${ids.length} alerta${ids.length > 1 ? "s" : ""} como OK?`)) marcarAlertasOk(ids); };
+$("alTxt").onclick = () => irParaAba("alertas");
+$("alOk").onclick = () => { const id = $("alFaixa").dataset.id; if (id) marcarAlertasOk([id]); };
+async function iniciarAlertas() {
+  if (ehProf()) { $("alFaixa").classList.add("hidden"); return; }
+  await gerarAlertas(); await carregarAlertas();
+  if (alIniciado) return; alIniciado = true;
+  setInterval(() => { if (!document.hidden && alPendentes().length > 1) { alIdx++; desenharFaixa(); } }, 30000); // um alerta a cada 30 segundos
+  setInterval(() => { if (!document.hidden) carregarAlertas(); }, 2 * 60000);
+  setInterval(() => { if (!document.hidden) gerarAlertas().then(() => carregarAlertas()); }, 30 * 60000);
+}
 
 // ---------- Categorias de serviços e produtos ----------
 function opcoesCategoria(selId, atual) {
