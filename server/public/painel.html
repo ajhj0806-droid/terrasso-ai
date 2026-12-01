@@ -4284,7 +4284,7 @@ async function carregarExtrasAg(a, editavel) {
     const [c, i, g] = await Promise.all([
       sb.from("comandas").select("*").eq("id", cmdId).single(),
       sb.from("comanda_items").select("*, professionals(name)").eq("comanda_id", cmdId).order("created_at"),
-      sb.from("payments").select("id, amount_cents, comanda_item_id").eq("comanda_id", cmdId),
+      sb.from("payments").select("id, amount_cents, comanda_item_id, method").eq("comanda_id", cmdId),
     ]);
     if (!c.error) { cmd = { ...c.data, ligada }; itens = i.data || []; pags = g.data || []; }
   }
@@ -4318,10 +4318,10 @@ async function carregarExtrasAg(a, editavel) {
 }
 function desenharResumoAg(a) {
   const { cmd, itens, pags, divida, nDiv, saldo } = dCtx;
-  const total = itens.reduce((t, x) => t + totalItem(x), 0), pago = pags.reduce((t, g) => t + g.amount_cents, 0);
+  const total = itens.reduce((t, x) => t + totalTela(x), 0), pago = pagoTela(pags), vPac = vendaPacTela(itens);
   const SITC = { open: "aberta", closed: total > pago ? "fechada com dívida" : "fechada", cancelled: "cancelada" };
   $("dResumo").innerHTML = `<div class="kt"><span>Comanda</span><b>${cmd ? (cmd.number ? "nº " + cmd.number : "sem nº") : "—"}</b><small>${cmd ? SITC[cmd.status] + (cmd.ligada ? "" : " · deste serviço ainda não") + " · " + dataBr(cmd.opened_at) : "nenhuma ainda"}</small></div>
-    <div class="kt"><span>Total</span><b>${reais(total)}</b><small>${itens.length} item(ns)</small></div>
+    <div class="kt"><span>Total</span><b>${reais(total)}</b><small>${vPac ? `inclui venda do pacote ${reais(vPac)}` : `${itens.length} item(ns)`}</small></div>
     <div class="kt"><span>Pago</span><b>${reais(pago)}</b></div>
     <div class="kt ${!cmd ? "" : total > pago ? "kt-al" : "kt-ok"}"><span>${pago > total ? "Troco" : "Em aberto"}</span><b>${reais(Math.abs(total - pago))}</b></div>
     <div class="kt ${divida > 0 ? "kt-al" : ""}"><span>Dívida anterior</span><b>${reais(divida)}</b><small>${nDiv ? nDiv + " comanda(s)" : "nenhuma"}</small></div>
@@ -4372,8 +4372,8 @@ function desenharComandaAg(a) {
       <td class="muted">${esc(x.professionals?.name || "")}</td>
       <td>${celQtd(x, ed, "dq")}</td>
       <td>${ed ? `<input class="k-in" data-dp="${x.id}" value="${v(x.unit_price_cents)}" inputmode="decimal" style="width:80px">` : reais(x.unit_price_cents)}</td>
-      <td>${ed && podeDesconto() && !x.is_gift ? `<input class="k-in" data-dd="${x.id}" value="${x.discount_cents ? v(x.discount_cents) : ""}" placeholder="0,00" inputmode="decimal" style="width:72px">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
-      <td class="n"><b>${reais(totalItem(x))}</b></td>
+      <td>${ed && podeDesconto() && !x.is_gift ? `<input class="k-in" data-dd="${x.id}" value="${x.discount_cents ? v(x.discount_cents) : ""}" placeholder="0,00" inputmode="decimal" style="width:72px">` : descTela(x) ? reais(descTela(x)) + (ehSessaoPac(x) ? ' <span class="muted">pacote</span>' : "") : '<span class="muted">—</span>'}</td>
+      <td class="n"><b>${reais(totalTela(x))}</b></td>
       <td>${ed0 && !deste(x) && !x.sold_package_id ? `<button type="button" class="danger k-rm" data-drm="${x.id}" title="Remover da comanda">✕</button>` : ""}</td></tr>${t === "pac" ? linhaSessoes(x) : ""}`;
   };
   // sessões do pacote vendido: compradas e restantes do serviço deste agendamento (restantes já descontando este)
@@ -4399,7 +4399,8 @@ function desenharComandaAg(a) {
   const bs = $("dCmdServ");
   if (bs) {
     const dl = $("dLinhaServ"); if (dl) dl.classList.toggle("hidden", lServ.some(deste));
-    bs.innerHTML = lServ.length ? `<h4 class="d-sec k-serv"><span class="ktag">Comanda${esc(nCmd)}</span> Serviços na comanda${cmd?.ligada ? "" : ' <span class="muted">(este serviço entra quando a comanda for aberta)</span>'}${sóVer}</h4><div class="k-itens-wrap"><table class="k-itens d-cmd">${cab}<tbody>${lServ.map(linha).join("")}</tbody></table></div>` : "";
+    const nota = [cmd?.ligada ? "" : "este serviço entra na comanda quando ela for aberta", sóVer ? "comanda só para visualizar" : ""].filter(Boolean).join(" · ");
+    bs.innerHTML = lServ.length ? `${nota ? `<p class="muted d-meta" style="margin:6px 0 2px">${nota}</p>` : ""}<div class="k-itens-wrap" style="margin-top:8px"><table class="k-itens d-cmd">${cab}<tbody>${lServ.map(linha).join("")}</tbody></table></div>` : "";
   }
   // produtos lançados no agendamento (sem comanda ainda)
   const linhaPlan = (x, i) => {
@@ -4819,6 +4820,13 @@ const METODOS = { pix: "Pix", cash: "Dinheiro", debit: "Débito", credit: "Créd
 const podeDesconto = () => ["owner", "manager"].includes(meuPapel);
 let comandas = [], comandaAberta = null, kItens = [], kPags = [], kComanda = null, kPacItens = [], kSaldo = 0;
 const totalItem = (i) => Math.round(i.quantity * i.unit_price_cents) - i.discount_cents;
+// Na tela, a sessão de pacote aparece com desconto igual ao preço (total zero) e o pagamento "pacote" não entra no Pago:
+// a cliente pagou o pacote quando o comprou. No banco continua igual (valor da sessão = base da comissão).
+const ehSessaoPac = (i) => !!i.client_package_item_id;
+const descTela = (i) => ehSessaoPac(i) ? Math.round(i.quantity * i.unit_price_cents) : i.discount_cents;
+const totalTela = (i) => ehSessaoPac(i) ? 0 : totalItem(i);
+const pagoTela = (gs) => gs.filter(g => g.method !== "package").reduce((t, g) => t + g.amount_cents, 0);
+const vendaPacTela = (its) => its.filter(i => i.sold_package_id).reduce((t, i) => t + totalItem(i), 0);
 // Quantidade de produto aceita decimais (até 3 casas, ex.: 0,5 ou 1,25)
 const qtdBr = (v) => { const n = Number(String(v ?? "").trim().replace(/\./g, "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : NaN; };
 const fmtQ = (n) => Number(n || 0).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
@@ -5324,8 +5332,8 @@ async function abrirComanda() {
       <td>${sitHtml(x)}</td>
       <td>${celQtd(x, editavel, "eq")}</td>
       <td>${editavel ? `<input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" class="k-in" style="width:84px" title="Preço unitário">` : reais(x.unit_price_cents)}</td>
-      <td>${editavel && podeDesconto() && !x.is_gift ? `<input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="0,00" class="k-in" style="width:76px" title="Desconto (R$)">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
-      <td class="n"><b>${reais(totalItem(x))}</b></td>
+      <td>${editavel && podeDesconto() && !x.is_gift ? `<input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="0,00" class="k-in" style="width:76px" title="Desconto (R$)">` : descTela(x) ? reais(descTela(x)) + (ehSessaoPac(x) ? ' <span class="muted">pacote</span>' : "") : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
+      <td class="n"><b>${reais(totalTela(x))}</b></td>
       <td>${aberta ? `<button class="danger k-rm" data-rmi="${x.id}" title="Remover da comanda">Remover</button>` : ""}</td></tr>`; };
   // serviços, produtos vendidos, produtos usados e pacotes em blocos separados, cada um com sua cor e subtotal (Serviços e Produtos são seções separadas)
   const GRUPOS_SEC = { serv: ["serv", "pac", "outro"], prod: ["prod", "uso"] };
@@ -5333,7 +5341,7 @@ async function abrirComanda() {
   const gs = GRUPOS_SEC[kSec] || Object.keys(GRUPO_ITEM);
   $("kItens").innerHTML = kItens.some(x => gs.includes(tipoItem(x))) ? gs.map(g => {
       const its = kItens.filter(x => tipoItem(x) === g); if (!its.length) return "";
-      return `<tr class="kgrp k-${g}"><td colspan="8"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalItem(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
+      return `<tr class="kgrp k-${g}"><td colspan="8"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalTela(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
     }).join("")
     : `<tr><td colspan="8" class="muted">${kSec === "prod" ? "Nenhum produto nesta comanda." : "Nenhum serviço nesta comanda."}</td></tr>`;
   $("kItens").querySelectorAll("[data-rmi]").forEach(b => b.onclick = async () => {
@@ -5354,11 +5362,12 @@ async function abrirComanda() {
     aviso(`Situação: ${SIT_TXT[v]}.`); carregarComandas();
   });
   };
-  $("kPags").innerHTML = kPags.map(g => `<tr><td>${METODOS[g.method] || g.method}${g.installments > 1 ? ` em ${g.installments}x` : ""}${g.comanda_item_id ? ' <span class="muted">(sessão do pacote)</span>' : ""}</td><td class="muted">${quando(g.paid_at)}</td><td>${reais(g.amount_cents)}</td>
+  $("kPags").innerHTML = kPags.filter(g => g.method !== "package").map(g => `<tr><td>${METODOS[g.method] || g.method}${g.installments > 1 ? ` em ${g.installments}x` : ""}${g.comanda_item_id ? ' <span class="muted">(deste serviço)</span>' : ""}</td><td class="muted">${quando(g.paid_at)}</td><td>${reais(g.amount_cents)}</td>
       <td>${aberta && !g.comanda_item_id ? `<button class="danger" data-rmp="${g.id}">Remover</button>` : ""}</td></tr>`).join("") || '<tr><td class="muted">Nenhum pagamento ainda.</td></tr>';
-  const total = kItens.reduce((t, x) => t + totalItem(x), 0), pago = kPags.reduce((t, g) => t + g.amount_cents, 0);
-  const descontos = kItens.reduce((t, x) => t + x.discount_cents, 0);
-  $("kTotais").innerHTML = (descontos ? `<div class="kpi"><b>${reais(total + descontos)}</b>Subtotal</div><div class="kpi"><b>− ${reais(descontos)}</b>Descontos</div>` : "")
+  const total = kItens.reduce((t, x) => t + totalTela(x), 0), pago = pagoTela(kPags), vPac = vendaPacTela(kItens);
+  const descontos = kItens.reduce((t, x) => t + descTela(x), 0);
+  $("kTotais").innerHTML = (descontos ? `<div class="kpi"><b>${reais(total + descontos)}</b>Subtotal</div><div class="kpi"><b>− ${reais(descontos)}</b>Descontos e pacote</div>` : "")
+    + (vPac ? `<div class="kpi"><b>${reais(vPac)}</b>Venda de pacote</div>` : "")
     + `<div class="kpi"><b>${reais(total)}</b>Total</div><div class="kpi"><b>${reais(pago)}</b>Pago</div>`
     + (pago > total ? `<div class="kpi"><b>${reais(pago - total)}</b>Troco</div>` : `<div class="kpi"><b>${reais(total - pago)}</b>Falta</div>`);
   for (const id of ["kAddItem", "kAddPag", "kAcoes"]) $(id).classList.toggle("hidden", !aberta);
