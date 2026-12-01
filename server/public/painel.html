@@ -782,6 +782,10 @@
   #agDetalhe .d-addprod > button { background:var(--k-prod); margin:0; }
   #agDetalhe .d-outros { width:100%; } #agDetalhe .d-outros td { padding:3px 6px; font-size:13px; white-space:nowrap; } #agDetalhe .d-outros td.n { text-align:right; color:var(--muted); }
   #agDetalhe .d-outros tr { cursor:pointer; } #agDetalhe .d-outros tr:hover td { background:#eef3fb; }
+  #agDetalhe #dOutros { background:#E8F0FB; border:1px solid #BCD0EC; border-left:4px solid #3E6FB0; border-radius:10px; padding:6px 10px 8px; margin-top:10px; }
+  #agDetalhe #dOutros .d-sec { margin-top:2px; color:#24406B; } #agDetalhe #dOutros .d-outros td { border-bottom-color:#CFDDF0; } #agDetalhe #dOutros .d-outros tr:hover td { background:#D6E4F7; }
+  #agDetalhe #dOutros:empty { display:none; }
+  #agDetalhe tr.k-sess td { background:#FBF5E6; font-size:12.5px; padding:3px 8px 5px 22px; border-top:0; } #agDetalhe tr.k-sess .d-mini { margin-left:6px; }
   #agDetalhe .d-outros .st { font-size:11.5px; padding:1px 7px; border-radius:999px; }
   #dAcoes { flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:8px; border-top:1px solid var(--line); }
   #dAcoes button { min-height:0; height:30px; padding:3px 10px; font-size:12.5px; }
@@ -1038,14 +1042,14 @@
         <div id="paResumo" class="pa-resumo hidden"></div>
         <div class="actions">
           <button id="paVender">Vender para a cliente</button>
-          <button class="hidden" id="paSalvarModelo">Salvar modelo</button>
+          <button class="hidden" id="paSalvarModelo">Salvar pacote</button>
           <button class="ghost" id="paLimpar">Limpar</button>
         </div>
       </div>
       <div class="card" id="paModelosCard">
         <div class="pa-cab">
-          <h2 style="margin:0">Modelos de pacote</h2>
-          <button class="ghost" id="paNovoModelo" type="button">+ Novo modelo</button>
+          <h2 style="margin:0">Pacotes</h2>
+          <button class="ghost" id="paNovoModelo" type="button">+ Novo pacote</button>
         </div>
         <table class="pa-tab" style="margin-top:8px"><thead><tr><th>Pacote</th><th>Serviços</th><th class="n">Validade</th><th class="n">Preço</th><th class="n">Desconto</th><th></th></tr></thead><tbody id="paModelos"></tbody></table>
       </div>
@@ -1571,15 +1575,15 @@
 <ol>
 <li>Abra <b>Agenda › Pacotes</b>.</li>
 <li>Digite o nome ou o celular da cliente (cliente nova: informe também o celular).</li>
-<li>Em <b>Pacote</b>, escolha um modelo, ou "Personalizado" e monte: nome, validade em dias, preço e os serviços com o número de sessões.</li>
+<li>Em <b>Pacote</b>, escolha um pacote cadastrado, ou "Personalizado" e monte: nome, validade em dias, preço e os serviços com o número de sessões.</li>
 <li>Confira o quadro com o valor avulso e o desconto e clique em <b>Vender para a cliente</b>.</li>
 <li>O pacote entra na comanda da cliente para ela pagar. Abra a comanda e registre o pagamento.</li>
 </ol></div>
-<div class="mn-passo"><b>Como criar um modelo de pacote (administrador)</b>
+<div class="mn-passo"><b>Como criar ou editar um pacote (administrador)</b>
 <ol>
-<li>Em Modelos de pacote, clique em <b>+ Novo modelo</b>.</li>
+<li>No quadro <b>Pacotes</b>, clique em <b>+ Novo pacote</b>. Para mudar nome, serviços, sessões, validade ou preço de um pacote, clique em <b>Editar</b> na linha dele (vale para as próximas vendas; os pacotes já vendidos não mudam).</li>
 <li>Preencha nome, validade, preço e os serviços com as sessões.</li>
-<li>Clique em <b>Salvar modelo</b>. Ele aparece na lista com o botão <b>Vender</b>.</li>
+<li>Clique em <b>Salvar pacote</b>. Ele aparece na lista com o botão <b>Vender</b>.</li>
 </ol></div>
 <div class="mn-passo"><b>Como usar uma sessão</b>
 <ol>
@@ -4145,7 +4149,7 @@ function abrirAgendamento(id) {
     $("dObs").oninput = () => { dSujo = true; };
   } else {
     $("dInfo").innerHTML = `<div class="d-data">${dataTxt}</div>${resumo}${abas}
-      <div id="dAbaServ" class="d-aba"><div class="d-linha"><span class="ktag" style="background:var(--k-serv)">Serviço</span> <b>${esc(a.services?.name || "")}</b> com ${esc(p?.name || "")}${a.by_turn ? " (profissional da vez)" : ""} · ${hhmm(ini)} às ${hhmm(fim)}${ehProf() ? "" : " · " + reais(a.price_cents)}${Number(a.discount_cents || 0) && !ehProf() ? ` <span class="muted">(desconto ${reais(a.discount_cents)})</span>` : ""}</div>
+      <div id="dAbaServ" class="d-aba"><div class="d-linha" id="dLinhaServ"><span class="ktag" style="background:var(--k-serv)">Serviço</span> <b>${esc(a.services?.name || "")}</b> com ${esc(p?.name || "")}${a.by_turn ? " (profissional da vez)" : ""} · ${hhmm(ini)} às ${hhmm(fim)}${ehProf() ? "" : " · " + reais(a.price_cents)}${Number(a.discount_cents || 0) && !ehProf() ? ` <span class="muted">(desconto ${reais(a.discount_cents)})</span>` : ""}</div>
       ${ehProf() ? "" : '<div id="dCmdServ"></div>'}</div>
       ${abaProd}
       ${a.notes ? `<div class="d-linha">Obs.: ${esc(a.notes)}</div>` : ""}
@@ -4284,6 +4288,18 @@ async function carregarExtrasAg(a, editavel) {
     ]);
     if (!c.error) { cmd = { ...c.data, ligada }; itens = i.data || []; pags = g.data || []; }
   }
+  // sessões dos pacotes vendidos nesta comanda (para mostrar compradas e restantes na linha do pacote)
+  let pacItens = [];
+  const pids = itens.filter(x => x.sold_package_id).map(x => x.sold_package_id);
+  if (pids.length) {
+    const r = await sb.from("client_package_items").select("id, client_package_id, service_id, quantity_total, quantity_used, unit_value_cents").in("client_package_id", pids);
+    pacItens = r.data || [];
+    if (pacItens.length && "use_balance" in a) {
+      const rs = await sb.from("package_item_reservations").select("client_package_item_id, reserved").in("client_package_item_id", pacItens.map(i => i.id));
+      const res = {}; for (const x of (rs.error ? [] : rs.data || [])) res[x.client_package_item_id] = x.reserved;
+      pacItens = pacItens.map(i => ({ ...i, reservado: res[i.id] || 0 }));
+    }
+  }
   if (agSel !== a.id) return;
   const falta = (k) => (k.comanda_items || []).reduce((t, i) => t + totalItem(i), 0) - (k.payments || []).reduce((t, p) => t + p.amount_cents, 0);
   const dividas = (dv.data || []).filter(k => k.id !== cmdId && falta(k) > 0);
@@ -4297,7 +4313,7 @@ async function carregarExtrasAg(a, editavel) {
     reserva = pi.data || null; credReserv = Number(cr.data?.[0]?.reserved_cents || 0);
   }
   if (agSel !== a.id) return;
-  dCtx = { cmd, itens, pags, divida: dividas.reduce((t, k) => t + falta(k), 0), nDiv: dividas.length, saldo: Number(sd.data?.[0]?.balance_cents || 0), credReserv, reserva, outros: (og.data || []).map(x => ({ ...x, ...lerFaixa(x.period) })), caixas: cx };
+  dCtx = { cmd, itens, pags, divida: dividas.reduce((t, k) => t + falta(k), 0), nDiv: dividas.length, saldo: Number(sd.data?.[0]?.balance_cents || 0), credReserv, reserva, outros: (og.data || []).map(x => ({ ...x, ...lerFaixa(x.period) })), caixas: cx, pacItens };
   desenharResumoAg(a); desenharComandaAg(a); desenharOutrosAg(a); desenharAcoesAg(a, editavel);
 }
 function desenharResumoAg(a) {
@@ -4358,7 +4374,21 @@ function desenharComandaAg(a) {
       <td>${ed ? `<input class="k-in" data-dp="${x.id}" value="${v(x.unit_price_cents)}" inputmode="decimal" style="width:80px">` : reais(x.unit_price_cents)}</td>
       <td>${ed && podeDesconto() && !x.is_gift ? `<input class="k-in" data-dd="${x.id}" value="${x.discount_cents ? v(x.discount_cents) : ""}" placeholder="0,00" inputmode="decimal" style="width:72px">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
       <td class="n"><b>${reais(totalItem(x))}</b></td>
-      <td>${ed0 && !deste(x) ? `<button type="button" class="danger k-rm" data-drm="${x.id}" title="Remover da comanda">✕</button>` : ""}</td></tr>`;
+      <td>${ed0 && !deste(x) && !x.sold_package_id ? `<button type="button" class="danger k-rm" data-drm="${x.id}" title="Remover da comanda">✕</button>` : ""}</td></tr>${t === "pac" ? linhaSessoes(x) : ""}`;
+  };
+  // sessões do pacote vendido: compradas e restantes do serviço deste agendamento (restantes já descontando este)
+  const servAg = [a.service_id, ...dLin.map(l => l.serv)].filter(Boolean);
+  const linhaSessoes = (x) => {
+    const its = (dCtx?.pacItens || []).filter(i => i.client_package_id === x.sold_package_id && servAg.includes(i.service_id));
+    if (!its.length) return "";
+    return its.map(i => {
+      const nome = servicos.find(sv => sv.id === i.service_id)?.name || "serviço";
+      const usando = itens.some(y => y.client_package_item_id === i.id && deste(y)) || a.client_package_item_id === i.id;
+      const itemAg = itens.find(y => deste(y) && y.service_id === i.service_id && !y.client_package_item_id);
+      const resto = i.quantity_total - i.quantity_used - (i.reservado || 0) - (usando ? 0 : 1);
+      const pode = !usando && itemAg && ed0 && resto >= 0 && !(dCtx?.pags || []).some(g => g.comanda_item_id === itemAg.id);
+      return `<tr class="kit k-pac k-sess"><td colspan="7"><span class="muted">${esc(nome)}:</span> <b>${i.quantity_total}</b> ${i.quantity_total === 1 ? "sessão comprada" : "sessões compradas"} · <b>${Math.max(resto, 0)}</b> ${resto === 1 ? "restante" : "restantes"} <span class="muted">(já descontando este agendamento)</span>${!usando && itemAg ? ` <span class="pill">este serviço ainda está cobrado avulso</span>` : ""}${pode ? ` <button type="button" class="ghost d-mini" data-dusapac="${i.id}" data-dusaitem="${itemAg.id}">Usar o pacote neste serviço</button>` : ""}</td></tr>`;
+    }).join("");
   };
   const cab = `<thead><tr><th>Item</th><th>Profissional</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead>`;
   const ord = ["serv", "pac", "outro", "prod", "uso"];
@@ -4368,6 +4398,7 @@ function desenharComandaAg(a) {
   // aba Serviços: o que já está na comanda
   const bs = $("dCmdServ");
   if (bs) {
+    const dl = $("dLinhaServ"); if (dl) dl.classList.toggle("hidden", lServ.some(deste));
     bs.innerHTML = lServ.length ? `<h4 class="d-sec k-serv"><span class="ktag">Comanda${esc(nCmd)}</span> Serviços na comanda${cmd?.ligada ? "" : ' <span class="muted">(este serviço entra quando a comanda for aberta)</span>'}${sóVer}</h4><div class="k-itens-wrap"><table class="k-itens d-cmd">${cab}<tbody>${lServ.map(linha).join("")}</tbody></table></div>` : "";
   }
   // produtos lançados no agendamento (sem comanda ainda)
@@ -4397,6 +4428,23 @@ function desenharComandaAg(a) {
     if (!confirm("Remover este item da comanda?")) return;
     const { error } = await sb.from("comanda_items").delete().eq("id", b.dataset.drm); if (error) return aviso(error.message, "err");
     aviso("Item removido da comanda."); carregarExtrasAg(a, !!$("dLinhas"));
+  });
+  // serviço deste agendamento cobrado avulso, mas a cliente comprou o pacote dele: passa a usar 1 sessão do pacote
+  document.querySelectorAll("#dInfo [data-dusapac]").forEach(b => b.onclick = async () => {
+    const pi = (dCtx?.pacItens || []).find(i => i.id === b.dataset.dusapac), it = itens.find(y => y.id === b.dataset.dusaitem);
+    if (!pi || !it) return;
+    const pac = itens.find(y => y.sold_package_id === pi.client_package_id);
+    const nomePac = (pac?.description || "").replace(/^Pacote: /, "").replace(/ \(vale até.*$/, "");
+    if (!confirm(`Usar 1 sessão do pacote neste serviço? O serviço deixa de ser cobrado avulso (${reais(totalItem(it))}).`)) return;
+    b.disabled = true;
+    const u = await sb.from("comanda_items").update({ client_package_item_id: pi.id, unit_price_cents: pi.unit_value_cents, discount_cents: 0, discount_approved_by: null, is_gift: false,
+      description: (servicos.find(sv => sv.id === it.service_id)?.name || it.description) + (nomePac ? ` (pacote ${nomePac})` : " (pacote)") }).eq("id", it.id);
+    if (u.error) { b.disabled = false; return aviso(u.error.message, "err"); }
+    if (pi.unit_value_cents > 0) {
+      const pg = await sb.from("payments").insert({ tenant_id: tenantId, comanda_id: it.comanda_id, method: "package", amount_cents: pi.unit_value_cents, comanda_item_id: it.id, received_by: usuarioId, ...comCaixa() });
+      if (pg.error) aviso("Sessão usada, mas o pagamento por pacote não foi lançado: " + pg.error.message, "err");
+    }
+    aviso("Este serviço agora usa 1 sessão do pacote."); carregarExtrasAg(a, !!$("dLinhas"));
   });
   box.querySelectorAll("[data-dplrm]").forEach(b => b.onclick = async () => {
     const nova = plan.filter((_, i) => i !== Number(b.dataset.dplrm));
@@ -5730,7 +5778,7 @@ $("txAbrir").onclick = abrirTaxas;
 // ---------- Pacotes de serviços ----------
 // O quadro principal vende o pacote para a cliente (escolhendo um modelo ou montando na hora);
 // criar modelo (só administrador) usa o mesmo quadro no modo "modelo", aberto por "+ Novo modelo".
-let paModelos = [], paMontagem = [], paClientes = [], paModo = "venda";
+let paModelos = [], paMontagem = [], paClientes = [], paModo = "venda", paEditId = null;
 const paBusca = ligarBuscaCliente("paNome", "paSug", "paTel");
 const paPrecoServ = (id) => servicos.find(s => s.id === id)?.price_cents || 0;
 const paSomaAvulsa = (itens) => itens.reduce((t, i) => t + i.qtd * paPrecoServ(i.service_id), 0);
@@ -5785,7 +5833,8 @@ function paAplicarModelo(id) {
 $("paModelo").onchange = () => { paAplicarModelo($("paModelo").value); if (!$("paModelo").value) $("paNomePac").focus(); };
 function paModoPara(modo) {
   paModo = modo; const mod = modo === "modelo";
-  $("paTitulo").textContent = mod ? "Novo modelo de pacote" : "Vender pacote";
+  if (!mod) paEditId = null;
+  $("paTitulo").textContent = mod ? (paEditId ? "Editar pacote" : "Novo pacote") : "Vender pacote";
   $("paCliRow").classList.toggle("hidden", mod);
   $("paVender").classList.toggle("hidden", mod);
   $("paSalvarModelo").classList.toggle("hidden", !mod);
@@ -5795,7 +5844,14 @@ function paModoPara(modo) {
   if (mod) { $("paModelo").value = ""; paLimparCampos(); }
   desenharMontagem();
 }
-$("paNovoModelo").onclick = () => { paModoPara("modelo"); $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNomePac").focus(); };
+function paEditar(id) {
+  const m = paModelos.find(x => x.id === id); if (!m) return;
+  paEditId = id; paModoPara("modelo");
+  $("paNomePac").value = m.name; $("paDias").value = m.validity_days; $("paPreco").value = (m.price_cents / 100).toFixed(2).replace(".", ",");
+  paMontagem = m.package_template_items.map(i => ({ service_id: i.service_id, qtd: i.quantity })); desenharMontagem();
+  $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNomePac").focus();
+}
+$("paNovoModelo").onclick = () => { paEditId = null; paModoPara("modelo"); $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNomePac").focus(); };
 $("paCancelarModelo").onclick = () => paModoPara("venda");
 $("paLimpar").onclick = () => { paLimparCampos(); $("paModelo").value = ""; paBusca.limpar(); desenharMontagem(); };
 function lerMontagem() {
@@ -5808,11 +5864,20 @@ function lerMontagem() {
 }
 $("paSalvarModelo").onclick = async () => {
   let m; try { m = lerMontagem(); } catch (e) { return aviso("Falta: " + e.message, "err"); }
+  if (paEditId) { // editar: troca os dados e os serviços do pacote (os já vendidos para clientes não mudam)
+    const u = await sb.from("package_templates").update({ name: m.nome, validity_days: m.dias, price_cents: m.preco }).eq("id", paEditId);
+    if (u.error) return erro(u.error);
+    const d = await sb.from("package_template_items").delete().eq("template_id", paEditId);
+    if (d.error) return erro(d.error);
+    const it = await sb.from("package_template_items").insert(paMontagem.map(i => ({ tenant_id: tenantId, template_id: paEditId, service_id: i.service_id, quantity: i.qtd })));
+    if (it.error) return erro(it.error);
+    aviso("Pacote alterado. Vale para as próximas vendas; os pacotes já vendidos continuam como foram vendidos."); paModoPara("venda"); carregarPacotes(); return;
+  }
   const n = await sb.from("package_templates").insert({ tenant_id: tenantId, name: m.nome, validity_days: m.dias, price_cents: m.preco }).select("id").single();
   if (n.error) return erro(n.error);
   const it = await sb.from("package_template_items").insert(paMontagem.map(i => ({ tenant_id: tenantId, template_id: n.data.id, service_id: i.service_id, quantity: i.qtd })));
   if (it.error) return erro(it.error);
-  aviso("Modelo de pacote salvo. Ele já aparece na lista de pacotes para vender."); paModoPara("venda"); carregarPacotes();
+  aviso("Pacote salvo. Ele já aparece na lista para vender."); paModoPara("venda"); carregarPacotes();
 };
 // Valor de cada sessão = preço do pacote rateado pelo preço avulso dos serviços (base da comissão quando a sessão for usada)
 function valoresSessao(preco, itens) {
@@ -5863,12 +5928,13 @@ async function carregarPacotes() {
     return `<tr class="${x.active ? "" : "pa-inativo"}"><td><b>${esc(x.name)}</b>${x.active ? "" : ' <span class="pill off">inativo</span>'}</td>
       <td class="muted">${x.package_template_items.map(i => `${i.quantity}× ${esc(nomeServ(i.service_id))}`).join(", ")}</td><td class="n">${x.validity_days} dias</td><td class="n">${reais(x.price_cents)}</td>
       <td class="n">${pct == null ? "—" : pct < 0 ? '<span style="color:var(--danger)">mais caro</span>' : pct + "%"}</td>
-      <td class="n pa-acoes">${x.active ? `<button class="ghost" data-pmvende="${x.id}">Vender</button>` : ""}<button class="ghost" data-pmativo="${x.id}">${x.active ? "Desativar" : "Ativar"}</button></td></tr>`; }).join("")
-    || '<tr><td colspan="6" class="muted">Nenhum modelo. Clique em "+ Novo modelo" para criar o primeiro.</td></tr>';
+      <td class="n pa-acoes">${x.active ? `<button class="ghost" data-pmvende="${x.id}">Vender</button>` : ""}<button class="ghost" data-pmedit="${x.id}">Editar</button><button class="ghost" data-pmativo="${x.id}">${x.active ? "Desativar" : "Ativar"}</button></td></tr>`; }).join("")
+    || '<tr><td colspan="6" class="muted">Nenhum pacote. Clique em "+ Novo pacote" para criar o primeiro.</td></tr>';
   $("paModelos").querySelectorAll("[data-pmativo]").forEach(b => b.onclick = async () => {
     const x = paModelos.find(y => y.id === b.dataset.pmativo);
     const { error } = await sb.from("package_templates").update({ active: !x.active }).eq("id", x.id); if (error) return erro(error); carregarPacotes();
   });
+  $("paModelos").querySelectorAll("[data-pmedit]").forEach(b => b.onclick = () => paEditar(b.dataset.pmedit));
   $("paModelos").querySelectorAll("[data-pmvende]").forEach(b => b.onclick = () => {
     paModoPara("venda"); $("paModelo").value = b.dataset.pmvende; paAplicarModelo(b.dataset.pmvende);
     $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNome").focus();
