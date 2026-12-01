@@ -1084,11 +1084,12 @@
 
       <div class="card hidden" id="kDet">
         <div class="actions k-det-top" style="margin-top:0;justify-content:space-between;align-items:center">
-          <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><b id="kTitulo"></b></span>
+          <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><b id="kTitulo"></b><button class="ghost hidden" id="kReabrir" title="Reabre a comanda de dia anterior para alterar e receber no caixa de hoje">↺ Reabrir comanda</button></span>
           <button class="ghost" id="kVerLista">📋 Lista de comandas</button>
         </div>
         <!-- resumo fixo da comanda -->
         <div id="kTopo" class="k-topo"></div>
+        <p id="kNotas" class="muted hidden" style="font-size:12.5px;margin:0 0 6px"></p>
         <div id="kCxBox" class="hidden" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="kCaixa" style="margin:0"><b>Caixa desta comanda</b></label><select id="kCaixa" style="width:auto;min-width:200px"></select><span class="muted" id="kCxInfo" style="font-size:12.5px"></span></div>
         <!-- uma seção por vez -->
         <nav id="kSecNav" class="k-secnav" aria-label="Seções da comanda">
@@ -1395,7 +1396,7 @@
 <li>Clique em <b>Bloquear</b>. Para desfazer, clique no bloqueio listrado da agenda.</li>
 </ol></div>
 <p><b>Profissional da vez</b>: a fila escolhe quem faz o serviço, está livre no horário e atendeu há mais tempo. Quando a cliente escolhe a profissional, a fila não anda.</p>
-<p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, se existe comanda da cliente naquele dia, o popup mostra os itens e o botão <b>Abrir comanda</b> (hoje) ou <b>Ver comanda</b> (outro dia); se não existe, aparece <b>Nova comanda</b> (só no dia de hoje). Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Na linha do serviço, <b>+ Incluir na comanda</b> coloca o serviço deste agendamento na comanda de hoje da cliente (ou abre uma nova com ele).</p>
+<p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, se existe comanda da cliente naquele dia, o popup mostra os itens e o botão <b>Abrir comanda</b> (hoje) ou <b>Ver comanda</b> (outro dia); se não existe, aparece <b>Nova comanda</b> (só no dia de hoje). Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Para alterar ou receber uma comanda de dia anterior, use <b>Reabrir comanda</b>: ela volta a ficar aberta, entra no caixa de hoje e ganha a observação automática "Reaberta em … por … para receber no caixa de hoje". Na linha do serviço, <b>+ Incluir na comanda</b> coloca o serviço deste agendamento na comanda de hoje da cliente (ou abre uma nova com ele).</p>
 </details>
 
 <details data-p="rec adm"><summary>5. Clientes <span class="mn-pap">recepção e administrador</span></summary>
@@ -1417,7 +1418,8 @@
 
 <details data-p="rec adm"><summary>6. Comandas <span class="mn-pap">recepção e administrador</span></summary>
 <p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Nova comanda" ou "+ Incluir na comanda") no dia do atendimento. Comanda de dia anterior só pode ser visualizada.</p>
-<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador).</p>
+<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador). O <b>produto usado é cobrado da cliente</b> (quantidade × valor): o preço do serviço é só a mão de obra. <b>Produto (vendido ou usado) não entra na comissão</b>: a receita de produtos é 100% do salão.</p>
+<p><b>Caixa primeiro</b>: para abrir comanda no dia é preciso ter um <b>caixa aberto</b> naquele dia. A primeira coisa do dia é abrir o caixa (Finanças › Caixa › Abrir caixa). Agendamentos podem ser feitos sem caixa aberto.</p>
 <p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
 <div class="mn-passo"><b>Como abrir a comanda</b>
 <ol>
@@ -1747,7 +1749,7 @@
 <li><b>Pacote</b>: cesta de serviços paga antes e usada em sessões dentro da validade.</li>
 <li><b>Pacote perto do fim</b>: pacote com 1 sessão restante ou que vence em até 7 dias. "Terminado" é o que acabou ou venceu há até 30 dias.</li>
 <li><b>Preço por profissional</b>: preço e duração diferentes do padrão para quem cobra ou demora diferente num mesmo serviço.</li>
-<li><b>Produto usado no procedimento</b>: produto gasto no serviço (tinta, máscara). Baixa o estoque e entra como custo, sem cobrar da cliente à parte.</li>
+<li><b>Produto usado no procedimento</b>: produto gasto no serviço (tinta, máscara). É cobrado da cliente (quantidade × valor), baixa o estoque e não entra na comissão do profissional (receita de produto é 100% do salão). O preço do serviço é só a mão de obra.</li>
 <li><b>Produto vendido</b>: produto que a cliente compra e leva. Soma na comanda e baixa o estoque.</li>
 <li><b>Profissional da vez</b>: escolha automática de quem atende, por fila: quem faz o serviço, está livre e atendeu há mais tempo.</li>
 <li><b>Projeção</b>: estudo de metas: quantos atendimentos cada profissional precisa fazer para chegar ao resultado desejado.</li>
@@ -3941,6 +3943,7 @@ function desenharAcoesAg(a, editavel) {
     if (ativo) bt.push(`<button class="danger" data-st="cancelled">Cancelado</button>`);
     // comanda da cliente no dia do agendamento: existe → Abrir (hoje) ou Ver (outro dia); não existe → Nova comanda (só no dia)
     if (cmd) bt.push(`<button id="dComanda">${cmdEd ? "Abrir" : "Ver"} comanda${num}</button>`);
+    if (cmd && !cmdEd && cmd.status !== "cancelled") bt.push(`<button class="ghost" id="dReabrir" title="Reabre para alterar e receber no caixa de hoje">Reabrir comanda${num}</button>`);
     else if (dCtx && hoje && !["cancelled", "no_show"].includes(a.status)) bt.push(`<button id="dComanda">Nova comanda</button>`);
     if (!["scheduled", "confirmed"].includes(a.status)) bt.push(`<button class="ghost" data-st="scheduled">Voltar para agendado</button>`);
     if (cmdEd && cmd.ligada) bt.push(`<button class="danger" id="dCancCmd">Cancelar comanda</button>`);
@@ -3972,11 +3975,34 @@ function desenharAcoesAg(a, editavel) {
       if (id) { dSujo = false; carregarAgenda(); } else if ($("dIncluirBt")) $("dIncluirBt").disabled = false;
     };
   }
+  if ($("dReabrir")) $("dReabrir").onclick = async () => { if (await reabrirComanda(cmd)) { fecharPops(); comandaAberta = cmd.id; irParaAba("comandas"); } };
   if ($("dCancCmd")) $("dCancCmd").onclick = async () => { if (await cancelarComanda(cmd.id, dCtx.itens, dCtx.pags)) carregarAgenda(); };
   $("dFechar2").onclick = () => $("dFechar").onclick();
 }
 // Comanda de dia anterior (ou já fechada) só se vê; só a comanda aberta de hoje pode ser alterada
-const cmdEditavel = (c) => !!c && c.status === "open" && diaLocal(c.opened_at) === hojeLocal();
+// (comanda de dia anterior reaberta hoje para receber no caixa de hoje também pode ser alterada)
+const reabertaHoje = (c) => !!c?.reopened_at && diaLocal(c.reopened_at) === hojeLocal();
+const cmdEditavel = (c) => !!c && c.status === "open" && (diaLocal(c.opened_at) === hojeLocal() || reabertaHoje(c));
+// Caixas abertos hoje. Abrir comanda exige caixa aberto no dia (agendamento não). null = banco ainda sem a tabela de caixas.
+async function caixasAbertosHoje() {
+  const r = await sb.from("cash_registers").select("*").eq("tenant_id", tenantId).eq("business_date", hojeLocal()).order("opened_at");
+  if (r.error) return null;
+  return (r.data || []).filter(c => !c.closed_at);
+}
+const MSG_SEM_CAIXA = "Nenhum caixa aberto hoje. A primeira coisa do dia é abrir o caixa (Finanças › Caixa › Abrir caixa); depois abra a comanda.";
+async function exigeCaixaAberto() { const l = await caixasAbertosHoje(); if (l && !l.length) { aviso(MSG_SEM_CAIXA, "err"); return false; } return true; }
+// Reabre comanda de dia anterior (ou fechada) para receber no caixa de hoje; grava observação automática.
+async function reabrirComanda(c) {
+  const abertos = await caixasAbertosHoje();
+  if (abertos === null) return aviso("Para reabrir comanda, o banco precisa da tabela de caixas.", "err");
+  if (!abertos.length) return aviso(MSG_SEM_CAIXA.replace("depois abra a comanda", "depois reabra a comanda"), "err");
+  const cx = abertos.find(x => (x.responsible_id || x.opened_by) === usuarioId) || abertos[0];
+  if (!confirm(`Reabrir a comanda${c.number ? " nº " + c.number : ""} de ${dataBr(c.opened_at)} para alterar e receber no ${cx.name} (hoje)?\n\nFica registrado na comanda que ela foi reaberta e paga no caixa de hoje.`)) return false;
+  const { error } = await sb.rpc("reopen_comanda", { p_comanda: c.id, p_cash_register: cx.id });
+  if (error) { aviso(/reopen_comanda|function|could not find/i.test(error.message) ? "Para reabrir comanda, rode no Supabase o SQL 20261201000200_reabrir_comanda.sql." : error.message, "err"); return false; }
+  aviso(`Comanda reaberta no ${cx.name}. Os pagamentos entram no caixa de hoje.`);
+  return true;
+}
 // Comanda da cliente no dia do agendamento (a deste serviço, senão a aberta, senão a mais recente do dia), dívidas, crédito e outros horários
 async function carregarExtrasAg(a, editavel) {
   const cid = a.client_id, hoje0 = localParaUtc(hojeLocal(), "00:00");
@@ -4001,7 +4027,7 @@ async function carregarExtrasAg(a, editavel) {
   let cmd = null, itens = [], pags = [];
   if (cmdId) {
     const [c, i, g] = await Promise.all([
-      sb.from("comandas").select("id, number, status, opened_at, closed_at, client_id").eq("id", cmdId).single(),
+      sb.from("comandas").select("*").eq("id", cmdId).single(),
       sb.from("comanda_items").select("*, professionals(name)").eq("comanda_id", cmdId).order("created_at"),
       sb.from("payments").select("id, amount_cents, comanda_item_id").eq("comanda_id", cmdId),
     ]);
@@ -4045,6 +4071,7 @@ function desenharComandaAg(a) {
   const ord = ["serv", "pac", "outro", "prod", "uso"];
   const lista = [...itens].sort((x, y) => ord.indexOf(tipoItem(x)) - ord.indexOf(tipoItem(y)));
   box.innerHTML = `<h4 class="d-sec k-prod"><span class="ktag">Comanda</span> ${cmd ? `Itens da comanda${cmd.number ? " nº " + cmd.number : ""}${cmd.ligada ? "" : ' <span class="muted">(comanda da cliente neste dia; este serviço ainda não está nela)</span>'}${ed0 ? "" : ' <span class="pill">só visualização</span>'}` : "Produtos"}</h4>`
+    + (cmd?.notes ? `<p class="muted d-meta" style="margin:0 0 4px">📝 ${esc(cmd.notes).replace(/\n/g, "<br>")}</p>` : "")
     + (lista.length ? `<div class="k-itens-wrap"><table class="k-itens d-cmd"><thead><tr><th>Item</th><th>Profissional</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead><tbody>${lista.map(linha).join("")}</tbody></table></div>` : "")
     + (podeProd ? `<div class="d-addprod">
         <span class="seg d-ptipo"><button type="button" data-dpt="produto" class="on">Venda</button><button type="button" data-dpt="uso">Usado</button></span>
@@ -4053,7 +4080,7 @@ function desenharComandaAg(a) {
         <input id="dPPreco" class="k-in" placeholder="Preço" inputmode="decimal" style="width:86px">
         <button type="button" id="dPAdd" class="d-mini">+ Produto</button>
         ${cmd ? "" : '<span class="muted" style="font-size:12px">ao incluir, a comanda é aberta</span>'}</div>`
-      : cmd ? '<p class="muted d-meta">Comanda de dia anterior ou fechada: só para visualizar. Alterações só na comanda de hoje.</p>' : agenda.data !== hojeLocal() ? '<p class="muted d-meta">Sem comanda neste dia. Produtos entram só na comanda do dia do atendimento.</p>' : "");
+      : cmd ? '<p class="muted d-meta">Comanda de dia anterior ou fechada: só para visualizar. Para alterar e receber no caixa de hoje, use "Reabrir comanda".</p>' : agenda.data !== hojeLocal() ? '<p class="muted d-meta">Sem comanda neste dia. Produtos entram só na comanda do dia do atendimento.</p>' : "");
   box.querySelectorAll("[data-dq],[data-dp],[data-dd]").forEach(el => el.oninput = () => { dSujo = true; });
   box.querySelectorAll("[data-drm]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este item da comanda?")) return;
@@ -4557,6 +4584,7 @@ async function comandaDoAgendamento(a, { abrir = true, chegou = true } = {}) {
     if (aberta.error) return erro(aberta.error);
     cid = aberta.data[0]?.id;
     if (!cid) {
+      if (!(await exigeCaixaAberto())) return;
       const n = await sb.from("comandas").insert({ tenant_id: tenantId, client_id: a.client_id, opened_by: usuarioId }).select("id").single();
       if (n.error) return erro(n.error);
       cid = n.data.id;
@@ -4652,13 +4680,13 @@ async function sugestoesComandas(lista) {
 async function carregarComandas() {
   carregarMeuCaixa();
   const { data, error } = await sb.from("comandas")
-    .select("id, status, opened_at, closed_at, client_id, clients(full_name, phone_e164), comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)")
+    .select("*, clients(full_name, phone_e164), comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)")
     .eq("tenant_id", tenantId).eq("status", "open").order("opened_at");
   if (error) return erro(error);
   const tot = (c) => c.comanda_items.reduce((t, i) => t + totalItem(i), 0), pago = (c) => c.payments.reduce((t, p) => t + p.amount_cents, 0);
   // Comandas de dias anteriores ainda abertas: o sistema fecha as pagas, cancela as vazias e avisa as que têm valor a receber
   const diaDe = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t)), hoje = hojeLocal();
-  const antigas = data.filter(c => diaDe(c.opened_at) < hoje);
+  const antigas = data.filter(c => diaDe(c.opened_at) < hoje && !(c.reopened_at && diaDe(c.reopened_at) === hoje)); // reaberta hoje: fica aberta até o fim do dia
   const fechadas = [], canceladas = [], pendentes = [], dividas = [];
   if (!ehProf()) for (const c of antigas) {
     if (!c.comanda_items.length && !c.payments.length) {
@@ -4842,6 +4870,9 @@ async function abrirComanda() {
   modoComanda(); $("kDet").classList.remove("hidden"); window.scrollTo({ top: 0 });
   desenharCaixaComanda(c, aberta); desenharDividas(c);
   $("kTitulo").textContent = `Comanda ${c.number ? "nº " + c.number : ""}`;
+  $("kReabrir").classList.toggle("hidden", ehProf() || c.status === "cancelled" || cmdEditavel(c));
+  $("kReabrir").onclick = async () => { if (await reabrirComanda(c)) carregarComandas(); };
+  $("kNotas").classList.toggle("hidden", !c.notes); $("kNotas").innerHTML = c.notes ? "📝 " + esc(c.notes).replace(/\n/g, "<br>") : "";
   if (kSecDe !== comandaAberta) { kSec = "serv"; kSecDe = comandaAberta; }
   const SIT = { scheduled: "scheduled", confirmed: "scheduled", checked_in: "in_service", in_service: "in_service", done: "done", cancelled: "cancelled", no_show: "cancelled" };
   const SIT_TXT = { scheduled: "Agendado", in_service: "Atendendo", done: "Concluído", cancelled: "Cancelado" };
@@ -5019,7 +5050,7 @@ $("iAdd").onclick = async () => {
   const desc = $("iDesc").value.trim() ? paraCentavos($("iDesc").value) : 0;
   const brinde = $("iBrinde").checked && podeDesconto();
   if (!x) return aviso("Escolha o item.", "err");
-  if (kComanda && diaLocal(kComanda.opened_at) < hojeLocal()) return aviso("Esta comanda é de outro dia e não recebe novos itens. Feche-a (com dívida, se faltar pagamento) e abra uma comanda nova.", "err");
+  if (kComanda && diaLocal(kComanda.opened_at) < hojeLocal() && !reabertaHoje(kComanda)) return aviso("Esta comanda é de outro dia e não recebe novos itens. Feche-a (com dívida, se faltar pagamento) ou reabra a comanda para receber no caixa de hoje.", "err");
   if (!(qtd > 0)) return aviso(tipo === "uso" ? "Informe a fração usada (ex.: 0,25 = um quarto do produto)." : "Informe a quantidade (pode usar vírgula, ex.: 0,5).", "err");
   if (ehServ && !Number.isInteger(qtd)) return aviso("Serviço vai em quantidade inteira.", "err");
   if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 89,90.", "err");
@@ -5182,6 +5213,7 @@ $("kCriar").onclick = async () => {
     let jaAberta = ab.data[0]?.id;
     if (jaAberta) comandaAberta = jaAberta;
     else {
+      if (!(await exigeCaixaAberto())) return;
       const n = await sb.from("comandas").insert({ tenant_id: tenantId, client_id: clientId, opened_by: usuarioId }).select("id").single();
       if (n.error) return erro(n.error);
       comandaAberta = n.data.id;
@@ -5327,7 +5359,7 @@ $("paVender").onclick = async () => {
     const ab = await sb.from("comandas").select("id").eq("tenant_id", tenantId).eq("client_id", clientId).eq("status", "open").gte("opened_at", inicioDeHoje()).order("opened_at", { ascending: false }).limit(1);
     if (ab.error) throw ab.error;
     let cid = ab.data[0]?.id;
-    if (!cid) { const n = await sb.from("comandas").insert({ tenant_id: tenantId, client_id: clientId, opened_by: usuarioId }).select("id").single(); if (n.error) throw n.error; cid = n.data.id; }
+    if (!cid) { if (!(await exigeCaixaAberto())) return; const n = await sb.from("comandas").insert({ tenant_id: tenantId, client_id: clientId, opened_by: usuarioId }).select("id").single(); if (n.error) throw n.error; cid = n.data.id; }
     const exp = new Date(Date.now() + m.dias * 86400000); exp.setHours(23, 59, 0, 0);
     const pk = await sb.from("client_packages").insert({ tenant_id: tenantId, client_id: clientId, template_id: $("paModelo").value || null, name: m.nome, price_cents: m.preco, expires_at: exp.toISOString(), comanda_id: cid, created_by: usuarioId }).select("id").single();
     if (pk.error) throw pk.error;
