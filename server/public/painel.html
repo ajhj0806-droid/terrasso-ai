@@ -694,6 +694,26 @@
   #kListaCard .lnk { font-size:12.5px; }
   @media (min-width:901px) { #kListaCard .kf-linha { grid-template-columns:.5fr 1.3fr .9fr .9fr 1.2fr 1fr 1fr .9fr; } #kListaCard #kfNum { max-width:none !important; } }
   #kDet .k-det-top #kTitulo { font-size:16px; }
+  /* comanda em seções: resumo fixo + uma seção por vez */
+  .k-topo { display:grid; grid-template-columns:.6fr 1.6fr 1fr 1.1fr 1fr 1fr 1fr 1fr; gap:8px; margin:6px 0 8px; }
+  .k-topo .kt { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fbf8f4; display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .k-topo .kt span { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .k-topo .kt b { font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .k-topo .kt small { font-size:12px; color:var(--muted); }
+  .k-topo .kt-al { background:#fdecea; border-color:#f1b5ae; } .k-topo .kt-al b { color:#8a1f17; }
+  .k-topo .kt-ok { background:#e9f4ec; border-color:#c3e0cb; } .k-topo .kt-ok b { color:#25613a; }
+  .k-topo .kt.hidden { display:none; }
+  @media (max-width:1100px) { .k-topo { grid-template-columns:repeat(4, 1fr); } .k-topo .kt-cli { grid-column:span 2; } }
+  .k-secnav { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 10px; padding:6px; background:#f4efe8; border-radius:12px; position:sticky; top:0; z-index:5; }
+  .k-secnav button { background:transparent; color:#3b3632; border:0; box-shadow:none; border-radius:9px; padding:6px 12px; font-weight:600; min-height:32px; display:inline-flex; align-items:center; gap:6px; }
+  .k-secnav button:hover { background:#ebe3d8; }
+  .k-secnav button.on { background:#fff; color:var(--brand); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .k-secnav .kb { font-size:11.5px; font-weight:700; background:#e3dbd0; color:#4a423b; border-radius:999px; padding:1px 7px; }
+  .k-secnav .kb.al { background:#f6d5d0; color:#8a1f17; } .k-secnav .kb.hidden { display:none; }
+  .ksec { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:#fff; }
+  .ksec-h { margin:0 0 8px; font-size:13px; color:var(--muted); }
+  .ksec-t { margin:14px 0 4px; font-size:14px; }
+  #kSecAg table, #kSecPac table { table-layout:fixed; }
+  #kDiv.vazio { background:#f3f7f1; border-color:#d6e3d0; color:inherit; }
 </style>
 </head>
 <body>
@@ -1026,10 +1046,24 @@
           <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><b id="kTitulo"></b></span>
           <button class="ghost" id="kVerLista">📋 Lista de comandas</button>
         </div>
-        <div id="kCli" class="kcli"></div>
-        <div id="kDiv" class="hidden kdiv"></div>
+        <!-- resumo fixo da comanda -->
+        <div id="kTopo" class="k-topo"></div>
         <div id="kCxBox" class="hidden" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="kCaixa" style="margin:0"><b>Caixa desta comanda</b></label><select id="kCaixa" style="width:auto;min-width:200px"></select><span class="muted" id="kCxInfo" style="font-size:12.5px"></span></div>
-        <table style="margin-top:8px"><thead><tr><th>Item</th><th>Qtd</th><th>Valor</th><th></th></tr></thead><tbody id="kItens"></tbody></table>
+        <!-- uma seção por vez -->
+        <nav id="kSecNav" class="k-secnav" aria-label="Seções da comanda">
+          <button type="button" data-ksec="serv">✂️ Serviços<span class="kb" id="kbServ"></span></button>
+          <button type="button" data-ksec="prod">🛍️ Produtos<span class="kb" id="kbProd"></span></button>
+          <button type="button" data-ksec="ag">📅 Agendamentos<span class="kb" id="kbAg"></span></button>
+          <button type="button" data-ksec="div">⚠ Dívidas<span class="kb" id="kbDiv"></span></button>
+          <button type="button" data-ksec="pag">💳 Pagamento<span class="kb" id="kbPag"></span></button>
+          <button type="button" data-ksec="gasto">📊 Gastos<span class="kb" id="kbGasto"></span></button>
+          <button type="button" data-ksec="pac">🎁 Pacotes<span class="kb" id="kbPac"></span></button>
+          <button type="button" data-ksec="cred">💰 Adiantamentos<span class="kb" id="kbCred"></span></button>
+          <button type="button" data-ksec="ant">🧾 Comandas anteriores<span class="kb" id="kbAnt"></span></button>
+        </nav>
+        <section class="ksec" id="kSecItens">
+          <p class="ksec-h" id="kSecItensH"></p>
+          <table><thead><tr><th>Item</th><th>Qtd</th><th>Valor</th><th></th></tr></thead><tbody id="kItens"></tbody></table>
         <div id="kAddItem" class="kadd t-servico">
           <div class="kadd-top">
             <b class="kadd-tit">Incluir na comanda</b>
@@ -1058,8 +1092,13 @@
           </div>
           <div class="actions"><button id="iAdd">+ Adicionar serviço</button></div>
         </div>
-        <h3 style="margin:18px 0 4px;font-size:15px">Pagamentos</h3>
-        <table><tbody id="kPags"></tbody></table>
+          <div id="kProdHist" class="hidden" style="margin-top:12px"></div>
+        </section>
+        <section class="ksec hidden" id="kSecAg"></section>
+        <section class="ksec hidden" id="kSecDiv"><p class="ksec-h">Comandas antigas da cliente que foram fechadas sem pagar tudo. Receba aqui: o pagamento entra no caixa desta comanda.</p><div id="kDiv" class="kdiv"></div></section>
+        <section class="ksec hidden" id="kSecPag">
+          <p class="ksec-h">Registre os pagamentos (pode misturar formas) e feche a comanda.</p>
+          <table><tbody id="kPags"></tbody></table>
         <div id="kAddPag">
           <div class="row pags">
             <div><label for="gMetodo">Forma</label><select id="gMetodo"></select></div>
@@ -1069,7 +1108,12 @@
           </div>
           <div class="actions"><button class="ghost" id="gAdd">+ Registrar pagamento</button></div>
         </div>
-        <div class="kpis" id="kTotais"></div>
+          <div class="kpis" id="kTotais"></div>
+        </section>
+        <section class="ksec hidden" id="kSecGasto"></section>
+        <section class="ksec hidden" id="kSecPac"></section>
+        <section class="ksec hidden" id="kSecCred"></section>
+        <section class="ksec hidden" id="kSecAnt"></section>
         <div class="actions" id="kAcoes">
           <button class="ghost" id="kSalvar">Salvar alterações</button>
           <button id="kFechar">Fechar comanda</button>
@@ -1339,6 +1383,21 @@
 <li>Clique em <b>Abrir comanda</b>. O sistema mostra <b>direto a comanda dessa cliente</b>, sem a lista das outras. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda. Os <b>outros serviços dela marcados para hoje</b> (pela Kiara ou pela recepção) entram juntos na mesma comanda.</li>
 <li>Confira o <b>Caixa desta comanda</b>. O sistema sugere o seu caixa ou o único aberto.</li>
 <li>Terminou? Clique em <b>← Voltar à agenda</b> (no alto da comanda). Ao <b>fechar</b> ou <b>cancelar</b> a comanda, o sistema também volta sozinho para a agenda.</li>
+</ol></div>
+<div class="mn-passo"><b>Como a comanda aparece na tela</b>
+<ol>
+<li>No topo fica o <b>resumo da comanda</b>: nº, cliente e celular, data e hora em que abriu, situação e caixa, total, pago e o que falta (em vermelho quando falta receber). Se a cliente tem dívida de comandas antigas, aparece também o quadro <b>Dívida anterior</b>.</li>
+<li>Logo abaixo ficam os <b>botões das seções</b>. Só <b>uma seção aparece por vez</b>, para a tela não ficar poluída. Cada botão mostra um número ou valor (ex.: Serviços 2, Pagamento R$ 189,00) para você ver de relance onde tem algo.</li>
+<li><b>✂️ Serviços</b>: os serviços da comanda (e pacotes vendidos) e o quadro para incluir outro serviço.</li>
+<li><b>🛍️ Produtos</b>: produtos vendidos e produtos usados no procedimento, o quadro para incluir e o histórico de produtos usados e cortesias da cliente.</li>
+<li><b>📅 Agendamentos</b>: os horários da cliente separados em <b>Hoje, em aberto</b> (com o botão "Lançar" para trazer à comanda), <b>Próximos</b>, <b>Concluídos</b> e <b>Cancelados e faltas</b>. O botão <b>+ Novo agendamento</b> abre a Agenda com a cliente já escolhida.</li>
+<li><b>⚠ Dívidas</b>: comandas antigas fechadas sem pagar tudo, com o botão <b>Receber</b>.</li>
+<li><b>💳 Pagamento</b>: registrar pagamentos, ver total, pago e falta, e <b>Fechar comanda</b>.</li>
+<li><b>📊 Gastos</b>: total gasto, valores pagos, número de comandas (visitas), atendimentos, <b>ticket médio</b> (total ÷ comandas), gasto no mês e no ano e a última visita.</li>
+<li><b>🎁 Pacotes</b>: pacotes <b>abertos</b> (sessões que restam e validade) e <b>fechados</b>; o botão <b>+ Vender pacote</b> leva para a tela de Pacotes.</li>
+<li><b>💰 Adiantamentos</b>: saldo de crédito antecipado, os movimentos, e o campo para <b>receber um novo adiantamento</b> na hora.</li>
+<li><b>🧾 Comandas anteriores</b>: as outras comandas da cliente com nº, data, situação, itens e total, e o botão <b>Abrir</b>.</li>
+<li>Os botões <b>Salvar alterações</b>, <b>Fechar comanda</b> e <b>Cancelar comanda</b> aparecem em Serviços, Produtos e Pagamento.</li>
 </ol></div>
 <div class="mn-passo"><b>Como listar e procurar comandas</b>
 <ol>
@@ -2279,7 +2338,7 @@ const MAPA = {
       ["agenda", "Agenda", "Horários, profissional da vez, bloqueios; abre a comanda do dia."],
       ["pacotes", "Pacotes", "Venda de cestas de serviços e uso das sessões."],
       ["creditos", "Créditos", "Depósito antecipado da cliente (receita no depósito)."],
-      ["comandas", "Comandas", "Lista com filtros (nº, situação, período, cliente, serviço, profissional, caixa). Pela Agenda abre direto a comanda da cliente: itens do dia, pagamentos, dívidas; fechamento baixa estoque e gera comissões."],
+      ["comandas", "Comandas", "Lista com filtros (nº, situação, período, cliente, serviço, profissional, caixa). Pela Agenda abre direto a comanda da cliente: resumo no topo e seções (serviços, produtos, agendamentos, dívidas, pagamento, gastos, pacotes, adiantamentos, comandas anteriores); fechamento baixa estoque e gera comissões."],
       ["alertas", "Alertas", "Pacotes perto do fim, renovação pedida no WhatsApp, estoque baixo; faixa no topo e OK da recepção."]] },
     { t: "Financeiro", n: [
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
@@ -4391,46 +4450,140 @@ async function carregarComandas() {
   if (comandaAberta) abrirComanda(); else await listarComandas();
 }
 
-// Painel da cliente dentro da comanda: agenda, pacotes, crédito, comandas, produtos usados e brindes
+// Painel da cliente dentro da comanda, em seções (uma por vez): agendamentos, gastos, pacotes, adiantamentos, comandas anteriores e produtos usados
+const kb = (id, txt, alerta) => { const e = $(id); if (!e) return; e.textContent = txt || ""; e.classList.toggle("hidden", !txt); e.classList.toggle("al", !!alerta); };
 async function desenharClienteComanda(c) {
   const cid = c.client_id;
-  if (!cid) { $("kCli").innerHTML = ""; return; }
+  for (const id of ["kSecAg", "kSecGasto", "kSecPac", "kSecCred", "kSecAnt", "kProdHist"]) $(id).innerHTML = "";
+  if (!cid) { for (const id of ["kSecAg", "kSecGasto", "kSecPac", "kSecCred", "kSecAnt"]) $(id).innerHTML = '<p class="muted">Comanda sem cliente.</p>'; return; }
   const agora = new Date(), hoje0 = localParaUtc(hojeLocal(), "00:00");
-  const [ag, pk, sd, cm, us, gs] = await Promise.all([
-    sb.from("appointments").select("id, period, status, by_turn, service_id, professional_id, price_cents, client_id, services(name), clients(full_name)").eq("tenant_id", tenantId).eq("client_id", cid)
-      .in("status", ["scheduled", "confirmed", "checked_in", "in_service"]).overlaps("period", faixa(hoje0, new Date(agora.getTime() + 60 * 86400000))),
-    sb.from("client_packages").select("id, name, expires_at, status, bought_at, client_package_items(service_id, quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("client_id", cid).order("bought_at", { ascending: false }).limit(10),
+  const [ag, pk, sd, cm, us, gs, mv] = await Promise.all([
+    sb.from("appointments").select("id, period, status, by_turn, service_id, professional_id, price_cents, discount_cents, client_id, services(name), clients(full_name)").eq("tenant_id", tenantId).eq("client_id", cid)
+      .overlaps("period", faixa(new Date(hoje0.getTime() - 120 * 86400000), new Date(agora.getTime() + 120 * 86400000))),
+    sb.from("client_packages").select("id, name, expires_at, status, bought_at, client_package_items(service_id, quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("client_id", cid).order("bought_at", { ascending: false }).limit(30),
     sb.from("client_credit_balances").select("balance_cents").eq("tenant_id", tenantId).eq("client_id", cid),
-    sb.from("comandas").select("*, comanda_items(description, quantity, unit_price_cents, discount_cents, professional_id)").eq("tenant_id", tenantId).eq("client_id", cid).neq("id", c.id).neq("status", "cancelled").order("opened_at", { ascending: false }).limit(6),
+    sb.from("comandas").select("*, comanda_items(description, quantity, unit_price_cents, discount_cents, professional_id), payments(amount_cents)").eq("tenant_id", tenantId).eq("client_id", cid).neq("id", c.id).order("opened_at", { ascending: false }).limit(30),
     sb.from("comanda_items").select("description, quantity, is_gift, product_use, created_at, product_id, products(*), comandas!inner(client_id)").eq("tenant_id", tenantId).eq("comandas.client_id", cid).or("is_gift.eq.true,product_use.eq.true").order("created_at", { ascending: false }).limit(10),
-    sb.from("comandas").select("closed_at, comanda_items(quantity, unit_price_cents, discount_cents)").eq("tenant_id", tenantId).eq("client_id", cid).eq("status", "closed"),
+    sb.from("comandas").select("closed_at, comanda_items(quantity, unit_price_cents, discount_cents, service_id), payments(amount_cents, method)").eq("tenant_id", tenantId).eq("client_id", cid).eq("status", "closed"),
+    sb.from("client_credits").select("amount_cents, kind, notes, created_at").eq("tenant_id", tenantId).eq("client_id", cid).order("created_at", { ascending: false }).limit(10),
   ]);
   kSaldo = Number(sd.data?.[0]?.balance_cents || 0);
+  const aberta = c.status === "open";
   const nomeServ = (id) => servicos.find(s => s.id === id)?.name || "serviço";
   const nomeProf = (id) => profissionais.find(p => p.id === id)?.name || "";
   const naComanda = new Set(kItens.map(i => i.appointment_id).filter(Boolean));
-  const ags = (ag.data || []).map(a => ({ ...a, ...lerFaixa(a.period) })).sort((a, b) => a.ini - b.ini);
+  const tot = (k) => (k.comanda_items || []).reduce((t, i) => t + totalItem(i), 0);
+  const dh = (d) => `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  const hj = hojeLocal(), diaK = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t));
+
+  // Agendamentos: hoje em aberto, próximos, concluídos e cancelados/faltas
+  const ags = (ag.data || []).map(a => ({ ...a, ...lerFaixa(a.period) }));
+  const fim = ["done", "cancelled", "no_show"];
+  const hojeAb = ags.filter(a => diaLocal(a.ini) === hj && !fim.includes(a.status)).sort((a, b) => a.ini - b.ini);
+  const prox = ags.filter(a => diaLocal(a.ini) > hj && !fim.includes(a.status)).sort((a, b) => a.ini - b.ini);
+  const feitos = ags.filter(a => a.status === "done").sort((a, b) => b.ini - a.ini).slice(0, 15);
+  const canc = ags.filter(a => ["cancelled", "no_show"].includes(a.status)).sort((a, b) => b.ini - a.ini).slice(0, 8);
+  const linhaAg = (a, lancar) => `<tr><td>${dh(a.ini)}</td><td><b>${esc(a.services?.name || nomeServ(a.service_id))}</b></td><td>${esc(nomeProf(a.professional_id))}</td><td><span class="pill">${esc(STATUS[a.status] || a.status)}</span></td><td>${reais(a.price_cents)}</td>
+      <td>${lancar ? (naComanda.has(a.id) ? '<span class="muted">nesta comanda</span>' : aberta && diaLocal(c.opened_at) === hj ? `<button class="ghost" data-kag="${a.id}">Lançar</button>` : "") : ""}</td></tr>`;
+  const blocoAg = (t, l, lancar, vazio) => `<h4 class="ksec-t">${t} <span class="muted">(${l.length})</span></h4>` + (l.length ? `<table><tbody>${l.map(a => linhaAg(a, lancar)).join("")}</tbody></table>` : `<p class="muted">${vazio}</p>`);
+  $("kSecAg").innerHTML = `<div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><p class="ksec-h" style="margin:0">Horários da cliente (últimos e próximos 4 meses). "Lançar" coloca o serviço de hoje nesta comanda.</p><button id="kNovoAg">+ Novo agendamento</button></div>`
+    + blocoAg("Hoje, em aberto", hojeAb, true, "Nada em aberto hoje.")
+    + blocoAg("Próximos (novos)", prox, false, "Nada agendado para os próximos dias.")
+    + blocoAg("Concluídos (fechados)", feitos, false, "Nenhum atendimento concluído no período.")
+    + (canc.length ? blocoAg("Cancelados e faltas", canc, false, "") : "");
+  kb("kbAg", hojeAb.length + prox.length ? String(hojeAb.length + prox.length) : "");
+  $("kSecAg").querySelectorAll("[data-kag]").forEach(b => b.onclick = () => { const a = ags.find(x => x.id === b.dataset.kag); if (a) comandaDoAgendamento(a).then(() => carregarComandas()); });
+  $("kNovoAg").onclick = () => {
+    const cli = { id: cid, full_name: c.clients?.full_name || "", phone_e164: c.clients?.phone_e164 || "" };
+    comandaAberta = null; kOrigem = "comandas";
+    document.querySelector('.tabs button[data-tab="agenda"]').click();
+    novoHorario(null, null); try { nBusca.escolher(cli); } catch (e) { $("nNome").value = cli.full_name; }
+  };
+
+  // Gastos da cliente: comandas fechadas
+  const fech = gs.data || [];
+  const somaDe = (l) => l.reduce((t, k) => t + tot(k), 0);
+  const gMes = somaDe(fech.filter(k => k.closed_at && diaK(k.closed_at).slice(0, 7) === hj.slice(0, 7)));
+  const gAno = somaDe(fech.filter(k => k.closed_at && diaK(k.closed_at).slice(0, 4) === hj.slice(0, 4)));
+  const gTot = somaDe(fech), nCmd = fech.length;
+  const pagoTot = fech.reduce((t, k) => t + (k.payments || []).filter(p => p.method !== "package").reduce((u, p) => u + p.amount_cents, 0), 0);
+  const nAtend = fech.reduce((t, k) => t + (k.comanda_items || []).filter(i => i.service_id).reduce((u, i) => u + Number(i.quantity || 1), 0), 0);
+  const ultima = fech.map(k => k.closed_at).filter(Boolean).sort().pop();
+  $("kSecGasto").innerHTML = `<p class="ksec-h">Comandas fechadas desta cliente (sem contar a comanda atual).</p><div class="kpis">
+      <div class="kpi"><b>${reais(gTot)}</b>Total gasto</div><div class="kpi"><b>${reais(pagoTot)}</b>Valores pagos</div>
+      <div class="kpi"><b>${nCmd}</b>Comandas (visitas)</div><div class="kpi"><b>${nAtend}</b>Atendimentos</div>
+      <div class="kpi"><b>${reais(nCmd ? Math.round(gTot / nCmd) : 0)}</b>Ticket médio</div>
+      <div class="kpi"><b>${reais(gMes)}</b>No mês</div><div class="kpi"><b>${reais(gAno)}</b>No ano</div>
+      <div class="kpi"><b>${ultima ? dataBr(ultima) : "—"}</b>Última visita</div></div>
+      <p class="muted" style="font-size:12.5px">"Valores pagos" não conta sessões usadas de pacote (o pacote é pago na compra). Ticket médio = total gasto ÷ comandas.</p>`;
+  kb("kbGasto", gTot ? reais(gTot) : "");
+
+  // Pacotes: abertos e encerrados
   const pacs = pk.data || [];
   const validos = pacs.filter(p => p.status === "active" && new Date(p.expires_at) > agora && p.client_package_items.some(i => i.quantity_used < i.quantity_total));
-  let nb = 0; const box = (t, corpo) => `<div class="bx k${++nb}"><b class="t">${t}</b>${corpo}</div>`;
-  // gasto da cliente (comandas fechadas): no mês, no ano e no total
-  const hj = hojeLocal(), diaK = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t));
-  const gasto = (f) => (gs.data || []).filter(k => k.closed_at && f(diaK(k.closed_at))).reduce((t, k) => t + k.comanda_items.reduce((u, i) => u + totalItem(i), 0), 0);
-  const gMes = gasto(d => d.slice(0, 7) === hj.slice(0, 7)), gAno = gasto(d => d.slice(0, 4) === hj.slice(0, 4)), gTot = gasto(() => true);
-  const tot = (k) => k.comanda_items.reduce((t, i) => t + totalItem(i), 0);
-  $("kCli").innerHTML =
-    box("Gasto da cliente", `<div>No mês: <b>${reais(gMes)}</b></div><div>No ano: <b>${reais(gAno)}</b></div><div>Total: <b>${reais(gTot)}</b></div><div class="muted">${(gs.data || []).length} comanda(s) fechada(s)</div>`)
-    + box("Agendados e em andamento", ags.map(a => `<div>${a.ini.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${a.ini.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${esc(a.services?.name || nomeServ(a.service_id))} · ${esc(nomeProf(a.professional_id))} <span class="pill">${esc(STATUS[a.status] || a.status)}</span>
-        ${naComanda.has(a.id) ? '<span class="muted">na comanda</span>' : c.status === "open" ? ` <button class="ghost" data-kag="${a.id}" style="padding:2px 8px">Lançar</button>` : ""}</div>`).join("") || '<span class="muted">Nada agendado.</span>')
-    + box("Pacotes", (validos.map(p => { const fi = pacoteFimInfo(p); return `<div><b>${esc(p.name)}</b> · vence ${dataBr(p.expires_at)}<br><span class="muted">${p.client_package_items.map(i => `${esc(nomeServ(i.service_id))}: ${i.quantity_total - i.quantity_used} de ${i.quantity_total}`).join(" · ")}</span>${fi ? `<br><span class="pa-fim-txt">⚠ ${esc(fi.texto)}: ofereça a renovação</span>` : ""}</div>`; }).join("")
-        + pacs.filter(p => !validos.includes(p) && pacoteFimInfo(p)?.fim).map(p => `<div class="pa-fim-txt">⚠ ${esc(p.name)} ${esc(pacoteFimInfo(p).texto)}: ofereça a renovação</div>`).join("") || '<span class="muted">Nenhum pacote em aberto.</span>')
-        + (pacs.length > validos.length ? `<div class="muted">${pacs.length - validos.length} pacote(s) encerrado(s) no histórico</div>` : ""))
-    + box("Crédito antecipado", kSaldo > 0 ? `<div><b>${reais(kSaldo)}</b> de saldo</div><div class="muted">Use a forma "Crédito antecipado" no pagamento.</div>` : '<span class="muted">Sem saldo.</span>')
-    + box("Comandas", (cm.data || []).map(k => `<div>${k.number ? `<b>#${k.number}</b> ` : ""}${k.status === "open" ? '<span class="pill off">aberta</span>' : dataBr(k.closed_at)} · ${reais(tot(k))} <span class="muted">${esc(k.comanda_items.map(i => i.description + (i.professional_id && nomeProf(i.professional_id) ? ` (${nomeProf(i.professional_id)})` : "")).slice(0, 4).join(", "))}</span> <button class="ghost" data-kver="${k.id}" style="padding:2px 8px">Ver</button></div>`).join("") || '<span class="muted">Primeira comanda da cliente.</span>')
-    + box("Produtos usados e cortesias", (us.data || []).map(i => `<div>${dataBr(i.created_at)} · ${i.products ? `<b>${esc(i.products.name)}</b>` : esc(i.description)}${i.product_use ? ` · usado ${fmtQ(i.quantity)}` : ""}${i.is_gift ? ' <span class="pill">cortesia</span>' : ""}${i.products && (i.products.description || i.products.category) ? `<br><span class="muted">${esc([i.products.category, i.products.description].filter(Boolean).join(" · "))}</span>` : ""}</div>`).join("") || '<span class="muted">Nenhum ainda.</span>');
-  $("kCli").querySelectorAll("[data-kag]").forEach(b => b.onclick = () => { const a = ags.find(x => x.id === b.dataset.kag); if (a) comandaDoAgendamento(a).then(() => carregarComandas()); });
-  $("kCli").querySelectorAll("[data-kver]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.kver; abrirComanda(); });
+  const fechados = pacs.filter(p => !validos.includes(p));
+  const linhaPac = (p, ab) => { const fi = pacoteFimInfo(p); return `<tr><td><b>${esc(p.name)}</b>${fi ? `<br><span class="pa-fim-txt">⚠ ${esc(fi.texto)}: ofereça a renovação</span>` : ""}</td><td class="muted">comprado ${p.bought_at ? dataBr(p.bought_at) : "—"}</td><td class="muted">${ab ? "vence" : "venceu/encerrou"} ${dataBr(p.expires_at)}</td>
+      <td>${p.client_package_items.map(i => `${esc(nomeServ(i.service_id))}: <b>${i.quantity_total - i.quantity_used}</b> de ${i.quantity_total}`).join("<br>")}</td></tr>`; };
+  $("kSecPac").innerHTML = `<div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><p class="ksec-h" style="margin:0">Sessões restantes por serviço. A sessão é usada ao lançar o serviço (marque "Usar o pacote").</p>${aberta ? '<button id="kVenderPac">+ Vender pacote</button>' : ""}</div>`
+    + `<h4 class="ksec-t">Abertos <span class="muted">(${validos.length})</span></h4>` + (validos.length ? `<table><tbody>${validos.map(p => linhaPac(p, true)).join("")}</tbody></table>` : '<p class="muted">Nenhum pacote em aberto.</p>')
+    + `<h4 class="ksec-t">Fechados <span class="muted">(${fechados.length})</span></h4>` + (fechados.length ? `<table><tbody>${fechados.map(p => linhaPac(p, false)).join("")}</tbody></table>` : '<p class="muted">Nenhum pacote encerrado.</p>');
+  kb("kbPac", validos.length ? String(validos.length) : "");
+  if ($("kVenderPac")) $("kVenderPac").onclick = () => irParaAba("pacotes");
+
+  // Adiantamentos (crédito antecipado): saldo, movimentos e recebimento na hora
+  const KIND = { deposit: "Crédito recebido", use: "Usado em comanda", refund: "Devolvido à cliente", adjust: "Ajuste" };
+  $("kSecCred").innerHTML = `<p class="ksec-h">Valor que a cliente pagou adiantado. Para usar, escolha a forma "Crédito antecipado" em Pagamento.</p>
+      <div class="kpis"><div class="kpi"><b>${reais(kSaldo)}</b>Saldo de crédito</div></div>
+      <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(150px,220px));margin-top:8px">
+        <div><label for="kcValor">Receber adiantamento (R$)</label><input id="kcValor" inputmode="decimal" placeholder="Ex.: 300,00"></div>
+        <div><label for="kcMetodo">Forma</label><select id="kcMetodo">${Object.entries(METODOS).filter(([k]) => !["package", "prepaid"].includes(k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+        <div><label for="kcObs">Observação</label><input id="kcObs" placeholder="opcional"></div>
+      </div>
+      <div class="actions"><button class="ghost" id="kcReceber">+ Receber adiantamento</button></div>
+      <h4 class="ksec-t">Movimentos</h4>` + (mv.error ? '<p class="muted">Histórico indisponível.</p>' : (mv.data || []).length ? `<table><tbody>${mv.data.map(x => `<tr><td class="muted">${quando(x.created_at)}</td><td>${KIND[x.kind] || x.kind}${x.notes ? ` <span class="muted">· ${esc(x.notes)}</span>` : ""}</td><td style="color:${x.amount_cents < 0 ? "#b4443b" : "inherit"}">${x.amount_cents < 0 ? "− " : "+ "}${reais(Math.abs(x.amount_cents))}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">Sem movimentos de crédito.</p>');
+  kb("kbCred", kSaldo > 0 ? reais(kSaldo) : "");
+  $("kcReceber").onclick = async () => {
+    const valor = paraCentavos($("kcValor").value), metodo = $("kcMetodo").value;
+    if (!(valor > 0)) return aviso("Informe o valor recebido, por exemplo 300,00.", "err");
+    if (!confirm(`Receber ${reais(valor)} em ${METODOS[metodo]} como crédito de ${c.clients?.full_name || "cliente"}?`)) return;
+    const { error } = await sb.rpc("receive_credit", { p_client: cid, p_amount: valor, p_method: metodo, p_installments: 1, p_notes: $("kcObs").value.trim() || null });
+    if (error) return aviso(error.message, "err");
+    aviso(`Adiantamento de ${reais(valor)} recebido. Entrou no faturamento de hoje e no saldo da cliente.`);
+    desenharClienteComanda(c);
+  };
+
+  // Comandas anteriores
+  const ant = (cm.data || []);
+  const SITA = { open: '<span class="pill off">aberta</span>', closed: '<span class="pill">fechada</span>', cancelled: '<span class="pill">cancelada</span>' };
+  $("kSecAnt").innerHTML = `<p class="ksec-h">Outras comandas desta cliente, da mais recente para a mais antiga.</p>` + (ant.length ? `<table><thead><tr><th>Nº</th><th>Data</th><th>Situação</th><th>Itens</th><th>Total</th><th></th></tr></thead><tbody>${ant.map(k => { const pg = (k.payments || []).reduce((t, p) => t + p.amount_cents, 0), dv = k.status === "closed" && pg < tot(k);
+      return `<tr><td><b>${k.number ? "#" + k.number : ""}</b></td><td class="muted">${dataBr(k.opened_at)}</td><td>${SITA[k.status] || k.status}${dv ? ` <span class="pill off">dívida ${reais(tot(k) - pg)}</span>` : ""}</td>
+        <td class="muted" style="font-size:12.5px">${esc(k.comanda_items.map(i => i.description + (i.professional_id && nomeProf(i.professional_id) ? ` (${nomeProf(i.professional_id)})` : "")).slice(0, 4).join(", "))}${k.comanda_items.length > 4 ? "…" : ""}</td>
+        <td>${reais(tot(k))}</td><td><button class="ghost" data-kver="${k.id}">Abrir</button></td></tr>`; }).join("")}</tbody></table>` : '<p class="muted">Primeira comanda da cliente.</p>');
+  kb("kbAnt", ant.length ? String(ant.length) : "");
+  $("kSecAnt").querySelectorAll("[data-kver]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.kver; abrirComanda(); });
+
+  // Produtos usados e cortesias (histórico, na seção Produtos)
+  $("kProdHist").innerHTML = `<h4 class="ksec-t">Histórico da cliente: produtos usados e cortesias</h4>` + ((us.data || []).map(i => `<div style="font-size:13px;margin:2px 0">${dataBr(i.created_at)} · ${i.products ? `<b>${esc(i.products.name)}</b>` : esc(i.description)}${i.product_use ? ` · usado ${fmtQ(i.quantity)}` : ""}${i.is_gift ? ' <span class="pill">cortesia</span>' : ""}</div>`).join("") || '<p class="muted">Nenhum ainda.</p>');
 }
+
+// Seções da comanda: só uma aparece por vez
+let kSec = "serv", kSecDe = null, kRenderItens = null;
+const KSEC_BOX = { serv: "kSecItens", prod: "kSecItens", ag: "kSecAg", div: "kSecDiv", pag: "kSecPag", gasto: "kSecGasto", pac: "kSecPac", cred: "kSecCred", ant: "kSecAnt" };
+function mostrarSecK(s) {
+  kSec = s;
+  document.querySelectorAll("#kSecNav [data-ksec]").forEach(b => { b.classList.toggle("on", b.dataset.ksec === s); b.setAttribute("aria-pressed", b.dataset.ksec === s); });
+  for (const id of new Set(Object.values(KSEC_BOX))) $(id).classList.toggle("hidden", id !== KSEC_BOX[s]);
+  if (s === "serv" || s === "prod") {
+    const tipo = s === "serv" ? "servico" : ($("iTipo").value === "uso" ? "uso" : "produto");
+    if ($("iTipo").value !== tipo) { $("iTipo").value = tipo; $("iTipo").onchange(); }
+    document.querySelectorAll("[data-itipo]").forEach(b => b.classList.toggle("hidden", s === "serv" ? b.dataset.itipo !== "servico" : b.dataset.itipo === "servico"));
+    $("kSecItensH").textContent = s === "serv" ? "Serviços desta comanda (e pacotes vendidos). Para incluir outro serviço, use o quadro abaixo." : "Produtos vendidos (a cliente leva) e produtos usados no procedimento.";
+    $("kProdHist").classList.toggle("hidden", s !== "prod");
+    if (kRenderItens) kRenderItens();
+  }
+  $("kAcoes").classList.toggle("hidden", !kComanda || kComanda.status !== "open" || !["serv", "prod", "pag"].includes(s));
+}
+document.querySelectorAll("#kSecNav [data-ksec]").forEach(b => b.onclick = () => mostrarSecK(b.dataset.ksec));
 
 async function abrirComanda() {
   await carregarMeuCaixa();
@@ -4452,7 +4605,8 @@ async function abrirComanda() {
   kPacItens = aberta ? await pacotesDaCliente(c.client_id) : [];
   modoComanda(); $("kDet").classList.remove("hidden"); window.scrollTo({ top: 0 });
   desenharCaixaComanda(c, aberta); desenharDividas(c);
-  $("kTitulo").innerHTML = `Comanda ${c.number ? "nº " + c.number + " " : ""}de ${esc(c.clients?.full_name || "Cliente")} ${aberta ? "" : `<span class="pill ${c.status === "cancelled" ? "off" : ""}">${c.status === "closed" ? "fechada" : "cancelada"}</span>`}`;
+  $("kTitulo").textContent = `Comanda ${c.number ? "nº " + c.number : ""}`;
+  if (kSecDe !== comandaAberta) { kSec = "serv"; kSecDe = comandaAberta; }
   const SIT = { scheduled: "scheduled", confirmed: "scheduled", checked_in: "in_service", in_service: "in_service", done: "done", cancelled: "cancelled", no_show: "cancelled" };
   const SIT_TXT = { scheduled: "Agendado", in_service: "Atendendo", done: "Concluído", cancelled: "Cancelado" };
   const sitHtml = (x) => { if (!x.appointment_id || !x.appointments) return ""; const v = SIT[x.appointments.status] || "scheduled";
@@ -4465,25 +4619,15 @@ async function abrirComanda() {
       <td><input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" style="width:96px" title="Preço unitário">${podeDesconto() && !x.is_gift ? `<br><input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="desconto" style="width:96px;margin-top:3px" title="Desconto (R$)">` : ""}<br><b>${reais(totalItem(x))}</b></td>`
       : `<td>${fmtQ(x.quantity)}</td><td>${x.discount_cents ? `<s class="muted" style="font-size:12px">${reais(Math.round(x.quantity * x.unit_price_cents))}</s><br>` : ""}${reais(totalItem(x))}</td>`}
       <td>${aberta ? `<button class="danger" data-rmi="${x.id}">Remover</button>` : ""}</td></tr>`;
-  // serviços, produtos vendidos, produtos usados e pacotes em blocos separados, cada um com sua cor e subtotal
-  $("kItens").innerHTML = kItens.length ? Object.keys(GRUPO_ITEM).map(g => {
+  // serviços, produtos vendidos, produtos usados e pacotes em blocos separados, cada um com sua cor e subtotal (Serviços e Produtos são seções separadas)
+  const GRUPOS_SEC = { serv: ["serv", "pac", "outro"], prod: ["prod", "uso"] };
+  kRenderItens = () => {
+  const gs = GRUPOS_SEC[kSec] || Object.keys(GRUPO_ITEM);
+  $("kItens").innerHTML = kItens.some(x => gs.includes(tipoItem(x))) ? gs.map(g => {
       const its = kItens.filter(x => tipoItem(x) === g); if (!its.length) return "";
       return `<tr class="kgrp k-${g}"><td colspan="4"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalItem(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
     }).join("")
-    : '<tr><td colspan="4" class="muted">Sem itens ainda.</td></tr>';
-  $("kPags").innerHTML = kPags.map(g => `<tr><td>${METODOS[g.method] || g.method}${g.installments > 1 ? ` em ${g.installments}x` : ""}${g.comanda_item_id ? ' <span class="muted">(sessão do pacote)</span>' : ""}</td><td class="muted">${quando(g.paid_at)}</td><td>${reais(g.amount_cents)}</td>
-      <td>${aberta && !g.comanda_item_id ? `<button class="danger" data-rmp="${g.id}">Remover</button>` : ""}</td></tr>`).join("") || '<tr><td class="muted">Nenhum pagamento ainda.</td></tr>';
-  const total = kItens.reduce((t, x) => t + totalItem(x), 0), pago = kPags.reduce((t, g) => t + g.amount_cents, 0);
-  const descontos = kItens.reduce((t, x) => t + x.discount_cents, 0);
-  $("kTotais").innerHTML = (descontos ? `<div class="kpi"><b>${reais(total + descontos)}</b>Subtotal</div><div class="kpi"><b>− ${reais(descontos)}</b>Descontos</div>` : "")
-    + `<div class="kpi"><b>${reais(total)}</b>Total</div><div class="kpi"><b>${reais(pago)}</b>Pago</div>`
-    + (pago > total ? `<div class="kpi"><b>${reais(pago - total)}</b>Troco</div>` : `<div class="kpi"><b>${reais(total - pago)}</b>Falta</div>`);
-  for (const id of ["kAddItem", "kAddPag", "kAcoes"]) $(id).classList.toggle("hidden", !aberta);
-  $("gValor").value = total > pago ? ((total - pago) / 100).toFixed(2).replace(".", ",") : "";
-  $("iDesc").disabled = !podeDesconto(); $("iDesc").title = podeDesconto() ? "" : "Só dono ou gerente dá desconto";
-  $("iBrindeBox").classList.toggle("hidden", !podeDesconto());
-  preencherItens();
-  desenharClienteComanda(c);
+    : `<tr><td colspan="4" class="muted">${kSec === "prod" ? "Nenhum produto nesta comanda." : "Nenhum serviço nesta comanda."}</td></tr>`;
   $("kItens").querySelectorAll("[data-rmi]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este item da comanda?")) return;
     const { error } = await sb.from("comanda_items").delete().eq("id", b.dataset.rmi); if (error) return aviso(error.message, "err"); carregarComandas();
@@ -4501,6 +4645,35 @@ async function abrirComanda() {
     if (error) return erro(error);
     aviso(`Situação: ${SIT_TXT[v]}.`); carregarComandas();
   });
+  };
+  $("kPags").innerHTML = kPags.map(g => `<tr><td>${METODOS[g.method] || g.method}${g.installments > 1 ? ` em ${g.installments}x` : ""}${g.comanda_item_id ? ' <span class="muted">(sessão do pacote)</span>' : ""}</td><td class="muted">${quando(g.paid_at)}</td><td>${reais(g.amount_cents)}</td>
+      <td>${aberta && !g.comanda_item_id ? `<button class="danger" data-rmp="${g.id}">Remover</button>` : ""}</td></tr>`).join("") || '<tr><td class="muted">Nenhum pagamento ainda.</td></tr>';
+  const total = kItens.reduce((t, x) => t + totalItem(x), 0), pago = kPags.reduce((t, g) => t + g.amount_cents, 0);
+  const descontos = kItens.reduce((t, x) => t + x.discount_cents, 0);
+  $("kTotais").innerHTML = (descontos ? `<div class="kpi"><b>${reais(total + descontos)}</b>Subtotal</div><div class="kpi"><b>− ${reais(descontos)}</b>Descontos</div>` : "")
+    + `<div class="kpi"><b>${reais(total)}</b>Total</div><div class="kpi"><b>${reais(pago)}</b>Pago</div>`
+    + (pago > total ? `<div class="kpi"><b>${reais(pago - total)}</b>Troco</div>` : `<div class="kpi"><b>${reais(total - pago)}</b>Falta</div>`);
+  for (const id of ["kAddItem", "kAddPag", "kAcoes"]) $(id).classList.toggle("hidden", !aberta);
+  $("gValor").value = total > pago ? ((total - pago) / 100).toFixed(2).replace(".", ",") : "";
+  $("iDesc").disabled = !podeDesconto(); $("iDesc").title = podeDesconto() ? "" : "Só dono ou gerente dá desconto";
+  $("iBrindeBox").classList.toggle("hidden", !podeDesconto());
+  preencherItens();
+  // resumo fixo no topo e contadores das seções
+  const SITC = { open: ["aberta", "off"], closed: [total > pago ? "fechada com dívida" : "fechada", total > pago ? "off" : ""], cancelled: ["cancelada", ""] };
+  const cxNome = cxAbertos.find(x => x.id === c.cash_register_id)?.name || (typeof kCxNomes !== "undefined" && kCxNomes[c.cash_register_id]?.name) || "";
+  $("kTopo").innerHTML = `<div class="kt"><span>Nº</span><b>${c.number ? "#" + c.number : "—"}</b></div>
+    <div class="kt kt-cli"><span>Cliente</span><b>${esc(c.clients?.full_name || "Cliente")}</b>${telVisivel(c.clients?.phone_e164) ? `<small>${esc(telBonito(c.clients.phone_e164))}</small>` : ""}</div>
+    <div class="kt"><span>Aberta em</span><b>${c.opened_at ? dataBr(c.opened_at) : "—"}</b><small>${c.opened_at ? new Date(c.opened_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }) : ""}${c.closed_at ? " · fechada " + dataBr(c.closed_at) : ""}</small></div>
+    <div class="kt"><span>Situação</span><b><span class="pill ${SITC[c.status]?.[1] || ""}">${SITC[c.status]?.[0] || c.status}</span></b>${cxNome ? `<small>${esc(cxNome)}</small>` : ""}</div>
+    <div class="kt"><span>Total</span><b>${reais(total)}</b><small>${kItens.length} item(ns)</small></div>
+    <div class="kt"><span>Pago</span><b>${reais(pago)}</b></div>
+    <div class="kt ${total > pago ? "kt-al" : "kt-ok"}"><span>${pago > total ? "Troco" : "Falta"}</span><b>${reais(Math.abs(total - pago))}</b></div>
+    <div class="kt kt-al hidden" id="kTopoDiv"><span>Dívida anterior</span><b></b></div>`;
+  const nServ = kItens.filter(x => ["serv", "pac", "outro"].includes(tipoItem(x))).length, nProd = kItens.filter(x => ["prod", "uso"].includes(tipoItem(x))).length;
+  kb("kbServ", nServ ? String(nServ) : ""); kb("kbProd", nProd ? String(nProd) : "");
+  kb("kbPag", total > pago ? reais(total - pago) : kItens.length ? "pago" : "", total > pago);
+  mostrarSecK(kSec);
+  desenharClienteComanda(c);
   $("kPags").querySelectorAll("[data-rmp]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este pagamento?")) return;
     const { error } = await sb.from("payments").delete().eq("id", b.dataset.rmp); if (error) return erro(error); carregarComandas();
@@ -5413,7 +5586,7 @@ async function fecharCaixa(id, contadoTxt, obs) {
 }
 // Caixa associado à comanda: os pagamentos dela vão para ele
 async function desenharDividas(c) {
-  const box = $("kDiv"); box.classList.add("hidden"); box.innerHTML = "";
+  const box = $("kDiv"); box.innerHTML = '<span class="muted">Nenhuma dívida em aberto. 👍</span>'; box.classList.add("vazio"); kb("kbDiv", "");
   if (!c.client_id) return;
   const r = await sb.from("comandas").select("id, number, opened_at, comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)")
     .eq("tenant_id", tenantId).eq("client_id", c.client_id).eq("status", "closed").order("opened_at");
@@ -5421,7 +5594,8 @@ async function desenharDividas(c) {
   const div = (r.data || []).map(k => ({ ...k, falta: (k.comanda_items || []).reduce((t, i) => t + totalItem(i), 0) - (k.payments || []).reduce((t, g) => t + g.amount_cents, 0) })).filter(k => k.falta > 0 && k.id !== c.id);
   if (!div.length) return;
   const total = div.reduce((t, k) => t + k.falta, 0);
-  box.classList.remove("hidden");
+  box.classList.remove("vazio"); kb("kbDiv", reais(total), true);
+  if ($("kTopoDiv")) { $("kTopoDiv").classList.remove("hidden"); $("kTopoDiv").querySelector("b").textContent = reais(total); }
   box.innerHTML = `<b>⚠ DÍVIDA da cliente: ${reais(total)}</b> em ${div.length} comanda(s) anterior(es).`
     + div.map(k => `<div class="kdiv-l">Comanda ${k.number ? "nº " + k.number + " " : ""}de ${dataBr(k.opened_at)}: falta <b>${reais(k.falta)}</b>`
       + (c.status === "open" ? ` <select data-dvm="${k.id}" style="width:auto;min-height:26px;padding:2px 6px">${Object.entries(METODOS).filter(([m]) => !["package", "prepaid"].includes(m)).map(([m, t]) => `<option value="${m}">${t}</option>`).join("")}</select> <input data-dvv="${k.id}" value="${(k.falta / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" style="width:90px;min-height:26px"> <button data-dvr="${k.id}" style="min-height:26px;padding:2px 8px">Receber</button>` : "") + `</div>`).join("");
