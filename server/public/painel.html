@@ -689,6 +689,11 @@
   .pill.nf-ok { background:#e3f1e6; color:#25613a; } .pill.nf-sem { background:#fff6dc; color:#6b5313; }
   #mPorProf button.m-nf { cursor:pointer; border:0; box-shadow:none; height:auto; min-height:0; padding:3px 10px; font-size:12px; font-weight:600; border-radius:999px; background:#efe8de; color:var(--muted); white-space:nowrap; }
   #mPorProf button.m-nf.nf-ok { background:#e3f1e6; color:#25613a; } #mPorProf button.m-nf.nf-sem { background:#fff6dc; color:#6b5313; }
+  /* comandas: lista separada da comanda aberta */
+  #kLista tr.k-linha { cursor:pointer; } #kLista tr.k-linha:hover td { background:#faf4ec; }
+  #kListaCard .lnk { font-size:12.5px; }
+  @media (min-width:901px) { #kListaCard .kf-linha { grid-template-columns:.5fr 1.3fr .9fr .9fr 1.2fr 1fr 1fr .9fr; } #kListaCard #kfNum { max-width:none !important; } }
+  #kDet .k-det-top #kTitulo { font-size:16px; }
 </style>
 </head>
 <body>
@@ -774,6 +779,7 @@
             <select id="agfCli" aria-label="Filtrar por cliente agendada no dia" title="Mostra só os horários desta cliente no dia"></select>
             <select id="agfProf" aria-label="Filtrar por profissional" title="Mostra só a agenda deste profissional"></select>
             <button type="button" class="lnk hidden" id="agfLimpar">limpar</button></span>
+          <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">🧾 Comandas</button>
           <button class="ghost" id="agBloqBtn">Bloquear horário</button>
           <button id="agNovoBtn">+ Novo horário</button>
         </div>
@@ -979,10 +985,11 @@
 
     <!-- Comandas -->
     <div id="tab-comandas" class="hidden">
-      <div class="card">
+      <div class="card" id="kListaCard">
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
-          <b>Comandas</b>
+          <b>Comandas cadastradas</b>
           <span class="actions" style="margin:0">
+            <button type="button" class="lnk" id="kfLimpar">limpar filtros</button>
             <button class="ghost" id="kAtualizar">Atualizar</button>
             <button id="kNovaBtn" class="hidden">+ Nova comanda</button>
           </span>
@@ -1000,7 +1007,8 @@
           <div class="actions"><button id="kCriar">Abrir comanda</button><button class="ghost" id="kCancelarNova">Fechar</button></div>
         </div>
         <div class="kf-linha">
-          <div><label for="kfStatus">Situação</label><select id="kfStatus"><option value="open">Abertas</option><option value="agendadas">Com serviço agendado</option><option value="closed">Fechadas</option><option value="cancelled">Canceladas</option><option value="all">Todas</option></select></div>
+          <div><label for="kfNum">Nº</label><input id="kfNum" inputmode="numeric" placeholder="Ex.: 125" autocomplete="off" style="max-width:90px"></div>
+          <div><label for="kfStatus">Situação</label><select id="kfStatus"><option value="open">Abertas</option><option value="areceber">Abertas com valor a receber</option><option value="agendadas">Com serviço agendado</option><option value="closed">Fechadas</option><option value="pagas">Fechadas e pagas</option><option value="divida">Fechadas com dívida</option><option value="cancelled">Canceladas</option><option value="all">Todas</option></select></div>
           <div><label for="kfDe">De</label><input type="date" id="kfDe"></div>
           <div><label for="kfAte">Até</label><input type="date" id="kfAte"></div>
           <div><label for="kfCli">Cliente</label><input id="kfCli" list="kfCliL" placeholder="Nome ou celular" autocomplete="off"><datalist id="kfCliL"></datalist></div>
@@ -1010,13 +1018,13 @@
         </div>
         <table><thead><tr><th>Nº</th><th>Cliente</th><th>Aberta</th><th>Caixa</th><th>Situação</th><th>Total</th><th>Falta</th><th></th></tr></thead><tbody id="kLista"></tbody><tfoot id="kSoma"></tfoot></table>
         <div id="kAlerta" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fdecea;color:#8a1f17;font-size:13px"></div>
-        <p class="muted" style="font-size:13px;margin-bottom:0">A comanda é aberta pela <b>Agenda</b>: clique no agendamento confirmado e em <b>Abrir comanda</b>. Aqui você acrescenta produtos e outros serviços e recebe o pagamento.</p>
+        <p class="muted" style="font-size:13px;margin-bottom:0">Clique numa linha para abrir a comanda. A comanda nasce na <b>Agenda</b>: clique no agendamento confirmado e em <b>Abrir comanda</b>, e o sistema já mostra a comanda daquela cliente.</p>
       </div>
 
       <div class="card hidden" id="kDet">
-        <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
-          <b id="kTitulo"></b>
-          <button class="ghost" id="kFecharDet">Fechar</button>
+        <div class="actions k-det-top" style="margin-top:0;justify-content:space-between;align-items:center">
+          <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><b id="kTitulo"></b></span>
+          <button class="ghost" id="kVerLista">📋 Lista de comandas</button>
         </div>
         <div id="kCli" class="kcli"></div>
         <div id="kDiv" class="hidden kdiv"></div>
@@ -1271,7 +1279,7 @@
 <li>No popup do agendamento, clique em <b>Abrir comanda</b> e escolha o <b>Caixa desta comanda</b>.</li>
 <li>Lance produtos e serviços extras e registre os pagamentos.</li>
 <li>Clique em <b>Fechar comanda</b>. Se a cliente não pagou tudo, confirme o fechamento como <b>dívida</b>.</li>
-<li>No fim do dia, confira em <b>Comandas</b> (situação "Abertas") se ficou alguma aberta.</li>
+<li>No fim do dia, confira em <b>Comandas</b> (situação "Abertas" ou "Abertas com valor a receber") se ficou alguma aberta.</li>
 <li>O administrador clica em <b>Fechar caixa</b>, conta o dinheiro da gaveta, informa o valor e confere a diferença.</li>
 </ol>
 </details>
@@ -1328,8 +1336,16 @@
 <div class="mn-passo"><b>Como abrir a comanda</b>
 <ol>
 <li>Na <b>Agenda</b>, clique no horário da cliente (precisa ser de hoje e estar com a situação Cliente confirmou, Atendendo ou Concluído).</li>
-<li>Clique em <b>Abrir comanda</b>. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda. Os <b>outros serviços dela marcados para hoje</b> (pela Kiara ou pela recepção) entram juntos na mesma comanda.</li>
+<li>Clique em <b>Abrir comanda</b>. O sistema mostra <b>direto a comanda dessa cliente</b>, sem a lista das outras. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda. Os <b>outros serviços dela marcados para hoje</b> (pela Kiara ou pela recepção) entram juntos na mesma comanda.</li>
 <li>Confira o <b>Caixa desta comanda</b>. O sistema sugere o seu caixa ou o único aberto.</li>
+<li>Terminou? Clique em <b>← Voltar à agenda</b> (no alto da comanda). Ao <b>fechar</b> ou <b>cancelar</b> a comanda, o sistema também volta sozinho para a agenda.</li>
+</ol></div>
+<div class="mn-passo"><b>Como listar e procurar comandas</b>
+<ol>
+<li>Abra <b>Agenda › Comandas</b> no menu, ou o botão <b>🧾 Comandas</b> no alto da Agenda. Dentro de uma comanda, use <b>📋 Lista de comandas</b>.</li>
+<li>Use os filtros: <b>Nº</b> da comanda (procura em todas as datas e situações), <b>Situação</b> (Abertas, Abertas com valor a receber, Com serviço agendado, Fechadas, Fechadas e pagas, Fechadas com dívida, Canceladas, Todas), período <b>De/Até</b>, <b>Cliente</b>, <b>Serviço</b> ou produto, <b>Profissional</b> e <b>Caixa</b>. O link <b>limpar filtros</b> volta para "Abertas".</li>
+<li>O rodapé soma o total e o que falta receber das comandas listadas.</li>
+<li>Clique em qualquer linha para abrir a comanda. Para voltar, use <b>← Lista de comandas</b>.</li>
 </ol></div>
 <p class="mn-dica"><b>Uma comanda por cliente no dia</b>: se a cliente marcar mais um serviço para hoje depois que a comanda abriu (pela Kiara ou na Agenda), ele entra sozinho na comanda aberta dela quando a Agenda ou a comanda é atualizada. Não precisa clicar em "Lançar".</p>
 <div class="mn-passo"><b>Como lançar itens</b>
@@ -2230,7 +2246,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "projecao") { document.querySelector('[data-cx="proj"]').click(); return; }
   if (b.dataset.tab === "caixa") document.querySelector('[data-cx="fat"]').click();
   if (b.dataset.tab === "agenda") carregarAgenda();
-  if (b.dataset.tab === "comandas") { if (!manterComanda) comandaAberta = null; manterComanda = false; carregarComandas(); }
+  if (b.dataset.tab === "comandas") { if (!manterComanda) { comandaAberta = null; kOrigem = "comandas"; } manterComanda = false; carregarComandas(); }
   if (b.dataset.tab === "caixa") carregarCaixa();
   if (b.dataset.tab === "caixadia") carregarCaixaDia();
   if (b.dataset.tab === "gerencial") carregarGerencial();
@@ -2263,7 +2279,7 @@ const MAPA = {
       ["agenda", "Agenda", "Horários, profissional da vez, bloqueios; abre a comanda do dia."],
       ["pacotes", "Pacotes", "Venda de cestas de serviços e uso das sessões."],
       ["creditos", "Créditos", "Depósito antecipado da cliente (receita no depósito)."],
-      ["comandas", "Comandas", "Itens do dia, pagamentos, dívidas; fechamento baixa estoque e gera comissões."],
+      ["comandas", "Comandas", "Lista com filtros (nº, situação, período, cliente, serviço, profissional, caixa). Pela Agenda abre direto a comanda da cliente: itens do dia, pagamentos, dívidas; fechamento baixa estoque e gera comissões."],
       ["alertas", "Alertas", "Pacotes perto do fim, renovação pedida no WhatsApp, estoque baixo; faixa no topo e OK da recepção."]] },
     { t: "Financeiro", n: [
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
@@ -2369,6 +2385,7 @@ function aplicarPermissoes() {
   marcarGrupo();
   $("eConvite").classList.toggle("hidden", !["owner", "manager"].includes(meuPapel));
   for (const id of ["agNovoBtn", "agBloqBtn"]) $(id).classList.toggle("hidden", ehProf());
+  $("agComandasBtn").classList.toggle("hidden", !podeVer("comandas") || ehProf());
   $("btnKiara").classList.toggle("hidden", ehProf());
 }
 
@@ -4110,8 +4127,24 @@ $("gMetodo").onchange = () => {
   }
 };
 
-let manterComanda = false;
-function irParaAba(t) { if (t === "comandas") manterComanda = true; document.querySelector(`.tabs button[data-tab="${t}"]`).click(); }
+let manterComanda = false, kOrigem = "comandas";
+const abaAtual = () => document.querySelector(".tabs button[data-tab].on")?.dataset.tab || "agenda";
+// Abre a aba; para "comandas" vindo de outra tela, mostra direto a comanda escolhida e lembra de onde veio (para o "Voltar")
+function irParaAba(t) {
+  if (t === "comandas") { manterComanda = true; const de = abaAtual(); if (de !== "comandas") kOrigem = de; }
+  document.querySelector(`.tabs button[data-tab="${t}"]`).click();
+}
+// Tela de comandas tem dois modos: a lista (com filtros) ou uma comanda aberta, nunca os dois juntos
+function modoComanda() {
+  const det = !!comandaAberta;
+  $("kListaCard").classList.toggle("hidden", det);
+  if (!det) $("kDet").classList.add("hidden");
+  const nomeAba = document.querySelector(`.tabs button[data-tab="${kOrigem}"]`)?.firstChild?.textContent.trim() || "";
+  $("kVoltar").textContent = kOrigem === "comandas" ? "← Lista de comandas" : `← Voltar ${kOrigem === "agenda" ? "à agenda" : "para " + nomeAba}`;
+  $("kVerLista").classList.toggle("hidden", kOrigem === "comandas");
+}
+function verListaComandas() { comandaAberta = null; kOrigem = "comandas"; modoComanda(); listarComandas(); window.scrollTo({ top: 0 }); }
+function sairDaComanda() { comandaAberta = null; if (kOrigem !== "comandas" && $(`tab-${kOrigem === "projecao" ? "caixa" : kOrigem}`)) { const o = kOrigem; kOrigem = "comandas"; document.querySelector(`.tabs button[data-tab="${o}"]`).click(); } else verListaComandas(); }
 
 // Pacotes válidos com saldo da cliente (por serviço)
 async function pacotesDaCliente(clientId) {
@@ -4257,14 +4290,18 @@ async function desenharFila() {
 let kCxNomes = {};
 $("kfCaixa").onchange = () => listarComandas();
 async function listarComandas() {
-  const st = $("kfStatus").value, de = $("kfDe").value, ate = $("kfAte").value;
+  const num = parseInt($("kfNum").value.replace(/\D/g, ""), 10);
+  const st = num ? "all" : $("kfStatus").value, de = num ? "" : $("kfDe").value, ate = num ? "" : $("kfAte").value;
   let q = sb.from("comandas").select("*, clients(full_name, phone_e164), comanda_items(quantity, unit_price_cents, discount_cents, description, professional_id, appointment_id, appointments(status)), payments(amount_cents)")
     .eq("tenant_id", tenantId);
-  if (st === "open" || st === "agendadas") q = q.eq("status", "open");
+  const abertas = ["open", "agendadas", "areceber"].includes(st);
+  if (num) q = q.eq("number", num);
+  else if (abertas) q = q.eq("status", "open");
+  else if (st === "pagas" || st === "divida") q = q.eq("status", "closed");
   else if (st !== "all") q = q.eq("status", st);
   if (de) q = q.gte("opened_at", localParaUtc(de, "00:00").toISOString());
   if (ate) q = q.lt("opened_at", localParaUtc(somarDias(ate, 1), "00:00").toISOString());
-  const { data, error } = await q.order("opened_at", { ascending: st === "open" || st === "agendadas" }).limit(300);
+  const { data, error } = await q.order("opened_at", { ascending: abertas }).limit(300);
   if (error) return erro(error);
   // nomes dos caixas (para a coluna e o filtro)
   { const ids = [...new Set(data.map(c => c.cash_register_id).filter(Boolean))].filter(id => !kCxNomes[id]);
@@ -4284,10 +4321,13 @@ async function listarComandas() {
     && (!ts || c.comanda_items.some(i => semAcento(i.description || "").includes(ts)))
     && (!tp || c.comanda_items.some(i => i.professional_id && nomeProfK(i.professional_id).includes(tp)))
     && (st !== "agendadas" || c.comanda_items.some(i => ["scheduled", "confirmed"].includes(i.appointments?.status)))
+    && (st !== "areceber" || falta(c) > 0)
+    && (st !== "pagas" || pago(c) >= tot(c))
+    && (st !== "divida" || pago(c) < tot(c))
     && (!fcx || (fcx === "-" ? !c.cash_register_id : c.cash_register_id === fcx)));
   const SITK = { open: "aberta", closed: "fechada", cancelled: "cancelada" };
   const profsDe = (c) => [...new Set(c.comanda_items.map(i => profissionais.find(p => p.id === i.professional_id)?.name).filter(Boolean))].join(", ");
-  $("kLista").innerHTML = comandas.length ? comandas.map(c => `<tr>
+  $("kLista").innerHTML = comandas.length ? comandas.map(c => `<tr class="k-linha" data-krow="${c.id}">
       <td><b>${c.number ? "#" + c.number : ""}</b></td>
       <td><b>${esc(c.clients?.full_name || "Cliente")}</b><br><span class="muted">${esc(telVisivel(c.clients?.phone_e164))}${profsDe(c) ? " · " + esc(profsDe(c)) : ""}</span></td>
       <td class="muted">${quando(c.opened_at)}${c.status === "open" && diaDe(c.opened_at) < hoje ? ' <span class="pill off">dia anterior</span>' : ""}</td>
@@ -4296,11 +4336,13 @@ async function listarComandas() {
       <td>${reais(tot(c))}</td>
       <td>${c.status === "closed" && pago(c) < tot(c) ? `<span class="pill off">dívida ${reais(tot(c) - pago(c))}</span>` : c.status !== "open" ? "" : !c.comanda_items.length ? '<span class="pill">vazia</span>' : falta(c) > 0 ? `<span class="pill off">${reais(falta(c))}</span>` : '<span class="pill">pago</span>'}</td>
       <td><button class="ghost" data-k="${c.id}">Abrir</button></td></tr>`).join("")
-    : '<tr><td colspan="8" class="muted">Nenhuma comanda com esses filtros. A comanda é aberta pela Agenda.</td></tr>';
+    : `<tr><td colspan="8" class="muted">${num ? `Nenhuma comanda com o número ${num}.` : "Nenhuma comanda com esses filtros. A comanda é aberta pela Agenda."}</td></tr>`;
   $("kSoma").innerHTML = comandas.length ? `<tr><td></td><td><b>${comandas.length} comanda(s)</b></td><td></td><td></td><td></td><td><b>${reais(comandas.reduce((t, c) => t + (c.status === "cancelled" ? 0 : tot(c)), 0))}</b></td><td><b>${reais(comandas.reduce((t, c) => t + falta(c), 0))}</b></td><td></td></tr>` : "";
-  $("kLista").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.k; abrirComanda().then(() => $("kDet").scrollIntoView({ behavior: "smooth" })); });
+  $("kLista").querySelectorAll("[data-krow]").forEach(tr => tr.onclick = () => { comandaAberta = tr.dataset.krow; kOrigem = "comandas"; abrirComanda(); });
 }
 for (const id of ["kfStatus", "kfDe", "kfAte"]) $(id).onchange = listarComandas;
+{ let t; $("kfNum").oninput = () => { clearTimeout(t); t = setTimeout(listarComandas, 300); }; }
+$("kfLimpar").onclick = () => { for (const id of ["kfNum", "kfDe", "kfAte", "kfCli", "kfServ", "kfProf"]) $(id).value = ""; $("kfStatus").value = "open"; $("kfCaixa").value = ""; listarComandas(); };
 // Sugestões enquanto digita nos filtros (cliente, serviço, profissional)
 let kfClientes = null;
 async function sugestoesComandas(lista) {
@@ -4344,9 +4386,9 @@ async function carregarComandas() {
   }
   $("kAlerta").classList.toggle("hidden", !pendentes.length);
   $("kAlerta").innerHTML = pendentes.length ? `<b>⚠ ${pendentes.length} comanda(s) de dias anteriores não puderam ser fechadas porque falta receber:</b> ${pendentes.map(c => `${esc(nomeC(c))} (${dataBr(c.opened_at)}, falta ${reais(Math.max(tot(c) - pago(c), 0))})`).join(" · ")}. Registre o pagamento ou cancele.` : "";
-  await listarComandas();
   desenharFila();
-  if (comandaAberta) abrirComanda(); else $("kDet").classList.add("hidden");
+  modoComanda();
+  if (comandaAberta) abrirComanda(); else await listarComandas();
 }
 
 // Painel da cliente dentro da comanda: agenda, pacotes, crédito, comandas, produtos usados e brindes
@@ -4387,7 +4429,7 @@ async function desenharClienteComanda(c) {
     + box("Comandas", (cm.data || []).map(k => `<div>${k.number ? `<b>#${k.number}</b> ` : ""}${k.status === "open" ? '<span class="pill off">aberta</span>' : dataBr(k.closed_at)} · ${reais(tot(k))} <span class="muted">${esc(k.comanda_items.map(i => i.description + (i.professional_id && nomeProf(i.professional_id) ? ` (${nomeProf(i.professional_id)})` : "")).slice(0, 4).join(", "))}</span> <button class="ghost" data-kver="${k.id}" style="padding:2px 8px">Ver</button></div>`).join("") || '<span class="muted">Primeira comanda da cliente.</span>')
     + box("Produtos usados e cortesias", (us.data || []).map(i => `<div>${dataBr(i.created_at)} · ${i.products ? `<b>${esc(i.products.name)}</b>` : esc(i.description)}${i.product_use ? ` · usado ${fmtQ(i.quantity)}` : ""}${i.is_gift ? ' <span class="pill">cortesia</span>' : ""}${i.products && (i.products.description || i.products.category) ? `<br><span class="muted">${esc([i.products.category, i.products.description].filter(Boolean).join(" · "))}</span>` : ""}</div>`).join("") || '<span class="muted">Nenhum ainda.</span>');
   $("kCli").querySelectorAll("[data-kag]").forEach(b => b.onclick = () => { const a = ags.find(x => x.id === b.dataset.kag); if (a) comandaDoAgendamento(a).then(() => carregarComandas()); });
-  $("kCli").querySelectorAll("[data-kver]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.kver; abrirComanda().then(() => $("kDet").scrollIntoView({ behavior: "smooth" })); });
+  $("kCli").querySelectorAll("[data-kver]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.kver; abrirComanda(); });
 }
 
 async function abrirComanda() {
@@ -4408,7 +4450,7 @@ async function abrirComanda() {
   kItens = i.data; kPags = p.data;
   const aberta = c.status === "open";
   kPacItens = aberta ? await pacotesDaCliente(c.client_id) : [];
-  $("kDet").classList.remove("hidden");
+  modoComanda(); $("kDet").classList.remove("hidden"); window.scrollTo({ top: 0 });
   desenharCaixaComanda(c, aberta); desenharDividas(c);
   $("kTitulo").innerHTML = `Comanda ${c.number ? "nº " + c.number + " " : ""}de ${esc(c.clients?.full_name || "Cliente")} ${aberta ? "" : `<span class="pill ${c.status === "cancelled" ? "off" : ""}">${c.status === "closed" ? "fechada" : "cancelada"}</span>`}`;
   const SIT = { scheduled: "scheduled", confirmed: "scheduled", checked_in: "in_service", in_service: "in_service", done: "done", cancelled: "cancelled", no_show: "cancelled" };
@@ -4637,7 +4679,7 @@ $("kFechar").onclick = async () => {
   const { error } = await sb.rpc("close_comanda", falta > 0 ? { p_comanda: comandaAberta, p_divida: true } : { p_comanda: comandaAberta });
   if (error) return aviso(/p_divida|function|could not find/i.test(error.message) ? "Para fechar com dívida, rode no Supabase o SQL 20261127000300_divida_e_fechamento_caixa.sql." : error.message, "err");
   aviso(falta > 0 ? `Comanda fechada com DÍVIDA de ${reais(falta)}.` : "Comanda fechada. Atendimentos marcados como finalizados e estoque atualizado.");
-  comandaAberta = null; await carregar(); carregarComandas(); clientStats = {};
+  await carregar(); clientStats = {}; sairDaComanda();
 };
 $("kCancelar").onclick = async () => {
   if (kPags.some(g => !g.comanda_item_id)) return aviso("Remova os pagamentos antes de cancelar a comanda.", "err");
@@ -4651,9 +4693,11 @@ $("kCancelar").onclick = async () => {
   if (error) return erro(error);
   // libera os atendimentos para entrarem em outra comanda
   await sb.from("comanda_items").update({ appointment_id: null }).eq("comanda_id", comandaAberta);
-  aviso("Comanda cancelada."); comandaAberta = null; carregarComandas();
+  aviso("Comanda cancelada."); sairDaComanda();
 };
-$("kFecharDet").onclick = () => { comandaAberta = null; $("kDet").classList.add("hidden"); };
+$("kVoltar").onclick = sairDaComanda;
+$("kVerLista").onclick = verListaComandas;
+$("agComandasBtn").onclick = () => document.querySelector('.tabs button[data-tab="comandas"]').click();
 $("kAtualizar").onclick = carregarComandas;
 $("kNovaBtn").onclick = () => { $("kNova").classList.toggle("hidden"); if (!$("kNova").classList.contains("hidden")) $("kNome").focus(); };
 // Nova comanda: procura a cliente pelo nome e mostra o celular; escolhida, o celular é preenchido.
