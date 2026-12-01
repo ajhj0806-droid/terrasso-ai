@@ -49,7 +49,7 @@
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
   .msg { position:fixed; top:70px; left:50%; transform:translateX(-50%); z-index:100; max-width:min(560px, calc(100vw - 32px)); padding:14px 44px 14px 18px; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.25); display:none; cursor:pointer; }
   .msg::before { margin-right:8px; }
-  .msg.err { display:block; background:var(--danger); color:#fff; } .msg.err::before { content:"⚠"; }
+  .msg.err { display:block; background:var(--danger); color:#fff; } .msg.err::before { content:"!"; font-weight:800; margin-right:2px; }
   .msg.ok { display:block; background:var(--ok); color:#fff; } .msg.ok::before { content:"✓"; }
   .msg::after { content:"×"; position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:20px; opacity:.8; }
   .ajuda-box { margin:8px 0 0; }
@@ -433,7 +433,6 @@
   .cel.fora { background:#f1efec; }
   .cel.fora:hover { background:#ebe7e2; }
   .grade .bloq { background:repeating-linear-gradient(135deg,#ddd3c8 0 5px,#f3eee8 5px 10px); border:1px solid #c9bcae; border-left:3px solid #7d6f63; color:#3f3731; font-weight:600; }
-  .grade .bloq::before { content:"🔒"; font-size:10px; margin-right:3px; }
   .grade.compacto .bloq { font-size:0; padding:2px; } .grade.compacto .bloq::before { font-size:10px; }
   .agora { border-top:2px solid #B5502F; z-index:3; }
   .agora.ponta::before { content:""; position:absolute; left:-5px; top:-6px; width:10px; height:10px; border-radius:50%; background:#B5502F; box-shadow:0 0 0 2px #fff; }
@@ -450,10 +449,16 @@
   /* categorias acima dos profissionais, linhas verticais suaves entre as colunas */
   .grade > .gcat, .grade > .gc0 { position:sticky; top:0; z-index:5; background:var(--card); height:22px; line-height:22px; }
   .grade > .gc0 { left:0; z-index:7; }
-  .grade > .gcat { font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-bottom:1px solid var(--line); background:linear-gradient(var(--tint), var(--tint)) center bottom / calc(100% - 8px) 2px no-repeat, var(--card); }
+  .grade > .gcat { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#4a3426; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#f1dfd1; border-bottom:2px solid #c98f6d; border-radius:6px 6px 0 0; }
+  .grade > .gcat.cat-alt { background:#dde8df; color:#2f4a36; border-bottom-color:#7f9c85; }
+  .grade > .gcat.cat-ini { box-shadow:inset 2px 0 0 #b9a48e; }
+  .grade > .gh.cat-alt { background:#f3f7f3; }
+  .grade > .gh.cat-ini { box-shadow:inset 2px 0 0 #b9a48e; }
+  .ap-wa { font-size:10px; font-weight:700; color:var(--sage); border:1px solid currentColor; border-radius:4px; padding:0 3px; margin-left:3px; }
+  #alFaixa .al-ic { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--brand); color:#fff; font-weight:800; font-size:12px; flex:none; }
   .grade.comcat > .gh, .grade.comcat > .gh0 { top:22px; }
   .grade > .col { border-left:1px solid #ece3d8; }
-  .grade > .col.cat-ini { border-left:2px solid #d8c6b2; }
+  .grade > .col.cat-ini { border-left:2px solid #b9a48e; }
   .gh .vez { color:#d9a400; font-size:15px; line-height:1; margin-left:-2px; text-shadow:0 0 1px rgba(0,0,0,.25); }
   .grade.estreita .gh .vez { font-size:12px; margin-left:0; }
   /* popup do agendamento: abas Serviços | Produtos */
@@ -887,7 +892,7 @@
             <select id="agfCli" aria-label="Filtrar por cliente agendada no dia" title="Mostra só os horários desta cliente no dia"></select>
             <select id="agfProf" aria-label="Filtrar por profissional" title="Mostra só a agenda deste profissional"></select>
             <button type="button" class="lnk hidden" id="agfLimpar">limpar</button></span>
-          <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">🧾 Comandas</button>
+          <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">Comandas</button>
           <button class="ghost" id="agBloqBtn">Bloquear horário</button>
           <button id="agNovoBtn">+ Novo horário</button>
         </div>
@@ -964,14 +969,14 @@
           <button type="button" class="ghost ag-lado-bt" id="agLadoBtn" title="Ocultar o calendário e os filtros" aria-label="Ocultar o calendário e os filtros">‹</button>
           <span class="seg"><button type="button" data-agvis="prof" class="on">Por profissional</button><button type="button" data-agvis="serv">Por serviço</button></span>
           <button type="button" class="ghost" id="agCompacto" title="Mostra todas as colunas na tela. Clique num horário ou coluna para ampliar de novo.">Ver todos</button>
-          <span class="ag-leg"><span><i class="l-sem"></i>🕒 Agendado</span><span><i class="l-aberta"></i>🧾 Comanda aberta</span><span><i class="l-fechada"></i>✓ Comanda fechada (pago)</span><span><i class="l-bloq"></i>🔒 Bloqueado</span><span><i class="l-fora"></i>Fora do expediente</span></span>
+          <span class="ag-leg"><span><i class="l-sem"></i>Agendado</span><span><i class="l-aberta"></i>Comanda aberta</span><span><i class="l-fechada"></i>✓ Comanda fechada (pago)</span><span><i class="l-bloq"></i>Bloqueado</span><span><i class="l-fora"></i>Fora do expediente</span></span>
         </div>
         <div class="grade-box">
           <button type="button" class="ag-seta esq hidden" id="agEsq" aria-label="Voltar colunas">‹</button>
           <div class="grade-wrap" id="agWrap"><div class="grade" id="agGrade"></div></div>
           <button type="button" class="ag-seta dir hidden" id="agDir" aria-label="Avançar colunas">›</button>
         </div>
-        <p class="muted" id="agAjuda" style="font-size:12px;margin-bottom:0">Clique num espaço livre para marcar. Arraste um horário para remarcar. Clique num bloqueio (listrado, com cadeado) para removê-lo. Clique na situação para avançar: Agendado → Atendendo → Concluído ("Atrasado" é agendado com o horário já passado). "Feito" abre a comanda para lançar no caixa; o ✕ cancela o horário e conta na classificação da cliente. Clique no horário para ver mais opções. Áreas em cinza claro ficam fora do horário de trabalho. A linha terracota com o horário marca a hora atual. A borda esquerda de cada horário tem a cor do profissional; o fundo e o ícone mostram a comanda (🕒 sem comanda, 🧾 aberta, ✓ fechada). Com nenhuma categoria marcada, aparecem todas. "Ver todos" encolhe a grade para caber todas as colunas (os nomes viram iniciais); clique numa coluna ou horário para ampliar de novo. O cabeçalho com os nomes fica fixo ao rolar. As setas azuis passam as colunas para os lados. "Por serviço" mostra uma coluna para cada serviço marcado no dia, com o profissional em cada horário. Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele ("limpar" volta a mostrar tudo). O botão ‹ ao lado de "Por profissional" esconde o calendário e os filtros laterais; › mostra de novo. A agenda se atualiza sozinha a cada minuto.</p>
+        <p class="muted" id="agAjuda" style="font-size:12px;margin-bottom:0">Clique num espaço livre para marcar. Arraste um horário para remarcar. Clique num bloqueio (listrado, com cadeado) para removê-lo. Clique na situação para avançar: Agendado → Atendendo → Concluído ("Atrasado" é agendado com o horário já passado). "Feito" abre a comanda para lançar no caixa; o ✕ cancela o horário e conta na classificação da cliente. Clique no horário para ver mais opções. Áreas em cinza claro ficam fora do horário de trabalho. A linha terracota com o horário marca a hora atual. A borda esquerda de cada horário tem a cor do profissional; o fundo mostra a comanda (verde sem comanda, amarelo aberta, vermelho com ✓ fechada). Com nenhuma categoria marcada, aparecem todas. "Ver todos" encolhe a grade para caber todas as colunas (os nomes viram iniciais); clique numa coluna ou horário para ampliar de novo. O cabeçalho com os nomes fica fixo ao rolar. As setas azuis passam as colunas para os lados. "Por serviço" mostra uma coluna para cada serviço marcado no dia, com o profissional em cada horário. Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele ("limpar" volta a mostrar tudo). O botão ‹ ao lado de "Por profissional" esconde o calendário e os filtros laterais; › mostra de novo. A agenda se atualiza sozinha a cada minuto.</p>
       </div>
       </div>
       </div>
@@ -1098,7 +1103,7 @@
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
           <b>Comandas cadastradas</b>
           <span class="actions" style="margin:0">
-            <button type="button" id="kVoltarCmd" class="hidden">← Voltar para a comanda</button>
+            <button type="button" id="kVoltarCmd" class="hidden">← Voltar para a comanda</button><button type="button" id="kVoltarAgL" class="ghost hidden">← Voltar à agenda</button>
             <button type="button" class="lnk" id="kfLimpar">limpar filtros</button>
             <button class="ghost" id="kAtualizar">Atualizar</button>
             <button id="kNovaBtn" class="hidden">+ Nova comanda</button>
@@ -1133,8 +1138,8 @@
 
       <div class="card hidden" id="kDet">
         <div class="actions k-det-top" style="margin-top:0;justify-content:space-between;align-items:center">
-          <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><b id="kTitulo"></b><button class="ghost hidden" id="kReabrir" title="Reabre a comanda de dia anterior para alterar e receber no caixa de hoje">↺ Reabrir comanda</button></span>
-          <button class="ghost" id="kVerLista">📋 Lista de comandas</button>
+          <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><button class="ghost hidden" type="button" id="kVoltarAg">← Voltar à agenda</button><b id="kTitulo"></b><button class="ghost hidden" id="kReabrir" title="Reabre a comanda de dia anterior para alterar e receber no caixa de hoje">↺ Reabrir comanda</button></span>
+          <button class="ghost" id="kVerLista">Lista de comandas</button>
         </div>
         <!-- resumo fixo da comanda -->
         <div id="kTopo" class="k-topo"></div>
@@ -1142,15 +1147,15 @@
         <div id="kCxBox" class="hidden" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="kCaixa" style="margin:0"><b>Caixa desta comanda</b></label><select id="kCaixa" style="width:auto;min-width:200px"></select><span class="muted" id="kCxInfo" style="font-size:12.5px"></span></div>
         <!-- uma seção por vez -->
         <nav id="kSecNav" class="k-secnav" aria-label="Seções da comanda">
-          <button type="button" data-ksec="serv">✂️ Serviços<span class="kb" id="kbServ"></span></button>
-          <button type="button" data-ksec="prod">🛍️ Produtos<span class="kb" id="kbProd"></span></button>
-          <button type="button" data-ksec="ag">📅 Agendamentos<span class="kb" id="kbAg"></span></button>
-          <button type="button" data-ksec="div">⚠ Dívidas<span class="kb" id="kbDiv"></span></button>
-          <button type="button" data-ksec="pag">💳 Pagamento<span class="kb" id="kbPag"></span></button>
-          <button type="button" data-ksec="gasto">📊 Gastos<span class="kb" id="kbGasto"></span></button>
-          <button type="button" data-ksec="pac">🎁 Pacotes<span class="kb" id="kbPac"></span></button>
-          <button type="button" data-ksec="cred">💰 Adiantamentos<span class="kb" id="kbCred"></span></button>
-          <button type="button" data-ksec="ant">🧾 Comandas anteriores<span class="kb" id="kbAnt"></span></button>
+          <button type="button" data-ksec="serv">Serviços<span class="kb" id="kbServ"></span></button>
+          <button type="button" data-ksec="prod">Produtos<span class="kb" id="kbProd"></span></button>
+          <button type="button" data-ksec="ag">Agendamentos<span class="kb" id="kbAg"></span></button>
+          <button type="button" data-ksec="div">Dívidas<span class="kb" id="kbDiv"></span></button>
+          <button type="button" data-ksec="pag">Pagamento<span class="kb" id="kbPag"></span></button>
+          <button type="button" data-ksec="gasto">Gastos<span class="kb" id="kbGasto"></span></button>
+          <button type="button" data-ksec="pac">Pacotes<span class="kb" id="kbPac"></span></button>
+          <button type="button" data-ksec="cred">Adiantamentos<span class="kb" id="kbCred"></span></button>
+          <button type="button" data-ksec="ant">Comandas anteriores<span class="kb" id="kbAnt"></span></button>
         </nav>
         <section class="ksec" id="kSecItens">
           <p class="ksec-h" id="kSecItensH"></p>
@@ -1159,9 +1164,9 @@
           <div class="kadd-top">
             <b class="kadd-tit">Incluir na comanda</b>
             <div class="itipo-seg" role="group" aria-label="O que vai incluir">
-              <button type="button" data-itipo="servico" class="on">✂️ Serviço</button>
-              <button type="button" data-itipo="produto">🛍️ Produto vendido</button>
-              <button type="button" data-itipo="uso">🧪 Produto usado no procedimento</button>
+              <button type="button" data-itipo="servico" class="on">Serviço</button>
+              <button type="button" data-itipo="produto">Produto vendido</button>
+              <button type="button" data-itipo="uso">Produto usado no procedimento</button>
             </div>
             <select id="iTipo" class="hidden" aria-hidden="true"><option value="servico">Serviço</option><option value="uso">Produto usado no procedimento</option><option value="produto">Produto vendido</option></select>
           </div>
@@ -1399,7 +1404,7 @@
 <li><b>Profissionais</b>: nome, cor na agenda, comissão padrão e os serviços que cada um faz.</li>
 <li><b>Horários</b>: a escala de trabalho de cada profissional. Sem horário, a pessoa não aparece livre na agenda nem para a Kiara.</li>
 <li><b>Equipe</b>: convide recepção e profissionais (seção 1).</li>
-<li><b>Taxas do cartão</b>: Finanças › Comissões › botão <b>💳 Taxas do cartão</b>.</li>
+<li><b>Taxas do cartão</b>: Finanças › Comissões › botão <b>Taxas do cartão</b>.</li>
 <li><b>Produtos</b>: preço, custo, estoque e o mínimo para avisar.</li>
 <li><b>Perfil da IA</b>: o jeito de falar e as regras do salão para a Kiara.</li>
 <li><b>Modelos de pacote</b> e <b>Classificação de clientes</b>, se o salão usar.</li>
@@ -1420,8 +1425,8 @@
 </details>
 
 <details data-p="rec adm pro"><summary>4. Agenda <span class="mn-pap">todos</span></summary>
-<p>Mostra os horários por profissional (ou "Por serviço"). A agenda sempre abre em <b>Ver todos</b>. No cabeçalho, os profissionais ficam agrupados pela <b>categoria</b> (escrita acima dos nomes) e em ordem alfabética dentro de cada uma; linhas verticais suaves separam os profissionais e uma linha mais forte separa as categorias. A <b>★</b> amarela ao lado do nome mostra o <b>profissional da vez</b> de cada categoria. O painel lateral tem calendário e filtros por categoria e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
-<p><b>Cores dos cartões</b>: verde 🕒 = sem comanda; amarelo 🧾 = comanda aberta; vermelho ✓ = comanda fechada; listrado com 🔒 = bloqueio; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha terracota com o horário marca a hora atual.</p>
+<p>Mostra os horários por profissional (ou "Por serviço"). A agenda sempre abre em <b>Ver todos</b>, já posicionada no <b>primeiro horário com agendamento</b> do dia. No cabeçalho, os profissionais ficam agrupados pela <b>categoria</b> (faixa colorida acima dos nomes, alternando as cores) e em ordem alfabética dentro de cada uma; linhas verticais suaves separam os profissionais e uma linha mais forte separa as categorias. A <b>★</b> amarela ao lado do nome mostra o <b>profissional da vez</b> de cada categoria. O painel lateral tem calendário e filtros por categoria e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
+<p><b>Cores dos cartões</b>: verde = sem comanda; amarelo = comanda aberta; vermelho com ✓ = comanda fechada; listrado = bloqueio; "Kiara" no cartão = marcado pelo WhatsApp; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha terracota com o horário marca a hora atual.</p>
 <p><b>Situações</b>: Agendado → Atendendo → Concluído. "Atrasado" é um agendado cujo horário já passou. Também existem Faltou e Cancelado, que contam na classificação da cliente.</p>
 <div class="mn-passo"><b>Como marcar um horário</b>
 <ol>
@@ -1434,7 +1439,7 @@
 <ol>
 <li><b>Remarcar</b>: arraste o cartão para o novo horário ou profissional e confirme.</li>
 <li><b>Mudar a situação</b>: clique na situação do cartão para avançar, ou abra o horário e escolha Atendendo, Cliente confirmou, Faltou ou Cancelar.</li>
-<li><b>Editar</b>: clique no horário. O popup mostra, em linhas: o <b>resumo</b> (comanda, total, pago, em aberto, dívida de comandas anteriores e crédito antecipado), os <b>serviços</b> (troque serviço, profissional, início, fim, valor e desconto, ou adicione outro), e os itens em duas abas, <b>✂️ Serviços</b> e <b>🛍️ Produtos</b> (clique para ver uma de cada vez; o número ao lado mostra quantos itens tem). Na aba Produtos fica a linha para incluir <b>produto</b> (Venda ou Usado), que <b>não precisa de comanda</b>: sem comanda, o produto fica guardado no agendamento ("aguardando comanda") e entra sozinho na comanda quando ela for aberta. Abaixo ficam os <b>outros horários da cliente</b> no mesmo dia e nos próximos (clique para ir até eles). Clique em <b>Salvar</b> (verde). Se a comanda estiver aberta, ela acompanha a mudança.</li>
+<li><b>Editar</b>: clique no horário. O popup mostra, em linhas: o <b>resumo</b> (comanda, total, pago, em aberto, dívida de comandas anteriores e crédito antecipado), os <b>serviços</b> (troque serviço, profissional, início, fim, valor e desconto, ou adicione outro), e os itens em duas abas, <b>Serviços</b> e <b>Produtos</b> (clique para ver uma de cada vez; o número ao lado mostra quantos itens tem). Na aba Produtos fica a linha para incluir <b>produto</b> (Venda ou Usado), que <b>não precisa de comanda</b>: sem comanda, o produto fica guardado no agendamento ("aguardando comanda") e entra sozinho na comanda quando ela for aberta. Abaixo ficam os <b>outros horários da cliente</b> no mesmo dia e nos próximos (clique para ir até eles). Clique em <b>Salvar</b> (verde). Se a comanda estiver aberta, ela acompanha a mudança.</li>
 <li><b>Botões</b>, nesta ordem: Salvar, Serviço concluído, Cancelado, Abrir comanda (se já existe) ou Nova comanda, Voltar para agendado, Cancelar comanda e Fechar. Atendendo, Cliente confirmou, Faltou e Remarcar ficam depois, separados.</li>
 </ol></div>
 <div class="mn-passo"><b>Como bloquear um horário (folga, férias, curso, almoço)</b>
@@ -1475,26 +1480,26 @@
 <li>Na <b>Agenda</b>, clique no horário de hoje da cliente (Cancelado e Faltou não abrem comanda; de outros dias, só se vê a comanda que já existe).</li>
 <li>Clique em <b>Abrir comanda</b>. O sistema mostra <b>direto a comanda dessa cliente</b>, sem a lista das outras. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda. Os <b>outros serviços dela marcados para hoje</b> (pela Kiara ou pela recepção) entram juntos na mesma comanda.</li>
 <li>Confira o <b>Caixa desta comanda</b>. O sistema sugere o seu caixa ou o único aberto.</li>
-<li>Terminou? Clique em <b>← Voltar à agenda</b> (no alto da comanda). Ao <b>fechar</b> ou <b>cancelar</b> a comanda, o sistema também volta sozinho para a agenda. Se você foi da comanda para a <b>lista de comandas</b>, o botão <b>← Voltar para a comanda</b>, no alto da lista, volta para a comanda que estava aberta.</li>
+<li>Terminou? Clique em <b>← Voltar à agenda</b> (no alto da comanda). Ao <b>fechar</b> ou <b>cancelar</b> a comanda, o sistema também volta sozinho para a agenda. Se você foi da comanda para a <b>lista de comandas</b>, o botão <b>← Voltar para a comanda</b>, no alto da lista, volta para a comanda que estava aberta. Se a comanda foi aberta pelo agendamento, o botão <b>← Voltar à agenda</b> continua aparecendo, na comanda e na lista.</li>
 </ol></div>
 <div class="mn-passo"><b>Como a comanda aparece na tela</b>
 <ol>
 <li>No topo fica o <b>resumo da comanda</b>: nº, cliente e celular, data e hora em que abriu, situação e caixa, total, pago e o que falta (em vermelho quando falta receber). Se a cliente tem dívida de comandas antigas, aparece também o quadro <b>Dívida anterior</b>.</li>
 <li>Logo abaixo ficam os <b>botões das seções</b>. Só <b>uma seção aparece por vez</b>, para a tela não ficar poluída. Cada botão mostra um número ou valor (ex.: Serviços 2, Pagamento R$ 189,00) para você ver de relance onde tem algo.</li>
-<li><b>✂️ Serviços</b>: os serviços da comanda (e pacotes vendidos) e o quadro para incluir outro serviço.</li>
-<li><b>🛍️ Produtos</b>: produtos vendidos e produtos usados no procedimento, o quadro para incluir e o histórico de produtos usados e cortesias da cliente.</li>
-<li><b>📅 Agendamentos</b>: os horários da cliente separados em <b>Hoje, em aberto</b> (com o botão "Lançar" para trazer à comanda), <b>Próximos</b>, <b>Concluídos</b> e <b>Cancelados e faltas</b>. O botão <b>+ Novo agendamento</b> abre a Agenda com a cliente já escolhida.</li>
-<li><b>⚠ Dívidas</b>: comandas antigas fechadas sem pagar tudo, com o botão <b>Receber</b>.</li>
-<li><b>💳 Pagamento</b>: registrar pagamentos, ver total, pago e falta, e <b>Fechar comanda</b>.</li>
-<li><b>📊 Gastos</b>: total gasto, valores pagos, número de comandas (visitas), atendimentos, <b>ticket médio</b> (total ÷ comandas), gasto no mês e no ano e a última visita.</li>
-<li><b>🎁 Pacotes</b>: pacotes <b>abertos</b> (sessões que restam e validade) e <b>fechados</b>; o botão <b>+ Vender pacote</b> leva para a tela de Pacotes.</li>
-<li><b>💰 Adiantamentos</b>: saldo de crédito antecipado, os movimentos, e o campo para <b>receber um novo adiantamento</b> na hora.</li>
-<li><b>🧾 Comandas anteriores</b>: as outras comandas da cliente com nº, data, situação, itens e total, e o botão <b>Abrir</b>.</li>
+<li><b>Serviços</b>: os serviços da comanda (e pacotes vendidos) e o quadro para incluir outro serviço.</li>
+<li><b>Produtos</b>: produtos vendidos e produtos usados no procedimento, o quadro para incluir e o histórico de produtos usados e cortesias da cliente.</li>
+<li><b>Agendamentos</b>: os horários da cliente separados em <b>Hoje, em aberto</b> (com o botão "Lançar" para trazer à comanda), <b>Próximos</b>, <b>Concluídos</b> e <b>Cancelados e faltas</b>. O botão <b>+ Novo agendamento</b> abre a Agenda com a cliente já escolhida.</li>
+<li><b>Dívidas</b>: comandas antigas fechadas sem pagar tudo, com o botão <b>Receber</b>.</li>
+<li><b>Pagamento</b>: registrar pagamentos, ver total, pago e falta, e <b>Fechar comanda</b>.</li>
+<li><b>Gastos</b>: total gasto, valores pagos, número de comandas (visitas), atendimentos, <b>ticket médio</b> (total ÷ comandas), gasto no mês e no ano e a última visita.</li>
+<li><b>Pacotes</b>: pacotes <b>abertos</b> (sessões que restam e validade) e <b>fechados</b>; o botão <b>+ Vender pacote</b> leva para a tela de Pacotes.</li>
+<li><b>Adiantamentos</b>: saldo de crédito antecipado, os movimentos, e o campo para <b>receber um novo adiantamento</b> na hora.</li>
+<li><b>Comandas anteriores</b>: as outras comandas da cliente com nº, data, situação, itens e total, e o botão <b>Abrir</b>.</li>
 <li>Os botões <b>Salvar alterações</b>, <b>Fechar comanda</b> e <b>Cancelar comanda</b> aparecem em Serviços, Produtos e Pagamento.</li>
 </ol></div>
 <div class="mn-passo"><b>Como listar e procurar comandas</b>
 <ol>
-<li>Abra <b>Agenda › Comandas</b> no menu, ou o botão <b>🧾 Comandas</b> no alto da Agenda. Dentro de uma comanda, use <b>📋 Lista de comandas</b>.</li>
+<li>Abra <b>Agenda › Comandas</b> no menu, ou o botão <b>Comandas</b> no alto da Agenda. Dentro de uma comanda, use <b>Lista de comandas</b>.</li>
 <li>Use os filtros: <b>Nº</b> da comanda (procura em todas as datas e situações), <b>Situação</b> (Abertas, Abertas com valor a receber, Com serviço agendado, Fechadas, Fechadas e pagas, Fechadas com dívida, Canceladas, Todas), período <b>De/Até</b>, <b>Cliente</b>, <b>Serviço</b> ou produto, <b>Profissional</b> e <b>Caixa</b>. O link <b>limpar filtros</b> volta para "Abertas".</li>
 <li>O rodapé soma o total e o que falta receber das comandas listadas.</li>
 <li>Clique em qualquer linha para abrir a comanda. Para voltar, use <b>← Lista de comandas</b>.</li>
@@ -1502,7 +1507,7 @@
 <p class="mn-dica"><b>Uma comanda por cliente no dia</b>: se a cliente marcar mais um serviço para hoje depois que a comanda abriu (pela Kiara ou na Agenda), ele entra sozinho na comanda aberta dela quando a Agenda ou a comanda é atualizada. Não precisa clicar em "Lançar".</p>
 <div class="mn-passo"><b>Como lançar itens</b>
 <ol>
-<li>No quadro <b>Incluir na comanda</b>, escolha o que vai lançar: <b>✂️ Serviço</b> (cor terracota), <b>🛍️ Produto vendido</b> (verde, a cliente leva) ou <b>🧪 Produto usado no procedimento</b> (roxo, gasto no serviço, digitado em ml/g: ex. 100 ml de um frasco de 500 ml). O quadro muda de cor para não haver confusão.</li>
+<li>No quadro <b>Incluir na comanda</b>, escolha o que vai lançar: <b>Serviço</b> (cor terracota), <b>Produto vendido</b> (verde, a cliente leva) ou <b>Produto usado no procedimento</b> (roxo, gasto no serviço, digitado em ml/g: ex. 100 ml de um frasco de 500 ml). O quadro muda de cor para não haver confusão.</li>
 <li>Na busca, digite as letras do serviço ou profissional (ex.: "esc", "Ana") ou do produto (ex.: "tinta") e escolha.</li>
 <li>Ajuste profissional, quantidade, preço e desconto em R$.</li>
 <li>Se a cliente tem pacote com esse serviço, deixe marcado <b>Usar o pacote</b> (mostra quantas sessões restam e a validade). Para dar de presente, marque <b>Cortesia</b> (só administrador).</li>
@@ -1602,7 +1607,7 @@
 <p><b>Exemplo</b>: escova de R$ 100 paga no crédito à vista com taxa de 3% → taxa R$ 3,00 → base R$ 97,00 → comissão de 40% = R$ 38,80.</p>
 <div class="mn-passo"><b>Como configurar as taxas do cartão</b>
 <ol>
-<li>Abra <b>Finanças › Comissões</b> e clique no botão <b>💳 Taxas do cartão</b> no cabeçalho (só administrador). O botão já mostra as taxas atuais.</li>
+<li>Abra <b>Finanças › Comissões</b> e clique no botão <b>Taxas do cartão</b> no cabeçalho (só administrador). O botão já mostra as taxas atuais.</li>
 <li>Informe as taxas da maquininha em %: <b>Débito</b>, <b>Crédito à vista</b> e <b>Crédito parcelado</b>.</li>
 <li>Clique em <b>Salvar taxas</b>. Vale para as comandas fechadas daqui em diante.</li>
 </ol>
@@ -1617,7 +1622,7 @@
 </ol></div>
 <div class="mn-passo"><b>Como registrar ou conferir a nota fiscal do profissional</b>
 <ol>
-<li>Na tabela por profissional, a coluna <b>Nota fiscal</b> mostra a situação do acerto do período escolhido: <b>NF pendente</b> (cinza), <b>NF nº X</b> (verde, com 📎 quando tem arquivo) ou <b>Não emitiu NF</b> (amarelo).</li>
+<li>Na tabela por profissional, a coluna <b>Nota fiscal</b> mostra a situação do acerto do período escolhido: <b>NF pendente</b> (cinza), <b>NF nº X</b> (verde, com "(anexo)" quando tem arquivo) ou <b>Não emitiu NF</b> (amarelo).</li>
 <li>Clique na situação (ou em <b>Termo</b>) para abrir o acerto. Preencha ou corrija e clique em <b>Só salvar</b>, ou em <b>Salvar e imprimir termo</b>.</li>
 <li>Para ver a nota, clique em <b>ver</b> ao lado do arquivo. Para trocar, escolha outro arquivo e salve (o anterior é apagado). <b>remover</b> tira só o arquivo.</li>
 <li>No fim da janela aparecem os <b>acertos anteriores</b> do profissional, com o número da NF e o link para a nota.</li>
@@ -1754,7 +1759,7 @@
 <li><b>O caixa não fecha</b>: ainda há comanda aberta nesse caixa. Em Comandas, filtre por "Abertas" e pelo caixa, e feche (ou feche como dívida).</li>
 <li><b>"Este recebimento ficou sem caixa"</b>: não havia caixa aberto. Peça ao administrador para abrir o caixa e escolha-o na comanda.</li>
 <li><b>Comissão aparece "—" ou R$ 0,00</b>: o profissional não tinha % no cadastro. Preencha o % e use o aviso amarelo em Comissões para aplicar.</li>
-<li><b>Comissão maior do que deveria no cartão</b>: as taxas do cartão não estão configuradas (botão 💳 em Comissões).</li>
+<li><b>Comissão maior do que deveria no cartão</b>: as taxas do cartão não estão configuradas (botão Taxas do cartão em Comissões).</li>
 <li><b>A Kiara não oferece um horário</b>: confira os Horários do profissional, os bloqueios, se ele faz o serviço e a antecedência mínima no Perfil da IA.</li>
 <li><b>Não consigo responder no WhatsApp</b>: passaram 24 horas desde a última mensagem da cliente, ou o número está bloqueado.</li>
 <li><b>Não acho a cliente</b>: busque pelas primeiras letras do nome ou pelos últimos números do celular. Acentos não importam.</li>
@@ -1905,7 +1910,7 @@
     <div id="tab-comissoes" class="hidden">
       <div class="card">
         <div class="m-topo"><h2 style="margin:0" id="mTitulo">Comissões</h2>
-          <button class="ghost hidden" type="button" id="txAbrir" title="Taxas da maquininha descontadas da base da comissão">💳 Taxas do cartão <span class="muted" id="txResumo"></span></button></div>
+          <button class="ghost hidden" type="button" id="txAbrir" title="Taxas da maquininha descontadas da base da comissão">Taxas do cartão <span class="muted" id="txResumo"></span></button></div>
         <div class="row periodo">
           <div><label for="mDe">De</label><input type="date" id="mDe"></div>
           <div><label for="mAte">Até</label><input type="date" id="mAte"></div>
@@ -2043,7 +2048,7 @@
         </div>
       </div>
       <div class="card">
-        <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
+        <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Conteúdo</th><th>Unidade</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
       </div>
     </div>
 
@@ -2406,13 +2411,14 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
     marcarSujo(false);
   }
   const abaAnteriorAg = document.querySelector(".tabs button[data-tab].on")?.dataset.tab;
+  if (b.dataset.tab !== "comandas" || (!manterComanda && abaAnteriorAg !== "comandas")) kDaAgenda = false;
   document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".grp").forEach(x => x.classList.remove("aberto")); marcarGrupo();
   const aba = b.dataset.tab === "projecao" ? "caixa" : b.dataset.tab;
   for (const t of TODAS_ABAS) $("tab-" + t).classList.toggle("hidden", t !== aba);
   if (b.dataset.tab === "projecao") { document.querySelector('[data-cx="proj"]').click(); return; }
   if (b.dataset.tab === "caixa") document.querySelector('[data-cx="fat"]').click();
-  if (b.dataset.tab === "agenda") { if (abaAnteriorAg !== "agenda") agCompacto = true; carregarAgenda(); }
+  if (b.dataset.tab === "agenda") { if (abaAnteriorAg !== "agenda") { agCompacto = true; agRolouDia = null; } carregarAgenda(); }
   if (b.dataset.tab === "comandas") { if (!manterComanda) { if (comandaAberta && abaAnteriorAg === "comandas") kUltimaCmd = { id: comandaAberta, number: kComanda?.id === comandaAberta ? kComanda.number : null }; else kUltimaCmd = null; comandaAberta = null; kOrigem = "comandas"; } manterComanda = false; carregarComandas(); }
   if (b.dataset.tab === "caixa") carregarCaixa();
   if (b.dataset.tab === "caixadia") carregarCaixaDia();
@@ -3895,17 +3901,17 @@ function desenharGrade() {
     const cm = ["cancelled", "no_show"].includes(a.status) ? "" : agCmd[a.id] === "closed" ? "cm-fechada" : agCmd[a.id] === "open" ? "cm-aberta" : "cm-sem";
     return `<div class="ap ${a.status} ${cm} ${agSel === a.id ? "sel" : ""}" data-ag="${a.id}" ${arrasta ? 'draggable="true"' : ""} style="${pos}top:${top(ini)}px;height:${Math.max(18, (fim - ini) * px - 2)}px;border-left-color:${esc(corProf(p))}">
       ${aberto && n === 1 && a.status !== "scheduled" ? `<span class="ap-bt"><button class="feito" data-feito="${a.id}" title="Abrir a comanda deste atendimento">Comanda</button></span>` : ""}
-      <b>${cm ? `<span class="ic-cm" title="${cm === "cm-fechada" ? "Comanda fechada (pago)" : cm === "cm-aberta" ? "Comanda aberta" : "Sem comanda"}">${cm === "cm-fechada" ? "✓" : cm === "cm-aberta" ? "🧾" : "🕒"}</span>` : ""}${hhmm(minutoNoDia(a.ini, agenda.ini))} ${esc(a.clients?.full_name || "Cliente")}</b> ${estrela(a.client_id)}<br>
-      ${extra} ${seloStatus(a)}${aberto ? `<button class="xcanc" data-canc="${a.id}" title="Cancelar horário">✕</button>` : ""}${a.source === "whatsapp_ai" ? " 💬" : ""}</div>`;
+      <b>${cm === "cm-fechada" ? `<span class="ic-cm" title="${cm === "cm-fechada" ? "Comanda fechada (pago)" : cm === "cm-aberta" ? "Comanda aberta" : "Sem comanda"}">✓</span>` : ""}${hhmm(minutoNoDia(a.ini, agenda.ini))} ${esc(a.clients?.full_name || "Cliente")}</b> ${estrela(a.client_id)}<br>
+      ${extra} ${seloStatus(a)}${aberto ? `<button class="xcanc" data-canc="${a.id}" title="Cancelar horário">✕</button>` : ""}${a.source === "whatsapp_ai" ? ' <span class="ap-wa" title="Marcado pela Kiara no WhatsApp">Kiara</span>' : ""}</div>`;
   };
 
-  let titulos, colunas, cabCat = "", iniCat = new Set();
+  let titulos, colunas, cabCat = "", iniCat = new Set(), catAlt = new Set();
   if (!porServ) {
     // cabeçalho: categorias por cima e, dentro de cada uma, os profissionais em ordem alfabética ("Outros" por último)
     const catDe = (p) => catPrincipal(p.id);
     profs = [...profs].sort((a, b) => (catDe(a) === "Outros") - (catDe(b) === "Outros") || catDe(a).localeCompare(catDe(b), "pt-BR") || a.name.localeCompare(b.name, "pt-BR"));
-    const grupos = []; for (const p of profs) { const c = catDe(p); if (!grupos.length || grupos[grupos.length - 1].c !== c) { grupos.push({ c, n: 0 }); iniCat.add(p.id); } grupos[grupos.length - 1].n++; }
-    cabCat = `<div class="gc0"></div>` + grupos.map(g => `<div class="gcat" style="grid-column:span ${g.n}" title="${esc(g.c)}">${esc(g.c)}</div>`).join("");
+    const grupos = []; for (const p of profs) { const c = catDe(p); if (!grupos.length || grupos[grupos.length - 1].c !== c) { grupos.push({ c, n: 0 }); iniCat.add(p.id); } grupos[grupos.length - 1].n++; if (grupos.length % 2 === 0) catAlt.add(p.id); }
+    cabCat = `<div class="gc0"></div>` + grupos.map((g, gi) => `<div class="gcat${gi % 2 ? " cat-alt" : ""}${gi ? " cat-ini" : ""}" style="grid-column:span ${g.n}" title="${esc(g.c)}">${esc(g.c)}</div>`).join("");
     // profissional da vez de cada categoria: o primeiro da fila (quem atendeu "da vez" há mais tempo) que trabalha hoje
     const daVez = new Set();
     const fila = profissionais.filter(p => p.active && p.in_turn_queue !== false && escalaDo(p.id, wd).length)
@@ -3944,14 +3950,18 @@ function desenharGrade() {
 
   $("agGrade").style.gridTemplateColumns = agCompacto ? `40px repeat(${colunas.length}, minmax(0, 1fr))` : `48px repeat(${colunas.length}, minmax(${porServ ? 170 : 150}px, 1fr))`;
   $("agGrade").classList.toggle("comcat", !!cabCat);
-  const ini = (i) => !porServ && i > 0 && iniCat.has(profs[i].id) ? " cat-ini" : "";
+  const ini = (i) => porServ ? "" : (i > 0 && iniCat.has(profs[i].id) ? " cat-ini" : "") + (catAlt.has(profs[i].id) ? " cat-alt" : "");
   $("agGrade").innerHTML = cabCat + `<div class="gh0"></div>` + titulos.map((t, i) => `<div class="gh${ini(i)}" data-colidx="${i}" title="${agCompacto ? "Clique para ampliar" : ""}">${t}</div>`).join("")
     + `<div class="horas" style="height:${altura}px">${horas.join("")}</div>` + colunas.map((c, i) => `<div class="col${ini(i)}" data-colidx="${i}" style="height:${altura}px">${c.html}${linhaAgora(i)}</div>`).join("");
   // colunas estreitas: o nome do profissional vira as iniciais no cabeçalho
   const gh1 = $("agGrade").querySelector(".gh"); $("agGrade").classList.toggle("estreita", !porServ && !!gh1 && gh1.offsetWidth < 86);
-  // ao abrir o dia de hoje, rola até a hora atual
-  if (temAgora && agRolouDia !== agenda.data) { agRolouDia = agenda.data; const w = $("agWrap"); w.style.scrollBehavior = "auto"; w.scrollTop = Math.max(0, top(agoraMin) - 120); w.style.scrollBehavior = ""; }
-  if (!temAgora) agRolouDia = null;
+  // ao entrar num dia, rola até o primeiro horário com agendamento (sem agendamento: hora atual, se for hoje)
+  if (agRolouDia !== agenda.data) {
+    agRolouDia = agenda.data;
+    const mins = agenda.ags.filter(a => a.status !== "cancelled").map(a => minutoNoDia(a.ini, agenda.ini)).filter(m => m >= 0 && m < 1440);
+    const alvo = mins.length ? Math.min(...mins) : temAgora ? agoraMin : null;
+    if (alvo != null) { const w = $("agWrap"); w.style.scrollBehavior = "auto"; w.scrollTop = Math.max(0, top(alvo) - (mins.length ? 8 : 120)); w.style.scrollBehavior = ""; }
+  }
   $("agGrade").querySelectorAll("[data-ag]").forEach(el => el.onclick = () => abrirAgendamento(el.dataset.ag));
   $("agGrade").querySelectorAll("[data-feito]").forEach(el => el.onclick = (ev) => { ev.stopPropagation(); comandaDoAgendamento(agenda.ags.find(x => x.id === el.dataset.feito)); });
   $("agGrade").querySelectorAll("[data-prox]").forEach(el => el.onclick = (ev) => { ev.stopPropagation(); const a = agenda.ags.find(x => x.id === el.dataset.prox); mudarStatus(a, PROXIMO_CLIQUE[a.status]); });
@@ -4062,13 +4072,13 @@ function abrirAgendamento(id) {
   const ini = minutoNoDia(a.ini, agenda.ini), fim = minutoNoDia(a.fim, agenda.ini);
   const cat = categoriaDe(clientStats[a.client_id]?.points);
   const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : ehAdmin() ? tel : ehProf() ? "" : "•••• " + tel.slice(-4);
-  $("dTitulo").innerHTML = `${esc(a.clients?.full_name || "Cliente")}${telTxt ? ` <span class="muted" style="font-weight:400;font-size:13px">📱 ${esc(telTxt)}</span>` : ""} ${estrela(a.client_id)} <span class="muted" style="font-weight:400;font-size:13px">${esc(cat?.name || "")}</span> ${seloStatus(a)}`;
+  $("dTitulo").innerHTML = `${esc(a.clients?.full_name || "Cliente")}${telTxt ? ` <span class="muted" style="font-weight:400;font-size:13px">${esc(telTxt)}</span>` : ""} ${estrela(a.client_id)} <span class="muted" style="font-weight:400;font-size:13px">${esc(cat?.name || "")}</span> ${seloStatus(a)}`;
   const dataTxt = `${DIAS[diaSemana(agenda.data)]}, ${fmtDia(agenda.data)}${agenda.data === hojeLocal() ? " · hoje" : ""}`;
   const editavel = !ehProf() && ["scheduled", "confirmed", "checked_in", "in_service"].includes(a.status) && agCmd[a.id] !== "closed";
   const origem = `${ehAdmin() ? `WhatsApp ${esc(tel)} · ` : ""}marcado ${a.source === "whatsapp_ai" ? "pela IA no WhatsApp" : a.source === "avec_import" ? "no AVEC" : "pela recepção"}`;
   if (!mesmo) dAba = "serv";
   // Serviços | Produtos: uma parte de cada vez (o profissional só vê os serviços)
-  const abas = ehProf() ? "" : `<div class="d-abas" role="tablist"><button type="button" data-daba="serv" role="tab">✂️ Serviços <span class="d-cnt" id="dCntServ"></span></button><button type="button" data-daba="prod" role="tab">🛍️ Produtos <span class="d-cnt" id="dCntProd"></span></button></div>`;
+  const abas = ehProf() ? "" : `<div class="d-abas" role="tablist"><button type="button" data-daba="serv" role="tab">Serviços <span class="d-cnt" id="dCntServ"></span></button><button type="button" data-daba="prod" role="tab">Produtos <span class="d-cnt" id="dCntProd"></span></button></div>`;
   const resumo = ehProf() ? "" : `<div class="d-resumo k-topo" id="dResumo"><div class="kt"><span>Comanda</span><b class="muted">…</b></div></div>`;
   const abaProd = ehProf() ? "" : `<div id="dAbaProd" class="d-aba"><div id="dCmd"></div></div>`;
   if (editavel) {
@@ -4124,7 +4134,7 @@ function desenharTopoAg(a) {
   // caixa: só faz falta quando dá para abrir/reabrir comanda (hoje, ou comanda de outro dia a reabrir)
   const precisa = (hoje && pode) || (cmd && !cmdEditavel(cmd) && cmd.status !== "cancelled");
   if (precisa && Array.isArray(dCtx.caixas) && !dCtx.caixas.length)
-    h += `<span class="d-tcx">⚠ Não tem caixa aberto no dia${ehAdmin() ? ` <button type="button" class="d-mini" id="dAbrirCaixa">Abrir</button>` : ' <span class="muted">(peça ao administrador)</span>'}</span>`;
+    h += `<span class="d-tcx">Não tem caixa aberto no dia${ehAdmin() ? ` <button type="button" class="d-mini" id="dAbrirCaixa">Abrir</button>` : ' <span class="muted">(peça ao administrador)</span>'}</span>`;
   el.innerHTML = h;
 }
 // Botões: Salvar (destacado), Serviço concluído, Cancelado, Voltar para agendado, Cancelar comanda, Fechar (a comanda fica no topo)
@@ -4281,7 +4291,7 @@ function desenharComandaAg(a) {
   const nProd = lProd.length + plan.length;
   if ($("dCntServ")) $("dCntServ").textContent = dLin.length + lServ.filter(x => !deste(x)).length || "";
   if ($("dCntProd")) $("dCntProd").textContent = nProd || "";
-  box.innerHTML = (cmd?.notes ? `<p class="muted d-meta" style="margin:0 0 4px">📝 ${esc(cmd.notes).replace(/\n/g, "<br>")}</p>` : "")
+  box.innerHTML = (cmd?.notes ? `<p class="muted d-meta" style="margin:0 0 4px">${esc(cmd.notes).replace(/\n/g, "<br>")}</p>` : "")
     + (nProd ? `<div class="k-itens-wrap"><table class="k-itens d-cmd">${cab}<tbody>${lProd.map(linha).join("")}${plan.map(linhaPlan).join("")}</tbody></table></div>`
       : `<p class="muted d-meta" style="margin:2px 0 4px">Nenhum produto ${cmd ? "na comanda" + esc(nCmd) : "lançado"}.${sóVer}</p>`)
     + (plan.length && !cmd ? '<p class="muted d-meta" style="margin:2px 0 0">Os produtos "aguardando comanda" entram na comanda quando ela for aberta (Abrir, no topo).</p>' : "")
@@ -4687,11 +4697,11 @@ $("gMetodo").onchange = () => {
   }
 };
 
-let manterComanda = false, kOrigem = "comandas";
+let manterComanda = false, kOrigem = "comandas", kDaAgenda = false; // kDaAgenda: a comanda foi aberta pelo agendamento
 const abaAtual = () => document.querySelector(".tabs button[data-tab].on")?.dataset.tab || "agenda";
 // Abre a aba; para "comandas" vindo de outra tela, mostra direto a comanda escolhida e lembra de onde veio (para o "Voltar")
 function irParaAba(t) {
-  if (t === "comandas") { manterComanda = true; const de = abaAtual(); if (de !== "comandas") kOrigem = de; }
+  if (t === "comandas") { manterComanda = true; const de = abaAtual(); if (de !== "comandas") kOrigem = de; if (de === "agenda") kDaAgenda = true; }
   document.querySelector(`.tabs button[data-tab="${t}"]`).click();
 }
 // Tela de comandas tem dois modos: a lista (com filtros) ou uma comanda aberta, nunca os dois juntos
@@ -4702,7 +4712,11 @@ function modoComanda() {
   const nomeAba = document.querySelector(`.tabs button[data-tab="${kOrigem}"]`)?.firstChild?.textContent.trim() || "";
   $("kVoltar").textContent = kOrigem === "comandas" ? "← Lista de comandas" : `← Voltar ${kOrigem === "agenda" ? "à agenda" : "para " + nomeAba}`;
   $("kVerLista").classList.toggle("hidden", kOrigem === "comandas");
+  // aberta pelo agendamento: o "Voltar à agenda" continua disponível mesmo depois de passar pela lista
+  $("kVoltarAg").classList.toggle("hidden", !kDaAgenda || kOrigem === "agenda");
+  $("kVoltarAgL").classList.toggle("hidden", !kDaAgenda);
 }
+function voltarParaAgenda() { kDaAgenda = false; comandaAberta = null; kUltimaCmd = null; kOrigem = "comandas"; document.querySelector('.tabs button[data-tab="agenda"]').click(); }
 // Da comanda para a lista: lembra a comanda que estava aberta para o botão "← Voltar para a comanda nº X"
 let kUltimaCmd = null;
 function verListaComandas() {
@@ -4970,7 +4984,7 @@ async function carregarComandas() {
     if (fechadas.length) carregar();
   }
   $("kAlerta").classList.toggle("hidden", !pendentes.length);
-  $("kAlerta").innerHTML = pendentes.length ? `<b>⚠ ${pendentes.length} comanda(s) de dias anteriores não puderam ser fechadas porque falta receber:</b> ${pendentes.map(c => `${esc(nomeC(c))} (${dataBr(c.opened_at)}, falta ${reais(Math.max(tot(c) - pago(c), 0))})`).join(" · ")}. Registre o pagamento ou cancele.` : "";
+  $("kAlerta").innerHTML = pendentes.length ? `<b>${pendentes.length} comanda(s) de dias anteriores não puderam ser fechadas porque falta receber:</b> ${pendentes.map(c => `${esc(nomeC(c))} (${dataBr(c.opened_at)}, falta ${reais(Math.max(tot(c) - pago(c), 0))})`).join(" · ")}. Registre o pagamento ou cancele.` : "";
   desenharFila();
   modoComanda();
   if (comandaAberta) abrirComanda(); else { await listarComandas(); mostrarVoltarCmd(); }
@@ -5048,7 +5062,7 @@ async function desenharClienteComanda(c) {
   const pacs = pk.data || [];
   const validos = pacs.filter(p => p.status === "active" && new Date(p.expires_at) > agora && p.client_package_items.some(i => i.quantity_used < i.quantity_total));
   const fechados = pacs.filter(p => !validos.includes(p));
-  const linhaPac = (p, ab) => { const fi = pacoteFimInfo(p); return `<tr><td><b>${esc(p.name)}</b>${fi ? `<br><span class="pa-fim-txt">⚠ ${esc(fi.texto)}: ofereça a renovação</span>` : ""}</td><td class="muted">comprado ${p.bought_at ? dataBr(p.bought_at) : "—"}</td><td class="muted">${ab ? "vence" : "venceu/encerrou"} ${dataBr(p.expires_at)}</td>
+  const linhaPac = (p, ab) => { const fi = pacoteFimInfo(p); return `<tr><td><b>${esc(p.name)}</b>${fi ? `<br><span class="pa-fim-txt">${esc(fi.texto)}: ofereça a renovação</span>` : ""}</td><td class="muted">comprado ${p.bought_at ? dataBr(p.bought_at) : "—"}</td><td class="muted">${ab ? "vence" : "venceu/encerrou"} ${dataBr(p.expires_at)}</td>
       <td>${p.client_package_items.map(i => `${esc(nomeServ(i.service_id))}: <b>${i.quantity_total - i.quantity_used}</b> de ${i.quantity_total}`).join("<br>")}</td></tr>`; };
   $("kSecPac").innerHTML = `<div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><p class="ksec-h" style="margin:0">Sessões restantes por serviço. A sessão é usada ao lançar o serviço (marque "Usar o pacote").</p>${aberta ? '<button id="kVenderPac">+ Vender pacote</button>' : ""}</div>`
     + `<h4 class="ksec-t">Abertos <span class="muted">(${validos.length})</span></h4>` + (validos.length ? `<table><tbody>${validos.map(p => linhaPac(p, true)).join("")}</tbody></table>` : '<p class="muted">Nenhum pacote em aberto.</p>')
@@ -5134,7 +5148,7 @@ async function abrirComanda() {
   $("kTitulo").textContent = `Comanda ${c.number ? "nº " + c.number : ""}`;
   $("kReabrir").classList.toggle("hidden", ehProf() || c.status === "cancelled" || cmdEditavel(c));
   $("kReabrir").onclick = async () => { if (await reabrirComanda(c)) carregarComandas(); };
-  $("kNotas").classList.toggle("hidden", !c.notes); $("kNotas").innerHTML = c.notes ? "📝 " + esc(c.notes).replace(/\n/g, "<br>") : "";
+  $("kNotas").classList.toggle("hidden", !c.notes); $("kNotas").innerHTML = c.notes ? "" + esc(c.notes).replace(/\n/g, "<br>") : "";
   if (kSecDe !== comandaAberta) { kSec = "serv"; kSecDe = comandaAberta; }
   const SIT = { scheduled: "scheduled", confirmed: "scheduled", checked_in: "in_service", in_service: "in_service", done: "done", cancelled: "cancelled", no_show: "cancelled" };
   const SIT_TXT = { scheduled: "Agendado", in_service: "Atendendo", done: "Concluído", cancelled: "Cancelado" };
@@ -5219,10 +5233,10 @@ async function abrirComanda() {
 // ---------- Busca de serviço / produto / profissional com 3 letras ----------
 // tipo de cada item da comanda: define o bloco, a cor e a etiqueta
 const GRUPO_ITEM = {
-  serv: { nome: "✂️ Serviços", tag: "Serviço" },
-  pac: { nome: "🎁 Pacotes vendidos", tag: "Pacote" },
-  prod: { nome: "🛍️ Produtos vendidos", tag: "Produto" },
-  uso: { nome: "🧪 Produtos usados no procedimento", tag: "Usado" },
+  serv: { nome: "Serviços", tag: "Serviço" },
+  pac: { nome: "Pacotes vendidos", tag: "Pacote" },
+  prod: { nome: "Produtos vendidos", tag: "Produto" },
+  uso: { nome: "Produtos usados no procedimento", tag: "Usado" },
   outro: { nome: "Outros", tag: "Outro" },
 };
 function tipoItem(x) { return x.sold_package_id ? "pac" : x.service_id ? "serv" : x.product_id ? (x.product_use ? "uso" : "prod") : "outro"; }
@@ -5466,6 +5480,7 @@ async function cancelarComanda(id, itens, pags) {
 }
 $("kCancelar").onclick = async () => { if (await cancelarComanda(comandaAberta, kItens, kPags)) sairDaComanda(); };
 $("kVoltar").onclick = () => kOrigem === "comandas" ? verListaComandas() : sairDaComanda();
+$("kVoltarAg").onclick = $("kVoltarAgL").onclick = voltarParaAgenda;
 $("kVoltarCmd").onclick = () => { if (!kUltimaCmd) return; comandaAberta = kUltimaCmd.id; kOrigem = "comandas"; $("kVoltarCmd").classList.add("hidden"); abrirComanda(); };
 $("kVerLista").onclick = verListaComandas;
 $("agComandasBtn").onclick = () => document.querySelector('.tabs button[data-tab="comandas"]').click();
@@ -6142,7 +6157,7 @@ async function carregarMeuCaixa() {
   $("gCaixaBox").classList.toggle("hidden", !abertos.length);
   bar.classList.remove("hidden", "aberto", "fechado");
   bar.classList.add(meuCaixa ? "aberto" : "fechado");
-  const infoMeu = meuCaixa ? `<span>🟢 Você está no <b>${esc(meuCaixa.name)}</b> (aberto por ${esc(meuCaixa.opened_by_name || "")} às ${horaDe(meuCaixa.opened_at)}). Os recebimentos entram neste caixa.</span>` : "";
+  const infoMeu = meuCaixa ? `<span>Você está no <b>${esc(meuCaixa.name)}</b> (aberto por ${esc(meuCaixa.opened_by_name || "")} às ${horaDe(meuCaixa.opened_at)}). Os recebimentos entram neste caixa.</span>` : "";
   if (!ehAdmin()) {
     bar.innerHTML = infoMeu || (cxAbertos.length ? `<span>Caixas abertos hoje: ${cxAbertos.map(c => `<b>${esc(c.name)}</b>`).join(", ")}. Escolha o caixa na comanda.</span>` : `<span>Nenhum caixa aberto hoje. Peça ao administrador para abrir o caixa antes de receber.</span>`);
     return;
@@ -6185,7 +6200,7 @@ async function fecharCaixa(id, contadoTxt, obs) {
 }
 // Caixa associado à comanda: os pagamentos dela vão para ele
 async function desenharDividas(c) {
-  const box = $("kDiv"); box.innerHTML = '<span class="muted">Nenhuma dívida em aberto. 👍</span>'; box.classList.add("vazio"); kb("kbDiv", "");
+  const box = $("kDiv"); box.innerHTML = '<span class="muted">Nenhuma dívida em aberto. </span>'; box.classList.add("vazio"); kb("kbDiv", "");
   if (!c.client_id) return;
   const r = await sb.from("comandas").select("id, number, opened_at, comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)")
     .eq("tenant_id", tenantId).eq("client_id", c.client_id).eq("status", "closed").order("opened_at");
@@ -6195,7 +6210,7 @@ async function desenharDividas(c) {
   const total = div.reduce((t, k) => t + k.falta, 0);
   box.classList.remove("vazio"); kb("kbDiv", reais(total), true);
   if ($("kTopoDiv")) { $("kTopoDiv").classList.remove("hidden"); $("kTopoDiv").querySelector("b").textContent = reais(total); }
-  box.innerHTML = `<b>⚠ DÍVIDA da cliente: ${reais(total)}</b> em ${div.length} comanda(s) anterior(es).`
+  box.innerHTML = `<b>DÍVIDA da cliente: ${reais(total)}</b> em ${div.length} comanda(s) anterior(es).`
     + div.map(k => `<div class="kdiv-l">Comanda ${k.number ? "nº " + k.number + " " : ""}de ${dataBr(k.opened_at)}: falta <b>${reais(k.falta)}</b>`
       + (c.status === "open" ? ` <select data-dvm="${k.id}" style="width:auto;min-height:26px;padding:2px 6px">${Object.entries(METODOS).filter(([m]) => !["package", "prepaid"].includes(m)).map(([m, t]) => `<option value="${m}">${t}</option>`).join("")}</select> <input data-dvv="${k.id}" value="${(k.falta / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" style="width:90px;min-height:26px"> <button data-dvr="${k.id}" style="min-height:26px;padding:2px 8px">Receber</button>` : "") + `</div>`).join("");
   box.querySelectorAll("[data-dvr]").forEach(b => b.onclick = async () => {
@@ -6271,7 +6286,7 @@ async function resumoFechamento() {
   const ret = C.ret, esp = cx.opening_cents + din - ret;
   const recebido = (pg.data || []).filter(g => g.cash_register_id === cx.id && !["package", "prepaid"].includes(g.method)).reduce((t, g) => t + g.amount_cents, 0);
   const linha = (t, v, cls) => `<tr class="${cls || ""}"><td>${t}</td><td style="${v < 0 ? "color:var(--danger)" : ""}">${reais(v)}</td></tr>`;
-  $("cfResumo").innerHTML = (pend.length ? `<div class="kdiv"><b>⚠ ${pend.length} comanda(s) aberta(s) neste caixa.</b> Feche todas antes de fechar o caixa (se a cliente não pagou, feche com dívida): ${pend.map(c => esc(c.clients?.full_name || "Cliente")).join(", ")}.</div>` : "")
+  $("cfResumo").innerHTML = (pend.length ? `<div class="kdiv"><b>${pend.length} comanda(s) aberta(s) neste caixa.</b> Feche todas antes de fechar o caixa (se a cliente não pagou, feche com dívida): ${pend.map(c => esc(c.clients?.full_name || "Cliente")).join(", ")}.</div>` : "")
     + `<table class="cd-tab"><tbody>${linha(`Valor inicial (aberto por ${esc(cx.opened_by_name || "")} às ${horaDe(cx.opened_at)})`, cx.opening_cents, "info")}`
     + `${linha("Recebido neste caixa (Pix, dinheiro, cartão)", recebido)}${linha("dos quais, em dinheiro", din, "info")}${linha("Retiradas", -ret)}`
     + `${linha("Dinheiro esperado na gaveta (inicial + dinheiro − retiradas)", esp, "tot")}`
@@ -6658,7 +6673,7 @@ async function carregarNfs() {
 function nfPill(n, id) {
   const t = !n ? ["", "NF pendente", "Registrar a nota fiscal deste acerto"]
     : n.status === "nao_emitida" ? ["nf-sem", "Não emitiu NF", n.notes || "O profissional não emitiu nota fiscal"]
-    : ["nf-ok", `NF ${n.invoice_number ? "nº " + n.invoice_number : "registrada"}${n.file_path ? " 📎" : ""}`, n.file_name ? "Anexo: " + n.file_name : "Nota fiscal registrada"];
+    : ["nf-ok", `NF ${n.invoice_number ? "nº " + n.invoice_number : "registrada"}${n.file_path ? " (anexo)" : ""}`, n.file_name ? "Anexo: " + n.file_name : "Nota fiscal registrada"];
   return `<button type="button" class="pill m-nf ${t[0]}" data-mtermo="${id}" title="${esc(t[2])}">${esc(t[1])}</button>`;
 }
 function nfTermoHtml(n) {
@@ -6672,7 +6687,7 @@ $("nfNao").onchange = nfMostrarNao;
 function nfDesenharArquivo() {
   const n = nfCtx?.nf;
   $("nfArqAtual").classList.toggle("hidden", !n?.file_path);
-  $("nfArqAtual").innerHTML = n?.file_path ? `📎 <b>${esc(n.file_name || "nota")}</b> <button type="button" class="lnk" id="nfVer">ver</button> <button type="button" class="lnk" id="nfTirar">remover</button><span class="muted">· escolha outro arquivo abaixo para trocar</span>` : "";
+  $("nfArqAtual").innerHTML = n?.file_path ? `<b>${esc(n.file_name || "nota")}</b> <button type="button" class="lnk" id="nfVer">ver</button> <button type="button" class="lnk" id="nfTirar">remover</button><span class="muted">· escolha outro arquivo abaixo para trocar</span>` : "";
   if (!n?.file_path) return;
   $("nfVer").onclick = () => nfAbrirArquivo(n.file_path);
   $("nfTirar").onclick = async () => {
@@ -6715,7 +6730,7 @@ async function abrirAcerto(x, adiants) {
     if (nfCtx?.x.id !== x.id || !ant.length) return;
     $("nfHist").innerHTML = `<div class="nf-hist"><b>Acertos anteriores de ${esc(x.nome)}</b><table><tbody>${ant.map(h => `<tr><td class="muted">${br(h.period_start)} a ${br(h.period_end)}</td>
       <td>${h.status === "nao_emitida" ? '<span class="pill nf-sem">Não emitiu NF</span>' : `NF ${esc(h.invoice_number || "—")}${h.amount_cents != null ? " · " + reais(h.amount_cents) : ""}`}</td>
-      <td>${h.file_path ? `<button type="button" class="lnk" data-nfver="${esc(h.file_path)}">📎 ver nota</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+      <td>${h.file_path ? `<button type="button" class="lnk" data-nfver="${esc(h.file_path)}">ver nota</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
     $("nfHist").querySelectorAll("[data-nfver]").forEach(b => b.onclick = () => nfAbrirArquivo(b.dataset.nfver));
   }
 }
@@ -6933,7 +6948,7 @@ function desenharClientes() {
   const q = $("clBusca").value.trim();
   const lista = listaClientes.filter(c => clienteBate(c, q))
     .sort((a, b) => (clientStats[b.id]?.points ?? 0) - (clientStats[a.id]?.points ?? 0));
-  const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">📦 ${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
+  const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
   $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto 12 meses</th><th>Última visita</th><th></th></tr>"
     : "<tr><th>Cliente</th><th>Classificação</th></tr>";
@@ -6969,7 +6984,7 @@ function pacoteFimInfo(p, agora = new Date()) {
 
 // ---------- Alertas do sistema: faixa rotativa no topo e Agenda › Alertas ----------
 let alertas = [], alIdx = 0, alSemTabela = false, alIniciado = false;
-const AL_IC = { urgente: "⚠️", aviso: "🔔", info: "ℹ️" }, AL_ORD = { urgente: 0, aviso: 1, info: 2 };
+const AL_IC = { urgente: "!", aviso: "!", info: "i" }, AL_ORD = { urgente: 0, aviso: 1, info: 2 };
 const alPendentes = () => alertas.filter(a => !a.ok_at).sort((a, b) => AL_ORD[a.level] - AL_ORD[b.level] || (a.created_at < b.created_at ? 1 : -1));
 const alTabelaFalta = (e) => e && (e.code === "42P01" || e.code === "PGRST205" || /system_alerts/.test(e.message || ""));
 async function gerarAlertas() {
@@ -7014,7 +7029,7 @@ function desenharFaixa() {
   alIdx = alIdx % pend.length;
   const a = pend[alIdx];
   f.className = "al-faixa " + a.level; f.dataset.id = a.id;
-  $("alTxt").innerHTML = `<span class="al-ic">${AL_IC[a.level] || "🔔"}</span><b>${esc(a.title)}</b>${a.body ? ` <span class="al-corpo">${esc(a.body)}</span>` : ""}`;
+  $("alTxt").innerHTML = `<span class="al-ic">${AL_IC[a.level] || "!"}</span><b>${esc(a.title)}</b>${a.body ? ` <span class="al-corpo">${esc(a.body)}</span>` : ""}`;
   $("alTxt").title = a.title + (a.body ? "\n" + a.body : "") + "\n\nClique para abrir os alertas";
   $("alN").textContent = pend.length > 1 ? `${alIdx + 1}/${pend.length}` : "";
   $("alTxt").classList.remove("al-anim"); void $("alTxt").offsetWidth; $("alTxt").classList.add("al-anim");
@@ -7104,12 +7119,13 @@ $("catAdd").onclick = async () => {
 function desenharProdutos() {
   $("prLista").innerHTML = produtos.length ? produtos.map(p => `<tr>
       <td><b>${esc(p.name)}</b>${p.brand ? ` <span class="pr-marca">${esc(p.brand)}</span>` : ""}${p.category ? ` <span class="muted">· ${esc(p.category)}</span>` : ""}${p.active ? "" : ' <span class="pill off">inativo</span>'}${p.description ? `<div class="muted" style="font-size:12px;white-space:normal;max-width:420px">${esc(p.description)}</div>` : ""}</td>
+      ${(() => { const m = medidaProd(p); return m ? `<td class="n">${fmtNum(m.qtd)}</td><td>${esc(m.un)}${p.sell_fractional ? '<br><span class="muted" style="font-size:12px">fracionado</span>' : ""}</td>` : '<td class="n"><span class="muted">—</span></td><td><span class="muted">—</span></td>'; })()}
       <td class="n">${reais(p.price_cents)}</td>
       <td class="n">${p.cost_cents != null ? reais(p.cost_cents) : '<span class="muted">—</span>'}</td>
       <td class="n">${p.cost_cents != null ? `${reais(p.price_cents - p.cost_cents)}<br><span class="muted" style="font-size:12px">${p.price_cents ? Math.round((p.price_cents - p.cost_cents) / p.price_cents * 100) : 0}%</span>` : '<span class="muted">—</span>'}</td>
       <td class="n">${Number(p.stock_qty) <= Number(p.min_stock) ? `<span class="m-deve">${fmtQ(p.stock_qty)}</span> <span class="pill off">repor</span>` : fmtQ(p.stock_qty)}</td>
       <td class="n"><span class="actions" style="margin:0;justify-content:flex-end"><button class="ghost" data-ent="${p.id}">+ Entrada</button><button class="ghost" data-edit-pr="${p.id}">Editar</button></span></td></tr>`).join("")
-    : '<tr><td colspan="6" class="muted">Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão.</td></tr>';
+    : '<tr><td colspan="8" class="muted">Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão.</td></tr>';
   $("prLista").querySelectorAll("[data-edit-pr]").forEach(b => b.onclick = () => editarProduto(b.dataset.editPr));
   // sugestões de marca: as que já existem no cadastro (evita "Wella" e "wella" como marcas diferentes)
   const marcas = [...new Map(produtos.filter(p => p.brand).map(p => [semAcento(p.brand.trim()), p.brand.trim()])).values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
