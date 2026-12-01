@@ -1280,9 +1280,10 @@
 <div class="mn-passo"><b>Como abrir a comanda</b>
 <ol>
 <li>Na <b>Agenda</b>, clique no horário da cliente (precisa ser de hoje e estar com a situação Cliente confirmou, Atendendo ou Concluído).</li>
-<li>Clique em <b>Abrir comanda</b>. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda.</li>
+<li>Clique em <b>Abrir comanda</b>. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda. Os <b>outros serviços dela marcados para hoje</b> (pela Kiara ou pela recepção) entram juntos na mesma comanda.</li>
 <li>Confira o <b>Caixa desta comanda</b>. O sistema sugere o seu caixa ou o único aberto.</li>
 </ol></div>
+<p class="mn-dica"><b>Uma comanda por cliente no dia</b>: se a cliente marcar mais um serviço para hoje depois que a comanda abriu (pela Kiara ou na Agenda), ele entra sozinho na comanda aberta dela quando a Agenda ou a comanda é atualizada. Não precisa clicar em "Lançar".</p>
 <div class="mn-passo"><b>Como lançar itens</b>
 <ol>
 <li>Em <b>Buscar serviço, produto ou profissional</b>, digite 3 letras (ex.: "esc", "tinta", "Ana") e escolha.</li>
@@ -3321,6 +3322,7 @@ $("agDepois").onclick = () => { $("agData").value = somarDias($("agData").value 
 $("agHoje").onclick = () => { $("agData").value = hojeLocal(); carregarAgenda(); };
 setInterval(() => { if (tenantId && !$("tab-agenda").classList.contains("hidden") && !document.hidden) carregarAgenda(true); }, 60000);
 
+let agJuntando = false;
 async function carregarAgenda(silencioso) {
   if (!tenantId) return;
   const data = $("agData").value || hojeLocal();
@@ -3338,6 +3340,17 @@ async function carregarAgenda(silencioso) {
   if (a.data.length) {
     const r = await sb.from("comanda_items").select("appointment_id, comandas(status)").in("appointment_id", a.data.map(x => x.id));
     if (!r.error) for (const x of r.data) { const st = x.comandas?.status; if (!x.appointment_id || !st || st === "cancelled") continue; agCmd[x.appointment_id] = agCmd[x.appointment_id] === "open" || st === "open" ? "open" : "closed"; }
+  }
+  // hoje: cliente com comanda aberta e outro serviço marcado sem comanda (Kiara ou recepção) → entra na mesma comanda
+  if (data === hojeLocal() && !ehProf() && !agJuntando) {
+    const comAberta = new Set(agenda.ags.filter(x => agCmd[x.id] === "open").map(x => x.client_id));
+    const pendentes = [...new Set(agenda.ags.filter(x => comAberta.has(x.client_id) && !agCmd[x.id] && !["cancelled", "no_show"].includes(x.status)).map(x => x.client_id))];
+    if (pendentes.length) {
+      agJuntando = true;
+      let tot = 0;
+      try { for (const cl of pendentes) tot += await juntarServicosDoDia(cl); } finally { agJuntando = false; }
+      if (tot) { aviso(`${tot} serviço(s) marcado(s) para hoje entraram na comanda aberta da mesma cliente.`); return carregarAgenda(silencioso); }
+    }
   }
   const ids = [...new Set(agenda.ags.map(x => x.client_id))];
   if (!categorias.length) await carregarCategorias();
@@ -3807,7 +3820,7 @@ async function salvarAgendamentoPopup(a) {
       n++;
     }
     dSujo = false;
-    aviso(`Agendamento salvo${n > 1 ? ` (${n} serviços)` : ""}.${dLin.some(l => !l.id) && agCmd[a.id] === "open" ? " Os serviços novos entram na comanda pelo painel da cliente (Lançar)." : ""}`);
+    aviso(`Agendamento salvo${n > 1 ? ` (${n} serviços)` : ""}.${dLin.some(l => !l.id) && agCmd[a.id] === "open" ? " Os serviços novos de hoje entram na mesma comanda da cliente." : ""}`);
     carregarAgenda();
   } finally { if ($("dSalvar")) $("dSalvar").disabled = false; }
 }
@@ -4090,6 +4103,41 @@ function textoLancado(r, serv) {
 // Comanda a partir do agendamento. abrir=false cria/acha a comanda sem sair da agenda (usado ao confirmar).
 const inicioDeHoje = () => localParaUtc(hojeLocal(), "00:00").toISOString();
 const diaLocal = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t));
+// Mesma cliente, mesmo dia, uma comanda só: leva para a comanda aberta de hoje os outros serviços dela marcados
+// para hoje (pela Kiara ou pela recepção) que ainda não estão em nenhuma comanda. Devolve quantos entraram.
+async function juntarServicosDoDia(clientId, cid = null) {
+  if (!clientId || ehProf()) return 0;
+  if (!cid) {
+    const ab = await sb.from("comandas").select("id").eq("tenant_id", tenantId).eq("client_id", clientId).eq("status", "open").gte("opened_at", inicioDeHoje()).order("opened_at", { ascending: false }).limit(1);
+    if (ab.error || !ab.data[0]) return 0;
+    cid = ab.data[0].id;
+  }
+  const hoje0 = localParaUtc(hojeLocal(), "00:00"), amanha0 = localParaUtc(somarDias(hojeLocal(), 1), "00:00");
+  const ag = await sb.from("appointments").select("id, period, service_id, professional_id, price_cents, discount_cents, by_turn, services(name)")
+    .eq("tenant_id", tenantId).eq("client_id", clientId).not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(hoje0, amanha0));
+  if (ag.error || !ag.data.length) return 0;
+  const hojeAg = ag.data.filter(a => diaLocal(lerFaixa(a.period).ini) === hojeLocal());
+  if (!hojeAg.length) return 0;
+  const ja = await sb.from("comanda_items").select("appointment_id, comandas(status)").in("appointment_id", hojeAg.map(a => a.id));
+  if (ja.error) return 0;
+  const usados = new Set(ja.data.filter(x => x.comandas && x.comandas.status !== "cancelled").map(x => x.appointment_id));
+  const faltam = hojeAg.filter(a => !usados.has(a.id)).sort((x, y) => lerFaixa(x.period).ini - lerFaixa(y.period).ini);
+  if (!faltam.length) return 0;
+  const pacs = await pacotesDaCliente(clientId);
+  let n = 0;
+  for (const a of faltam) {
+    const serv = servicos.find(s => s.id === a.service_id) || { id: a.service_id, name: a.services?.name || "Serviço", duration_min: 30 };
+    const pac = pacoteDoServico(pacs, a.service_id);
+    try {
+      await lancarServico({ comanda: cid, clientId, serv, prof: a.professional_id, preco: a.price_cents, desc: Math.min(Number(a.discount_cents || 0), a.price_cents), pacItem: pac, appointment: a.id, agendar: false, byTurn: a.by_turn });
+      if (pac) pac.quantity_used++;
+      n++;
+    } catch (e) { console.error("juntarServicosDoDia", a.id, e); }
+  }
+  return n;
+}
+const textoJuntou = (n) => n ? ` ${n === 1 ? "Outro serviço" : n + " outros serviços"} de hoje da mesma cliente ${n === 1 ? "entrou" : "entraram"} nesta comanda.` : "";
+
 async function comandaDoAgendamento(a, { abrir = true, chegou = true } = {}) {
   // a comanda só recebe serviços do dia
   { const f = a.period ? lerFaixa(a.period) : null; if (f && diaLocal(f.ini) !== hojeLocal()) return aviso(`Este atendimento é de ${fmtDia(diaLocal(f.ini))}. A comanda só recebe serviços do dia: abra a comanda no dia do atendimento.`, "err"); }
@@ -4112,6 +4160,7 @@ async function comandaDoAgendamento(a, { abrir = true, chegou = true } = {}) {
     if (pac) msg = ` Usou 1 sessão do pacote ${pac.pacote.name}.`;
     if (chegou && ["scheduled", "confirmed"].includes(a.status)) await sb.from("appointments").update({ status: "checked_in", updated_at: new Date().toISOString() }).eq("id", a.id);
   }
+  msg += textoJuntou(await juntarServicosDoDia(a.client_id, cid));
   if (!abrir) return aviso(`Comanda de ${a.clients?.full_name || "cliente"} aberta com ${a.services?.name || "o serviço"}.${msg}`);
   if (msg) aviso(msg.trim());
   comandaAberta = cid;
@@ -4266,6 +4315,11 @@ async function abrirComanda() {
   const { data: c, error } = await sb.from("comandas").select("*, clients(full_name, phone_e164)").eq("id", comandaAberta).single();
   if (error) return erro(error);
   kComanda = c;
+  // serviços marcados depois que a comanda abriu (Kiara ou recepção) entram nela sozinhos
+  if (c.status === "open" && c.opened_at && diaLocal(c.opened_at) === hojeLocal()) {
+    const jn = await juntarServicosDoDia(c.client_id, c.id);
+    if (jn) aviso(textoJuntou(jn).trim());
+  }
   const [i, p] = await Promise.all([
     sb.from("comanda_items").select("*, professionals(name), appointments(status)").eq("comanda_id", comandaAberta).order("created_at"),
     sb.from("payments").select("*").eq("comanda_id", comandaAberta).order("paid_at"),

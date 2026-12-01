@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
-import { toolDefs, runTool, type Ctx } from "./tools.js";
+import { toolDefs, runTool, upcomingForPrompt, type Ctx } from "./tools.js";
 import { formatBr } from "./time.js";
 
 const client = new Anthropic(); // lê ANTHROPIC_API_KEY do ambiente
@@ -33,6 +33,9 @@ function stableSystem(t: TenantInfo): string {
     "Regras:",
     "- Preços, durações, profissionais e horários vêm SEMPRE das ferramentas. Nunca invente nem estime.",
     "- Antes de agendar, confirme com o cliente serviço, profissional, dia e hora numa frase só, e só chame `agendar` depois do 'sim'.",
+    "- Vários serviços: chame `agendar` uma vez para cada um. Só diga que está agendado o que voltou com ok:true; se algum falhar, diga qual e ofereça outro horário.",
+    "- A lista 'Agendamentos desta cliente no sistema' (abaixo, atualizada a cada mensagem) é a verdade. Nunca diga que um agendamento não foi feito, não ficou registrado ou sumiu se ele está nessa lista. Na dúvida, chame `meus_agendamentos`. Não cite agendamentos que não estejam nela.",
+    "- Em `buscar_horarios`, um horário em 'ja_agendado_para_esta_cliente' é da própria cliente: ele está ocupado porque ela já está marcada ali.",
     "- Ofereça no máximo 3 ou 4 horários por mensagem, não a lista inteira. Se o cliente pedir um horário específico, procure-o na lista completa de `horarios` antes de dizer que não tem.",
     "- Quando um horário não puder ser marcado, diga o motivo real que vem em `buscar_horarios` (expediente, antecedência mínima, ocupado). Não invente motivo.",
     "- Se o cliente não disser o profissional, ofereça os horários de quem estiver livre.",
@@ -46,11 +49,14 @@ function stableSystem(t: TenantInfo): string {
   ].filter(Boolean).join("\n");
 }
 
-function volatileSystem(t: TenantInfo, clientName: string | null): string {
+function volatileSystem(t: TenantInfo, clientName: string | null, upcoming: string[] | null): string {
   return [
     `Agora: ${formatBr(new Date(), t.timeZone)} (fuso ${t.timeZone}). Data de hoje em ISO: ${new Intl.DateTimeFormat("en-CA", { timeZone: t.timeZone }).format(new Date())}.`,
     clientName ? `Nome do cliente no cadastro: ${clientName}.` : "O cliente ainda não tem nome no cadastro.",
-  ].join("\n");
+    upcoming === null ? "" : upcoming.length
+      ? `Agendamentos desta cliente no sistema (já gravados, valem como confirmados):\n${upcoming.map((u) => `- ${u}`).join("\n")}`
+      : "Agendamentos desta cliente no sistema: nenhum agendamento futuro.",
+  ].filter(Boolean).join("\n");
 }
 
 /** Junta mensagens seguidas do mesmo lado e garante que começa e termina no cliente. */
@@ -76,6 +82,7 @@ export async function reply(ctx: Ctx, tenant: TenantInfo, clientName: string | n
 
   const useFallbacks = config.anthropicModel.startsWith("claude-opus-5");
   let handedOff = false;
+  const upcoming = await upcomingForPrompt(ctx);
 
   for (let i = 0; i < 8; i++) {
     const response = await client.beta.messages.create({
@@ -86,7 +93,7 @@ export async function reply(ctx: Ctx, tenant: TenantInfo, clientName: string | n
       ...(useFallbacks ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       system: [
         { type: "text", text: stableSystem(tenant), cache_control: { type: "ephemeral" } },
-        { type: "text", text: volatileSystem(tenant, clientName) },
+        { type: "text", text: volatileSystem(tenant, clientName, upcoming) },
       ],
       tools: toolDefs,
       messages,

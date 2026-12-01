@@ -238,7 +238,7 @@ async function slotsFor(ctx: Ctx, professionalId: string, date: string, duration
   const [shifts, appts, blocks] = await Promise.all([
     db.from("work_schedules").select("start_time, end_time")
       .eq("tenant_id", ctx.tenantId).eq("professional_id", professionalId).eq("weekday", weekday),
-    db.from("appointments").select("id, period")
+    db.from("appointments").select("id, period, client_id, services(name)")
       .eq("tenant_id", ctx.tenantId).eq("professional_id", professionalId)
       .not("status", "in", "(cancelled,no_show)").overlaps("period", range),
     db.from("blocks").select("period")
@@ -246,6 +246,7 @@ async function slotsFor(ctx: Ctx, professionalId: string, date: string, duration
   ]);
   for (const r of [shifts, appts, blocks]) if (r.error) throw r.error;
 
+  const own = (appts.data ?? []).filter((a: any) => a.id !== ignoreAppointmentId && a.client_id === ctx.clientId);
   const busy: Interval[] = [
     ...(appts.data ?? []).filter((a: any) => a.id !== ignoreAppointmentId).map((a: any) => parseRange(a.period)),
     ...(blocks.data ?? []).map((b: any) => parseRange(b.period)),
@@ -257,6 +258,11 @@ async function slotsFor(ctx: Ctx, professionalId: string, date: string, duration
   return Object.assign(slots, {
     expediente: (shifts.data ?? []).map((s: any) => `${s.start_time.slice(0, 5)}-${s.end_time.slice(0, 5)}`).sort(),
     ocupados: busy.map((b) => `${utcToLocal(b.start, ctx.timeZone).time}-${utcToLocal(b.end, ctx.timeZone).time}`).sort(),
+    // horários ocupados pela PRÓPRIA cliente (ela já está agendada ali): não é "ocupado por outra pessoa"
+    da_propria_cliente: own.map((a: any) => {
+      const r = parseRange(a.period);
+      return `${utcToLocal(r.start, ctx.timeZone).time}-${utcToLocal(r.end, ctx.timeZone).time} ${a.services?.name ?? ""}`.trim();
+    }).sort(),
   });
 }
 
@@ -280,6 +286,7 @@ async function searchSlots(ctx: Ctx, serviceId: string, date: string, profession
       horarios: slots.map((s) => utcToLocal(s, ctx.timeZone).time),
       expediente_no_dia: slots.expediente.length ? slots.expediente : "não trabalha nesse dia (sem horário cadastrado)",
       ocupados: slots.ocupados,
+      ...(slots.da_propria_cliente.length ? { ja_agendado_para_esta_cliente: slots.da_propria_cliente } : {}),
     });
   }
   return {
@@ -288,6 +295,7 @@ async function searchSlots(ctx: Ctx, serviceId: string, date: string, profession
       `Só aparecem inícios em que o serviço inteiro (a duração de cada profissional, em 'duracao_min' da opção) cabe antes do fim do expediente e não encosta em 'ocupados'.`,
       "Se o preço for diferente entre os profissionais, informe o preço de quem a cliente escolher.",
       date === hoje ? `Pelo WhatsApp só dá para marcar com ${lead} min de antecedência: hoje, nada antes de ${utcToLocal(new Date(Date.now() + lead * 60_000), ctx.timeZone).time}.` : "",
+      "'ja_agendado_para_esta_cliente' são horários que JÁ SÃO DELA (agendamento feito e gravado). Nunca diga que esses agendamentos não foram feitos nem ofereça remarcar por isso.",
       "Se o horário pedido não estiver em 'horarios', explique o motivo real com esses dados (fora do expediente, antecedência mínima, ocupado ou o serviço não cabe até o fim do expediente). Nunca diga que a agenda mudou ou que há bloqueio se 'ocupados' estiver vazio.",
     ].filter(Boolean),
   };
@@ -333,12 +341,13 @@ async function myAppointments(ctx: Ctx): Promise<Result> {
   const { data, error } = await db.from("appointments")
     .select("id, period, status, services(name), professionals(name)")
     .eq("tenant_id", ctx.tenantId).eq("client_id", ctx.clientId)
-    .in("status", ["scheduled", "confirmed"])
+    .in("status", ["scheduled", "confirmed", "checked_in", "in_service"])
     .overlaps("period", toRange(new Date(), new Date(Date.now() + 365 * 86400_000)))
     .order("period");
   if (error) throw error;
   return {
     ok: true,
+    observacao: "Esta é a lista oficial do sistema. Tudo o que está aqui está agendado de verdade.",
     agendamentos: (data ?? []).map((a: any) => ({
       id: a.id,
       quando: formatBr(parseRange(a.period).start, ctx.timeZone),
@@ -421,4 +430,16 @@ async function handoff(ctx: Ctx, reason: string): Promise<Result> {
   if (error) throw error;
   await audit(ctx.tenantId, "ai", "conversation.handoff", "conversations", ctx.conversationId, { reason });
   return { ok: true, instrucao: "avise o cliente que uma pessoa da equipe vai responder em breve" };
+}
+
+/** Próximos agendamentos da cliente, lidos do banco a cada resposta (fonte da verdade para a IA). */
+export async function upcomingForPrompt(ctx: Ctx): Promise<string[] | null> {
+  const { data, error } = await db.from("appointments")
+    .select("period, status, services(name), professionals(name)")
+    .eq("tenant_id", ctx.tenantId).eq("client_id", ctx.clientId)
+    .in("status", ["scheduled", "confirmed", "checked_in", "in_service"])
+    .overlaps("period", toRange(new Date(), new Date(Date.now() + 365 * 86400_000)))
+    .order("period").limit(20);
+  if (error) { console.error("upcomingForPrompt", error); return null; }
+  return (data ?? []).map((a: any) => `${formatBr(parseRange(a.period).start, ctx.timeZone)}: ${a.services?.name ?? "serviço"} com ${a.professionals?.name ?? "profissional"}`);
 }
