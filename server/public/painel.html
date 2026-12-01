@@ -754,6 +754,19 @@
   #dAcoes .d-sep ~ button.ghost:not(#dFechar2) { color:var(--muted); font-weight:500; }
   #dAcoes #dFechar2 { margin-left:auto; }
   #agDetalhe .d-incluir { background:var(--k-prod); color:#fff; margin:0 0 0 6px; vertical-align:middle; }
+  /* topo do popup: comanda do dia (Abrir/Editar/Visualizar) e aviso de caixa */
+  #agDetalhe .d-topo { margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; }
+  #agDetalhe .d-topo .d-mini { margin:0 0 0 4px; height:26px; padding:1px 12px; }
+  #agDetalhe .d-tcmd, #agDetalhe .d-tcx { display:inline-flex; align-items:center; gap:2px; padding:2px 4px 2px 10px; border-radius:999px; background:var(--k-prod-bg); border:1px solid var(--line); font-weight:600; }
+  #agDetalhe .d-tcx { background:#fdecea; border-color:#f3b8b0; color:#a8321f; }
+  #agDetalhe .d-tcx .d-mini { background:#c0392b; border-color:#c0392b; color:#fff; }
+  #agDetalhe .d-plbl { margin:0; font-size:12px; font-weight:600; color:var(--muted); }
+  #agDetalhe .d-pinfo { font-size:12px; }
+  .sug table.sug-prod { width:100%; border-collapse:collapse; font-size:13px; }
+  .sug table.sug-prod th { font-size:10.5px; text-align:left; padding:4px 8px; color:var(--muted); border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--card); }
+  .sug table.sug-prod td { padding:5px 8px; border-bottom:1px solid var(--line); cursor:pointer; white-space:nowrap; }
+  .sug table.sug-prod .n { text-align:right; } .sug table.sug-prod tr:hover td { background:var(--tint); }
+  .sug table.sug-prod .neg { color:#c0392b; font-weight:700; } .sug table.sug-prod .baixo { color:#b26a00; font-weight:700; }
   @media (max-width:900px) { #agDetalhe .d-resumo { grid-template-columns:repeat(3, 1fr); } }
 </style>
 </head>
@@ -895,6 +908,7 @@
       <div class="card hidden pop" id="agDetalhe" role="dialog">
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
           <b id="dTitulo"></b>
+          <span id="dTopo" class="d-topo"></span>
           <button class="ghost" id="dFechar" title="Fechar (Esc)" aria-label="Fechar" style="padding:2px 10px;min-height:0;height:28px">✕</button>
         </div>
         <div id="dInfo" class="muted" style="margin-top:6px"></div>
@@ -1079,7 +1093,7 @@
         </div>
         <table><thead><tr><th>Nº</th><th>Cliente</th><th>Aberta</th><th>Caixa</th><th>Situação</th><th>Total</th><th>Falta</th><th></th></tr></thead><tbody id="kLista"></tbody><tfoot id="kSoma"></tfoot></table>
         <div id="kAlerta" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fdecea;color:#8a1f17;font-size:13px"></div>
-        <p class="muted" style="font-size:13px;margin-bottom:0">Clique numa linha para abrir a comanda. A comanda nasce na <b>Agenda</b>: clique no agendamento e em <b>Abrir comanda</b> (ou <b>Nova comanda</b>), e o sistema já mostra a comanda daquela cliente.</p>
+        <p class="muted" style="font-size:13px;margin-bottom:0">Clique numa linha para abrir a comanda. A comanda nasce na <b>Agenda</b>: clique no agendamento e, no topo do popup, em <b>Abrir</b> (sem comanda) ou <b>Editar</b> (comanda de hoje), e o sistema já mostra a comanda daquela cliente.</p>
       </div>
 
       <div class="card hidden" id="kDet">
@@ -1362,7 +1376,7 @@
 <li>Administrador abre o caixa: <b>Finanças › Caixa › Abrir caixa</b>.</li>
 <li>Recepção acompanha a <b>Agenda</b> e confere a faixa de <b>Alertas</b> no topo.</li>
 <li>Quando a cliente chega, clique no horário dela e mude para <b>Atendendo</b>.</li>
-<li>No popup do agendamento, clique em <b>Abrir comanda</b> e escolha o <b>Caixa desta comanda</b>.</li>
+<li>No topo do popup do agendamento, clique em <b>Abrir</b> (ao lado de "Não tem comanda aberta") e escolha o <b>Caixa desta comanda</b>.</li>
 <li>Lance produtos e serviços extras e registre os pagamentos.</li>
 <li>Clique em <b>Fechar comanda</b>. Se a cliente não pagou tudo, confirme o fechamento como <b>dívida</b>.</li>
 <li>No fim do dia, confira em <b>Comandas</b> (situação "Abertas" ou "Abertas com valor a receber") se ficou alguma aberta.</li>
@@ -1396,7 +1410,7 @@
 <li>Clique em <b>Bloquear</b>. Para desfazer, clique no bloqueio listrado da agenda.</li>
 </ol></div>
 <p><b>Profissional da vez</b>: a fila escolhe quem faz o serviço, está livre no horário e atendeu há mais tempo. Quando a cliente escolhe a profissional, a fila não anda.</p>
-<p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, se existe comanda da cliente naquele dia, o popup mostra os itens e o botão <b>Abrir comanda</b> (hoje) ou <b>Ver comanda</b> (outro dia); se não existe, aparece <b>Nova comanda</b> (só no dia de hoje). Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Para alterar ou receber uma comanda de dia anterior, use <b>Reabrir comanda</b>: ela volta a ficar aberta, entra no caixa de hoje e ganha a observação automática "Reaberta em … por … para receber no caixa de hoje". Na linha do serviço, <b>+ Incluir na comanda</b> coloca o serviço deste agendamento na comanda de hoje da cliente (ou abre uma nova com ele).</p>
+<p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, o <b>topo do popup</b> mostra a comanda da cliente naquele dia: <b>Comanda nº 999 [Editar]</b> (hoje), <b>Comanda nº 999 [Visualizar]</b> (outro dia ou fechada) ou <b>Não tem comanda aberta [Abrir]</b> (abrir só no dia de hoje). Ao lado, se não há caixa aberto hoje, aparece o aviso <b>Não tem caixa aberto no dia [Abrir]</b> (o administrador abre ali; a recepção pede ao administrador). Agendamento futuro não mostra <b>Serviço concluído</b>, <b>Atendendo</b> nem <b>Faltou</b>. Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Para alterar ou receber uma comanda de dia anterior, use <b>Reabrir</b> (no topo do popup): ela volta a ficar aberta, entra no caixa de hoje e ganha a observação automática "Reaberta em … por … para receber no caixa de hoje". Na linha do serviço, <b>+ Incluir na comanda</b> coloca o serviço deste agendamento na comanda de hoje da cliente (ou abre uma nova com ele).</p>
 </details>
 
 <details data-p="rec adm"><summary>5. Clientes <span class="mn-pap">recepção e administrador</span></summary>
@@ -1418,7 +1432,7 @@
 
 <details data-p="rec adm"><summary>6. Comandas <span class="mn-pap">recepção e administrador</span></summary>
 <p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Nova comanda" ou "+ Incluir na comanda") no dia do atendimento. Comanda de dia anterior só pode ser visualizada.</p>
-<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador). O <b>produto usado é cobrado da cliente</b> (quantidade × valor): o preço do serviço é só a mão de obra. <b>Produto (vendido ou usado) não entra na comissão</b>: a receita de produtos é 100% do salão.</p>
+<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador). Na busca de produto aparecem o <b>estoque</b> e o <b>conteúdo do frasco</b> (cadastrado em Produtos › Conteúdo do frasco, ex.: 500 ml); no popup da agenda, Venda usa o campo <b>qtde</b> e Usado o campo <b>usar</b> (fração do frasco: 0,25 de 500 ml = 125 ml). O <b>produto usado é cobrado da cliente</b> (quantidade × valor): o preço do serviço é só a mão de obra. <b>Produto (vendido ou usado) não entra na comissão</b>: a receita de produtos é 100% do salão.</p>
 <p><b>Caixa primeiro</b>: para abrir comanda no dia é preciso ter um <b>caixa aberto</b> naquele dia. A primeira coisa do dia é abrir o caixa (Finanças › Caixa › Abrir caixa). Agendamentos podem ser feitos sem caixa aberto.</p>
 <p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
 <div class="mn-passo"><b>Como abrir a comanda</b>
@@ -1978,6 +1992,7 @@
           <div><label for="prCat">Categoria <a href="#" class="gerCat" style="font-size:12px;color:var(--brand)">gerenciar</a></label><select id="prCat"></select></div>
           <div><label for="prPreco">Preço de venda (R$)</label><input id="prPreco" inputmode="decimal" placeholder="Ex.: 89,90"></div>
           <div><label for="prCusto">Custo (R$, opcional)</label><input id="prCusto" inputmode="decimal"></div>
+          <div><label for="prConteudo">Conteúdo do frasco</label><input id="prConteudo" placeholder="Ex.: 500 ml, 1 L, 250 g"></div>
           <div><label for="prDesc">Características (opcional)</label><input id="prDesc" placeholder="Ex.: frasco 1 L, uso profissional"></div>
           <div id="prEstBox"><label for="prEst">Estoque atual</label><input id="prEst" inputmode="decimal" value="0"></div>
           <div><label for="prMin">Avisar quando ficar com</label><input id="prMin" inputmode="decimal" value="2"></div>
@@ -3930,27 +3945,48 @@ function abrirAgendamento(id) {
   desenharGrade();
   if (!ehProf()) carregarExtrasAg(a, editavel);
 }
-// Botões: Salvar (destacado), Serviço concluído, Cancelado, Abrir comanda / Nova comanda, Voltar para agendado, Cancelar comanda, Fechar
+// Topo do popup: a comanda da cliente no dia (Abrir / Editar / Visualizar) e o aviso de caixa fechado
+function desenharTopoAg(a) {
+  const el = $("dTopo"); if (!el) return;
+  if (ehProf()) { el.innerHTML = ""; return; }
+  if (!dCtx) { el.innerHTML = '<span class="muted">…</span>'; return; }
+  const cmd = dCtx.cmd, hoje = agenda.data === hojeLocal(), num = cmd?.number ? "nº " + cmd.number : "sem nº";
+  const pode = !["cancelled", "no_show"].includes(a.status);
+  let h = "";
+  if (cmd) {
+    h += `<span class="d-tcmd">Comanda ${num}${cmd.status === "closed" ? ' <span class="pill">fechada</span>' : cmd.status === "cancelled" ? ' <span class="pill">cancelada</span>' : ""} `
+      + (cmdEditavel(cmd) ? `<button type="button" class="d-mini" id="dComanda">Editar</button>` : `<button type="button" class="d-mini ghost" id="dComanda">Visualizar</button>`)
+      + (!cmdEditavel(cmd) && cmd.status !== "cancelled" ? ` <button type="button" class="d-mini ghost" id="dReabrir" title="Reabre para alterar e receber no caixa de hoje">Reabrir</button>` : "") + `</span>`;
+  } else {
+    h += `<span class="d-tcmd">Não tem comanda aberta${hoje && pode ? ` <button type="button" class="d-mini" id="dComanda">Abrir</button>` : ""}</span>`;
+  }
+  // caixa: só faz falta quando dá para abrir/reabrir comanda (hoje, ou comanda de outro dia a reabrir)
+  const precisa = (hoje && pode) || (cmd && !cmdEditavel(cmd) && cmd.status !== "cancelled");
+  if (precisa && Array.isArray(dCtx.caixas) && !dCtx.caixas.length)
+    h += `<span class="d-tcx">⚠ Não tem caixa aberto no dia${ehAdmin() ? ` <button type="button" class="d-mini" id="dAbrirCaixa">Abrir</button>` : ' <span class="muted">(peça ao administrador)</span>'}</span>`;
+  el.innerHTML = h;
+}
+// Botões: Salvar (destacado), Serviço concluído, Cancelado, Voltar para agendado, Cancelar comanda, Fechar (a comanda fica no topo)
 function desenharAcoesAg(a, editavel) {
   const ativo = ["scheduled", "confirmed", "checked_in", "in_service"].includes(a.status);
   const cmd = dCtx?.cmd, cmdEd = cmdEditavel(cmd), hoje = agenda.data === hojeLocal(), num = cmd?.number ? " nº " + cmd.number : "";
+  const futuro = agenda.data > hojeLocal(); // agendamento futuro: sem Serviço concluído, Atendendo e Faltou
+  desenharTopoAg(a);
   const bt = [];
   if (ehProf()) {
     for (const [st, t] of (PROXIMOS[a.status] || []).filter(([st]) => ["in_service", "done", "scheduled"].includes(st))) bt.push(`<button data-st="${st}">${t}</button>`);
   } else {
     if (editavel || cmdEd) bt.push(`<button class="d-salvar" id="dSalvar">Salvar</button>`);
-    if (ativo) bt.push(`<button data-st="done">Serviço concluído</button>`);
+    if (ativo && !futuro) bt.push(`<button data-st="done">Serviço concluído</button>`);
     if (ativo) bt.push(`<button class="danger" data-st="cancelled">Cancelado</button>`);
-    // comanda da cliente no dia do agendamento: existe → Abrir (hoje) ou Ver (outro dia); não existe → Nova comanda (só no dia)
-    if (cmd) bt.push(`<button id="dComanda">${cmdEd ? "Abrir" : "Ver"} comanda${num}</button>`);
-    if (cmd && !cmdEd && cmd.status !== "cancelled") bt.push(`<button class="ghost" id="dReabrir" title="Reabre para alterar e receber no caixa de hoje">Reabrir comanda${num}</button>`);
-    else if (dCtx && hoje && !["cancelled", "no_show"].includes(a.status)) bt.push(`<button id="dComanda">Nova comanda</button>`);
     if (!["scheduled", "confirmed"].includes(a.status)) bt.push(`<button class="ghost" data-st="scheduled">Voltar para agendado</button>`);
     if (cmdEd && cmd.ligada) bt.push(`<button class="danger" id="dCancCmd">Cancelar comanda</button>`);
     // outras situações, menos usadas
-    if (["scheduled", "confirmed"].includes(a.status)) bt.push(`<span class="d-sep"></span><button class="ghost" data-st="in_service">Atendendo</button>`);
+    if (["scheduled", "confirmed"].includes(a.status)) bt.push(`<span class="d-sep"></span>`);
+    if (["scheduled", "confirmed"].includes(a.status) && !futuro) bt.push(`<button class="ghost" data-st="in_service">Atendendo</button>`);
     if (a.status === "scheduled") bt.push(`<button class="ghost" data-st="confirmed">Cliente confirmou</button>`);
-    if (["scheduled", "confirmed"].includes(a.status)) bt.push(`<button class="ghost" data-st="no_show">Faltou</button><button class="ghost" id="dRemarcar">Remarcar</button>`);
+    if (["scheduled", "confirmed"].includes(a.status) && !futuro) bt.push(`<button class="ghost" data-st="no_show">Faltou</button>`);
+    if (["scheduled", "confirmed"].includes(a.status)) bt.push(`<button class="ghost" id="dRemarcar">Remarcar</button>`);
   }
   bt.push(`<button class="ghost" id="dFechar2">Fechar</button>`);
   $("dAcoes").innerHTML = bt.join("");
@@ -3962,6 +3998,10 @@ function desenharAcoesAg(a, editavel) {
     // Abrir/Ver: mostra a comanda como está (não inclui o serviço; para isso há "Incluir na comanda")
     if (cmd) { fecharPops(); comandaAberta = cmd.id; irParaAba("comandas"); return; }
     fecharPops(); comandaDoAgendamento(a);
+  };
+  if ($("dAbrirCaixa")) $("dAbrirCaixa").onclick = () => {
+    if (dSujo && !confirm("Há mudanças não salvas neste agendamento. Sair sem salvar?")) return;
+    dSujo = false; fecharPops(); irParaAba("caixadia"); $("cdAbData").value = hojeLocal(); $("cdBtAbrir").click();
   };
   // "Incluir na comanda": na linha do serviço, quando o serviço ainda não está na comanda e o dia é hoje
   if ($("dIncluir")) {
@@ -4007,12 +4047,13 @@ async function reabrirComanda(c) {
 async function carregarExtrasAg(a, editavel) {
   const cid = a.client_id, hoje0 = localParaUtc(hojeLocal(), "00:00");
   const de = localParaUtc(agenda.data < hojeLocal() ? agenda.data : hojeLocal(), "00:00");
-  const [ja, dv, sd, og] = await Promise.all([
+  const [ja, dv, sd, og, cx] = await Promise.all([
     sb.from("comanda_items").select("comanda_id, comandas(status)").eq("appointment_id", a.id),
     sb.from("comandas").select("id, number, opened_at, comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)").eq("tenant_id", tenantId).eq("client_id", cid).eq("status", "closed"),
     sb.from("client_credit_balances").select("balance_cents").eq("tenant_id", tenantId).eq("client_id", cid),
     sb.from("appointments").select("id, period, status, service_id, professional_id, price_cents, services(name)").eq("tenant_id", tenantId).eq("client_id", cid).neq("id", a.id)
       .not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(de, new Date(de.getTime() + 366 * 86400000))),
+    caixasAbertosHoje(),
   ]);
   if (agSel !== a.id) return;
   // comanda ligada a este agendamento (não cancelada); senão, a comanda aberta de hoje da cliente
@@ -4036,7 +4077,7 @@ async function carregarExtrasAg(a, editavel) {
   if (agSel !== a.id) return;
   const falta = (k) => (k.comanda_items || []).reduce((t, i) => t + totalItem(i), 0) - (k.payments || []).reduce((t, p) => t + p.amount_cents, 0);
   const dividas = (dv.data || []).filter(k => k.id !== cmdId && falta(k) > 0);
-  dCtx = { cmd, itens, pags, divida: dividas.reduce((t, k) => t + falta(k), 0), nDiv: dividas.length, saldo: Number(sd.data?.[0]?.balance_cents || 0), outros: (og.data || []).map(x => ({ ...x, ...lerFaixa(x.period) })) };
+  dCtx = { cmd, itens, pags, divida: dividas.reduce((t, k) => t + falta(k), 0), nDiv: dividas.length, saldo: Number(sd.data?.[0]?.balance_cents || 0), outros: (og.data || []).map(x => ({ ...x, ...lerFaixa(x.period) })), caixas: cx };
   desenharResumoAg(a); desenharComandaAg(a); desenharOutrosAg(a); desenharAcoesAg(a, editavel);
 }
 function desenharResumoAg(a) {
@@ -4076,11 +4117,12 @@ function desenharComandaAg(a) {
     + (podeProd ? `<div class="d-addprod">
         <span class="seg d-ptipo"><button type="button" data-dpt="produto" class="on">Venda</button><button type="button" data-dpt="uso">Usado</button></span>
         <div class="d-pbusca"><input id="dPBusca" placeholder="Buscar produto (ex.: shampoo)" autocomplete="off"><div class="sug hidden" id="dPSug"></div></div>
-        <input id="dPQtd" class="k-in" value="1" inputmode="decimal" title="Quantidade (no usado, a fração: 0,25)" style="width:60px">
-        <input id="dPPreco" class="k-in" placeholder="Preço" inputmode="decimal" style="width:86px">
+        <label class="d-plbl" for="dPQtd" id="dPQtdLbl">qtde</label><input id="dPQtd" class="k-in" value="1" inputmode="decimal" title="Quantidade vendida" style="width:60px">
+        <span class="d-pinfo muted" id="dPInfo"></span>
+        <label class="d-plbl" for="dPPreco">preço</label><input id="dPPreco" class="k-in" placeholder="0,00" inputmode="decimal" style="width:86px">
         <button type="button" id="dPAdd" class="d-mini">+ Produto</button>
         ${cmd ? "" : '<span class="muted" style="font-size:12px">ao incluir, a comanda é aberta</span>'}</div>`
-      : cmd ? '<p class="muted d-meta">Comanda de dia anterior ou fechada: só para visualizar. Para alterar e receber no caixa de hoje, use "Reabrir comanda".</p>' : agenda.data !== hojeLocal() ? '<p class="muted d-meta">Sem comanda neste dia. Produtos entram só na comanda do dia do atendimento.</p>' : "");
+      : cmd ? '<p class="muted d-meta">Comanda de dia anterior ou fechada: só para visualizar. Para alterar e receber no caixa de hoje, use "Reabrir" no topo.</p>' : agenda.data !== hojeLocal() ? '<p class="muted d-meta">Sem comanda neste dia. Produtos entram só na comanda do dia do atendimento.</p>' : "");
   box.querySelectorAll("[data-dq],[data-dp],[data-dd]").forEach(el => el.oninput = () => { dSujo = true; });
   box.querySelectorAll("[data-drm]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este item da comanda?")) return;
@@ -4089,10 +4131,22 @@ function desenharComandaAg(a) {
   });
   if (!podeProd) return;
   let prod = null, tipo = "produto";
+  // Venda: campo "qtde" + estoque; Usado: campo "usar" (fração do frasco) + conteúdo do frasco
+  const info = () => {
+    const q = qtdBr($("dPQtd").value);
+    $("dPInfo").innerHTML = !prod ? "" : tipo === "uso"
+      ? `frasco ${conteudoProd(prod) ? `<b>${esc(conteudoProd(prod))}</b>` : "—"}${parteDoFrasco(prod, q) ? ` · usar <b>${esc(parteDoFrasco(prod, q))}</b>` : ""} · estoque ${fmtQ(prod.stock_qty)}`
+      : `estoque <b>${fmtQ(prod.stock_qty)}</b>${conteudoProd(prod) ? " · " + esc(conteudoProd(prod)) : ""}`;
+  };
   box.querySelectorAll("[data-dpt]").forEach(b => b.onclick = () => { tipo = b.dataset.dpt; box.querySelectorAll("[data-dpt]").forEach(y => y.classList.toggle("on", y === b));
-    $("dPQtd").value = tipo === "uso" ? "" : "1"; $("dPQtd").placeholder = tipo === "uso" ? "0,25" : ""; });
-  ligarBuscaItens("dPBusca", "dPSug", () => "produto", ({ prod: x }) => { if (!x) return; prod = x; $("dPBusca").value = x.name; $("dPPreco").value = centsBr(x.price_cents); $("dPQtd").focus(); });
-  $("dPBusca").addEventListener("input", () => { prod = null; });
+    const uso = tipo === "uso";
+    prod = null; $("dPBusca").value = ""; $("dPPreco").value = ""; $("dPSug").classList.add("hidden");
+    $("dPQtd").value = uso ? "" : "1"; $("dPQtd").placeholder = uso ? "0,25" : ""; $("dPQtdLbl").textContent = uso ? "usar" : "qtde";
+    $("dPQtd").title = uso ? "Fração do frasco usada (ex.: 0,25 = um quarto)" : "Quantidade vendida";
+    $("dPBusca").placeholder = uso ? "Buscar produto usado (ex.: shampoo)" : "Buscar produto (ex.: shampoo)"; info(); $("dPBusca").focus(); });
+  ligarBuscaItens("dPBusca", "dPSug", () => tipo, ({ prod: x }) => { if (!x) return; prod = x; $("dPBusca").value = x.name; $("dPPreco").value = centsBr(x.price_cents); info(); $("dPQtd").focus(); });
+  $("dPBusca").addEventListener("input", () => { prod = null; info(); });
+  $("dPQtd").addEventListener("input", info);
   $("dPAdd").onclick = async () => {
     const qtd = qtdBr($("dPQtd").value), preco = paraCentavos($("dPPreco").value);
     if (!prod) return aviso("Busque e escolha o produto na lista.", "err");
@@ -4969,6 +5023,19 @@ function profsDoServico(servId) {
   return profissionais.filter(p => p.active && (!fazem.size || fazem.has(p.id)));
 }
 // onPick({ serv, prod, prof }) — prof: id, "vez" ou null
+// Conteúdo do frasco: campo próprio (products.content) ou, se vazio, o que estiver no nome/características (ex.: "300 ml")
+function conteudoProd(x) {
+  if (!x) return "";
+  if (x.content) return String(x.content).trim();
+  const m = `${x.name || ""} ${x.description || ""}`.match(/(\d+(?:[.,]\d+)?)\s*(ml|l|lt|g|kg|mg|un)\b/i);
+  return m ? `${m[1]} ${m[2].toLowerCase() === "lt" ? "L" : m[2].length === 1 && m[2].toLowerCase() === "l" ? "L" : m[2].toLowerCase()}` : "";
+}
+// "500 ml" × 0,25 = "125 ml" (para mostrar quanto do frasco foi usado)
+function parteDoFrasco(x, q) {
+  const m = conteudoProd(x).match(/^(\d+(?:[.,]\d+)?)\s*(.+)$/); if (!m || !(q > 0)) return "";
+  const v = Number(m[1].replace(",", ".")) * q;
+  return `${(Math.round(v * 10) / 10).toLocaleString("pt-BR")} ${m[2]}`;
+}
 function ligarBuscaItens(inputId, sugId, tipoFn, onPick) {
   const inp = $(inputId), sug = $(sugId);
   inp.oninput = () => {
@@ -4984,7 +5051,11 @@ function ligarBuscaItens(inputId, sugId, tipoFn, onPick) {
       html += ps.map(p => { const sv = servicos.filter(s => s.active && vinculos.some(v => v.professional_id === p.id && v.service_id === s.id)).slice(0, 12);
         return `<div class="sl"><b>${esc(p.name)}</b> <span class="muted">profissional</span><div class="chips">${sv.map(s => `<button type="button" data-bs="${s.id}" data-bp="${p.id}">${esc(s.name)}</button>`).join("") || '<span class="muted">sem serviços ligados</span>'}</div></div>`; }).join("");
     } else {
-      html += produtos.filter(x => x.active && semAcento(x.name).includes(t)).slice(0, 10).map(x => `<div class="sl"><div class="chips"><button type="button" data-bpr="${x.id}">${esc(x.name)} · ${reais(x.price_cents)} · estoque ${fmtQ(x.stock_qty)}</button></div></div>`).join("");
+      // produto: tabela com preço, conteúdo do frasco e estoque; no "usado" o conteúdo do frasco vem destacado
+      const ls = produtos.filter(x => x.active && (semAcento(x.name).includes(t) || semAcento(conteudoProd(x)).includes(t))).slice(0, 10), uso = tipo === "uso";
+      if (ls.length) html += `<table class="sug-prod"><thead><tr><th>Produto</th>${uso ? '<th class="n">Frasco</th><th class="n">Estoque</th>' : '<th class="n">Preço</th><th class="n">Estoque</th><th class="n">Frasco</th>'}</tr></thead><tbody>${ls.map(x => {
+        const fr = conteudoProd(x) ? esc(conteudoProd(x)) : '<span class="muted">—</span>', est = `<span class="${Number(x.stock_qty) <= 0 ? "neg" : Number(x.stock_qty) <= Number(x.min_stock || 0) ? "baixo" : ""}">${fmtQ(x.stock_qty)}</span>`;
+        return `<tr data-bpr="${x.id}"><td><b>${esc(x.name)}</b></td>${uso ? `<td class="n"><b>${fr}</b></td><td class="n">${est}</td>` : `<td class="n">${reais(x.price_cents)}</td><td class="n"><b>${est}</b></td><td class="n muted">${fr}</td>`}</tr>`; }).join("")}</tbody></table>`;
     }
     sug.innerHTML = html || '<div class="muted" style="padding:8px 10px;font-size:13px">Nada encontrado com essas letras.</div>';
     sug.classList.remove("hidden");
@@ -6792,7 +6863,7 @@ function desenharProdutos() {
   $("prLista").querySelectorAll("[data-ent]").forEach(b => b.onclick = () => entradaEstoque(b.dataset.ent));
 }
 function limparProduto() {
-  for (const id of ["prId", "prNome", "prPreco", "prCusto", "prDesc"]) $(id).value = ""; opcoesCategoria("prCat", "");
+  for (const id of ["prId", "prNome", "prPreco", "prCusto", "prDesc", "prConteudo"]) $(id).value = ""; opcoesCategoria("prCat", "");
   $("prEst").value = 0; $("prMin").value = 2; $("prAtivo").checked = true;
   $("prEstBox").classList.remove("hidden"); $("fprTitulo").textContent = "Novo produto";
 }
@@ -6802,6 +6873,7 @@ function editarProduto(id) {
   $("prPreco").value = (p.price_cents / 100).toFixed(2).replace(".", ",");
   $("prCusto").value = p.cost_cents != null ? (p.cost_cents / 100).toFixed(2).replace(".", ",") : "";
   $("prDesc").value = p.description || "";
+  $("prConteudo").value = p.content || "";
   $("prMin").value = fmtQ(p.min_stock); $("prAtivo").checked = p.active;
   $("prEstBox").classList.add("hidden"); // estoque muda só por entrada ou venda, para ficar rastreável
   $("fprTitulo").textContent = "Editar produto"; window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6814,19 +6886,21 @@ $("prSalvar").onclick = async () => {
     min_stock: Math.max(0, qtdBr($("prMin").value) || 0), active: $("prAtivo").checked,
   };
   if ($("prDesc").value.trim() || produtos.find(p => p.id === $("prId").value)?.description) row.description = $("prDesc").value.trim() || null;
+  if ($("prConteudo").value.trim() || produtos.find(p => p.id === $("prId").value)?.content) row.content = $("prConteudo").value.trim() || null;
   if (!row.name) return aviso("Informe o nome do produto.", "err");
   if (!(row.price_cents >= 0)) return aviso("Informe o preço de venda, por exemplo 89,90.", "err");
   if (row.cost_cents !== null && !(row.cost_cents >= 0)) return aviso("Confira o custo.", "err");
   const id = $("prId").value;
   if (id) {
-    const { error } = await sb.from("products").update(row).eq("id", id); if (error) return erro(error);
+    const { error } = await sb.from("products").update(row).eq("id", id); if (error) return erroProduto(error);
   } else {
     const est = qtdBr($("prEst").value) || 0;
-    const { data, error } = await sb.from("products").insert({ ...row, stock_qty: est }).select("id").single(); if (error) return erro(error);
+    const { data, error } = await sb.from("products").insert({ ...row, stock_qty: est }).select("id").single(); if (error) return erroProduto(error);
     if (est) await sb.from("stock_movements").insert({ tenant_id: tenantId, product_id: data.id, qty_delta: est, reason: "estoque inicial", created_by: usuarioId });
   }
   aviso("Produto salvo."); limparProduto(); carregar();
 };
+function erroProduto(e) { if (/content/i.test(e.message || "")) return aviso("Para gravar o conteúdo do frasco, rode no Supabase o SQL 20261201000300_produto_conteudo.sql.", "err"); return erro(e); }
 async function entradaEstoque(id) {
   const p = produtos.find(x => x.id === id); if (!p) return;
   const q = qtdBr(prompt(`Quanto de ${p.name} chegou? Pode usar vírgula (ex.: 2,5). Use número negativo para corrigir uma contagem.`, "1"));
