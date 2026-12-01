@@ -753,6 +753,7 @@
   #dAcoes .d-sep { flex:0 0 1px; align-self:stretch; background:var(--line); margin:0 2px; }
   #dAcoes .d-sep ~ button.ghost:not(#dFechar2) { color:var(--muted); font-weight:500; }
   #dAcoes #dFechar2 { margin-left:auto; }
+  #agDetalhe .d-incluir { background:var(--k-prod); color:#fff; margin:0 0 0 6px; vertical-align:middle; }
   @media (max-width:900px) { #agDetalhe .d-resumo { grid-template-columns:repeat(3, 1fr); } }
 </style>
 </head>
@@ -1394,7 +1395,7 @@
 <li>Clique em <b>Bloquear</b>. Para desfazer, clique no bloqueio listrado da agenda.</li>
 </ol></div>
 <p><b>Profissional da vez</b>: a fila escolhe quem faz o serviço, está livre no horário e atendeu há mais tempo. Quando a cliente escolhe a profissional, a fila não anda.</p>
-<p><b>Comanda de outro dia</b>: dá para abrir a comanda de um agendamento passado ou futuro. Ela é aberta hoje e os pagamentos entram no caixa de hoje; se ficar sem pagamento, fecha sozinha como dívida no dia seguinte. Agendamento ainda "Agendado" também abre comanda (vai para Atendendo se for de hoje).</p>
+<p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, se existe comanda da cliente naquele dia, o popup mostra os itens e o botão <b>Abrir comanda</b> (hoje) ou <b>Ver comanda</b> (outro dia); se não existe, aparece <b>Nova comanda</b> (só no dia de hoje). Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Na linha do serviço, <b>+ Incluir na comanda</b> coloca o serviço deste agendamento na comanda de hoje da cliente (ou abre uma nova com ele).</p>
 </details>
 
 <details data-p="rec adm"><summary>5. Clientes <span class="mn-pap">recepção e administrador</span></summary>
@@ -1415,12 +1416,12 @@
 </details>
 
 <details data-p="rec adm"><summary>6. Comandas <span class="mn-pap">recepção e administrador</span></summary>
-<p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Abrir comanda" ou "Nova comanda", inclusive de agendamento de outro dia). Uma comanda aberta em dia anterior não aceita itens novos.</p>
+<p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Nova comanda" ou "+ Incluir na comanda") no dia do atendimento. Comanda de dia anterior só pode ser visualizada.</p>
 <p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador).</p>
 <p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
 <div class="mn-passo"><b>Como abrir a comanda</b>
 <ol>
-<li>Na <b>Agenda</b>, clique no horário da cliente (qualquer dia; Cancelado e Faltou não abrem comanda).</li>
+<li>Na <b>Agenda</b>, clique no horário de hoje da cliente (Cancelado e Faltou não abrem comanda; de outros dias, só se vê a comanda que já existe).</li>
 <li>Clique em <b>Abrir comanda</b>. O sistema mostra <b>direto a comanda dessa cliente</b>, sem a lista das outras. Se ela já tem comanda aberta hoje, o serviço entra nessa mesma comanda. Os <b>outros serviços dela marcados para hoje</b> (pela Kiara ou pela recepção) entram juntos na mesma comanda.</li>
 <li>Confira o <b>Caixa desta comanda</b>. O sistema sugere o seu caixa ou o único aberto.</li>
 <li>Terminou? Clique em <b>← Voltar à agenda</b> (no alto da comanda). Ao <b>fechar</b> ou <b>cancelar</b> a comanda, o sistema também volta sozinho para a agenda.</li>
@@ -1695,7 +1696,7 @@
 
 <details data-p="rec adm pro"><summary>18. Problemas comuns <span class="mn-pap">todos</span></summary>
 <ul>
-<li><b>Não aparece "Abrir comanda" / "Nova comanda"</b>: o agendamento está Cancelado ou Faltou. Use "Voltar para agendado" primeiro.</li>
+<li><b>Não aparece "Nova comanda"</b>: o agendamento não é de hoje (comanda só no dia do atendimento) ou está Cancelado/Faltou ("Voltar para agendado" resolve o segundo caso).</li>
 <li><b>O caixa não fecha</b>: ainda há comanda aberta nesse caixa. Em Comandas, filtre por "Abertas" e pelo caixa, e feche (ou feche como dívida).</li>
 <li><b>"Este recebimento ficou sem caixa"</b>: não havia caixa aberto. Peça ao administrador para abrir o caixa e escolha-o na comanda.</li>
 <li><b>Comissão aparece "—" ou R$ 0,00</b>: o profissional não tinha % no cadastro. Preencha o % e use o aviso amarelo em Comissões para aplicar.</li>
@@ -3906,10 +3907,10 @@ function abrirAgendamento(id) {
     $("dInfo").innerHTML = `<div class="d-data">${dataTxt}</div>${extras.replace('<div id="dCmd"></div>', "")}
       <h4 class="d-sec k-serv"><span class="ktag">Serviço</span> Serviços deste agendamento</h4>
       <table class="d-tab"><thead><tr><th>Serviço</th><th>Profissional</th><th>Tempo (min)</th><th>Início</th><th>Fim</th><th>Valor (R$)</th><th>Desconto (R$)</th><th></th></tr></thead><tbody id="dLinhas"></tbody></table>
-      <button type="button" class="ghost d-mini" id="dAddServ">+ Adicionar serviço</button>
+      <button type="button" class="ghost d-mini" id="dAddServ">+ Adicionar serviço</button> <span id="dIncluir"></span>
       <div id="dCmd"></div>
       <div class="d-obs"><label for="dObs">Observação</label><input id="dObs" value="${esc(a.notes || "")}" placeholder="Ex.: prefere água sem gás"></div>
-      <p class="muted d-meta">${origem}${agCmd[a.id] === "open" ? " · comanda aberta: as mudanças deste serviço vão para a comanda" : ""}</p>`;
+`;
     // a lista de outros horários fica depois da observação
     const out = $("dInfo").querySelector("#dOutros"); if (out) $("dInfo").appendChild(out);
     desenharLinhasAg(a);
@@ -3917,10 +3918,10 @@ function abrirAgendamento(id) {
     $("dObs").oninput = () => { dSujo = true; };
   } else {
     $("dInfo").innerHTML = `<div class="d-data">${dataTxt}</div>${extras.replace('<div id="dCmd"></div>', "").replace('<div id="dOutros"></div>', "")}
-      <div class="d-linha"><span class="ktag" style="background:var(--k-serv)">Serviço</span> <b>${esc(a.services?.name || "")}</b> com ${esc(p?.name || "")}${a.by_turn ? " (profissional da vez)" : ""} · ${hhmm(ini)} às ${hhmm(fim)}${ehProf() ? "" : " · " + reais(a.price_cents)}${Number(a.discount_cents || 0) && !ehProf() ? ` <span class="muted">(desconto ${reais(a.discount_cents)})</span>` : ""}</div>
+      <div class="d-linha"><span class="ktag" style="background:var(--k-serv)">Serviço</span> <b>${esc(a.services?.name || "")}</b> com ${esc(p?.name || "")}${a.by_turn ? " (profissional da vez)" : ""} · ${hhmm(ini)} às ${hhmm(fim)}${ehProf() ? "" : " · " + reais(a.price_cents)}${Number(a.discount_cents || 0) && !ehProf() ? ` <span class="muted">(desconto ${reais(a.discount_cents)})</span>` : ""} <span id="dIncluir"></span></div>
       ${ehProf() ? "" : '<div id="dCmd"></div>'}
       ${a.notes ? `<div class="d-linha">Obs.: ${esc(a.notes)}</div>` : ""}
-      <p class="muted d-meta">${origem}</p>${ehProf() ? "" : '<div id="dOutros"></div>'}`;
+      ${ehProf() ? `<p class="muted d-meta">${origem}</p>` : '<div id="dOutros"></div>'}`;
   }
   desenharAcoesAg(a, editavel);
   $("agDetalhe").classList.remove("hidden");
@@ -3930,19 +3931,19 @@ function abrirAgendamento(id) {
 // Botões: Salvar (destacado), Serviço concluído, Cancelado, Abrir comanda / Nova comanda, Voltar para agendado, Cancelar comanda, Fechar
 function desenharAcoesAg(a, editavel) {
   const ativo = ["scheduled", "confirmed", "checked_in", "in_service"].includes(a.status);
-  const cmd = dCtx?.cmd, cmdAberta = cmd && cmd.status === "open";
+  const cmd = dCtx?.cmd, cmdEd = cmdEditavel(cmd), hoje = agenda.data === hojeLocal(), num = cmd?.number ? " nº " + cmd.number : "";
   const bt = [];
   if (ehProf()) {
     for (const [st, t] of (PROXIMOS[a.status] || []).filter(([st]) => ["in_service", "done", "scheduled"].includes(st))) bt.push(`<button data-st="${st}">${t}</button>`);
   } else {
-    if (editavel || cmdAberta) bt.push(`<button class="d-salvar" id="dSalvar">Salvar</button>`);
+    if (editavel || cmdEd) bt.push(`<button class="d-salvar" id="dSalvar">Salvar</button>`);
     if (ativo) bt.push(`<button data-st="done">Serviço concluído</button>`);
     if (ativo) bt.push(`<button class="danger" data-st="cancelled">Cancelado</button>`);
-    if (!["cancelled", "no_show"].includes(a.status)) bt.push(cmd && cmd.ligada ? `<button id="dComanda">${cmd.status === "open" ? "Abrir" : "Ver"} comanda${cmd.number ? " nº " + cmd.number : ""}</button>`
-      : cmdAberta ? `<button id="dComanda" title="A cliente já tem comanda aberta hoje: este serviço entra nela">Abrir comanda${cmd.number ? " nº " + cmd.number : ""}</button>`
-      : `<button id="dComanda">Nova comanda</button>`);
+    // comanda da cliente no dia do agendamento: existe → Abrir (hoje) ou Ver (outro dia); não existe → Nova comanda (só no dia)
+    if (cmd) bt.push(`<button id="dComanda">${cmdEd ? "Abrir" : "Ver"} comanda${num}</button>`);
+    else if (dCtx && hoje && !["cancelled", "no_show"].includes(a.status)) bt.push(`<button id="dComanda">Nova comanda</button>`);
     if (!["scheduled", "confirmed"].includes(a.status)) bt.push(`<button class="ghost" data-st="scheduled">Voltar para agendado</button>`);
-    if (cmdAberta && cmd.ligada) bt.push(`<button class="danger" id="dCancCmd">Cancelar comanda</button>`);
+    if (cmdEd && cmd.ligada) bt.push(`<button class="danger" id="dCancCmd">Cancelar comanda</button>`);
     // outras situações, menos usadas
     if (["scheduled", "confirmed"].includes(a.status)) bt.push(`<span class="d-sep"></span><button class="ghost" data-st="in_service">Atendendo</button>`);
     if (a.status === "scheduled") bt.push(`<button class="ghost" data-st="confirmed">Cliente confirmou</button>`);
@@ -3955,13 +3956,28 @@ function desenharAcoesAg(a, editavel) {
   if ($("dRemarcar")) $("dRemarcar").onclick = () => remarcar(a);
   if ($("dComanda")) $("dComanda").onclick = async () => {
     if (dSujo && !(await salvarPopupAg(a, editavel, true))) return;
-    if (cmd && cmd.ligada) { fecharPops(); comandaAberta = cmd.id; irParaAba("comandas"); return; }
+    // Abrir/Ver: mostra a comanda como está (não inclui o serviço; para isso há "Incluir na comanda")
+    if (cmd) { fecharPops(); comandaAberta = cmd.id; irParaAba("comandas"); return; }
     fecharPops(); comandaDoAgendamento(a);
   };
+  // "Incluir na comanda": na linha do serviço, quando o serviço ainda não está na comanda e o dia é hoje
+  if ($("dIncluir")) {
+    const pode = dCtx && hoje && !(cmd && cmd.ligada) && !["cancelled", "no_show"].includes(a.status) && (!cmd || cmdEd);
+    $("dIncluir").innerHTML = pode ? `<button type="button" class="d-mini d-incluir" id="dIncluirBt" title="${cmd ? "Coloca este serviço na comanda" + num + " da cliente" : "Abre a comanda de hoje da cliente com este serviço"}">+ Incluir na comanda${cmd ? num : ""}</button>`
+      : dCtx && !cmd && !hoje && !["cancelled", "no_show"].includes(a.status) ? `<span class="muted d-meta">${agenda.data < hojeLocal() ? "dia anterior: sem comanda" : "a comanda abre no dia do atendimento"}</span>` : "";
+    if ($("dIncluirBt")) $("dIncluirBt").onclick = async () => {
+      if (dSujo && !(await salvarPopupAg(a, editavel, true))) return;
+      $("dIncluirBt").disabled = true;
+      const id = await comandaDoAgendamento(a, { abrir: false });
+      if (id) { dSujo = false; carregarAgenda(); } else if ($("dIncluirBt")) $("dIncluirBt").disabled = false;
+    };
+  }
   if ($("dCancCmd")) $("dCancCmd").onclick = async () => { if (await cancelarComanda(cmd.id, dCtx.itens, dCtx.pags)) carregarAgenda(); };
   $("dFechar2").onclick = () => $("dFechar").onclick();
 }
-// Comanda (deste agendamento ou a aberta de hoje da cliente), dívidas, crédito e outros horários
+// Comanda de dia anterior (ou já fechada) só se vê; só a comanda aberta de hoje pode ser alterada
+const cmdEditavel = (c) => !!c && c.status === "open" && diaLocal(c.opened_at) === hojeLocal();
+// Comanda da cliente no dia do agendamento (a deste serviço, senão a aberta, senão a mais recente do dia), dívidas, crédito e outros horários
 async function carregarExtrasAg(a, editavel) {
   const cid = a.client_id, hoje0 = localParaUtc(hojeLocal(), "00:00");
   const de = localParaUtc(agenda.data < hojeLocal() ? agenda.data : hojeLocal(), "00:00");
@@ -3976,8 +3992,11 @@ async function carregarExtrasAg(a, editavel) {
   // comanda ligada a este agendamento (não cancelada); senão, a comanda aberta de hoje da cliente
   let cmdId = (ja.data || []).find(x => x.comandas && x.comandas.status !== "cancelled")?.comanda_id, ligada = !!cmdId;
   if (!cmdId) {
-    const ab = await sb.from("comandas").select("id").eq("tenant_id", tenantId).eq("client_id", cid).eq("status", "open").gte("opened_at", hoje0.toISOString()).order("opened_at", { ascending: false }).limit(1);
-    cmdId = ab.data?.[0]?.id || null;
+    const d0 = localParaUtc(agenda.data, "00:00"), d1 = localParaUtc(somarDias(agenda.data, 1), "00:00");
+    const dia = await sb.from("comandas").select("id, status, opened_at").eq("tenant_id", tenantId).eq("client_id", cid).neq("status", "cancelled")
+      .gte("opened_at", d0.toISOString()).lt("opened_at", d1.toISOString()).order("opened_at", { ascending: false });
+    const l = (dia.data || []).filter(k => diaLocal(k.opened_at) === agenda.data);
+    cmdId = (l.find(k => k.status === "open") || l[0])?.id || null;
   }
   let cmd = null, itens = [], pags = [];
   if (cmdId) {
@@ -4009,11 +4028,11 @@ function desenharResumoAg(a) {
 function desenharComandaAg(a) {
   const box = $("dCmd"); if (!box) return;
   const { cmd, itens } = dCtx;
-  const aberta = !cmd || cmd.status === "open";
-  const podeProd = !["cancelled", "no_show"].includes(a.status) && aberta && (!cmd || diaLocal(cmd.opened_at) >= hojeLocal());
+  const ed0 = cmdEditavel(cmd);
+  const podeProd = !["cancelled", "no_show"].includes(a.status) && (cmd ? ed0 : agenda.data === hojeLocal());
   const deste = (x) => x.appointment_id === a.id || dLin.some(l => l.id && l.id === x.appointment_id);
   const linha = (x) => {
-    const t = tipoItem(x), ed = cmd && cmd.status === "open" && !x.client_package_item_id && !x.sold_package_id && !deste(x);
+    const t = tipoItem(x), ed = ed0 && !x.client_package_item_id && !x.sold_package_id && !deste(x);
     const v = (c) => (c / 100).toFixed(2).replace(".", ",");
     return `<tr class="kit k-${t}"><td class="k-nome"><span class="ktag">${GRUPO_ITEM[t].tag}</span>${esc(t === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}${deste(x) ? ` <span class="muted">· este agendamento${$("dLinhas") ? " (edite acima)" : ""}</span>` : ""}</td>
       <td class="muted">${esc(x.professionals?.name || "")}</td>
@@ -4021,11 +4040,11 @@ function desenharComandaAg(a) {
       <td>${ed ? `<input class="k-in" data-dp="${x.id}" value="${v(x.unit_price_cents)}" inputmode="decimal" style="width:80px">` : reais(x.unit_price_cents)}</td>
       <td>${ed && podeDesconto() && !x.is_gift ? `<input class="k-in" data-dd="${x.id}" value="${x.discount_cents ? v(x.discount_cents) : ""}" placeholder="0,00" inputmode="decimal" style="width:72px">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
       <td class="n"><b>${reais(totalItem(x))}</b></td>
-      <td>${cmd && cmd.status === "open" && !deste(x) ? `<button type="button" class="danger k-rm" data-drm="${x.id}" title="Remover da comanda">✕</button>` : ""}</td></tr>`;
+      <td>${ed0 && !deste(x) ? `<button type="button" class="danger k-rm" data-drm="${x.id}" title="Remover da comanda">✕</button>` : ""}</td></tr>`;
   };
   const ord = ["serv", "pac", "outro", "prod", "uso"];
   const lista = [...itens].sort((x, y) => ord.indexOf(tipoItem(x)) - ord.indexOf(tipoItem(y)));
-  box.innerHTML = `<h4 class="d-sec k-prod"><span class="ktag">Comanda</span> ${cmd ? `Itens da comanda${cmd.number ? " nº " + cmd.number : ""}${cmd.ligada ? "" : ' <span class="muted">(comanda aberta da cliente hoje)</span>'}` : "Produtos"}</h4>`
+  box.innerHTML = `<h4 class="d-sec k-prod"><span class="ktag">Comanda</span> ${cmd ? `Itens da comanda${cmd.number ? " nº " + cmd.number : ""}${cmd.ligada ? "" : ' <span class="muted">(comanda da cliente neste dia; este serviço ainda não está nela)</span>'}${ed0 ? "" : ' <span class="pill">só visualização</span>'}` : "Produtos"}</h4>`
     + (lista.length ? `<div class="k-itens-wrap"><table class="k-itens d-cmd"><thead><tr><th>Item</th><th>Profissional</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead><tbody>${lista.map(linha).join("")}</tbody></table></div>` : "")
     + (podeProd ? `<div class="d-addprod">
         <span class="seg d-ptipo"><button type="button" data-dpt="produto" class="on">Venda</button><button type="button" data-dpt="uso">Usado</button></span>
@@ -4034,7 +4053,7 @@ function desenharComandaAg(a) {
         <input id="dPPreco" class="k-in" placeholder="Preço" inputmode="decimal" style="width:86px">
         <button type="button" id="dPAdd" class="d-mini">+ Produto</button>
         ${cmd ? "" : '<span class="muted" style="font-size:12px">ao incluir, a comanda é aberta</span>'}</div>`
-      : cmd && cmd.status === "open" ? '<p class="muted d-meta">Comanda de outro dia: não recebe itens novos.</p>' : !lista.length ? '<p class="muted d-meta">Sem itens.</p>' : "");
+      : cmd ? '<p class="muted d-meta">Comanda de dia anterior ou fechada: só para visualizar. Alterações só na comanda de hoje.</p>' : agenda.data !== hojeLocal() ? '<p class="muted d-meta">Sem comanda neste dia. Produtos entram só na comanda do dia do atendimento.</p>' : "");
   box.querySelectorAll("[data-dq],[data-dp],[data-dd]").forEach(el => el.oninput = () => { dSujo = true; });
   box.querySelectorAll("[data-drm]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este item da comanda?")) return;
@@ -4089,7 +4108,7 @@ function desenharOutrosAg(a) {
 async function salvarPopupAg(a, editavel, silencioso) {
   if ($("dSalvar")) $("dSalvar").disabled = true;
   try {
-    if (dCtx?.cmd?.status === "open" && !(await salvarItensPopupAg())) return false;
+    if (cmdEditavel(dCtx?.cmd) && !(await salvarItensPopupAg())) return false;
     if (editavel && $("dLinhas")) return await salvarAgendamentoPopup(a, silencioso);
     dSujo = false; if (!silencioso) { aviso("Comanda salva."); carregarAgenda(); }
     return true;
@@ -4530,9 +4549,9 @@ async function comandaDoAgendamento(a, { abrir = true, chegou = true } = {}) {
   const ja = await sb.from("comanda_items").select("comanda_id, comandas(status)").eq("appointment_id", a.id);
   if (ja.error) return erro(ja.error);
   let cid = ja.data.find(x => x.comandas?.status !== "cancelled")?.comanda_id, msg = "";
-  // agendamento de outro dia (passado ou futuro): pode abrir comanda, que nasce hoje e entra no caixa de hoje
+  // comanda é da cliente no dia do agendamento: de outro dia, só se vê a que existe; criar ou incluir, só no dia
   const diaAg = a.period ? diaLocal(lerFaixa(a.period).ini) : hojeLocal(), outroDia = diaAg !== hojeLocal();
-  if (!cid && outroDia && !confirm(`Este atendimento é de ${fmtDia(diaAg)}. A comanda é aberta hoje (${fmtDia(hojeLocal())}) e os pagamentos entram no caixa de hoje. Se ficar sem pagamento até o fim do dia, ela fecha sozinha como dívida. Abrir a comanda?`)) return;
+  if (!cid && outroDia) return aviso(diaAg < hojeLocal() ? `Este atendimento é de ${fmtDia(diaAg)}. Comandas de dias anteriores só podem ser visualizadas: não dá para abrir comanda nova.` : `Este atendimento é de ${fmtDia(diaAg)}. A comanda abre no dia do atendimento.`, "err");
   if (!cid) {
     const aberta = await sb.from("comandas").select("id").eq("tenant_id", tenantId).eq("client_id", a.client_id).eq("status", "open").gte("opened_at", inicioDeHoje()).order("opened_at", { ascending: false }).limit(1);
     if (aberta.error) return erro(aberta.error);
