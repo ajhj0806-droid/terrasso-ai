@@ -1,6 +1,7 @@
 // Avaliação do atendimento: modelo "avaliacao_atendimento" aprovado na Meta, enviado
 // algumas horas depois do atendimento concluído, com 3 botões (payload aval:<id>:<nota>).
 // Só roda para salões com settings.avaliacao_pos = true.
+import { falhaDeEnvio } from "./alerts.js";
 import { db, audit } from "./db.js";
 import { sendTemplate, sendText } from "./whatsapp.js";
 import { parseRange, toRange, utcToLocal } from "./time.js";
@@ -63,6 +64,7 @@ async function feedbackTenant(t: { id: string; timezone: string }) {
     } catch (e: any) {
       failed.add(a.id);
       console.error("avaliação falhou", a.id, e?.message ?? e);
+      await falhaDeEnvio(t.id, e, "avaliação");
       await audit(t.id, "system", "appointment.feedback_failed", "appointments", a.id, { erro: String(e?.message ?? e).slice(0, 500) });
     }
   }

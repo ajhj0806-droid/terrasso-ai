@@ -228,6 +228,12 @@ async function professionalsFor(ctx: Ctx, serviceId: string, onlyId: string | nu
   return (data ?? []).map((r: any) => ({ id: r.professionals.id as string, name: r.professionals.name as string }));
 }
 
+async function capacityOf(ctx: Ctx, professionalId: string): Promise<number> {
+  const { data, error } = await db.from("professionals").select("*").eq("tenant_id", ctx.tenantId).eq("id", professionalId).maybeSingle();
+  const n = Number((data as any)?.max_simultaneous);
+  return !error && Number.isFinite(n) && n >= 1 ? n : 1;
+}
+
 /** Horários livres de UM profissional num dia; ignora um agendamento (para remarcar). */
 async function slotsFor(ctx: Ctx, professionalId: string, date: string, durationMin: number, ignoreAppointmentId?: string) {
   const dayStart = localToUtc(date, "00:00", ctx.timeZone);
@@ -250,17 +256,21 @@ async function slotsFor(ctx: Ctx, professionalId: string, date: string, duration
   shifts.data = (shifts.data ?? []).filter((s: any) => (!s.valid_from || s.valid_from <= date) && (!s.valid_until || s.valid_until >= date));
 
   const own = (appts.data ?? []).filter((a: any) => a.id !== ignoreAppointmentId && a.client_id === ctx.clientId);
-  const busy: Interval[] = [
-    ...(appts.data ?? []).filter((a: any) => a.id !== ignoreAppointmentId).map((a: any) => parseRange(a.period)),
-    ...(blocks.data ?? []).map((b: any) => parseRange(b.period)),
-  ];
+  const others = (appts.data ?? []).filter((a: any) => a.id !== ignoreAppointmentId && a.client_id !== ctx.clientId).map((a: any) => parseRange(a.period));
+  const blocked = (blocks.data ?? []).map((b: any) => parseRange(b.period));
+  // quantos atendimentos o profissional faz ao mesmo tempo (professionals.max_simultaneous; sem a coluna, 1)
+  const capacity = await capacityOf(ctx, professionalId);
   const slots = freeSlots({
-    date, timeZone: ctx.timeZone, shifts: shifts.data ?? [], busy, durationMin,
-    stepMin: 15, notBefore: new Date(Date.now() + leadOf(ctx) * 60_000),
+    date, timeZone: ctx.timeZone, shifts: shifts.data ?? [], busy: others, capacity,
+    // bloqueio e horário da própria cliente com este profissional impedem sempre
+    hardBusy: [...blocked, ...own.map((a: any) => parseRange(a.period))],
+    durationMin, stepMin: 15, notBefore: new Date(Date.now() + leadOf(ctx) * 60_000),
   });
+  const busy: Interval[] = [...others, ...blocked];
   return Object.assign(slots, {
     expediente: (shifts.data ?? []).map((s: any) => `${s.start_time.slice(0, 5)}-${s.end_time.slice(0, 5)}`).sort(),
     ocupados: busy.map((b) => `${utcToLocal(b.start, ctx.timeZone).time}-${utcToLocal(b.end, ctx.timeZone).time}`).sort(),
+    capacidade: capacity,
     // horários ocupados pela PRÓPRIA cliente (ela já está agendada ali): não é "ocupado por outra pessoa"
     da_propria_cliente: own.map((a: any) => {
       const r = parseRange(a.period);
@@ -289,13 +299,14 @@ async function searchSlots(ctx: Ctx, serviceId: string, date: string, profession
       horarios: slots.map((s) => utcToLocal(s, ctx.timeZone).time),
       expediente_no_dia: slots.expediente.length ? slots.expediente : "não trabalha nesse dia (sem horário cadastrado)",
       ocupados: slots.ocupados,
+      ...(slots.capacidade > 1 ? { atende_ao_mesmo_tempo: slots.capacidade } : {}),
       ...(slots.da_propria_cliente.length ? { ja_agendado_para_esta_cliente: slots.da_propria_cliente } : {}),
     });
   }
   return {
     ok: true, servico: service.name, data: date, duracao_min: service.duration_min, opcoes: result,
     regras: [
-      `Só aparecem inícios em que o serviço inteiro (a duração de cada profissional, em 'duracao_min' da opção) cabe antes do fim do expediente e não encosta em 'ocupados'.`,
+      `Só aparecem inícios em que o serviço inteiro (a duração de cada profissional, em 'duracao_min' da opção) cabe antes do fim do expediente e o profissional tem vaga. Quem tem 'atende_ao_mesmo_tempo' faz esse número de atendimentos simultâneos, então um horário pode estar em 'ocupados' e ainda aparecer em 'horarios': vale o que está em 'horarios'.`,
       "Se o preço for diferente entre os profissionais, informe o preço de quem a cliente escolher.",
       date === hoje ? `Pelo WhatsApp só dá para marcar com ${lead} min de antecedência: hoje, nada antes de ${utcToLocal(new Date(Date.now() + lead * 60_000), ctx.timeZone).time}.` : "",
       "'ja_agendado_para_esta_cliente' são horários que JÁ SÃO DELA (agendamento feito e gravado). Nunca diga que esses agendamentos não foram feitos nem ofereça remarcar por isso.",
@@ -337,7 +348,24 @@ async function book(ctx: Ctx, a: { servico_id: string; profissional_id: string; 
     ok: true,
     agendamento_id: data.id,
     resumo: `${service.name} com ${pros[0].name}, ${formatBr(start, ctx.timeZone)}`,
+    ...(await reservaDoAgendamento(data.id)),
   };
+}
+
+/** O banco reserva sozinho 1 sessão do pacote ou o valor no crédito antecipado da cliente (SQL 20261202000100). */
+async function reservaDoAgendamento(id: string): Promise<Record<string, string>> {
+  const { data, error } = await db.from("appointments")
+    .select("*, client_package_items(quantity_total, quantity_used, client_packages(name, expires_at))").eq("id", id).maybeSingle();
+  const r: any = data;
+  if (error || !r) return {};
+  if (r.client_package_item_id && r.client_package_items) {
+    const it = r.client_package_items, pac = it.client_packages;
+    return { pacote: `Este horário usa 1 sessão do pacote ${pac?.name ?? ""}${pac?.expires_at ? ` (vale até ${new Date(pac.expires_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })})` : ""}. A sessão fica reservada e volta para o saldo se ela cancelar.`.replace(/\s+/g, " ") };
+  }
+  if (Number(r.credit_cents) > 0) {
+    return { credito: `Este horário usa ${brl(Number(r.credit_cents))} do crédito antecipado da cliente. O valor fica reservado e volta para o saldo se ela cancelar.` };
+  }
+  return {};
 }
 
 async function myAppointments(ctx: Ctx): Promise<Result> {

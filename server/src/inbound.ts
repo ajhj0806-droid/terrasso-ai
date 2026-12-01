@@ -1,5 +1,6 @@
 // Recebe o payload do webhook da Meta, grava no banco de forma idempotente
 // e agenda a resposta da IA.
+import { falhaMeta, registrarFalha } from "./alerts.js";
 import { db, audit } from "./db.js";
 import { schedule } from "./queue.js";
 import { processConversation } from "./worker.js";
@@ -69,6 +70,11 @@ export async function handleWebhook(payload: any): Promise<void> {
       for (const st of value.statuses ?? []) {
         await db.from("messages").update({ status: st.status })
           .eq("tenant_id", number.tenant_id).eq("wa_message_id", st.id);
+        // mensagem recusada depois do envio (ex.: 131042 = problema de pagamento na Meta)
+        if (st.status === "failed") for (const er of st.errors ?? []) {
+          const f = falhaMeta(Number(er?.code), [er?.title, er?.error_data?.details].filter(Boolean).join(" - "));
+          if (f) await registrarFalha(number.tenant_id, f, { mensagem: st.id });
+        }
       }
 
       for (const msg of value.messages ?? []) {

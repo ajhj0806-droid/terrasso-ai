@@ -37,3 +37,23 @@ test("freeSlots não oferece horário que passa do fim do turno", () => {
   });
   assert.deepEqual(slots.map((s) => utcToLocal(s, TZ).time), ["09:00", "09:15"]);
 });
+
+test("freeSlots com capacidade 2 aceita um segundo atendimento ao mesmo tempo, não um terceiro", () => {
+  const h = (x: string) => localToUtc("2026-11-10", x, TZ);
+  const base = { date: "2026-11-10", timeZone: TZ, shifts: [{ start_time: "09:00:00", end_time: "11:00:00" }], durationMin: 60, stepMin: 30 };
+  const um = [{ start: h("09:00"), end: h("10:00") }];
+  assert.deepEqual(freeSlots({ ...base, busy: um }).map((s) => utcToLocal(s, TZ).time), ["10:00"]);
+  assert.deepEqual(freeSlots({ ...base, busy: um, capacity: 2 }).map((s) => utcToLocal(s, TZ).time), ["09:00", "09:30", "10:00"]);
+  const dois = [...um, { start: h("09:30"), end: h("10:30") }];
+  // 09:00 e 09:30 já têm dois ao mesmo tempo; 10:00-11:00 só encosta no das 09:30 (até 10:30), então cabe
+  assert.deepEqual(freeSlots({ ...base, busy: dois, capacity: 2 }).map((s) => utcToLocal(s, TZ).time), ["10:00"]);
+  const tres = [...dois, { start: h("10:00"), end: h("11:00") }];
+  assert.deepEqual(freeSlots({ ...base, busy: tres, capacity: 2 }).map((s) => utcToLocal(s, TZ).time), []);
+});
+
+test("freeSlots: bloqueio e horário da própria cliente impedem mesmo com capacidade sobrando", () => {
+  const h = (x: string) => localToUtc("2026-11-10", x, TZ);
+  const slots = freeSlots({ date: "2026-11-10", timeZone: TZ, shifts: [{ start_time: "09:00:00", end_time: "11:00:00" }], durationMin: 60, stepMin: 60,
+    busy: [], hardBusy: [{ start: h("09:00"), end: h("09:30") }], capacity: 3 });
+  assert.deepEqual(slots.map((s) => utcToLocal(s, TZ).time), ["10:00"]);
+});

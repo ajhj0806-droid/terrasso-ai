@@ -1,6 +1,7 @@
 // Pacotes perto do fim: grava alertas para a recepção (todos os salões) e, se o salão ligou
 // settings.aviso_pacote = true, a Kiara manda o modelo "renovacao_pacote" aprovado na Meta,
 // com os botões "Quero renovar" (payload renovar:<id>) e "Agora não" (naorenovar:<id>).
+import { falhaDeEnvio } from "./alerts.js";
 import { db, audit } from "./db.js";
 import { sendTemplate, sendText } from "./whatsapp.js";
 import { utcToLocal } from "./time.js";
@@ -30,6 +31,9 @@ export function situacaoPacote(p: { expires_at: string; client_package_items: { 
 }
 
 export async function runPackages(): Promise<void> {
+  // crédito antecipado vencido sai do saldo (SQL 20261202000100; sem ele, só registra no log)
+  const ex = await db.rpc("expire_credits_all");
+  if (ex.error && !/expire_credits_all|could not find|does not exist/i.test(ex.error.message)) console.error("créditos vencidos", ex.error.message);
   const { data: tenants, error } = await db.from("tenants").select("id, timezone, settings");
   if (error) return console.error("pacotes: tenants", error.message);
   for (const t of tenants ?? []) {
@@ -79,6 +83,7 @@ async function packagesTenant(t: { id: string; timezone: string; settings: any }
     } catch (e: any) {
       failed.add(p.id);
       console.error("aviso de pacote falhou", p.id, e?.message ?? e);
+      await falhaDeEnvio(t.id, e, "aviso de pacote");
       await audit(t.id, "system", "package.renewal_failed", "client_packages", p.id, { erro: String(e?.message ?? e).slice(0, 500) });
       await db.from("system_alerts").upsert({ tenant_id: t.id, kind: "pacote_kiara_falhou", ref_key: p.id, level: "aviso",
         title: `A Kiara não conseguiu avisar ${cliente} sobre o pacote`, body: `Ligue ou mande mensagem para oferecer a renovação de ${p.name}. Motivo: ${String(e?.message ?? e).slice(0, 160)}`,
