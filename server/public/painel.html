@@ -760,6 +760,9 @@
   #agDetalhe .d-tcmd, #agDetalhe .d-tcx { display:inline-flex; align-items:center; gap:2px; padding:2px 4px 2px 10px; border-radius:999px; background:var(--k-prod-bg); border:1px solid var(--line); font-weight:600; }
   #agDetalhe .d-tcx { background:#fdecea; border-color:#f3b8b0; color:#a8321f; }
   #agDetalhe .d-tcx .d-mini { background:#c0392b; border-color:#c0392b; color:#fff; }
+  #agDetalhe .d-un, .k-qun small { font-size:12px; font-weight:700; color:var(--k-uso); margin-left:2px; }
+  .k-qun { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
+  .pr-medida { display:flex; gap:4px; } .pr-medida input { flex:1 1 auto; min-width:0; } .pr-medida select { flex:0 0 72px; }
   #agDetalhe .d-plbl { margin:0; font-size:12px; font-weight:600; color:var(--muted); }
   #agDetalhe .d-pinfo { font-size:12px; }
   .sug table.sug-prod { width:100%; border-collapse:collapse; font-size:13px; }
@@ -1432,7 +1435,7 @@
 
 <details data-p="rec adm"><summary>6. Comandas <span class="mn-pap">recepção e administrador</span></summary>
 <p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Nova comanda" ou "+ Incluir na comanda") no dia do atendimento. Comanda de dia anterior só pode ser visualizada.</p>
-<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento (aceita fração, ex.: 0,25 frasco), cortesia (desconto de 100%, só administrador). Na busca de produto aparecem o <b>estoque</b> e o <b>conteúdo do frasco</b> (cadastrado em Produtos › Conteúdo do frasco, ex.: 500 ml); no popup da agenda, Venda usa o campo <b>qtde</b> e Usado o campo <b>usar</b> (fração do frasco: 0,25 de 500 ml = 125 ml). O <b>produto usado é cobrado da cliente</b> (quantidade × valor): o preço do serviço é só a mão de obra. <b>Produto (vendido ou usado) não entra na comissão</b>: a receita de produtos é 100% do salão.</p>
+<p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento, cortesia (desconto de 100%, só administrador). Na busca de produto aparecem o <b>estoque</b> e o <b>conteúdo da embalagem</b>. No <b>produto usado</b> a quantidade é digitada na <b>unidade da embalagem</b>, que aparece ao lado do campo: num frasco de 500 ml, <b>100</b> = 1/5 do frasco (valor = 0,2 × preço) e <b>750</b> = 1 frasco e meio (valor = 1,5 × preço). Sem conteúdo cadastrado, usa-se a fração (0,25). No <b>produto vendido</b>, quantidade quebrada (0,5) só se o produto estiver marcado "Pode ser vendido fracionado". O <b>produto usado é cobrado da cliente</b> (quantidade × valor): o preço do serviço é só a mão de obra. <b>Produto (vendido ou usado) não entra na comissão</b>: a receita de produtos é 100% do salão.</p>
 <p><b>Caixa primeiro</b>: para abrir comanda no dia é preciso ter um <b>caixa aberto</b> naquele dia. A primeira coisa do dia é abrir o caixa (Finanças › Caixa › Abrir caixa). Agendamentos podem ser feitos sem caixa aberto.</p>
 <p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
 <div class="mn-passo"><b>Como abrir a comanda</b>
@@ -1467,7 +1470,7 @@
 <p class="mn-dica"><b>Uma comanda por cliente no dia</b>: se a cliente marcar mais um serviço para hoje depois que a comanda abriu (pela Kiara ou na Agenda), ele entra sozinho na comanda aberta dela quando a Agenda ou a comanda é atualizada. Não precisa clicar em "Lançar".</p>
 <div class="mn-passo"><b>Como lançar itens</b>
 <ol>
-<li>No quadro <b>Incluir na comanda</b>, escolha o que vai lançar: <b>✂️ Serviço</b> (cor terracota), <b>🛍️ Produto vendido</b> (verde, a cliente leva) ou <b>🧪 Produto usado no procedimento</b> (roxo, gasto no serviço, pode ser 0,5 ou 0,25). O quadro muda de cor para não haver confusão.</li>
+<li>No quadro <b>Incluir na comanda</b>, escolha o que vai lançar: <b>✂️ Serviço</b> (cor terracota), <b>🛍️ Produto vendido</b> (verde, a cliente leva) ou <b>🧪 Produto usado no procedimento</b> (roxo, gasto no serviço, digitado em ml/g: ex. 100 ml de um frasco de 500 ml). O quadro muda de cor para não haver confusão.</li>
 <li>Na busca, digite as letras do serviço ou profissional (ex.: "esc", "Ana") ou do produto (ex.: "tinta") e escolha.</li>
 <li>Ajuste profissional, quantidade, preço e desconto em R$.</li>
 <li>Se a cliente tem pacote com esse serviço, deixe marcado <b>Usar o pacote</b> (mostra quantas sessões restam e a validade). Para dar de presente, marque <b>Cortesia</b> (só administrador).</li>
@@ -1649,6 +1652,7 @@
 <li>Abra <b>Serviços › Produtos</b>.</li>
 <li>Preencha nome, categoria, preço de venda, custo, características e o estoque atual.</li>
 <li>Em <b>Avisar quando ficar com</b>, informe o estoque mínimo: abaixo dele, o sistema cria um alerta.</li>
+<li>Preencha o <b>Conteúdo da embalagem</b> (número) e a <b>unidade de medida</b> (ml, l, g, kg, un), e marque <b>Pode ser vendido fracionado</b> se puder vender meia embalagem.</li>
 <li>Clique em <b>Salvar produto</b>. O estoque baixa sozinho no fechamento da comanda, inclusive em fração (produto usado).</li>
 </ol></div>
 <p><b>Equipe</b>: convites, funções e acesso (seção 1).</p>
@@ -1767,7 +1771,7 @@
 <li><b>Produto vendido</b>: produto que a cliente compra e leva. Soma na comanda e baixa o estoque.</li>
 <li><b>Profissional da vez</b>: escolha automática de quem atende, por fila: quem faz o serviço, está livre e atendeu há mais tempo.</li>
 <li><b>Projeção</b>: estudo de metas: quantos atendimentos cada profissional precisa fazer para chegar ao resultado desejado.</li>
-<li><b>Quantidade fracionada</b>: quantidade com vírgula (0,5 ou 0,25) para produto usado em parte, como meio frasco. O estoque e o custo seguem a fração.</li>
+<li><b>Quantidade fracionada</b>: produto usado em parte é digitado na unidade (100 ml de um frasco de 500 ml) e o sistema guarda a fração (0,2 frasco); o estoque e o custo seguem a fração. Venda fracionada só para produto marcado "Pode ser vendido fracionado".</li>
 <li><b>Resultado</b>: faturamento − despesas (comissões, custo dos produtos, taxas do cartão, lançamentos e sede).</li>
 <li><b>Retirada</b>: dinheiro tirado da gaveta (ex.: depósito no banco). Não é despesa, mas reduz o dinheiro esperado.</li>
 <li><b>Sessão de pacote</b>: um uso do pacote. Vale o preço do pacote rateado pelo preço avulso dos serviços; é sobre esse valor que se paga a comissão.</li>
@@ -1992,12 +1996,12 @@
           <div><label for="prCat">Categoria <a href="#" class="gerCat" style="font-size:12px;color:var(--brand)">gerenciar</a></label><select id="prCat"></select></div>
           <div><label for="prPreco">Preço de venda (R$)</label><input id="prPreco" inputmode="decimal" placeholder="Ex.: 89,90"></div>
           <div><label for="prCusto">Custo (R$, opcional)</label><input id="prCusto" inputmode="decimal"></div>
-          <div><label for="prConteudo">Conteúdo do frasco</label><input id="prConteudo" placeholder="Ex.: 500 ml, 1 L, 250 g"></div>
+          <div><label for="prConteudo">Conteúdo da embalagem</label><span class="pr-medida"><input id="prConteudo" inputmode="decimal" placeholder="Ex.: 500"><select id="prUnidade" aria-label="Unidade de medida"><option value="ml">ml</option><option value="l">l</option><option value="g">g</option><option value="kg">kg</option><option value="un">un</option></select></span></div>
           <div><label for="prDesc">Características (opcional)</label><input id="prDesc" placeholder="Ex.: frasco 1 L, uso profissional"></div>
           <div id="prEstBox"><label for="prEst">Estoque atual</label><input id="prEst" inputmode="decimal" value="0"></div>
           <div><label for="prMin">Avisar quando ficar com</label><input id="prMin" inputmode="decimal" value="2"></div>
         </div>
-        <label class="checks"><span><input type="checkbox" id="prAtivo" checked> Ativo (aparece na comanda)</span></label>
+        <label class="checks"><span><input type="checkbox" id="prAtivo" checked> Ativo (aparece na comanda)</span><span><input type="checkbox" id="prFrac"> Pode ser vendido fracionado (ex.: 0,5 frasco)</span></label>
         <div class="actions">
           <button id="prSalvar">Salvar produto</button>
           <button class="ghost" id="prLimpar">Limpar</button>
@@ -4112,7 +4116,7 @@ function desenharComandaAg(a) {
     const v = (c) => (c / 100).toFixed(2).replace(".", ",");
     return `<tr class="kit k-${t}"><td class="k-nome"><span class="ktag">${GRUPO_ITEM[t].tag}</span>${esc(t === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}${deste(x) ? ` <span class="muted">· este agendamento${$("dLinhas") ? " (edite acima)" : ""}</span>` : ""}</td>
       <td class="muted">${esc(x.professionals?.name || "")}</td>
-      <td>${ed ? `<input class="k-in" data-dq="${x.id}" value="${fmtQ(x.quantity)}" inputmode="decimal" style="width:54px">` : fmtQ(x.quantity)}</td>
+      <td>${celQtd(x, ed, "dq")}</td>
       <td>${ed ? `<input class="k-in" data-dp="${x.id}" value="${v(x.unit_price_cents)}" inputmode="decimal" style="width:80px">` : reais(x.unit_price_cents)}</td>
       <td>${ed && podeDesconto() && !x.is_gift ? `<input class="k-in" data-dd="${x.id}" value="${x.discount_cents ? v(x.discount_cents) : ""}" placeholder="0,00" inputmode="decimal" style="width:72px">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
       <td class="n"><b>${reais(totalItem(x))}</b></td>
@@ -4126,7 +4130,7 @@ function desenharComandaAg(a) {
     + (podeProd ? `<div class="d-addprod">
         <span class="seg d-ptipo"><button type="button" data-dpt="produto" class="on">Venda</button><button type="button" data-dpt="uso">Usado</button></span>
         <div class="d-pbusca"><input id="dPBusca" placeholder="Buscar produto (ex.: shampoo)" autocomplete="off"><div class="sug hidden" id="dPSug"></div></div>
-        <label class="d-plbl" for="dPQtd" id="dPQtdLbl">qtde</label><input id="dPQtd" class="k-in" value="1" inputmode="decimal" title="Quantidade vendida" style="width:60px">
+        <label class="d-plbl" for="dPQtd" id="dPQtdLbl">qtde</label><input id="dPQtd" class="k-in" value="1" inputmode="decimal" title="Quantidade vendida" style="width:64px"><span class="d-un" id="dPUn"></span>
         <span class="d-pinfo muted" id="dPInfo"></span>
         <label class="d-plbl" for="dPPreco">preço</label><input id="dPPreco" class="k-in" placeholder="0,00" inputmode="decimal" style="width:86px">
         <button type="button" id="dPAdd" class="d-mini">+ Produto</button>
@@ -4140,26 +4144,32 @@ function desenharComandaAg(a) {
   });
   if (!podeProd) return;
   let prod = null, tipo = "produto";
-  // Venda: campo "qtde" + estoque; Usado: campo "usar" (fração do frasco) + conteúdo do frasco
+  // Venda: campo "qtde" + estoque; Usado: campo "usar" na unidade da embalagem (ml, g…), com a unidade ao lado
   const info = () => {
-    const q = qtdBr($("dPQtd").value);
-    $("dPInfo").innerHTML = !prod ? "" : tipo === "uso"
-      ? `frasco ${conteudoProd(prod) ? `<b>${esc(conteudoProd(prod))}</b>` : "—"}${parteDoFrasco(prod, q) ? ` · usar <b>${esc(parteDoFrasco(prod, q))}</b>` : ""} · estoque ${fmtQ(prod.stock_qty)}`
-      : `estoque <b>${fmtQ(prod.stock_qty)}</b>${conteudoProd(prod) ? " · " + esc(conteudoProd(prod)) : ""}`;
+    const q = qtdBr($("dPQtd").value), md = medidaProd(prod), uso = tipo === "uso";
+    $("dPUn").textContent = uso ? (md ? md.un : "frasco") : "";
+    $("dPQtd").placeholder = uso ? (md ? "ex.: " + fmtNum(md.qtd / 5) : "0,25") : "";
+    if (!prod) { $("dPInfo").innerHTML = ""; return; }
+    const fr = uso ? usoParaFrasco(prod, q) : q, pr = paraCentavos($("dPPreco").value);
+    $("dPInfo").innerHTML = uso
+      ? `embalagem <b>${md ? esc(fmtNum(md.qtd) + " " + md.un) : "—"}</b>${md && q > 0 ? ` · = <b>${fmtQ(fr)}</b> embalagem` : ""}${q > 0 && pr >= 0 ? ` · ${reais(Math.round(fr * pr))}` : ""} · estoque ${fmtQ(prod.stock_qty)}`
+      : `estoque <b>${fmtQ(prod.stock_qty)}</b>${conteudoProd(prod) ? " · " + esc(conteudoProd(prod)) : ""}${prod.sell_fractional ? " · vende fracionado" : ""}`;
   };
   box.querySelectorAll("[data-dpt]").forEach(b => b.onclick = () => { tipo = b.dataset.dpt; box.querySelectorAll("[data-dpt]").forEach(y => y.classList.toggle("on", y === b));
     const uso = tipo === "uso";
     prod = null; $("dPBusca").value = ""; $("dPPreco").value = ""; $("dPSug").classList.add("hidden");
-    $("dPQtd").value = uso ? "" : "1"; $("dPQtd").placeholder = uso ? "0,25" : ""; $("dPQtdLbl").textContent = uso ? "usar" : "qtde";
-    $("dPQtd").title = uso ? "Fração do frasco usada (ex.: 0,25 = um quarto)" : "Quantidade vendida";
+    $("dPQtd").value = uso ? "" : "1"; $("dPQtdLbl").textContent = uso ? "usar" : "qtde";
+    $("dPQtd").title = uso ? "Quanto foi usado, na unidade da embalagem (ex.: 100 ml de um frasco de 500 ml)" : "Quantidade vendida";
     $("dPBusca").placeholder = uso ? "Buscar produto usado (ex.: shampoo)" : "Buscar produto (ex.: shampoo)"; info(); $("dPBusca").focus(); });
   ligarBuscaItens("dPBusca", "dPSug", () => tipo, ({ prod: x }) => { if (!x) return; prod = x; $("dPBusca").value = x.name; $("dPPreco").value = centsBr(x.price_cents); info(); $("dPQtd").focus(); });
   $("dPBusca").addEventListener("input", () => { prod = null; info(); });
-  $("dPQtd").addEventListener("input", info);
+  $("dPQtd").addEventListener("input", info); $("dPPreco").addEventListener("input", info);
   $("dPAdd").onclick = async () => {
-    const qtd = qtdBr($("dPQtd").value), preco = paraCentavos($("dPPreco").value);
+    const dig = qtdBr($("dPQtd").value), preco = paraCentavos($("dPPreco").value);
     if (!prod) return aviso("Busque e escolha o produto na lista.", "err");
-    if (!(qtd > 0)) return aviso(tipo === "uso" ? "Informe a fração usada (ex.: 0,25)." : "Informe a quantidade.", "err");
+    const md = medidaProd(prod), qtd = tipo === "uso" ? usoParaFrasco(prod, dig) : dig;
+    if (!(dig > 0) || !(qtd > 0)) return aviso(tipo === "uso" ? (md ? `Informe quanto foi usado em ${md.un} (ex.: ${fmtNum(md.qtd / 5)}).` : "Informe a fração usada (ex.: 0,25).") : "Informe a quantidade.", "err");
+    if (tipo !== "uso" && !vendaFracionadaOk(prod, qtd)) return aviso(`${prod.name} não é vendido fracionado: use quantidade inteira (ou marque "Pode ser vendido fracionado" no cadastro do produto).`, "err");
     if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 89,90.", "err");
     if (prod.stock_qty < qtd && !confirm(`O estoque de ${prod.name} é ${fmtQ(prod.stock_qty)}. Lançar mesmo assim?`)) return;
     let id = dCtx.cmd?.id;
@@ -4174,7 +4184,7 @@ function desenharComandaAg(a) {
       unit_price_cents: preco, discount_cents: 0, product_id: prod.id, product_use: tipo === "uso", is_gift: false });
     if ($("dPAdd")) $("dPAdd").disabled = false;
     if (error) return aviso("Não deu para lançar: " + error.message, "err");
-    aviso(`${tipo === "uso" ? "Produto usado" : "Produto"} ${prod.name} lançado na comanda.`);
+    aviso(tipo === "uso" ? `Produto usado ${prod.name}: ${textoUso(prod, qtd)} lançado na comanda.` : `Produto ${prod.name} lançado na comanda.`);
     if (!dCtx.cmd) { carregarAgenda(); } else carregarExtrasAg(a, !!$("dLinhas"));
   };
 }
@@ -4210,7 +4220,7 @@ async function salvarItensPopupAg() {
     const q = box.querySelector(`[data-dq="${x.id}"]`), p = box.querySelector(`[data-dp="${x.id}"]`), d = box.querySelector(`[data-dd="${x.id}"]`);
     if (!q && !p && !d) continue;
     const up = {};
-    if (q) { const v = qtdBr(q.value); if (!(v > 0)) { aviso(`Confira a quantidade de ${x.description}.`, "err"); return false; } if (x.service_id && !Number.isInteger(v)) { aviso("Serviço vai em quantidade inteira.", "err"); return false; } if (v !== Number(x.quantity)) up.quantity = v; }
+    if (q) { const v = qtdDoCampo(x, q.value); if (v === false) return false; if (v !== null) up.quantity = v; }
     if (p) { const v = paraCentavos(p.value); if (!(v >= 0)) { aviso(`Confira o preço de ${x.description}.`, "err"); return false; } if (v !== x.unit_price_cents) up.unit_price_cents = v; }
     const qq = up.quantity ?? Number(x.quantity), pp = up.unit_price_cents ?? x.unit_price_cents;
     if (x.is_gift) { const v = Math.round(qq * pp); if (v !== x.discount_cents) up.discount_cents = v; }
@@ -4951,7 +4961,7 @@ async function abrirComanda() {
       <td class="k-nome"><span class="ktag">${GRUPO_ITEM[tipoItem(x)].tag}</span><b>${esc(tipoItem(x) === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}</b>${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}${x.sold_package_id ? ' <span class="pill">venda de pacote</span>' : ""}${x.card_fee_cents ? ` <span class="muted" title="taxa do cartão">· taxa ${reais(x.card_fee_cents)}</span>` : ""}</td>
       <td>${profHtml(x)}</td>
       <td>${sitHtml(x)}</td>
-      <td>${editavel ? `<input data-eq="${x.id}" value="${fmtQ(x.quantity)}" inputmode="decimal" class="k-in" style="width:56px">` : fmtQ(x.quantity)}</td>
+      <td>${celQtd(x, editavel, "eq")}</td>
       <td>${editavel ? `<input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" class="k-in" style="width:84px" title="Preço unitário">` : reais(x.unit_price_cents)}</td>
       <td>${editavel && podeDesconto() && !x.is_gift ? `<input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="0,00" class="k-in" style="width:76px" title="Desconto (R$)">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
       <td class="n"><b>${reais(totalItem(x))}</b></td>
@@ -5035,16 +5045,49 @@ function profsDoServico(servId) {
 // Conteúdo do frasco: campo próprio (products.content) ou, se vazio, o que estiver no nome/características (ex.: "300 ml")
 function conteudoProd(x) {
   if (!x) return "";
+  if (Number(x.content_qty) > 0) return `${fmtNum(Number(x.content_qty))} ${x.unit || "un"}`;
   if (x.content) return String(x.content).trim();
   const m = `${x.name || ""} ${x.description || ""}`.match(/(\d+(?:[.,]\d+)?)\s*(ml|l|lt|g|kg|mg|un)\b/i);
   return m ? `${m[1]} ${m[2].toLowerCase() === "lt" ? "L" : m[2].length === 1 && m[2].toLowerCase() === "l" ? "L" : m[2].toLowerCase()}` : "";
 }
-// "500 ml" × 0,25 = "125 ml" (para mostrar quanto do frasco foi usado)
-function parteDoFrasco(x, q) {
-  const m = conteudoProd(x).match(/^(\d+(?:[.,]\d+)?)\s*(.+)$/); if (!m || !(q > 0)) return "";
-  const v = Number(m[1].replace(",", ".")) * q;
-  return `${(Math.round(v * 10) / 10).toLocaleString("pt-BR")} ${m[2]}`;
+// número no padrão brasileiro, sem zeros sobrando (500, 1,5, 0,25); ≥ 10 arredonda para inteiro (99,9 ml → 100 ml)
+const fmtNum = (v) => (Math.abs(v) >= 10 ? Math.round(v) : Math.round(v * 100) / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+// Medida da embalagem: { qtd: 500, un: "ml" } (campos content_qty/unit, ou o que estiver escrito no conteúdo/nome). null = sem medida.
+function medidaProd(x) {
+  if (!x) return null;
+  if (Number(x.content_qty) > 0) return { qtd: Number(x.content_qty), un: x.unit || "un" };
+  const m = conteudoProd(x).match(/^(\d+(?:[.,]\d+)?)\s*(ml|l|g|kg|mg|un)$/i);
+  return m ? { qtd: Number(m[1].replace(",", ".")), un: m[2].toLowerCase() === "l" ? "l" : m[2].toLowerCase() } : null;
 }
+// Produto USADO: a quantidade é digitada na unidade (100 ml); grava-se a fração da embalagem (100 ÷ 500 = 0,2).
+// Sem medida cadastrada, continua a fração (0,25).
+const usoParaFrasco = (x, v) => { const m = medidaProd(x); return m ? Math.round(v / m.qtd * 1000) / 1000 : v; };
+const frascoParaUso = (x, q) => { const m = medidaProd(x); return m ? q * m.qtd : q; };
+// "100 ml (0,2 frasco)" para mostrar o usado
+function textoUso(x, q) { const m = medidaProd(x); return m ? `${fmtNum(q * m.qtd)} ${m.un}` : `${fmtQ(q)} frasco`; }
+// "500 ml" × 0,25 = "125 ml" (para mostrar quanto do frasco foi usado)
+function parteDoFrasco(x, q) { const m = medidaProd(x); return m && q > 0 ? `${fmtNum(m.qtd * q)} ${m.un}` : ""; }
+// Célula de quantidade do item: produto usado aparece na unidade da embalagem (100 ml), os outros na quantidade
+function celQtd(x, ed, attr) {
+  const pr = x.product_use ? produtos.find(p => p.id === x.product_id) : null, md = pr ? medidaProd(pr) : null;
+  if (md) return ed ? `<span class="k-qun"><input class="k-in" data-${attr}="${x.id}" value="${fmtNum(Number(x.quantity) * md.qtd)}" inputmode="decimal" style="width:60px" title="Quanto foi usado, em ${md.un}"><small>${md.un}</small></span>`
+    : `${fmtNum(Number(x.quantity) * md.qtd)} ${md.un}`;
+  return ed ? `<input class="k-in" data-${attr}="${x.id}" value="${fmtQ(x.quantity)}" inputmode="decimal" style="width:56px">` : fmtQ(x.quantity);
+}
+// Lê o campo de quantidade do item: devolve a nova quantidade (na embalagem), null se não mudou, false se inválida (já avisou)
+function qtdDoCampo(x, txt) {
+  const v0 = qtdBr(txt), pr = x.product_id ? produtos.find(p => p.id === x.product_id) : null;
+  if (!(v0 > 0)) { aviso(`Confira a quantidade de ${x.description}.`, "err"); return false; }
+  if (x.service_id && !Number.isInteger(v0)) { aviso("Serviço vai em quantidade inteira.", "err"); return false; }
+  const v = x.product_use && pr ? usoParaFrasco(pr, v0) : v0;
+  if (!(v > 0)) { aviso(`Confira a quantidade de ${x.description}.`, "err"); return false; }
+  if (x.product_id && !x.product_use && !vendaFracionadaOk(pr, v)) { aviso(`${pr.name} não é vendido fracionado: use quantidade inteira.`, "err"); return false; }
+  // o campo mostra a medida arredondada (99,9 ml → 100 ml): só grava se mudou de verdade
+  if (x.product_use && pr && medidaProd(pr) && fmtNum(Number(x.quantity) * medidaProd(pr).qtd) === fmtNum(v0)) return null;
+  return Math.abs(v - Number(x.quantity)) < 0.0005 ? null : v;
+}
+// venda de quantidade quebrada só se o produto permite
+const vendaFracionadaOk = (x, q) => !x || x.sell_fractional || Number.isInteger(q);
 function ligarBuscaItens(inputId, sugId, tipoFn, onPick) {
   const inp = $(inputId), sug = $(sugId);
   inp.oninput = () => {
@@ -5089,8 +5132,7 @@ function preencherItens() {
   $("iBusca").placeholder = ehServ ? "Ex.: esc, corte, Ana" : "Ex.: shampoo, tinta, óleo";
   $("iItemLbl").textContent = ehServ ? "Serviço" : tipo === "uso" ? "Produto usado" : "Produto";
   $("iAdd").textContent = ehServ ? "+ Adicionar serviço" : tipo === "uso" ? "+ Lançar produto usado" : "+ Adicionar produto";
-  $("iQtdLbl").textContent = tipo === "uso" ? "Fração usada" : "Qtd";
-  $("iQtd").placeholder = tipo === "uso" ? "ex.: 0,25" : "";
+  rotuloQtdItem();
   if (tipo === "uso" && $("iQtd").value === "1") $("iQtd").value = "";
   if (tipo !== "uso" && !$("iQtd").value) $("iQtd").value = "1";
   $("iItem").onchange();
@@ -5107,14 +5149,22 @@ $("iItem").onchange = () => {
     if ([...$("iProf").options].some(o => o.value === atual)) $("iProf").value = atual;
     if (x) $("iPreco").value = centsBr(precoDe(id, $("iProf").value));
   }
+  rotuloQtdItem();
   const pac = tipo === "servico" ? pacoteDoServico(kPacItens, id) : null;
   $("iUsarPacBox").classList.toggle("hidden", !pac);
   if (pac) { $("iUsarPac").checked = true; $("iUsarPacTxt").textContent = `Usar o pacote ${pac.pacote.name} (restam ${pac.quantity_total - pac.quantity_used}, vence ${dataBr(pac.pacote.expires_at)})`; }
   calcItem();
 };
+// Produto usado: o campo de quantidade é na unidade da embalagem do produto escolhido (ml, g…)
+function rotuloQtdItem() {
+  const tipo = $("iTipo").value, md = tipo === "uso" ? medidaProd(produtos.find(y => y.id === $("iItem").value)) : null;
+  $("iQtdLbl").textContent = tipo === "uso" ? (md ? `Usar (${md.un})` : "Fração usada") : "Qtd";
+  $("iQtd").placeholder = tipo === "uso" ? (md ? "ex.: " + fmtNum(md.qtd / 5) : "ex.: 0,25") : "";
+}
 function calcItem() {
-  const q = qtdBr($("iQtd").value), p = paraCentavos($("iPreco").value);
-  $("iCalc").textContent = $("iTipo").value !== "servico" && q > 0 && p >= 0 ? `${fmtQ(q)} × ${reais(p)} = ${reais(Math.round(q * p))}` : "";
+  const tipo = $("iTipo").value, x = produtos.find(y => y.id === $("iItem").value), q0 = qtdBr($("iQtd").value), p = paraCentavos($("iPreco").value);
+  const q = tipo === "uso" && x ? usoParaFrasco(x, q0) : q0, md = tipo === "uso" ? medidaProd(x) : null;
+  $("iCalc").textContent = tipo !== "servico" && q > 0 && p >= 0 ? `${md ? `${fmtNum(q0)} ${md.un} de ${fmtNum(md.qtd)} ${md.un} = ${fmtQ(q)} embalagem · ` : ""}${fmtQ(q)} × ${reais(p)} = ${reais(Math.round(q * p))}` : "";
 }
 $("iQtd").oninput = $("iPreco").oninput = calcItem;
 // trocar o profissional do item traz o preço dele para o serviço
@@ -5126,13 +5176,15 @@ ligarBuscaItens("iBusca", "iSug", () => $("iTipo").value, ({ serv, prod, prof })
 $("iAdd").onclick = async () => {
   const tipo = $("iTipo").value, id = $("iItem").value, ehServ = tipo === "servico";
   const x = (ehServ ? servicos : produtos).find(y => y.id === id);
-  const qtd = qtdBr($("iQtd").value), preco = paraCentavos($("iPreco").value);
+  const dig = qtdBr($("iQtd").value), preco = paraCentavos($("iPreco").value);
+  const qtd = tipo === "uso" && x ? usoParaFrasco(x, dig) : dig;
   const desc = $("iDesc").value.trim() ? paraCentavos($("iDesc").value) : 0;
   const brinde = $("iBrinde").checked && podeDesconto();
   if (!x) return aviso("Escolha o item.", "err");
   if (kComanda && diaLocal(kComanda.opened_at) < hojeLocal() && !reabertaHoje(kComanda)) return aviso("Esta comanda é de outro dia e não recebe novos itens. Feche-a (com dívida, se faltar pagamento) ou reabra a comanda para receber no caixa de hoje.", "err");
-  if (!(qtd > 0)) return aviso(tipo === "uso" ? "Informe a fração usada (ex.: 0,25 = um quarto do produto)." : "Informe a quantidade (pode usar vírgula, ex.: 0,5).", "err");
+  if (!(dig > 0) || !(qtd > 0)) return aviso(tipo === "uso" ? (medidaProd(x) ? `Informe quanto foi usado em ${medidaProd(x).un} (ex.: ${fmtNum(medidaProd(x).qtd / 5)}).` : "Informe a fração usada (ex.: 0,25 = um quarto do produto).") : "Informe a quantidade (pode usar vírgula, ex.: 0,5).", "err");
   if (ehServ && !Number.isInteger(qtd)) return aviso("Serviço vai em quantidade inteira.", "err");
+  if (tipo === "produto" && !vendaFracionadaOk(x, qtd)) return aviso(`${x.name} não é vendido fracionado: use quantidade inteira (ou marque "Pode ser vendido fracionado" no cadastro do produto).`, "err");
   if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 89,90.", "err");
   if (!(desc >= 0) || desc > Math.round(qtd * preco)) return aviso("O desconto não pode passar do valor do item.", "err");
   if (desc > 0 && !podeDesconto()) return aviso("Só o dono ou o gerente pode dar desconto.", "err");
@@ -5180,7 +5232,7 @@ async function salvarItensComanda(silencioso) {
   let n = 0;
   for (const x of kItens) {
     const up = {}, q = $("kItens").querySelector(`[data-eq="${x.id}"]`), p = $("kItens").querySelector(`[data-ep="${x.id}"]`), d = $("kItens").querySelector(`[data-ed="${x.id}"]`), pf = $("kItens").querySelector(`[data-epf="${x.id}"]`);
-    if (q) { const v = qtdBr(q.value); if (!(v > 0)) { aviso(`Confira a quantidade de ${x.description}.`, "err"); return false; } if (x.service_id && !Number.isInteger(v)) { aviso("Serviço vai em quantidade inteira.", "err"); return false; } if (v !== Number(x.quantity)) up.quantity = v; }
+    if (q) { const v = qtdDoCampo(x, q.value); if (v === false) return false; if (v !== null) up.quantity = v; }
     if (p) { const v = paraCentavos(p.value); if (!(v >= 0)) { aviso(`Confira o preço de ${x.description}.`, "err"); return false; } if (v !== x.unit_price_cents) up.unit_price_cents = v; }
     const qq = up.quantity ?? Number(x.quantity), pp = up.unit_price_cents ?? x.unit_price_cents;
     if (x.is_gift) { const v = Math.round(qq * pp); if (v !== x.discount_cents) up.discount_cents = v; }
@@ -6873,7 +6925,7 @@ function desenharProdutos() {
 }
 function limparProduto() {
   for (const id of ["prId", "prNome", "prPreco", "prCusto", "prDesc", "prConteudo"]) $(id).value = ""; opcoesCategoria("prCat", "");
-  $("prEst").value = 0; $("prMin").value = 2; $("prAtivo").checked = true;
+  $("prEst").value = 0; $("prMin").value = 2; $("prAtivo").checked = true; $("prFrac").checked = false; $("prUnidade").value = "ml";
   $("prEstBox").classList.remove("hidden"); $("fprTitulo").textContent = "Novo produto";
 }
 function editarProduto(id) {
@@ -6882,7 +6934,8 @@ function editarProduto(id) {
   $("prPreco").value = (p.price_cents / 100).toFixed(2).replace(".", ",");
   $("prCusto").value = p.cost_cents != null ? (p.cost_cents / 100).toFixed(2).replace(".", ",") : "";
   $("prDesc").value = p.description || "";
-  $("prConteudo").value = p.content || "";
+  const md = medidaProd(p);
+  $("prConteudo").value = md ? fmtNum(md.qtd) : ""; $("prUnidade").value = md?.un || "ml"; $("prFrac").checked = !!p.sell_fractional;
   $("prMin").value = fmtQ(p.min_stock); $("prAtivo").checked = p.active;
   $("prEstBox").classList.add("hidden"); // estoque muda só por entrada ou venda, para ficar rastreável
   $("fprTitulo").textContent = "Editar produto"; window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6895,7 +6948,11 @@ $("prSalvar").onclick = async () => {
     min_stock: Math.max(0, qtdBr($("prMin").value) || 0), active: $("prAtivo").checked,
   };
   if ($("prDesc").value.trim() || produtos.find(p => p.id === $("prId").value)?.description) row.description = $("prDesc").value.trim() || null;
-  if ($("prConteudo").value.trim() || produtos.find(p => p.id === $("prId").value)?.content) row.content = $("prConteudo").value.trim() || null;
+  // conteúdo (número + unidade) e venda fracionada: só manda as colunas novas se usadas (banco sem o SQL continua salvando)
+  const antigo = produtos.find(p => p.id === $("prId").value), cq = $("prConteudo").value.trim() ? qtdBr($("prConteudo").value) : null;
+  if ($("prConteudo").value.trim() && !(cq > 0)) return aviso("Confira o conteúdo da embalagem, por exemplo 500.", "err");
+  if (cq || antigo?.content_qty != null || antigo?.content) { row.content_qty = cq || null; row.unit = cq ? $("prUnidade").value : null; row.content = cq ? `${fmtNum(cq)} ${$("prUnidade").value}` : null; }
+  if ($("prFrac").checked || antigo?.sell_fractional) row.sell_fractional = $("prFrac").checked;
   if (!row.name) return aviso("Informe o nome do produto.", "err");
   if (!(row.price_cents >= 0)) return aviso("Informe o preço de venda, por exemplo 89,90.", "err");
   if (row.cost_cents !== null && !(row.cost_cents >= 0)) return aviso("Confira o custo.", "err");
@@ -6909,7 +6966,7 @@ $("prSalvar").onclick = async () => {
   }
   aviso("Produto salvo."); limparProduto(); carregar();
 };
-function erroProduto(e) { if (/content/i.test(e.message || "")) return aviso("Para gravar o conteúdo do frasco, rode no Supabase o SQL 20261201000300_produto_conteudo.sql.", "err"); return erro(e); }
+function erroProduto(e) { if (/content|unit|sell_fractional/i.test(e.message || "")) return aviso("Para gravar conteúdo, unidade e venda fracionada, rode no Supabase o SQL 20261201000400_produto_unidade_fracionado.sql.", "err"); return erro(e); }
 async function entradaEstoque(id) {
   const p = produtos.find(x => x.id === id); if (!p) return;
   const q = qtdBr(prompt(`Quanto de ${p.name} chegou? Pode usar vírgula (ex.: 2,5). Use número negativo para corrigir uma contagem.`, "1"));
