@@ -2,6 +2,7 @@
 // "Confirmar" (payload confirmar:<id>, tratado em inbound.ts) e "Preciso remarcar"
 // (vai para a IA como mensagem normal).
 // Só roda para salões com settings.lembrete_vespera = true.
+import { falhaDeEnvio } from "./alerts.js";
 import { db, audit } from "./db.js";
 import { sendTemplate } from "./whatsapp.js";
 import { localToUtc, parseRange, toRange, utcToLocal } from "./time.js";
@@ -82,6 +83,7 @@ async function remindTenant(t: { id: string; name: string; timezone: string }) {
     } catch (e: any) {
       failedToday.set(a.id, now.date);
       console.error("lembrete falhou", a.id, e?.message ?? e);
+      await falhaDeEnvio(t.id, e, "lembrete");
       await audit(t.id, "system", "appointment.reminder_failed", "appointments", a.id, { erro: String(e?.message ?? e).slice(0, 500) });
     }
   }

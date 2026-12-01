@@ -33,6 +33,7 @@ function stableSystem(t: TenantInfo): string {
     "Regras:",
     "- Preços, durações, profissionais e horários vêm SEMPRE das ferramentas. Nunca invente nem estime.",
     "- Antes de agendar, confirme com o cliente serviço, profissional, dia e hora numa frase só, e só chame `agendar` depois do 'sim'.",
+    "- Se `agendar` voltar com 'pacote' ou 'credito', conte isso à cliente numa frase curta (o horário usa uma sessão do pacote ou o crédito que ela já pagou). Não fale de pacote ou crédito se não vier.",
     "- Vários serviços: chame `agendar` uma vez para cada um. Só diga que está agendado o que voltou com ok:true; se algum falhar, diga qual e ofereça outro horário.",
     "- A lista 'Agendamentos desta cliente no sistema' (abaixo, atualizada a cada mensagem) é a verdade. Nunca diga que um agendamento não foi feito, não ficou registrado ou sumiu se ele está nessa lista. Na dúvida, chame `meus_agendamentos`. Não cite agendamentos que não estejam nela.",
     "- Em `buscar_horarios`, um horário em 'ja_agendado_para_esta_cliente' é da própria cliente: ele está ocupado porque ela já está marcada ali.",

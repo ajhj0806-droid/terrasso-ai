@@ -11,6 +11,7 @@ import { staffReply, staffConversationAction, HttpError } from "./staff.js";
 import { startReminders } from "./reminders.js";
 import { startFeedback } from "./feedback.js";
 import { startPackages } from "./packages.js";
+import { statusKiara } from "./alerts.js";
 
 // Painel do gestor: página estática; os dados vêm da Supabase com login e RLS
 const painelHtml = readFileSync(new URL("../public/painel.html", import.meta.url), "utf8");
@@ -53,6 +54,14 @@ function readBody(req: IncomingMessage, limit = 2_000_000): Promise<Buffer> {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   try {
+    // Para monitor externo (UptimeRobot etc.): 200 "KIARA_OK" ou 503 "KIARA_FALHANDO" (créditos da IA, Meta...)
+    if (req.method === "GET" && url.pathname === "/status/kiara") {
+      const st = statusKiara();
+      res.writeHead(st.ok ? 200 : 503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ status: st.ok ? "KIARA_OK" : "KIARA_FALHANDO", ...st }));
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/healthz") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: true, pending: pendingJobs() }));
