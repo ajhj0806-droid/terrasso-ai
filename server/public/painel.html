@@ -958,7 +958,7 @@
       <aside class="card" id="agLado">
         <div class="mcal-top"><button type="button" class="ghost" id="mcAntes" aria-label="Mês anterior">‹</button><b id="mcMes"></b><button type="button" class="ghost" id="mcDepois" aria-label="Próximo mês">›</button></div>
         <div class="mcal-grid" id="mcGrid"></div>
-        <b class="lado-t">Categorias</b>
+        <b class="lado-t">Especialidades</b>
         <div id="agfCats" class="lado-lista"></div>
         <b class="lado-t">Profissionais <span class="lado-ac"><button type="button" class="lnk" id="agfTodos">todos</button> · <button type="button" class="lnk" id="agfNenhum">nenhum</button></span></b>
         <div id="agfProfs" class="lado-lista"></div>
@@ -1427,7 +1427,7 @@
 </details>
 
 <details data-p="rec adm pro"><summary>4. Agenda <span class="mn-pap">todos</span></summary>
-<p>Mostra os horários por profissional (ou "Por serviço"). A agenda sempre abre em <b>Ver todos</b>, já posicionada no <b>primeiro horário com agendamento</b> do dia. No cabeçalho, os profissionais ficam agrupados pela <b>categoria</b> (faixa colorida acima dos nomes, alternando as cores) e em ordem alfabética dentro de cada uma; linhas verticais suaves separam os profissionais e uma linha mais forte separa as categorias. A <b>★</b> amarela ao lado do nome mostra o <b>profissional da vez</b> de cada categoria. O painel lateral tem calendário e filtros por categoria e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
+<p>Mostra os horários por profissional (ou "Por serviço"). A agenda sempre abre em <b>Ver todos</b>, já posicionada no <b>primeiro horário com agendamento</b> do dia. No cabeçalho, os profissionais ficam agrupados pela <b>especialidade principal</b> do cadastro (faixa colorida acima dos nomes, alternando as cores) e em ordem alfabética dentro de cada uma; linhas verticais suaves separam os profissionais e uma linha mais forte separa as especialidades. A <b>★</b> amarela ao lado do nome mostra o <b>profissional da vez</b> de cada especialidade. O painel lateral tem calendário e filtros por especialidade e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
 <p><b>Cores dos cartões</b>: verde = sem comanda; amarelo = comanda aberta; vermelho com ✓ = comanda fechada; listrado = bloqueio; "Kiara" no cartão = marcado pelo WhatsApp; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha terracota com o horário marca a hora atual.</p>
 <p><b>Situações</b>: Agendado → Atendendo → Concluído. "Atrasado" é um agendado cujo horário já passou. Também existem Faltou e Cancelado, que contam na classificação da cliente.</p>
 <div class="mn-passo"><b>Como marcar um horário</b>
@@ -1684,7 +1684,7 @@
 <li>Abra <b>Serviços › Profissionais</b>.</li>
 <li>Preencha nome, cor na agenda e <b>comissão padrão (%)</b>.</li>
 <li>Em <b>Serviços que faz</b>, escolha a categoria ou busque pelo nome e marque os serviços. Se um serviço tem comissão diferente, preencha o % dele.</li>
-<li>Em <b>Especialidade</b>, marque as categorias em que o profissional atua (a primeira aparece no cabeçalho da agenda).</li>
+<li>Em <b>Especialidade principal</b>, escolha uma categoria de serviço: é por ela que o profissional aparece agrupado no cabeçalho da agenda.</li>
 <li>Em <b>Atendimentos ao mesmo tempo</b>, diga quantas clientes diferentes ele atende em horários sobrepostos (ex.: 2 para quem faz uma escova durante a pausa da coloração). Vale para a agenda e para a Kiara. A mesma cliente nunca fica com dois horários sobrepostos com o mesmo profissional.</li>
 <li>Escolha o <b>Login do profissional</b> (a pessoa convidada em Equipe) e clique em <b>Salvar profissional</b>.</li>
 </ol></div>
@@ -2158,9 +2158,8 @@
           <div><label for="pLogin">Login do profissional</label><select id="pLogin"></select></div>
           <div><label for="pSimult" title="Quantos atendimentos de clientes diferentes este profissional faz ao mesmo tempo (vale para a agenda e para a Kiara)">Atendimentos ao mesmo tempo</label><input id="pSimult" type="number" min="1" max="10" step="1" value="2"></div>
         </div>
-        <label>Especialidade</label>
-        <div class="checks" id="pEspec" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">As opções são as categorias de serviço. A primeira marcada é a que aparece no cabeçalho da agenda.</p>
+        <div style="max-width:320px"><label for="pEspec">Especialidade principal</label><select id="pEspec"></select></div>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">As opções são as categorias de serviço. É por ela que o profissional aparece agrupado no cabeçalho da agenda.</p>
         <p class="muted" style="font-size:12px;margin:6px 0 0">O login liga o profissional a uma pessoa da aba Equipe: com ele, o profissional entra no painel e vê só a própria agenda e as próprias comissões.</p>
         <label>Serviços que faz</label>
         <div class="row" style="grid-template-columns:minmax(200px,320px) minmax(180px,260px) auto;align-items:end">
@@ -2187,7 +2186,7 @@
       </div>
       <div class="card" id="pListaCard">
         <div style="display:flex;justify-content:space-between;align-items:center"><b>Profissionais cadastrados</b><button class="danger admin-only" id="pExcluir" disabled>Excluir marcados</button></div>
-        <table><thead><tr><th style="width:28px"><input type="checkbox" id="pTodos" class="admin-only" title="Marcar todos" style="width:auto"></th><th>Profissional</th><th>Especialidade</th><th>Comissão</th><th>Serviços</th><th></th></tr></thead><tbody id="pLista"></tbody></table>
+        <table><thead><tr><th style="width:28px"><input type="checkbox" id="pTodos" class="admin-only" title="Marcar todos" style="width:auto"></th><th>Profissional</th><th>Especialidade principal</th><th>Comissão</th><th>Serviços</th><th></th></tr></thead><tbody id="pLista"></tbody></table>
         <p class="muted admin-only" style="font-size:12px;margin:8px 0 0">Só é excluído o profissional sem histórico (sem agendamentos, comandas, avaliações, clientes indicados ou lançamentos no fluxo pessoal). Com histórico, desmarque "Ativo".</p>
       </div>
     </div>
@@ -2927,7 +2926,7 @@ function desenharProfissionais() {
       <td>${ehAdmin() ? `<input type="checkbox" data-pdel="${p.id}" ${pDel.has(p.id) ? "checked" : ""} style="width:auto">` : ""}</td>
       <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(p.color || "#ccc")}"></span>
         <b>${esc(p.name)}</b>${p.active ? "" : ' <span class="pill off">inativo</span>'}${login ? `<br><span class="muted" style="font-size:12px">login: ${esc(login.full_name)}</span>` : ""}</td>
-      <td>${esc((p.specialties || []).join(", ")) || '<span class="muted">—</span>'}${Number(p.max_simultaneous) > 1 ? `<br><span class="muted" style="font-size:12px">${p.max_simultaneous} ao mesmo tempo</span>` : ""}</td>
+      <td>${esc(especialidadeDe(p.id) === "Outros" ? "" : especialidadeDe(p.id)) || '<span class="muted">—</span>'}${Number(p.max_simultaneous) > 1 ? `<br><span class="muted" style="font-size:12px">${p.max_simultaneous} ao mesmo tempo</span>` : ""}</td>
       <td>${Number(p.commission_pct || 0).toLocaleString("pt-BR")}%${excecoes ? `<br><span class="muted" style="font-size:12px">${excecoes} serviço${excecoes > 1 ? "s" : ""} com % próprio</span>` : ""}</td>
       <td class="muted" title="${esc(nomes.join(", "))}">${nomes.length ? `<b style="color:var(--ink)">${nomes.length} serviço${nomes.length > 1 ? "s" : ""}</b> · ${esc(Object.entries(meus.reduce((o, v) => { const c = servicos.find(x => x.id === v.service_id)?.category || "Sem categoria"; o[c] = (o[c] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(" · "))}${excecoes ? `<br><span style="font-size:12px">% próprio: ${esc(meus.filter(v => v.commission_pct != null).map(v => `${servicos.find(x => x.id === v.service_id)?.name || ""} ${pctF(v.commission_pct)}%`).join(", "))}</span>` : ""}` : "nenhum"}</td>
       <td><button class="ghost" data-edit-p="${p.id}">Editar</button></td>
@@ -2936,13 +2935,14 @@ function desenharProfissionais() {
   document.querySelectorAll("[data-edit-p]").forEach(b => b.onclick = () => editarProfissional(b.dataset.editP));
   ligarMarcacao("p", pDel, profissionais.map(p => p.id));
 }
-// Especialidades: as mesmas opções das categorias de serviço
+// Especialidade principal: uma só, escolhida entre as categorias de serviço
 let pEspecSel = [];
 function desenharEspecialidades() {
   const nomes = [...new Set([...(cats || []).map(c => c.name), ...categorias.map(c => c.name), ...servicos.map(x => x.category)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   for (const e of pEspecSel) if (!nomes.includes(e)) nomes.push(e);
-  $("pEspec").innerHTML = nomes.length ? nomes.map(n => `<span><input type="checkbox" data-pesp="${esc(n)}" ${pEspecSel.includes(n) ? "checked" : ""}> ${esc(n)}</span>`).join("") : '<span class="muted">Cadastre categorias em Serviços.</span>';
-  $("pEspec").querySelectorAll("[data-pesp]").forEach(i => i.onchange = () => { pEspecSel = i.checked ? [...pEspecSel, i.dataset.pesp] : pEspecSel.filter(x => x !== i.dataset.pesp); });
+  const atual = pEspecSel[0] ?? "";
+  $("pEspec").innerHTML = `<option value="">${nomes.length ? "Escolha a especialidade" : "Cadastre categorias em Serviços"}</option>` + nomes.map(n => `<option value="${esc(n)}" ${n === atual ? "selected" : ""}>${esc(n)}</option>`).join("");
+  $("pEspec").onchange = () => { pEspecSel = $("pEspec").value ? [$("pEspec").value] : []; };
 }
 function opcoesLogin(atual) {
   const usados = new Set(profissionais.filter(p => p.user_id && p.id !== $("pId").value).map(p => p.user_id));
@@ -2960,7 +2960,7 @@ function editarProfissional(id) {
   const p = profissionais.find(x => x.id === id); if (!p) return;
   $("pId").value = p.id; $("pNome").value = p.name; $("pCor").value = p.color || "#b4532f"; $("pAtivo").checked = p.active;
   $("pComissao").value = p.commission_pct ? String(p.commission_pct) : ""; opcoesLogin(p.user_id);
-  $("pSimult").value = String(p.max_simultaneous ?? 1); pEspecSel = Array.isArray(p.specialties) ? [...p.specialties] : []; desenharEspecialidades();
+  $("pSimult").value = String(p.max_simultaneous ?? 1); pEspecSel = [especialidadeDe(p.id)].filter(x => x && x !== "Outros"); desenharEspecialidades();
   pMarcadosDe = null; $("pFiltroCat").value = ""; $("pBuscaServ").value = "";
   $("fpTitulo").textContent = "Editar profissional"; desenharProfissionais(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -3781,8 +3781,15 @@ let agCmd = {}, agLado = true, agfCats = [], agfOcultos = [], mcMes = null;
 try { agLado = localStorage.getItem("agLado") !== "0"; agfCats = JSON.parse(localStorage.getItem("agfCats") || "[]"); agfOcultos = JSON.parse(localStorage.getItem("agfOcultos") || "[]"); } catch (e) {}
 const salvarFiltrosAg = () => { try { localStorage.setItem("agfCats", JSON.stringify(agfCats)); localStorage.setItem("agfOcultos", JSON.stringify(agfOcultos)); localStorage.setItem("agLado", agLado ? "1" : "0"); } catch (e) {} };
 const catsDoProf = (pid) => vinculos.filter(v => v.professional_id === pid).map(v => servicos.find(s => s.id === v.service_id)?.category).filter(Boolean);
-function catPrincipal(pid) { const esp = profissionais.find(p => p.id === pid)?.specialties; if (Array.isArray(esp) && esp.length) return esp[0]; const n = {}; for (const c of catsDoProf(pid)) n[c] = (n[c] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b, "pt-BR"))[0] || "Outros"; }
-const profNoFiltro = (p) => !agfOcultos.includes(p.id) && (!agfCats.length || catsDoProf(p.id).some(c => agfCats.includes(c)));
+// Especialidade principal do profissional (cadastro). Sem cadastro, ou com a lista antiga de várias, usa a categoria em que ele tem mais serviços.
+function especialidadeDe(pid) {
+  const esp = (profissionais.find(p => p.id === pid)?.specialties || []).filter(Boolean);
+  if (esp.length === 1) return esp[0];
+  const n = {}; for (const c of catsDoProf(pid)) if (!esp.length || esp.includes(c)) n[c] = (n[c] || 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b, "pt-BR"))[0] || esp[0] || "Outros";
+}
+function catPrincipal(pid) { return especialidadeDe(pid); }
+const profNoFiltro = (p) => !agfOcultos.includes(p.id) && (!agfCats.length || agfCats.includes(catPrincipal(p.id)));
 // Cor de cada profissional na agenda: a cadastrada, se for só dele; se várias pessoas têm a mesma cor (ou a padrão), cada uma ganha uma cor distinta.
 const PALETA_PROF = ["#B5502F", "#2E7D6B", "#3E6FB0", "#C28A00", "#8E4BA8", "#C2185B", "#5B8C2A", "#00838F", "#D8572A", "#6D4C41", "#5C6BC0", "#AD1457", "#7CB342", "#F57C00", "#455A64", "#9C27B0"];
 let corProfCache = null, corProfChave = "";
@@ -3819,15 +3826,15 @@ function desenharLado() {
   for (let d = 1; d <= nDias; d++) { const ds = `${mes}-${String(d).padStart(2, "0")}`; g += `<button type="button" data-mcdia="${ds}" class="${ds === sel ? "sel" : ""} ${ds === hoje ? "hoje" : ""}">${d}</button>`; }
   $("mcGrid").innerHTML = g;
   $("mcGrid").querySelectorAll("[data-mcdia]").forEach(b => b.onclick = () => { $("agData").value = b.dataset.mcdia; mcMes = null; carregarAgenda(); });
-  // categorias de serviço
-  const todas = [...new Set(servicos.filter(s => s.active).map(s => s.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  // especialidades principais dos profissionais ativos
+  const todas = [...new Set(profissionais.filter(p => p.active).map(p => catPrincipal(p.id)))].sort((a, b) => (a === "Outros") - (b === "Outros") || a.localeCompare(b, "pt-BR"));
   agfCats = agfCats.filter(c => todas.includes(c));
-  $("agfCats").innerHTML = (todas.length ? `<label class="todas" title="Sem categoria marcada, aparecem todas"><input type="checkbox" data-fcattodas ${agfCats.length ? "" : "checked"}> Todas</label>` : "") + todas.map(c => `<label><input type="checkbox" data-fcat="${esc(c)}" ${agfCats.includes(c) ? "checked" : ""}> ${esc(c)}</label>`).join("") || '<span class="muted" style="font-size:12px">Cadastre categorias nos serviços.</span>';
-  // profissionais agrupados pela categoria principal do que fazem
+  $("agfCats").innerHTML = (todas.length ? `<label class="todas" title="Sem especialidade marcada, aparecem todas"><input type="checkbox" data-fcattodas ${agfCats.length ? "" : "checked"}> Todas</label>` : "") + todas.map(c => `<label><input type="checkbox" data-fcat="${esc(c)}" ${agfCats.includes(c) ? "checked" : ""}> ${esc(c)}</label>`).join("") || '<span class="muted" style="font-size:12px">Cadastre categorias nos serviços.</span>';
+  // profissionais agrupados pela especialidade principal
   const base = profissionais.filter(p => p.active && (!ehProf() || meusProfs().includes(p.id)));
   const grupos = {}; for (const p of base) (grupos[catPrincipal(p.id)] ||= []).push(p);
   $("agfProfs").innerHTML = Object.keys(grupos).sort((a, b) => (a === "Outros") - (b === "Outros") || a.localeCompare(b, "pt-BR")).map(gr => `<div class="g">${esc(gr)}</div>` + grupos[gr].map(p =>
-    `<label class="${agfCats.length && !catsDoProf(p.id).some(c => agfCats.includes(c)) ? "fora" : ""}"><input type="checkbox" data-fprof="${p.id}" ${agfOcultos.includes(p.id) ? "" : "checked"}> <span class="bola" style="background:${esc(corProf(p))}"></span> ${esc(p.name)}</label>`).join("")).join("");
+    `<label class="${agfCats.length && !agfCats.includes(catPrincipal(p.id)) ? "fora" : ""}"><input type="checkbox" data-fprof="${p.id}" ${agfOcultos.includes(p.id) ? "" : "checked"}> <span class="bola" style="background:${esc(corProf(p))}"></span> ${esc(p.name)}</label>`).join("")).join("");
   const mudou = () => { salvarFiltrosAg(); desenharLado(); desenharGrade(); };
   const fTodas = $("agfCats").querySelector("[data-fcattodas]"); if (fTodas) fTodas.onchange = () => { agfCats = []; mudou(); };
   $("agfCats").querySelectorAll("[data-fcat]").forEach(c => c.onchange = () => { agfCats = c.checked ? [...agfCats, c.dataset.fcat] : agfCats.filter(x => x !== c.dataset.fcat); mudou(); });
@@ -3915,7 +3922,7 @@ function desenharGrade() {
   // o profissional escolhido no topo aparece mesmo se estiver desmarcado no painel lateral
   let profs = agfProf ? profsBase.filter(p => p.id === agfProf) : profsBase.filter(profNoFiltro);
   if (agfCli) { const daCli = new Set(agenda.ags.filter(a => a.client_id === agfCli && a.status !== "cancelled").map(a => a.professional_id)); profs = profs.filter(p => daCli.has(p.id)); }
-  if (profsBase.length && !profs.length) { $("agGrade").style.gridTemplateColumns = "1fr"; $("agGrade").innerHTML = agfCli || agfProf ? '<p class="muted">Nenhum horário com esse filtro. Clique em "limpar", ao lado do filtro, para ver a agenda toda.</p>' : '<p class="muted">Nenhum profissional com esses filtros. Marque profissionais ou categorias no painel lateral (botão ‹ › ao lado de "Por profissional").</p>'; setasAgenda(); return; }
+  if (profsBase.length && !profs.length) { $("agGrade").style.gridTemplateColumns = "1fr"; $("agGrade").innerHTML = agfCli || agfProf ? '<p class="muted">Nenhum horário com esse filtro. Clique em "limpar", ao lado do filtro, para ver a agenda toda.</p>' : '<p class="muted">Nenhum profissional com esses filtros. Marque profissionais ou especialidades no painel lateral (botão ‹ › ao lado de "Por profissional").</p>'; setasAgenda(); return; }
   if (!profs.length) { $("agGrade").innerHTML = ehProf() ? '<p class="muted">Seu login ainda não está ligado a um profissional. Peça ao administrador para ligar na aba Profissionais.</p>' : '<p class="muted">Cadastre os profissionais na aba Profissionais.</p>'; setasAgenda(); return; }
   const balcao = !ehProf(), porServ = agVis === "serv";
   const visiveis = agenda.ags.filter(a => a.status !== "cancelled" && profs.some(p => p.id === a.professional_id) && (!agfCli || a.client_id === agfCli));
