@@ -3575,7 +3575,13 @@ async function carregarAgenda(silencioso) {
   }
   $("agDiaNome").textContent = DIAS[diaSemana(data)] + (data === hojeLocal() ? " · hoje" : "");
   desenharKpis(); desenharLado(); desenharGrade();
-  if (agSel) { const x = agenda.ags.find(y => y.id === agSel); x ? abrirAgendamento(x.id) : $("agDetalhe").classList.add("hidden"); }
+  if (agSel) {
+    const x = agenda.ags.find(y => y.id === agSel);
+    if (!x) $("agDetalhe").classList.add("hidden");
+    // atualização automática (a cada minuto): o popup aberto fica como está, sem redesenhar
+    // (redesenhar fazia o popup encolher e crescer e apagava o que estava sendo digitado)
+    else if (!(silencioso && !$("agDetalhe").classList.contains("hidden"))) abrirAgendamento(x.id);
+  }
 }
 
 function desenharKpis() {
@@ -3906,7 +3912,9 @@ let dLin = [], dSujo = false, dCtx = null;
 function abrirAgendamento(id) {
   const a = agenda.ags.find(x => x.id === id); if (!a) return;
   if (dSujo && agSel === id && !$("agDetalhe").classList.contains("hidden")) { desenharGrade(); return; } // não apaga o que está sendo editado
-  dSujo = false; dCtx = null;
+  // reabrindo o mesmo agendamento (depois de salvar): desenha já com os dados que tinha e atualiza em seguida, sem "piscar"
+  const mesmo = agSel === id && !!dCtx;
+  dSujo = false; if (!mesmo) dCtx = null;
   agSel = id; $("agNovo").classList.add("hidden");
   const p = profissionais.find(x => x.id === a.professional_id);
   const ini = minutoNoDia(a.ini, agenda.ini), fim = minutoNoDia(a.fim, agenda.ini);
@@ -3940,6 +3948,7 @@ function abrirAgendamento(id) {
       ${a.notes ? `<div class="d-linha">Obs.: ${esc(a.notes)}</div>` : ""}
       ${ehProf() ? `<p class="muted d-meta">${origem}</p>` : '<div id="dOutros"></div>'}`;
   }
+  if (mesmo && !ehProf()) { desenharResumoAg(a); desenharComandaAg(a); desenharOutrosAg(a); }
   desenharAcoesAg(a, editavel);
   $("agDetalhe").classList.remove("hidden");
   desenharGrade();
