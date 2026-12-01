@@ -714,6 +714,13 @@
   .ksec-t { margin:14px 0 4px; font-size:14px; }
   #kSecAg table, #kSecPac table { table-layout:fixed; }
   #kDiv.vazio { background:#f3f7f1; border-color:#d6e3d0; color:inherit; }
+  /* itens da comanda: um por linha */
+  .k-itens-wrap { overflow-x:auto; }
+  table.k-itens td { vertical-align:middle; padding-top:5px; padding-bottom:5px; white-space:nowrap; }
+  table.k-itens td.k-nome { white-space:normal; min-width:200px; }
+  table.k-itens .k-in { min-height:0; height:28px; padding:2px 6px; font-size:13px; }
+  table.k-itens .k-rm { min-height:0; height:28px; padding:2px 10px; font-size:12.5px; }
+  table.k-itens th.n, table.k-itens td.n { text-align:right; }
 </style>
 </head>
 <body>
@@ -1063,7 +1070,7 @@
         </nav>
         <section class="ksec" id="kSecItens">
           <p class="ksec-h" id="kSecItensH"></p>
-          <table><thead><tr><th>Item</th><th>Qtd</th><th>Valor</th><th></th></tr></thead><tbody id="kItens"></tbody></table>
+          <div class="k-itens-wrap"><table class="k-itens"><thead><tr><th>Item</th><th>Profissional</th><th>Situação</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead><tbody id="kItens"></tbody></table></div>
         <div id="kAddItem" class="kadd t-servico">
           <div class="kadd-top">
             <b class="kadd-tit">Incluir na comanda</b>
@@ -4609,25 +4616,32 @@ async function abrirComanda() {
   if (kSecDe !== comandaAberta) { kSec = "serv"; kSecDe = comandaAberta; }
   const SIT = { scheduled: "scheduled", confirmed: "scheduled", checked_in: "in_service", in_service: "in_service", done: "done", cancelled: "cancelled", no_show: "cancelled" };
   const SIT_TXT = { scheduled: "Agendado", in_service: "Atendendo", done: "Concluído", cancelled: "Cancelado" };
-  const sitHtml = (x) => { if (!x.appointment_id || !x.appointments) return ""; const v = SIT[x.appointments.status] || "scheduled";
-    return aberta ? `<br><select data-ksit="${x.id}" class="st ${v}" style="width:auto;min-height:0;padding:2px 6px;font-size:12px;margin-top:3px">${Object.entries(SIT_TXT).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${t}</option>`).join("")}</select>`
-      : ` <span class="st ${v}">${SIT_TXT[v]}</span>`; };
-  const linhaItem = (x) => `<tr class="kit k-${tipoItem(x)}">
-      <td><span class="ktag">${GRUPO_ITEM[tipoItem(x)].tag}</span><b>${esc(tipoItem(x) === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}</b>${aberta && x.service_id ? `<br><select data-epf="${x.id}" style="width:auto;min-height:0;padding:2px 6px;font-size:12px;margin-top:3px">${profsDoServico(x.service_id).concat(profissionais.filter(p => p.id === x.professional_id && !profsDoServico(x.service_id).some(q => q.id === p.id))).map(p => `<option value="${p.id}" ${p.id === x.professional_id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${x.by_turn ? ' <span class="muted">(da vez)</span>' : ""}` : x.professionals ? ` <span class="muted">· ${esc(x.professionals.name)}${x.by_turn ? " (da vez)" : ""}</span>` : ""}${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}${x.sold_package_id ? ' <span class="pill">venda de pacote</span>' : ""}
-        ${sitHtml(x)}${x.discount_cents ? `<br><span class="muted">desconto de ${reais(x.discount_cents)}</span>` : ""}${x.card_fee_cents ? `<br><span class="muted">taxa do cartão ${reais(x.card_fee_cents)}</span>` : ""}</td>
-      ${aberta && !x.client_package_item_id && !x.sold_package_id ? `<td><input data-eq="${x.id}" value="${fmtQ(x.quantity)}" inputmode="decimal" style="width:70px"></td>
-      <td><input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" style="width:96px" title="Preço unitário">${podeDesconto() && !x.is_gift ? `<br><input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="desconto" style="width:96px;margin-top:3px" title="Desconto (R$)">` : ""}<br><b>${reais(totalItem(x))}</b></td>`
-      : `<td>${fmtQ(x.quantity)}</td><td>${x.discount_cents ? `<s class="muted" style="font-size:12px">${reais(Math.round(x.quantity * x.unit_price_cents))}</s><br>` : ""}${reais(totalItem(x))}</td>`}
-      <td>${aberta ? `<button class="danger" data-rmi="${x.id}">Remover</button>` : ""}</td></tr>`;
+  const mini = 'style="width:auto;min-height:0;height:28px;padding:2px 6px;font-size:12.5px"';
+  const sitHtml = (x) => { if (!x.appointment_id || !x.appointments) return '<span class="muted">—</span>'; const v = SIT[x.appointments.status] || "scheduled";
+    return aberta ? `<select data-ksit="${x.id}" class="st ${v}" ${mini}>${Object.entries(SIT_TXT).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${t}</option>`).join("")}</select>`
+      : `<span class="st ${v}">${SIT_TXT[v]}</span>`; };
+  const profHtml = (x) => aberta && x.service_id ? `<select data-epf="${x.id}" ${mini}>${profsDoServico(x.service_id).concat(profissionais.filter(p => p.id === x.professional_id && !profsDoServico(x.service_id).some(q => q.id === p.id))).map(p => `<option value="${p.id}" ${p.id === x.professional_id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${x.by_turn ? ' <span class="muted">(da vez)</span>' : ""}`
+    : x.professionals ? `${esc(x.professionals.name)}${x.by_turn ? ' <span class="muted">(da vez)</span>' : ""}` : '<span class="muted">—</span>';
+  // cada item numa linha só: etiqueta + nome | profissional | situação | qtd | preço | desconto | total | remover
+  const linhaItem = (x) => { const editavel = aberta && !x.client_package_item_id && !x.sold_package_id;
+    return `<tr class="kit k-${tipoItem(x)}">
+      <td class="k-nome"><span class="ktag">${GRUPO_ITEM[tipoItem(x)].tag}</span><b>${esc(tipoItem(x) === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}</b>${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}${x.sold_package_id ? ' <span class="pill">venda de pacote</span>' : ""}${x.card_fee_cents ? ` <span class="muted" title="taxa do cartão">· taxa ${reais(x.card_fee_cents)}</span>` : ""}</td>
+      <td>${profHtml(x)}</td>
+      <td>${sitHtml(x)}</td>
+      <td>${editavel ? `<input data-eq="${x.id}" value="${fmtQ(x.quantity)}" inputmode="decimal" class="k-in" style="width:56px">` : fmtQ(x.quantity)}</td>
+      <td>${editavel ? `<input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" class="k-in" style="width:84px" title="Preço unitário">` : reais(x.unit_price_cents)}</td>
+      <td>${editavel && podeDesconto() && !x.is_gift ? `<input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="0,00" class="k-in" style="width:76px" title="Desconto (R$)">` : x.discount_cents ? reais(x.discount_cents) : '<span class="muted">—</span>'}</td>
+      <td class="n"><b>${reais(totalItem(x))}</b></td>
+      <td>${aberta ? `<button class="danger k-rm" data-rmi="${x.id}" title="Remover da comanda">Remover</button>` : ""}</td></tr>`; };
   // serviços, produtos vendidos, produtos usados e pacotes em blocos separados, cada um com sua cor e subtotal (Serviços e Produtos são seções separadas)
   const GRUPOS_SEC = { serv: ["serv", "pac", "outro"], prod: ["prod", "uso"] };
   kRenderItens = () => {
   const gs = GRUPOS_SEC[kSec] || Object.keys(GRUPO_ITEM);
   $("kItens").innerHTML = kItens.some(x => gs.includes(tipoItem(x))) ? gs.map(g => {
       const its = kItens.filter(x => tipoItem(x) === g); if (!its.length) return "";
-      return `<tr class="kgrp k-${g}"><td colspan="4"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalItem(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
+      return `<tr class="kgrp k-${g}"><td colspan="8"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalItem(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
     }).join("")
-    : `<tr><td colspan="4" class="muted">${kSec === "prod" ? "Nenhum produto nesta comanda." : "Nenhum serviço nesta comanda."}</td></tr>`;
+    : `<tr><td colspan="8" class="muted">${kSec === "prod" ? "Nenhum produto nesta comanda." : "Nenhum serviço nesta comanda."}</td></tr>`;
   $("kItens").querySelectorAll("[data-rmi]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este item da comanda?")) return;
     const { error } = await sb.from("comanda_items").delete().eq("id", b.dataset.rmi); if (error) return aviso(error.message, "err"); carregarComandas();
