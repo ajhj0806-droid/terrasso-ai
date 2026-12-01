@@ -649,6 +649,18 @@
   .mn-dica::before { content:"Dica: "; font-weight:700; }
   .mn-gloss { columns:2 360px; column-gap:28px; padding-left:18px; } .mn-gloss li { break-inside:avoid; margin-bottom:6px; }
   @media print { .mn-filtro { display:none !important; } .mn-passo { background:none; } }
+  /* nota fiscal do profissional no termo de acerto */
+  .nf-sub { font-size:13px; margin:4px 0 8px; }
+  .nf-box { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--tint); }
+  .nf-cab { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .nf-nao { display:inline-flex; align-items:center; gap:6px; font-weight:600; margin:0; cursor:pointer; }
+  .nf-nao input { width:auto; margin:0; }
+  .nf-arq { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; margin:2px 0 6px; }
+  .nf-info { font-size:12px; margin:6px 0 0; }
+  .nf-hist { font-size:12.5px; margin-top:10px; } .nf-hist td { padding:3px 6px; }
+  .pill.nf-ok { background:#e3f1e6; color:#25613a; } .pill.nf-sem { background:#fff6dc; color:#6b5313; }
+  #mPorProf button.m-nf { cursor:pointer; border:0; box-shadow:none; height:auto; min-height:0; padding:3px 10px; font-size:12px; font-weight:600; border-radius:999px; background:#efe8de; color:var(--muted); white-space:nowrap; }
+  #mPorProf button.m-nf.nf-ok { background:#e3f1e6; color:#25613a; } #mPorProf button.m-nf.nf-sem { background:#fff6dc; color:#6b5313; }
 </style>
 </head>
 <body>
@@ -1395,9 +1407,18 @@
 <ol>
 <li>Escolha o período (Hoje, Este mês, Mês passado ou datas) e, se quiser, o profissional.</li>
 <li>Confira: comissão do período, já paga, adiantamentos e <b>a pagar</b> (comissão em aberto − adiantamentos).</li>
-<li>Clique em <b>Termo</b> na linha do profissional e imprima o termo de acerto para ele conferir e assinar.</li>
+<li>Clique em <b>Termo</b> na linha do profissional. Abre a janela do acerto com a <b>nota fiscal do profissional</b>: anote o número da NF, a data e o valor e anexe o arquivo da nota (PDF, print/foto ou XML, até 10 MB). Se ele não emitiu, marque <b>Não emitiu NF</b>.</li>
+<li>Clique em <b>Salvar e imprimir termo</b>. O termo sai com a NF registrada (ou com a frase "não emitiu nota fiscal") para ele conferir e assinar. Se a NF ainda não foi preenchida, o termo sai com o espaço em branco para anotar à mão.</li>
 <li>Pague e clique em <b>Pagar R$ X</b> (ou <b>Quitar</b>). Todas as comissões em aberto dele ficam pagas e entram no fluxo da Área do Profissional.</li>
 </ol></div>
+<div class="mn-passo"><b>Como registrar ou conferir a nota fiscal do profissional</b>
+<ol>
+<li>Na tabela por profissional, a coluna <b>Nota fiscal</b> mostra a situação do acerto do período escolhido: <b>NF pendente</b> (cinza), <b>NF nº X</b> (verde, com 📎 quando tem arquivo) ou <b>Não emitiu NF</b> (amarelo).</li>
+<li>Clique na situação (ou em <b>Termo</b>) para abrir o acerto. Preencha ou corrija e clique em <b>Só salvar</b>, ou em <b>Salvar e imprimir termo</b>.</li>
+<li>Para ver a nota, clique em <b>ver</b> ao lado do arquivo. Para trocar, escolha outro arquivo e salve (o anterior é apagado). <b>remover</b> tira só o arquivo.</li>
+<li>No fim da janela aparecem os <b>acertos anteriores</b> do profissional, com o número da NF e o link para a nota.</li>
+</ol>
+<p class="mn-dica">A nota fica ligada ao profissional e ao período do acerto (as datas De e Até). Use sempre o mesmo período ao acertar, por exemplo "Mês passado", para achar a nota depois. Só o administrador vê e anexa as notas; os arquivos ficam guardados em pasta privada.</p></div>
 <p>Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. O link "marcar paga" em cada atendimento serve para casos avulsos.</p>
 <p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional.</p>
 <p><b>Avaliações das clientes</b>: no fim da tela aparecem as notas que as clientes deram pela Kiara depois do atendimento.</p>
@@ -1568,6 +1589,7 @@
 <li><b>Kiara</b>: a recepcionista virtual (inteligência artificial) que atende as clientes pelo WhatsApp.</li>
 <li><b>Margem</b>: o que sobra do preço depois dos custos. Em Produtos é preço − custo; na calculadora é o lucro do serviço em %.</li>
 <li><b>Modelo de pacote</b>: pacote pronto (serviços, sessões, validade e preço) para vender com um clique.</li>
+<li><b>Nota fiscal do profissional (NF)</b>: nota que o profissional emite ao salão pelo valor da comissão. Fica registrada no acerto de cada período, com número, data, valor e o arquivo anexado, ou marcada como "Não emitiu NF".</li>
 <li><b>Ocupação</b>: minutos agendados ÷ minutos de escala (menos bloqueios). Mostra quanto da agenda está sendo usado.</li>
 <li><b>Pacote</b>: cesta de serviços paga antes e usada em sessões dentro da validade.</li>
 <li><b>Pacote perto do fim</b>: pacote com 1 sessão restante ou que vence em até 7 dias. "Terminado" é o que acabou ou venceu há até 30 dias.</li>
@@ -1581,7 +1603,7 @@
 <li><b>Retirada</b>: dinheiro tirado da gaveta (ex.: depósito no banco). Não é despesa, mas reduz o dinheiro esperado.</li>
 <li><b>Sessão de pacote</b>: um uso do pacote. Vale o preço do pacote rateado pelo preço avulso dos serviços; é sobre esse valor que se paga a comissão.</li>
 <li><b>Taxa do cartão</b>: % que a maquininha cobra no débito, crédito à vista e crédito parcelado. Entra como despesa e é descontada da base da comissão.</li>
-<li><b>Termo de acerto</b>: documento para imprimir com os atendimentos, adiantamentos e o valor a pagar ao profissional, com linhas de assinatura.</li>
+<li><b>Termo de acerto</b>: documento para imprimir com os atendimentos, adiantamentos, o valor a pagar ao profissional e a nota fiscal dele, com linhas de assinatura.</li>
 <li><b>Ticket médio</b>: valor ÷ número de atendimentos. Mostra quanto cada atendimento rende em média.</li>
 <li><b>Trazida por</b>: o profissional que indicou a cliente ao salão.</li>
 <li><b>Vale-presente</b>: forma de pagamento para quem paga com um vale dado ou vendido pelo salão.</li>
@@ -1714,6 +1736,28 @@
           <div><label for="txParc">Crédito parcelado (%)</label><input id="txParc" inputmode="decimal" placeholder="Ex.: 4,5"></div>
         </div>
         <div class="actions"><button id="txSalvar">Salvar taxas</button></div>
+      </div>
+      <div class="card pop hidden cd-pop m-taxas-pop" id="nfPop">
+        <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">Termo de acerto</h2><button class="ghost" type="button" data-fechapop="nfPop">Fechar</button></div>
+        <p class="muted nf-sub" id="nfSub"></p>
+        <div class="m-alerta hidden" id="nfSemTabela">Para registrar a nota fiscal, rode no Supabase a atualização <b>20261201000100_nota_fiscal_comissoes.sql</b>. O termo pode ser impresso mesmo assim.</div>
+        <div class="nf-box">
+          <div class="nf-cab"><b>Nota fiscal do profissional</b><label class="nf-nao"><input type="checkbox" id="nfNao"> Não emitiu NF</label></div>
+          <div id="nfCampos">
+            <div class="row">
+              <div><label for="nfNum">Número da NF</label><input id="nfNum" placeholder="Ex.: 1234" autocomplete="off"></div>
+              <div><label for="nfData">Data de emissão</label><input id="nfData" type="date"></div>
+              <div><label for="nfValor">Valor da NF (R$)</label><input id="nfValor" inputmode="decimal" placeholder="Ex.: 1.250,00"></div>
+            </div>
+            <label for="nfArq">Anexo da nota (PDF, print/foto ou XML, até 10 MB)</label>
+            <div class="nf-arq hidden" id="nfArqAtual"></div>
+            <input type="file" id="nfArq" accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif,.xml,application/pdf,image/*,text/xml,application/xml">
+          </div>
+          <label for="nfObs">Observação</label><input id="nfObs" placeholder="Opcional" autocomplete="off">
+          <p class="muted nf-info" id="nfQuem"></p>
+        </div>
+        <div class="actions"><button id="nfImprimir">Salvar e imprimir termo</button><button class="ghost" id="nfSalvar">Só salvar</button></div>
+        <div id="nfHist"></div>
       </div>
     </div>
 
@@ -2187,7 +2231,7 @@ const MAPA = {
       ["alertas", "Alertas", "Pacotes perto do fim, renovação pedida no WhatsApp, estoque baixo; faixa no topo e OK da recepção."]] },
     { t: "Financeiro", n: [
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
-      ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional."],
+      ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional; termo de acerto com a NF do profissional."],
       ["caixa", "Faturamento", "Relatório de faturamento por período."]] },
     { t: "Gestão", n: [
       ["gerencial", "Gerencial", "Indicadores, rankings, ocupação, comparação com o período anterior."],
@@ -5661,6 +5705,7 @@ async function carregarComissoes() {
     ehAdmin() ? sb.from("clients").select("referred_by_professional_id").eq("tenant_id", tenantId).not("referred_by_professional_id", "is", null) : Promise.resolve({ data: [] }),
     ehAdmin() ? sb.from("cash_entries").select("professional_id, amount_cents, entry_date, description").eq("tenant_id", tenantId).eq("kind", "advance").gte("entry_date", $("mDe").value).lte("entry_date", $("mAte").value) : Promise.resolve({ data: [] })]);
   for (const x of [r, f, t, ad]) if (x.error) return erro(x.error);
+  if (ehAdmin()) await carregarNfs();
   // adiantamentos lançados no Caixa no período (por profissional)
   const adiant = (id) => (ad.data || []).filter(a => !id ? (!filtro || filtro.includes(a.professional_id)) : a.professional_id === id).reduce((s, a) => s + a.amount_cents, 0);
   comissoes = r.data.map(i => ({ ...i, data: i.comandas.closed_at, cliente: i.comandas.clients?.full_name || "Cliente", valor: totalItem(i),
@@ -5698,20 +5743,20 @@ async function carregarComissoes() {
   }
   const temAval = porProf.some(x => x.n.length), temTraz = admin && porProf.some(x => t.data.some(c => c.referred_by_professional_id === x.id));
   $("mPorProfCard").classList.toggle("hidden", ehProf());
-  $("mPorProfCab").innerHTML = `<tr><th>Profissional</th><th class="n">Atendimentos</th><th class="n">Faturado</th><th class="n">Comissão</th>${admin ? '<th class="n">Adiantado</th>' : ""}<th class="n">A pagar</th>${temAval ? '<th class="n">Avaliação</th>' : ""}${temTraz ? '<th class="n">Clientes trazidas</th>' : ""}${admin ? "<th></th>" : ""}</tr>`;
+  $("mPorProfCab").innerHTML = `<tr><th>Profissional</th><th class="n">Atendimentos</th><th class="n">Faturado</th><th class="n">Comissão</th>${admin ? '<th class="n">Adiantado</th>' : ""}<th class="n">A pagar</th>${temAval ? '<th class="n">Avaliação</th>' : ""}${temTraz ? '<th class="n">Clientes trazidas</th>' : ""}${admin ? '<th>Nota fiscal</th><th></th>' : ""}</tr>`;
   $("mPorProf").innerHTML = porProf.map(x => `<tr><td><b>${esc(x.nome)}</b></td><td class="n">${x.l.length}</td><td class="n">${reais(tot(x.l, "valor"))}</td>
       <td class="n">${reais(tot(x.l, "commission_cents"))}</td>${admin ? `<td class="n">${x.adi ? reais(x.adi) : '<span class="muted">—</span>'}</td>` : ""}
       <td class="n">${x.deve ? `<span class="m-deve" title="O adiantamento do período passou da comissão">deve ${reais(x.deve)}</span>` : `<b>${reais(x.ab > 0 ? x.pagar : 0)}</b>`}</td>
       ${temAval ? `<td class="n">${media(x.n)}</td>` : ""}${temTraz ? `<td class="n">${t.data.filter(c => c.referred_by_professional_id === x.id).length}</td>` : ""}
-      ${admin ? `<td class="n m-acoes">${x.l.length || x.adi ? `<button class="ghost" data-mtermo="${x.id}" title="Imprimir o termo de acerto com os serviços e valores, para o profissional conferir e assinar">Termo</button>` : ""}${x.abertos.length ? `<button class="ghost" data-mpprof="${x.id}">${x.pagar ? `Pagar ${reais(x.pagar)}` : "Quitar"}</button>` : x.l.some(i => i.commission_paid_at) ? '<span class="pill">Paga</span>' : ""}</td>` : ""}</tr>`).join("")
-    || `<tr><td colspan="9" class="muted">Nenhum atendimento no período.</td></tr>`;
+      ${admin ? `<td>${x.l.length || x.adi ? nfPill(nfMapa[x.id], x.id) : ""}</td><td class="n m-acoes">${x.l.length || x.adi ? `<button class="ghost" data-mtermo="${x.id}" title="Registrar a nota fiscal do profissional e imprimir o termo de acerto para ele conferir e assinar">Termo</button>` : ""}${x.abertos.length ? `<button class="ghost" data-mpprof="${x.id}">${x.pagar ? `Pagar ${reais(x.pagar)}` : "Quitar"}</button>` : x.l.some(i => i.commission_paid_at) ? '<span class="pill">Paga</span>' : ""}</td>` : ""}</tr>`).join("")
+    || `<tr><td colspan="10" class="muted">Nenhum atendimento no período.</td></tr>`;
   $("mPorProf").querySelectorAll("[data-mpprof]").forEach(b => b.onclick = () => {
     const x = porProf.find(y => y.id === b.dataset.mpprof);
     const txt = x.pagar ? `Pagar ${reais(x.pagar)} a ${x.nome}?\n\nMarca ${x.abertos.length} comiss${x.abertos.length > 1 ? "ões" : "ão"} (${reais(x.ab)})${x.adi ? `, já descontado o adiantamento de ${reais(x.adi)}` : ""}, como paga${x.abertos.length > 1 ? "s" : ""} hoje.`
       : `Quitar as comissões de ${x.nome} com o adiantamento?\n\nO adiantamento (${reais(x.adi)}) cobre a comissão em aberto (${reais(x.ab)})${x.deve ? `; ${x.nome} fica devendo ${reais(x.deve)}` : ""}.`;
     if (confirm(txt)) marcarPago(x.abertos, true);
   });
-  $("mPorProf").querySelectorAll("[data-mtermo]").forEach(b => b.onclick = () => imprimirTermo(porProf.find(y => y.id === b.dataset.mtermo), (ad.data || []).filter(a => a.professional_id === b.dataset.mtermo)));
+  $("mPorProf").querySelectorAll("[data-mtermo]").forEach(b => b.onclick = () => abrirAcerto(porProf.find(y => y.id === b.dataset.mtermo), (ad.data || []).filter(a => a.professional_id === b.dataset.mtermo)));
   $("mItens").innerHTML = comissoes.map(i => `<tr><td class="muted">${quando(i.data)}</td><td>${esc(i.cliente)}</td><td>${esc(i.description)}${Number(i.quantity) !== 1 ? ` (${fmtQ(i.quantity)}x)` : ""}</td>
       <td>${esc(i.prof)}</td><td class="n">${reais(i.valor)}${i.card_fee_cents ? `<br><span class="muted" style="font-size:12px">taxa cartão − ${reais(i.card_fee_cents)}</span>` : ""}${i.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}</td><td class="n">${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : '<span class="m-deve" title="Sem % de comissão">—</span>'}</td><td class="n"><b>${reais(i.commission_cents || 0)}</b></td>
       <td>${!i.commission_cents ? "" : i.commission_paid_at ? `<span class="pill">Paga ${new Date(i.commission_paid_at).toLocaleDateString("pt-BR")}</span>${admin ? ` <button class="lnk" data-mpago="${i.id}" data-v="0" title="Desfazer pagamento">desfazer</button>` : ""}`
@@ -5725,8 +5770,130 @@ async function carregarComissoes() {
       <td><span class="pill ${n.rating <= 2 ? "off" : ""}">${rotulo[n.rating] || n.rating}</span></td><td>${esc(n.comment || "")}</td></tr>`).join("")
     || '<tr><td colspan="5" class="muted">Nenhuma avaliação no período.</td></tr>';
 }
+// ---------- Nota fiscal do profissional no acerto (um registro por profissional e período) ----------
+let nfMapa = {}, nfSemTabela = false, nfCtx = null;
+const NF_TIPOS = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", heic: "image/heic", heif: "image/heif", xml: "application/xml" };
+async function carregarNfs() {
+  const { data, error } = await sb.from("commission_invoices").select("*").eq("tenant_id", tenantId)
+    .eq("period_start", $("mDe").value).eq("period_end", $("mAte").value);
+  // sem a atualização do banco a tela de comissões continua funcionando; o termo só não guarda a NF
+  nfSemTabela = !!error; nfMapa = {};
+  for (const n of data || []) nfMapa[n.professional_id] = n;
+}
+function nfPill(n, id) {
+  const t = !n ? ["", "NF pendente", "Registrar a nota fiscal deste acerto"]
+    : n.status === "nao_emitida" ? ["nf-sem", "Não emitiu NF", n.notes || "O profissional não emitiu nota fiscal"]
+    : ["nf-ok", `NF ${n.invoice_number ? "nº " + n.invoice_number : "registrada"}${n.file_path ? " 📎" : ""}`, n.file_name ? "Anexo: " + n.file_name : "Nota fiscal registrada"];
+  return `<button type="button" class="pill m-nf ${t[0]}" data-mtermo="${id}" title="${esc(t[2])}">${esc(t[1])}</button>`;
+}
+function nfTermoHtml(n) {
+  const br = (d) => d ? d.split("-").reverse().join("/") : "";
+  if (!n) return `<div class="nf"><b>Nota fiscal do profissional</b><br>NF nº ____________________ emitida em ____/____/________ &nbsp; valor R$ ______________ &nbsp;&nbsp; ( &nbsp; ) Não emitiu nota fiscal</div>`;
+  if (n.status === "nao_emitida") return `<div class="nf"><b>Nota fiscal do profissional</b><br>O profissional <b>não emitiu nota fiscal</b> referente a este acerto.${n.notes ? `<br>Observação: ${esc(n.notes)}` : ""}</div>`;
+  return `<div class="nf"><b>Nota fiscal do profissional</b><br>NF nº <b>${esc(n.invoice_number || "—")}</b>${n.issued_on ? `, emitida em ${br(n.issued_on)}` : ""}${n.amount_cents != null ? `, valor ${reais(n.amount_cents)}` : ""}${n.file_path ? " (arquivo da nota guardado no sistema)" : ""}.${n.notes ? `<br>Observação: ${esc(n.notes)}` : ""}</div>`;
+}
+function nfMostrarNao() { $("nfCampos").classList.toggle("hidden", $("nfNao").checked); }
+$("nfNao").onchange = nfMostrarNao;
+function nfDesenharArquivo() {
+  const n = nfCtx?.nf;
+  $("nfArqAtual").classList.toggle("hidden", !n?.file_path);
+  $("nfArqAtual").innerHTML = n?.file_path ? `📎 <b>${esc(n.file_name || "nota")}</b> <button type="button" class="lnk" id="nfVer">ver</button> <button type="button" class="lnk" id="nfTirar">remover</button><span class="muted">· escolha outro arquivo abaixo para trocar</span>` : "";
+  if (!n?.file_path) return;
+  $("nfVer").onclick = () => nfAbrirArquivo(n.file_path);
+  $("nfTirar").onclick = async () => {
+    if (!confirm("Remover o arquivo da nota fiscal?")) return;
+    const { error: e1 } = await sb.storage.from("notas-fiscais").remove([n.file_path]);
+    if (e1) return erro(e1);
+    const { data, error } = await sb.from("commission_invoices").update({ file_path: null, file_name: null, updated_at: new Date().toISOString(), updated_by: usuarioId, updated_name: meuNome || null }).eq("id", n.id).select().single();
+    if (error) return erro(error);
+    nfCtx.nf = nfMapa[nfCtx.x.id] = data; nfDesenharArquivo(); aviso("Arquivo removido."); carregarComissoes();
+  };
+}
+async function nfAbrirArquivo(path) {
+  const w = window.open("", "_blank"); // abre já no clique, senão o navegador bloqueia
+  const { data, error } = await sb.storage.from("notas-fiscais").createSignedUrl(path, 600);
+  if (error) { if (w) w.close(); return erro(error); }
+  if (w) w.location = data.signedUrl; else aviso("O navegador bloqueou a janela. Permita pop-ups para este site.", "err");
+}
+async function abrirAcerto(x, adiants) {
+  if (!x) return;
+  const de = $("mDe").value, ate = $("mAte").value, br = (d) => d.split("-").reverse().join("/");
+  nfCtx = { x, adiants, de, ate, nf: nfMapa[x.id] || null };
+  const n = nfCtx.nf;
+  document.querySelectorAll(".cd-pop").forEach(p => p.classList.add("hidden"));
+  $("nfSub").innerHTML = `<b>${esc(x.nome)}</b> · ${br(de)} a ${br(ate)} · ${x.pagar ? `a receber ${reais(x.pagar)}` : x.deve ? `deve ${reais(x.deve)}` : "nada a receber"}`;
+  $("nfSemTabela").classList.toggle("hidden", !nfSemTabela);
+  for (const id of ["nfNao", "nfNum", "nfData", "nfValor", "nfArq", "nfObs", "nfSalvar"]) $(id).disabled = nfSemTabela;
+  $("nfNao").checked = n?.status === "nao_emitida";
+  $("nfNum").value = n?.invoice_number || ""; $("nfData").value = n?.issued_on || "";
+  $("nfValor").value = n?.amount_cents != null ? (n.amount_cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : "";
+  $("nfObs").value = n?.notes || ""; $("nfArq").value = "";
+  $("nfQuem").textContent = n ? `Registrado por ${n.updated_name || "administrador"} em ${new Date(n.updated_at).toLocaleString("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" })}.` : "";
+  $("nfImprimir").textContent = nfSemTabela ? "Imprimir termo" : "Salvar e imprimir termo";
+  nfMostrarNao(); nfDesenharArquivo();
+  $("nfHist").innerHTML = "";
+  $("nfPop").classList.remove("hidden");
+  if (!nfSemTabela) {
+    const { data } = await sb.from("commission_invoices").select("*").eq("tenant_id", tenantId).eq("professional_id", x.id)
+      .order("period_end", { ascending: false }).limit(7);
+    const ant = (data || []).filter(h => !(h.period_start === de && h.period_end === ate)).slice(0, 6);
+    if (nfCtx?.x.id !== x.id || !ant.length) return;
+    $("nfHist").innerHTML = `<div class="nf-hist"><b>Acertos anteriores de ${esc(x.nome)}</b><table><tbody>${ant.map(h => `<tr><td class="muted">${br(h.period_start)} a ${br(h.period_end)}</td>
+      <td>${h.status === "nao_emitida" ? '<span class="pill nf-sem">Não emitiu NF</span>' : `NF ${esc(h.invoice_number || "—")}${h.amount_cents != null ? " · " + reais(h.amount_cents) : ""}`}</td>
+      <td>${h.file_path ? `<button type="button" class="lnk" data-nfver="${esc(h.file_path)}">📎 ver nota</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+    $("nfHist").querySelectorAll("[data-nfver]").forEach(b => b.onclick = () => nfAbrirArquivo(b.dataset.nfver));
+  }
+}
+// grava a NF do acerto (e o arquivo, se escolhido). Devolve o registro salvo, null se nada a gravar, ou false se deu erro.
+async function salvarNf() {
+  const { x, de, ate } = nfCtx, ant = nfCtx.nf, nao = $("nfNao").checked;
+  const num = $("nfNum").value.trim(), dataEm = $("nfData").value || null, vt = $("nfValor").value.trim(), obs = $("nfObs").value.trim() || null;
+  const arq = nao ? null : $("nfArq").files[0];
+  const valor = vt ? paraCentavos(vt) : null;
+  if (!nao && vt && (!Number.isFinite(valor) || valor < 0)) { aviso("Valor da NF inválido.", "err"); return false; }
+  if (!nao && !num && !arq && !ant?.file_path) {
+    if (!ant && !obs && !dataEm && !vt) return null; // nada preenchido: só imprime
+    aviso("Informe o número da NF, anexe a nota ou marque \"Não emitiu NF\".", "err"); return false;
+  }
+  const row = { tenant_id: tenantId, professional_id: x.id, period_start: de, period_end: ate, status: nao ? "nao_emitida" : "emitida",
+    invoice_number: nao ? null : num || null, issued_on: nao ? null : dataEm, amount_cents: nao ? null : valor, notes: obs,
+    updated_at: new Date().toISOString(), updated_by: usuarioId, updated_name: meuNome || null };
+  let velho = null;
+  if (arq) {
+    const ext = (arq.name.split(".").pop() || "").toLowerCase();
+    if (!NF_TIPOS[ext]) { aviso("Envie a nota em PDF, imagem (PNG, JPG, WEBP, HEIC) ou XML.", "err"); return false; }
+    if (arq.size > 10 * 1024 * 1024) { aviso("O arquivo passa de 10 MB. Envie um PDF ou print menor.", "err"); return false; }
+    const path = `${tenantId}/${x.id}/${de}_${ate}_${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from("notas-fiscais").upload(path, arq, { contentType: NF_TIPOS[ext], upsert: false });
+    if (error) { erro(error); return false; }
+    row.file_path = path; row.file_name = arq.name; velho = ant?.file_path || null;
+  } else if (nao && ant?.file_path) { row.file_path = null; row.file_name = null; velho = ant.file_path; }
+  const { data, error } = await sb.from("commission_invoices").upsert(row, { onConflict: "tenant_id,professional_id,period_start,period_end" }).select().single();
+  if (error) { if (row.file_path) await sb.storage.from("notas-fiscais").remove([row.file_path]); erro(error); return false; }
+  if (velho) await sb.storage.from("notas-fiscais").remove([velho]); // troca de arquivo: apaga o anterior
+  nfCtx.nf = nfMapa[x.id] = data;
+  return data;
+}
+$("nfSalvar").onclick = async () => {
+  if (!nfCtx || nfSemTabela) return;
+  const r = await salvarNf();
+  if (r === false) return;
+  if (r === null) return aviso("Nada para salvar: preencha a NF ou marque \"Não emitiu NF\".", "err");
+  aviso("Nota fiscal registrada."); $("nfPop").classList.add("hidden"); carregarComissoes();
+};
+$("nfImprimir").onclick = async () => {
+  if (!nfCtx) return;
+  const w = window.open("", "_blank"); // abre já no clique, senão o navegador bloqueia a janela do termo
+  if (!nfSemTabela) {
+    const r = await salvarNf();
+    if (r === false) { if (w) w.close(); return; }
+    if (r) carregarComissoes();
+  }
+  imprimirTermo(nfCtx.x, nfCtx.adiants, nfSemTabela ? null : nfCtx.nf, w);
+  $("nfPop").classList.add("hidden");
+};
 // Termo de acerto de contas: serviços, comissões, pagamentos e adiantamentos do período, para o profissional conferir e assinar
-function imprimirTermo(x, adiants) {
+function imprimirTermo(x, adiants, nf, janela) {
   if (!x) return;
   const de = $("mDe").value, ate = $("mAte").value, br = (d) => d.split("-").reverse().join("/");
   const l = [...x.l].sort((a, b) => a.data < b.data ? -1 : 1), soma = (f) => l.reduce((t, i) => t + (f(i) || 0), 0);
@@ -5740,7 +5907,7 @@ function imprimirTermo(x, adiants) {
     body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:28px;font-size:12.5px} h1{font-size:18px;margin:0 0 4px} .sub{color:#555;margin-bottom:14px}
     table{width:100%;border-collapse:collapse;margin:8px 0 14px} th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top} th{background:#f1ece6;font-size:11.5px} .n{text-align:right;white-space:nowrap}
     .res td{border:none;padding:2px 6px} .res td.n{width:140px} .decl{margin:16px 0 40px;line-height:1.5} .ass{display:flex;gap:60px;margin-top:50px} .ass div{flex:1;border-top:1px solid #333;padding-top:4px;text-align:center}
-    .bt{margin-bottom:14px} @media print{.bt{display:none} body{margin:12mm}}</style></head><body>
+    .nf{border:1px solid #bbb;padding:8px 10px;margin:10px 0} .bt{margin-bottom:14px} @media print{.bt{display:none} body{margin:12mm}}</style></head><body>
     <div class="bt"><button onclick="print()">Imprimir</button></div>
     <h1>Termo de acerto de comissões</h1>
     <div class="sub">${esc(salaoNome || "Salão")} · Profissional: <b>${esc(x.nome)}</b> · Período: ${br(de)} a ${br(ate)} · Emitido em ${new Date().toLocaleString("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" })}</div>
@@ -5752,11 +5919,12 @@ function imprimirTermo(x, adiants) {
       <tr><td>(=) Comissão em aberto</td><td class="n">${reais(aberta)}</td></tr><tr><td>(−) Adiantamentos do período</td><td class="n">${reais(x.adi)}</td></tr>
     </tbody></table>
     <p>${final}</p>
+    ${nfTermoHtml(nf)}
     <p class="decl">Declaro que conferi os atendimentos, as comissões e os adiantamentos listados acima, referentes ao período de ${br(de)} a ${br(ate)}, e que estou de acordo com os valores apresentados${x.pagar ? `, recebendo nesta data a quantia de ${reais(x.pagar)}` : ""}.</p>
     <p>Data: ____/____/________</p>
     <div class="ass"><div>${esc(x.nome)}<br><small>Profissional</small></div><div>${esc(salaoNome || "Salão")}<br><small>Responsável</small></div></div>
     </body></html>`;
-  const w = window.open("", "_blank");
+  const w = janela || window.open("", "_blank");
   if (!w) return aviso("O navegador bloqueou a janela do termo. Permita pop-ups para este site e tente de novo.", "err");
   w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
 }
