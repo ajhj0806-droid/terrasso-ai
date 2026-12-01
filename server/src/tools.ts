@@ -236,7 +236,8 @@ async function slotsFor(ctx: Ctx, professionalId: string, date: string, duration
   const range = toRange(dayStart, dayEnd);
 
   const [shifts, appts, blocks] = await Promise.all([
-    db.from("work_schedules").select("start_time, end_time")
+    // select("*"): valid_from/valid_until podem ainda não existir no banco (SQL 20261201000500)
+    db.from("work_schedules").select("*")
       .eq("tenant_id", ctx.tenantId).eq("professional_id", professionalId).eq("weekday", weekday),
     db.from("appointments").select("id, period, client_id, services(name)")
       .eq("tenant_id", ctx.tenantId).eq("professional_id", professionalId)
@@ -245,6 +246,8 @@ async function slotsFor(ctx: Ctx, professionalId: string, date: string, duration
       .eq("tenant_id", ctx.tenantId).eq("professional_id", professionalId).overlaps("period", range),
   ]);
   for (const r of [shifts, appts, blocks]) if (r.error) throw r.error;
+  // período de validade do dia da semana (ex.: sábado só de 01/12 a 24/12): fora dele o profissional não trabalha
+  shifts.data = (shifts.data ?? []).filter((s: any) => (!s.valid_from || s.valid_from <= date) && (!s.valid_until || s.valid_until >= date));
 
   const own = (appts.data ?? []).filter((a: any) => a.id !== ignoreAppointmentId && a.client_id === ctx.clientId);
   const busy: Interval[] = [
