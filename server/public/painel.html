@@ -821,6 +821,7 @@
   /* aviso: caixa de hoje não foi aberto (agenda, agendamento e comanda) */
   .sem-caixa { background:#fdecea; border:1px solid #f3b8b0; border-left:4px solid #c0392b; color:#8a2a1a; border-radius:8px; padding:7px 12px; margin:8px 0 0; font-size:13px; line-height:1.45; }
   .k-saldo { display:block; font-size:11.5px; font-weight:600; color:#8a6a12; white-space:nowrap; }
+  .k-itens tr.k-info td { background:#FBF7EC; } .k-cred { --kc:#2e6b45; --kb:#E3F1E7; }
   .k-sitw { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .k-fonte { font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; }
   .k-fonte.pac { background:#FBF1D6; color:#7a5a08; border:1px solid #E8D29A; }
@@ -1523,7 +1524,7 @@
 <p>A comanda é a "conta" da cliente no dia. Nasce na Agenda ("Nova comanda" ou "+ Incluir na comanda") no dia do atendimento. Comanda de dia anterior só pode ser visualizada.</p>
 <p><b>Itens</b>: serviço, produto vendido ou produto usado no procedimento, cortesia (desconto de 100%, só administrador). Na busca de produto aparecem o <b>estoque</b> e o <b>conteúdo da embalagem</b>. No <b>produto usado</b> a quantidade é digitada na <b>unidade da embalagem</b>, que aparece ao lado do campo: num frasco de 500 ml, <b>100</b> = 1/5 do frasco (valor = 0,2 × preço) e <b>750</b> = 1 frasco e meio (valor = 1,5 × preço). Sem conteúdo cadastrado, usa-se a fração (0,25). No <b>produto vendido</b>, quantidade quebrada (0,5) só se o produto estiver marcado "Pode ser vendido fracionado". O <b>produto usado é cobrado da cliente</b> (quantidade × valor): o preço do serviço é só a mão de obra. <b>Produto (vendido ou usado) não entra na comissão</b>: a receita de produtos é 100% do salão.</p>
 <p><b>Caixa primeiro</b>: a primeira coisa do dia é abrir o caixa (Finanças › Caixa › Abrir caixa). Sem caixa aberto, agendamentos e comandas funcionam (dá para abrir, lançar serviços e produtos e visualizar), mas aparece sempre a faixa vermelha <b>"Caixa de hoje não foi aberto"</b> na Agenda, no agendamento e na comanda. <b>Receber pagamento</b> continua exigindo caixa aberto.</p>
-<p><b>Pacote e crédito na comanda</b>: o serviço pago com pacote ou com crédito antecipado aparece com o valor na coluna <b>Desconto</b> (total do serviço zero quando cobre tudo). Na coluna <b>Situação</b> aparece a etiqueta <b>pacote</b> ou <b>créditos</b>; em <b>Qtd</b>, o saldo do pacote (ex.: saldo 3 de 5); em <b>Preço</b>, o saldo de crédito que sobra para a cliente. O valor do pacote e do crédito entra no faturamento quando a cliente compra.</p>
+<p><b>Pacote e crédito na comanda</b>: o serviço pago com pacote ou com crédito antecipado aparece com o valor na coluna <b>Desconto</b> (total do serviço zero quando cobre tudo). O saldo fica numa linha própria do <b>pacote</b> ou do <b>crédito</b> (Situação "Pacote" ou "Créditos"): no pacote, <b>Qtd</b> mostra as sessões que restam (ex.: 3 de 5) e <b>Total</b> o valor que ainda resta; no crédito, <b>Desconto</b> mostra o valor já gasto e <b>Total</b> o saldo. Na comanda em que o pacote ou o crédito foi vendido é a própria linha da venda (o valor cobrado aparece embaixo, "venda R$ …"); nas outras, aparece o bloco "Pacotes e créditos da cliente", só para consulta (não soma no total). O valor do pacote e do crédito entra no faturamento quando a cliente compra.</p>
 <p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
 <div class="mn-passo"><b>Como abrir a comanda</b>
 <ol>
@@ -4461,9 +4462,9 @@ function desenharComandaAg(a) {
     }).join("");
   };
   const cab = `<thead><tr><th>Item</th><th>Profissional</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead>`;
-  const ord = ["serv", "pac", "outro", "prod", "uso"];
+  const ord = ["serv", "pac", "cred", "outro", "prod", "uso"];
   const lista = [...itens].sort((x, y) => ord.indexOf(tipoItem(x)) - ord.indexOf(tipoItem(y)));
-  const lServ = lista.filter(x => ["serv", "pac", "outro"].includes(tipoItem(x))), lProd = lista.filter(x => ["prod", "uso"].includes(tipoItem(x)));
+  const lServ = lista.filter(x => ["serv", "pac", "cred", "outro"].includes(tipoItem(x))), lProd = lista.filter(x => ["prod", "uso"].includes(tipoItem(x)));
   const nCmd = cmd?.number ? " nº " + cmd.number : "", sóVer = cmd && !ed0 ? ' <span class="pill">só visualização</span>' : "";
   // aba Serviços: o que já está na comanda
   const bs = $("dCmdServ");
@@ -5032,6 +5033,14 @@ function marcarCreditos(pags) { for (const g of pags || []) if (g.method === "pr
   for (const g of pags || []) if (g.method === "prepaid" && g.comanda_item_id) credPorItem[g.comanda_item_id] += g.amount_cents; }
 const credItem = (i) => credPorItem[i.id] || 0;
 const ehCredito = (i) => !ehSessaoPac(i) && credItem(i) > 0;
+// linha de compra de crédito antecipado (comanda gerada ao receber o crédito)
+const ehVendaCred = (i) => !i.service_id && !i.product_id && !i.sold_package_id && /^Crédito antecipado/i.test(i.description || "");
+let kPacInfo = {}, kCredInfo = null, kPacUsadosFora = [], kCredUsadoFora = false;
+const celSaldoPac = (p) => p ? `<b>${p.resta}</b> <span class="muted">de ${p.total}</span>${p.reserv ? `<small class="k-saldo">${p.reserv} reservada${p.reserv > 1 ? "s" : ""} na agenda</small>` : ""}` : '<span class="muted">—</span>';
+const celGastoCred = () => kCredInfo ? `${reais(kCredInfo.gasto)} <span class="muted">gasto</span>` : '<span class="muted">—</span>';
+// Total da linha de pacote/crédito: o valor que ainda resta; quando a venda é nesta comanda, o valor cobrado aparece embaixo
+const celRestaPac = (p, venda) => p ? `<b>${reais(p.valorResta)}</b><small class="k-saldo">resta${venda != null ? " · venda " + reais(venda) : ""}</small>` : (venda != null ? `<b>${reais(venda)}</b>` : "");
+const celRestaCred = (venda) => kCredInfo ? `<b>${reais(kCredInfo.saldo)}</b><small class="k-saldo">saldo${venda != null ? " · venda " + reais(venda) : ""}</small>` : (venda != null ? `<b>${reais(venda)}</b>` : "");
 const descTela = (i) => ehSessaoPac(i) ? Math.round(i.quantity * i.unit_price_cents) : i.discount_cents + credItem(i);
 const totalTela = (i) => ehSessaoPac(i) ? 0 : totalItem(i) - credItem(i);
 const pagoTela = (gs) => gs.filter(g => g.method !== "package" && !(g.method === "prepaid" && g.comanda_item_id)).reduce((t, g) => t + g.amount_cents, 0);
@@ -5519,18 +5528,32 @@ async function abrirComanda() {
   ]);
   for (const r of [i, p]) if (r.error) return erro(r.error);
   kItens = i.data; kPags = p.data; marcarCreditos(kPags);
-  // saldo do pacote (coluna Qtd) e do crédito (coluna Preço) para as linhas pagas com pacote ou crédito
-  const idsPac = [...new Set(kItens.filter(ehSessaoPac).map(x => x.client_package_item_id))];
-  const temCred = kItens.some(ehCredito);
-  const [sp, rp, sc, rc] = await Promise.all([
-    idsPac.length ? sb.from("client_package_items").select("id, quantity_total, quantity_used").in("id", idsPac) : Promise.resolve({ data: [] }),
-    idsPac.length ? sb.from("package_item_reservations").select("client_package_item_id, reserved").in("client_package_item_id", idsPac) : Promise.resolve({ data: [] }),
-    temCred ? sb.from("client_credit_balances").select("balance_cents").eq("tenant_id", tenantId).eq("client_id", c.client_id) : Promise.resolve({ data: [] }),
-    temCred ? sb.from("client_credit_reservations").select("reserved_cents").eq("tenant_id", tenantId).eq("client_id", c.client_id) : Promise.resolve({ data: [] }),
+  // Linhas de PACOTE e de CRÉDITO: Qtd = sessões que restam, Desconto = crédito já gasto, Total = valor que ainda resta.
+  // Pacote vendido nesta comanda usa a própria linha da venda; pacote/crédito usado aqui mas comprado antes ganha
+  // uma linha informativa (não soma no total da comanda).
+  const idsItPac = [...new Set(kItens.filter(ehSessaoPac).map(x => x.client_package_item_id))];
+  const pit = idsItPac.length ? await sb.from("client_package_items").select("id, client_package_id").in("id", idsItPac) : { data: [] };
+  const idsPk = [...new Set([...kItens.filter(x => x.sold_package_id).map(x => x.sold_package_id), ...(pit.data || []).map(r => r.client_package_id)])];
+  const temCred = kItens.some(x => ehCredito(x) || ehVendaCred(x));
+  const [pk, rp, cm] = await Promise.all([
+    idsPk.length ? sb.from("client_packages").select("id, name, price_cents, expires_at, status, client_package_items(id, service_id, quantity_total, quantity_used, unit_value_cents)").in("id", idsPk) : Promise.resolve({ data: [] }),
+    idsPk.length ? sb.from("package_item_reservations").select("client_package_item_id, reserved").eq("tenant_id", tenantId) : Promise.resolve({ data: [] }),
+    temCred ? sb.from("client_credits").select("amount_cents, kind").eq("tenant_id", tenantId).eq("client_id", c.client_id) : Promise.resolve({ data: [] }),
   ]);
   const resPac = {}; for (const r of (rp.error ? [] : rp.data || [])) resPac[r.client_package_item_id] = r.reserved;
-  const saldoPac = {}; for (const r of (sp.error ? [] : sp.data || [])) saldoPac[r.id] = { total: r.quantity_total, resta: Math.max(r.quantity_total - r.quantity_used - (resPac[r.id] || 0), 0) };
-  const saldoCred = Number((sc.data || [])[0]?.balance_cents || 0) - Number((rc.data || [])[0]?.reserved_cents || 0);
+  kPacInfo = {};
+  for (const p of (pk.error ? [] : pk.data || [])) {
+    const its = p.client_package_items || [];
+    kPacInfo[p.id] = { ...p, total: its.reduce((t, i) => t + i.quantity_total, 0), resta: its.reduce((t, i) => t + Math.max(i.quantity_total - i.quantity_used, 0), 0),
+      valorResta: its.reduce((t, i) => t + Math.max(i.quantity_total - i.quantity_used, 0) * (i.unit_value_cents || 0), 0),
+      reserv: its.reduce((t, i) => t + (resPac[i.id] || 0), 0) };
+  }
+  const movC = cm.error ? [] : cm.data || [];
+  kCredInfo = temCred ? { comprado: movC.filter(m => m.amount_cents > 0).reduce((t, m) => t + m.amount_cents, 0),
+    gasto: -movC.filter(m => m.amount_cents < 0 && m.kind !== "expire").reduce((t, m) => t + m.amount_cents, 0),
+    saldo: Math.max(movC.reduce((t, m) => t + m.amount_cents, 0), 0) } : null;
+  kPacUsadosFora = [...new Set((pit.data || []).map(r => r.client_package_id))].filter(id => !kItens.some(x => x.sold_package_id === id) && kPacInfo[id]);
+  kCredUsadoFora = kItens.some(ehCredito) && !kItens.some(ehVendaCred);
   const aberta = c.status === "open";
   kPacItens = aberta ? await pacotesDaCliente(c.client_id) : [];
   modoComanda(); $("kDet").classList.remove("hidden"); window.scrollTo({ top: 0 });
@@ -5554,20 +5577,27 @@ async function abrirComanda() {
     return `<tr class="kit k-${tipoItem(x)}">
       <td class="k-nome"><span class="ktag">${GRUPO_ITEM[tipoItem(x)].tag}</span><b>${esc(tipoItem(x) === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}</b>${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.sold_package_id ? ' <span class="pill">venda de pacote</span>' : ""}${x.card_fee_cents ? ` <span class="muted" title="taxa do cartão">· taxa ${reais(x.card_fee_cents)}</span>` : ""}</td>
       <td>${profHtml(x)}</td>
-      <td><span class="k-sitw">${sitHtml(x)}${ehSessaoPac(x) ? '<span class="k-fonte pac">pacote</span>' : ehCredito(x) ? '<span class="k-fonte cred">créditos</span>' : ""}</span></td>
-      <td>${ehSessaoPac(x) ? `${fmtQ(x.quantity)}<small class="k-saldo" title="Sessões que ainda restam no pacote para este serviço (sem contar as reservadas na agenda)">saldo ${saldoPac[x.client_package_item_id] ? saldoPac[x.client_package_item_id].resta + " de " + saldoPac[x.client_package_item_id].total : "—"}</small>` : celQtd(x, editavel, "eq")}</td>
-      <td>${editavel && !ehCredito(x) ? `<input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" class="k-in" style="width:84px" title="Preço unitário">` : reais(x.unit_price_cents)}${ehCredito(x) ? `<small class="k-saldo" title="Saldo de crédito antecipado da cliente (já descontando os agendamentos reservados)">saldo ${reais(Math.max(saldoCred, 0))}</small>` : ""}</td>
-      <td>${editavel && podeDesconto() && !x.is_gift && !ehCredito(x) ? `<input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="0,00" class="k-in" style="width:76px" title="Desconto (R$)">` : descTela(x) ? descTxt(x) : '<span class="muted">—</span>'}</td>
-      <td class="n"><b>${reais(totalTela(x))}</b></td>
+      <td>${x.sold_package_id ? '<span class="k-fonte pac">Pacote</span>' : ehVendaCred(x) ? '<span class="k-fonte cred">Créditos</span>' : sitHtml(x)}</td>
+      <td>${x.sold_package_id ? celSaldoPac(kPacInfo[x.sold_package_id]) : ehVendaCred(x) ? '<span class="muted">—</span>' : ehSessaoPac(x) ? fmtQ(x.quantity) : celQtd(x, editavel, "eq")}</td>
+      <td>${editavel && !ehCredito(x) ? `<input data-ep="${x.id}" value="${(x.unit_price_cents / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" class="k-in" style="width:84px" title="Preço unitário">` : reais(x.unit_price_cents)}</td>
+      <td>${ehVendaCred(x) ? celGastoCred() : x.sold_package_id ? '<span class="muted">—</span>' : editavel && podeDesconto() && !x.is_gift && !ehCredito(x) ? `<input data-ed="${x.id}" value="${x.discount_cents ? (x.discount_cents / 100).toFixed(2).replace(".", ",") : ""}" inputmode="decimal" placeholder="0,00" class="k-in" style="width:76px" title="Desconto (R$)">` : descTela(x) ? descTxt(x) : '<span class="muted">—</span>'}</td>
+      <td class="n">${x.sold_package_id ? celRestaPac(kPacInfo[x.sold_package_id], totalTela(x)) : ehVendaCred(x) ? celRestaCred(totalTela(x)) : `<b>${reais(totalTela(x))}</b>`}</td>
       <td>${aberta ? `<button class="danger k-rm" data-rmi="${x.id}" title="Remover da comanda">Remover</button>` : ""}</td></tr>`; };
+  // pacote e crédito usados nesta comanda mas comprados antes: linhas só de consulta (não somam no total)
+  const linhasSaldoInfo = () => {
+    const ls = kPacUsadosFora.map(id => { const p = kPacInfo[id];
+      return `<tr class="kit k-pac k-info"><td class="k-nome"><span class="ktag">Pacote</span><b>${esc(p.name)}</b> <span class="muted">(vale até ${dataBr(p.expires_at)})</span></td><td><span class="muted">—</span></td><td><span class="k-fonte pac">Pacote</span></td><td>${celSaldoPac(p)}</td><td>${reais(p.price_cents)}</td><td><span class="muted">—</span></td><td class="n">${celRestaPac(p)}</td><td></td></tr>`; });
+    if (kCredUsadoFora && kCredInfo) ls.push(`<tr class="kit k-cred k-info"><td class="k-nome"><span class="ktag">Crédito</span><b>Crédito antecipado</b></td><td><span class="muted">—</span></td><td><span class="k-fonte cred">Créditos</span></td><td><span class="muted">—</span></td><td>${reais(kCredInfo.comprado)}</td><td>${celGastoCred()}</td><td class="n">${celRestaCred()}</td><td></td></tr>`);
+    return ls.length ? `<tr class="kgrp k-pac"><td colspan="8"><span class="kgrp-nm">Pacotes e créditos da cliente</span> <span class="kgrp-n">saldo, não soma no total</span></td></tr>` + ls.join("") : "";
+  };
   // serviços, produtos vendidos, produtos usados e pacotes em blocos separados, cada um com sua cor e subtotal (Serviços e Produtos são seções separadas)
-  const GRUPOS_SEC = { serv: ["serv", "pac", "outro"], prod: ["prod", "uso"] };
+  const GRUPOS_SEC = { serv: ["serv", "pac", "cred", "outro"], prod: ["prod", "uso"] };
   kRenderItens = () => {
   const gs = GRUPOS_SEC[kSec] || Object.keys(GRUPO_ITEM);
   $("kItens").innerHTML = kItens.some(x => gs.includes(tipoItem(x))) ? gs.map(g => {
       const its = kItens.filter(x => tipoItem(x) === g); if (!its.length) return "";
       return `<tr class="kgrp k-${g}"><td colspan="8"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalTela(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
-    }).join("")
+    }).join("") + (kSec === "serv" ? linhasSaldoInfo() : "")
     : `<tr><td colspan="8" class="muted">${kSec === "prod" ? "Nenhum produto nesta comanda." : "Nenhum serviço nesta comanda."}</td></tr>`;
   $("kItens").querySelectorAll("[data-rmi]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este item da comanda?")) return;
@@ -5611,7 +5641,7 @@ async function abrirComanda() {
     <div class="kt"><span>Pago</span><b>${reais(pago)}</b></div>
     <div class="kt ${total > pago ? "kt-al" : "kt-ok"}"><span>${pago > total ? "Troco" : "Falta"}</span><b>${reais(Math.abs(total - pago))}</b></div>
     <div class="kt kt-al hidden" id="kTopoDiv"><span>Dívida anterior</span><b></b></div>`;
-  const nServ = kItens.filter(x => ["serv", "pac", "outro"].includes(tipoItem(x))).length, nProd = kItens.filter(x => ["prod", "uso"].includes(tipoItem(x))).length;
+  const nServ = kItens.filter(x => ["serv", "pac", "cred", "outro"].includes(tipoItem(x))).length, nProd = kItens.filter(x => ["prod", "uso"].includes(tipoItem(x))).length;
   kb("kbServ", nServ ? String(nServ) : ""); kb("kbProd", nProd ? String(nProd) : "");
   kb("kbPag", total > pago ? reais(total - pago) : kItens.length ? "pago" : "", total > pago);
   mostrarSecK(kSec);
@@ -5627,11 +5657,12 @@ async function abrirComanda() {
 const GRUPO_ITEM = {
   serv: { nome: "Serviços", tag: "Serviço" },
   pac: { nome: "Pacotes vendidos", tag: "Pacote" },
+  cred: { nome: "Créditos vendidos", tag: "Crédito" },
   prod: { nome: "Produtos vendidos", tag: "Produto" },
   uso: { nome: "Produtos usados no procedimento", tag: "Usado" },
   outro: { nome: "Outros", tag: "Outro" },
 };
-function tipoItem(x) { return x.sold_package_id ? "pac" : x.service_id ? "serv" : x.product_id ? (x.product_use ? "uso" : "prod") : "outro"; }
+function tipoItem(x) { return x.sold_package_id ? "pac" : x.service_id ? "serv" : x.product_id ? (x.product_use ? "uso" : "prod") : ehVendaCred(x) ? "cred" : "outro"; }
 function profsDoServico(servId) {
   const fazem = new Set(vinculos.filter(v => v.service_id === servId).map(v => v.professional_id));
   return profissionais.filter(p => p.active && (!fazem.size || fazem.has(p.id)));
