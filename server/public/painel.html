@@ -1179,7 +1179,7 @@
       <div class="card hidden" id="kDet">
         <div class="actions k-det-top" style="margin-top:0;justify-content:space-between;align-items:center">
           <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><button class="ghost hidden" type="button" id="kVoltarAg">← Voltar à agenda</button><b id="kTitulo"></b><button class="ghost hidden" id="kReabrir" title="Reabre a comanda de dia anterior para alterar e receber no caixa de hoje">↺ Reabrir comanda</button></span>
-          <button class="ghost" id="kVerLista">Lista de comandas</button>
+          <span class="actions" style="margin:0;gap:8px"><button class="ghost" id="kImprimir" title="Abre a comanda pronta para imprimir ou salvar em PDF">Visualizar / Imprimir</button><button class="ghost" id="kVerLista">Lista de comandas</button></span>
         </div>
         <div class="sem-caixa hidden" id="kSemCaixa" role="status"></div>
         <!-- resumo fixo da comanda -->
@@ -1526,6 +1526,7 @@
 <p><b>Caixa primeiro</b>: a primeira coisa do dia é abrir o caixa (Finanças › Caixa › Abrir caixa). Sem caixa aberto, agendamentos e comandas funcionam (dá para abrir, lançar serviços e produtos e visualizar), mas aparece sempre a faixa vermelha <b>"Caixa de hoje não foi aberto"</b> na Agenda, no agendamento e na comanda. <b>Receber pagamento</b> continua exigindo caixa aberto.</p>
 <p><b>Pacote e crédito na comanda</b>: o serviço pago com pacote ou com crédito antecipado aparece com o valor na coluna <b>Desconto</b> (total do serviço zero quando cobre tudo). O saldo fica numa linha própria do <b>pacote</b> ou do <b>crédito</b> (Situação "Pacote" ou "Créditos"): no pacote, <b>Qtd</b> mostra as sessões que restam (ex.: 3 de 5) e <b>Total</b> o valor que ainda resta; no crédito, <b>Desconto</b> mostra o valor já gasto e <b>Total</b> o saldo. Na comanda em que o pacote ou o crédito foi vendido é a própria linha da venda (o valor cobrado aparece embaixo, "venda R$ …"); nas outras, aparece o bloco "Pacotes e créditos da cliente", só para consulta (não soma no total). O valor do pacote e do crédito entra no faturamento quando a cliente compra.</p>
 <p><b>Formas de pagamento</b>: Pix, dinheiro, débito, crédito (em parcelas), vale-presente, crédito antecipado (desconta do saldo da cliente), pacote e outro.</p>
+<p><b>Visualizar e imprimir</b>: o botão <b>Visualizar / Imprimir</b>, no alto da comanda, abre a comanda numa janela própria, pronta para imprimir ou salvar em PDF (no Imprimir, escolha "Salvar como PDF" para mandar à cliente). Mostra nº, caixa, cidade e data, cliente, situação, total, pago, falta e dívida anterior; os serviços e os produtos em tabelas separadas, com subtotal; os pagamentos; e no rodapé os dados do salão e o valor a pagar. Os dados do salão (razão social, CNPJ, endereço, cidade, contato e site) são preenchidos pelo administrador em <b>Perfil de IA › Perfil da IA</b>, no quadro <b>Dados do salão na comanda impressa</b>.</p>
 <div class="mn-passo"><b>Como abrir a comanda</b>
 <ol>
 <li>Na <b>Agenda</b>, clique no horário de hoje da cliente (Cancelado e Faltou não abrem comanda; de outros dias, só se vê a comanda que já existe).</li>
@@ -2339,6 +2340,21 @@
         <label class="checks" style="margin-top:10px"><span><input type="checkbox" id="aAval"> Pedir avaliação do atendimento no WhatsApp, 2 horas depois de concluído (Ótimo / Bom / Pode melhorar)</span></label>
         <p class="muted" style="font-size:12px;margin:4px 0 0">As duas mensagens só funcionam depois que os modelos forem aprovados pela Meta e houver forma de pagamento na conta do WhatsApp. Avaliação baixa vira alerta na aba Conversas.</p>
         <div class="actions"><button id="aSalvar">Salvar perfil</button></div>
+      </div>
+      <div class="card" id="empCard">
+        <h2 style="margin-top:0">Dados do salão na comanda impressa</h2>
+        <p class="muted" style="font-size:13px">Aparecem no rodapé da comanda (botão Visualizar / Imprimir). A cidade também vai no cabeçalho, junto da data.</p>
+        <div class="row">
+          <div><label for="empRazao">Razão social</label><input id="empRazao" placeholder="Ex.: Terrasso Beleza Ltda"></div>
+          <div><label for="empCnpj">CNPJ</label><input id="empCnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></div>
+        </div>
+        <label for="empEnd">Endereço</label><input id="empEnd" placeholder="Rua, número, bairro, CEP">
+        <div class="row">
+          <div><label for="empCidade">Cidade</label><input id="empCidade" placeholder="Ex.: Curitiba - PR"></div>
+          <div><label for="empContato">Contato</label><input id="empContato" placeholder="Telefone, WhatsApp ou e-mail"></div>
+          <div><label for="empSite">Site ou Instagram</label><input id="empSite" placeholder="Ex.: terrasso.com.br"></div>
+        </div>
+        <div class="actions"><button id="empSalvar">Salvar dados do salão</button></div>
       </div>
     </div>
     <!-- Equipe -->
@@ -3702,7 +3718,23 @@ async function carregarPerfil() {
   $("aAntec").value = settingsAtuais.antecedencia_min ?? 60;
   $("aAlerta").value = settingsAtuais.alerta_whatsapp || "";
   $("aAval").checked = settingsAtuais.avaliacao_pos === true;
+  const emp = settingsAtuais.empresa || {};
+  for (const [id, k] of Object.entries(CAMPOS_EMP)) $(id).value = emp[k] || "";
 }
+// dados da empresa impressos na comanda (settings.empresa)
+const CAMPOS_EMP = { empRazao: "razao_social", empCnpj: "cnpj", empEnd: "endereco", empCidade: "cidade", empContato: "contato", empSite: "site" };
+$("empSalvar").onclick = async () => {
+  const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+  if (atual.error) return erro(atual.error);
+  const novo = { ...(atual.data.settings || {}) }, emp = {};
+  for (const [id, k] of Object.entries(CAMPOS_EMP)) { const v = $(id).value.trim(); if (v) emp[k] = v; }
+  if (emp.cnpj && emp.cnpj.replace(/\D/g, "").length !== 14) return aviso("CNPJ: confira, são 14 números.", "err");
+  if (Object.keys(emp).length) novo.empresa = emp; else delete novo.empresa;
+  const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
+  if (error) return erro(error);
+  if (!data.length) return aviso("Só o dono do salão pode alterar os dados do salão.", "err");
+  settingsAtuais = novo; aviso("Dados do salão salvos. Já saem na próxima comanda impressa.");
+};
 $("aSalvar").onclick = async () => {
   const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single();
   if (atual.error) return erro(atual.error);
@@ -5035,7 +5067,7 @@ const credItem = (i) => credPorItem[i.id] || 0;
 const ehCredito = (i) => !ehSessaoPac(i) && credItem(i) > 0;
 // linha de compra de crédito antecipado (comanda gerada ao receber o crédito)
 const ehVendaCred = (i) => !i.service_id && !i.product_id && !i.sold_package_id && /^Crédito antecipado/i.test(i.description || "");
-let kPacInfo = {}, kCredInfo = null, kPacUsadosFora = [], kCredUsadoFora = false;
+let kPacInfo = {}, kCredInfo = null, kPacUsadosFora = [], kCredUsadoFora = false, kPitPac = {}, kDivAnt = 0;
 const celSaldoPac = (p) => p ? `<b>${p.resta}</b> <span class="muted">de ${p.total}</span>${p.reserv ? `<small class="k-saldo">${p.reserv} reservada${p.reserv > 1 ? "s" : ""} na agenda</small>` : ""}` : '<span class="muted">—</span>';
 const celGastoCred = () => kCredInfo ? `${reais(kCredInfo.gasto)} <span class="muted">gasto</span>` : '<span class="muted">—</span>';
 // Total da linha de pacote/crédito: o valor que ainda resta; quando a venda é nesta comanda, o valor cobrado aparece embaixo
@@ -5541,6 +5573,7 @@ async function abrirComanda() {
     temCred ? sb.from("client_credits").select("amount_cents, kind").eq("tenant_id", tenantId).eq("client_id", c.client_id) : Promise.resolve({ data: [] }),
   ]);
   const resPac = {}; for (const r of (rp.error ? [] : rp.data || [])) resPac[r.client_package_item_id] = r.reserved;
+  kPitPac = {}; for (const r of pit.data || []) kPitPac[r.id] = r.client_package_id;
   kPacInfo = {};
   for (const p of (pk.error ? [] : pk.data || [])) {
     const its = p.client_package_items || [];
@@ -5929,6 +5962,96 @@ $("kVoltar").onclick = () => kOrigem === "comandas" ? verListaComandas() : sairD
 $("kVoltarAg").onclick = $("kVoltarAgL").onclick = voltarParaAgenda;
 $("kVoltarCmd").onclick = () => { if (!kUltimaCmd) return; comandaAberta = kUltimaCmd.id; kOrigem = "comandas"; $("kVoltarCmd").classList.add("hidden"); abrirComanda(); };
 $("kVerLista").onclick = verListaComandas;
+$("kImprimir").onclick = () => imprimirComanda();
+// Comanda para visualizar / imprimir (ou salvar em PDF pelo navegador). Mesmas contas da tela:
+// sessão de pacote e crédito antecipado aparecem como desconto, e o Pago não conta o que já foi pago antes (pacote, crédito).
+async function imprimirComanda() {
+  const c = kComanda; if (!c) return;
+  const w = window.open("", "_blank"); // abre já no clique, senão o navegador bloqueia
+  if (!w) return aviso("O navegador bloqueou a janela da comanda. Permita pop-ups para este site e tente de novo.", "err");
+  w.document.write('<p style="font-family:Arial;padding:20px">Montando a comanda…</p>');
+  let emp = settingsAtuais.empresa;
+  if (!emp) { const r = await sb.from("tenants").select("settings").eq("id", tenantId).single(); emp = r.data?.settings?.empresa || {}; }
+  const hm = (t) => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  const agora = new Date(), hoje = agora.toLocaleDateString("pt-BR", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
+  const cxNome = cxAbertos.find(x => x.id === c.cash_register_id)?.name || kCxNomes[c.cash_register_id]?.name || "";
+  const SITA = { scheduled: "Agendado", confirmed: "Agendado", checked_in: "Atendendo", in_service: "Atendendo", done: "Concluído", cancelled: "Cancelado", no_show: "Faltou" };
+  const total = kItens.reduce((t, x) => t + totalTela(x), 0), pago = pagoTela(kPags), desc = kItens.reduce((t, x) => t + descTela(x), 0);
+  const falta = Math.max(total - pago, 0), troco = Math.max(pago - total, 0);
+  const sitCmd = c.status === "open" ? "Aberta" : c.status === "cancelled" ? "Cancelada" : total > pago ? "Fechada com dívida" : "Fechada";
+  // observação de cada linha: pacote (restam X de N), cortesia, crédito
+  const obs = (x) => {
+    if (x.sold_package_id) { const p = kPacInfo[x.sold_package_id]; return p ? `Pacote vendido: restam ${p.resta} de ${p.total} sessões` : "Pacote vendido"; }
+    if (ehVendaCred(x)) return kCredInfo ? `Crédito: saldo ${reais(kCredInfo.saldo)}` : "Crédito antecipado";
+    if (ehSessaoPac(x)) { const p = kPacInfo[kPitPac[x.client_package_item_id]], it = p?.client_package_items?.find(i => i.id === x.client_package_item_id);
+      return it ? `Pacote: ${it.quantity_used} de ${it.quantity_total} sessões usadas` : "Pacote"; }
+    if (x.is_gift) return "Cortesia";
+    if (ehCredito(x)) return "Pago com crédito";
+    return "";
+  };
+  const qtdTxt = (x) => { if (!x.product_use) return fmtQ(x.quantity); const pr = produtos.find(p => p.id === x.product_id); return pr ? textoUso(pr, Number(x.quantity)) : fmtQ(x.quantity); };
+  const bruto = (x) => Math.round(x.quantity * x.unit_price_cents);
+  const tabela = (titulo, its, prod) => {
+    if (!its.length) return "";
+    const q = its.reduce((t, x) => t + (x.product_use ? 0 : Number(x.quantity)), 0);
+    return `<h2>${titulo}</h2><table><thead><tr><th>${prod ? "Produto" : "Serviço"}</th><th>Profissional</th><th>Situação</th><th class="n">Qtd</th><th class="n">Preço</th><th class="n">Desconto</th><th class="n">Total</th></tr></thead><tbody>`
+      + its.map(x => { const o = obs(x);
+        return `<tr><td><b>${esc(x.product_use ? x.description.replace(/^Usado: /, "") : x.description)}</b>${x.product_use ? ' <span class="tag">usado no procedimento</span>' : ""}${o ? `<div class="obs">${esc(o)}</div>` : ""}</td>
+        <td>${x.professionals ? esc(x.professionals.name) + (x.by_turn ? ' <span class="mut">(da vez)</span>' : "") : '<span class="mut">—</span>'}</td>
+        <td>${x.appointments ? SITA[x.appointments.status] || "" : x.sold_package_id ? "Pacote" : ehVendaCred(x) ? "Créditos" : '<span class="mut">—</span>'}</td>
+        <td class="n">${qtdTxt(x)}</td><td class="n">${x.product_use ? `${reais(bruto(x))}<div class="obs">embalagem ${reais(x.unit_price_cents)}</div>` : reais(x.unit_price_cents)}</td><td class="n">${descTela(x) ? reais(descTela(x)) : '<span class="mut">—</span>'}</td><td class="n"><b>${reais(totalTela(x))}</b></td></tr>`; }).join("")
+      + `<tr class="sub"><td colspan="3">Subtotal ${titulo.toLowerCase()}</td><td class="n">${its.some(x => x.product_use) && q === 0 ? "" : fmtQ(q)}</td><td class="n">${reais(its.reduce((t, x) => t + bruto(x), 0))}</td><td class="n">${reais(its.reduce((t, x) => t + descTela(x), 0))}</td><td class="n">${reais(its.reduce((t, x) => t + totalTela(x), 0))}</td></tr></tbody></table>`;
+  };
+  const serv = kItens.filter(x => ["serv", "pac", "cred", "outro"].includes(tipoItem(x))), prod = kItens.filter(x => ["prod", "uso"].includes(tipoItem(x)));
+  const pags = kPags.filter(pagTela);
+  const empLin = [emp.razao_social || salaoNome, emp.cnpj ? "CNPJ\u00a0" + emp.cnpj : "", emp.endereco, emp.cidade, emp.contato, emp.site].filter(Boolean);
+  const tile = (rot, val, sub, cls) => `<div class="tl ${cls || ""}"><span>${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comanda ${c.number ? "nº " + c.number : ""} - ${esc(c.clients?.full_name || "")}</title><style>
+    *{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:24px auto;max-width:900px;padding:0 16px;font-size:12.5px}
+    .bt{display:flex;gap:8px;margin-bottom:14px} .bt button{font:inherit;padding:7px 14px;border:1px solid #8a6d4b;background:#8a6d4b;color:#fff;border-radius:6px;cursor:pointer} .bt button.g{background:#fff;color:#8a6d4b}
+    header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #8a6d4b;padding-bottom:8px;margin-bottom:12px}
+    h1{font-size:20px;margin:0;letter-spacing:.5px} .cx{margin-top:3px;color:#555} .cx b.no{color:#b3261e} .dt{text-align:right;color:#555}
+    .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:12px}
+    .tl{border:1px solid #d9cfc4;border-radius:6px;padding:6px 8px} .tl span{display:block;font-size:10.5px;color:#777;text-transform:uppercase;letter-spacing:.3px} .tl b{display:block;font-size:14px;margin-top:2px} .tl small{color:#666}
+    .tl.al{border-color:#e6a39d;background:#fdf1f0} .tl.al b{color:#b3261e}
+    h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#8a6d4b;margin:14px 0 4px}
+    table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid #e2dad1;padding:4px 6px;text-align:left;vertical-align:top} th{background:#f4efe9;font-size:11px;text-transform:uppercase;color:#555}
+    .n{text-align:right;white-space:nowrap} .mut{color:#888} .obs{font-size:11px;color:#8a6d4b;margin-top:1px} .tag{font-size:10.5px;color:#777}
+    tr.sub td{font-weight:bold;background:#faf7f3;border-top:1px solid #cdbfae}
+    footer{display:flex;gap:24px;justify-content:space-between;align-items:flex-start;margin-top:18px;border-top:2px solid #8a6d4b;padding-top:10px}
+    .emp{flex:1;line-height:1.5;color:#444} .emp b{color:#222} .res{width:50%;min-width:280px} .res td{border:none;padding:2px 6px} .res tr.fim td{border-top:1px solid #333;font-size:14px;font-weight:bold;padding-top:5px}
+    .res tr.al td{color:#b3261e}
+    @media print{.bt{display:none} body{margin:0;max-width:none;padding:0} @page{margin:12mm} .tl,.tl.al{-webkit-print-color-adjust:exact;print-color-adjust:exact} th,tr.sub td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style></head><body>
+    <div class="bt"><button onclick="print()">Imprimir ou salvar PDF</button><button class="g" onclick="close()">Fechar</button></div>
+    <header><div><h1>COMANDA ${c.number ? "nº " + c.number : ""}</h1><div class="cx">Caixa: ${cxNome ? `<b>${esc(cxNome)}</b>` : '<b class="no">não foi aberto</b>'}</div></div>
+      <div class="dt">${esc(salaoNome || "")}<br>${emp.cidade ? esc(emp.cidade) + ", " : ""}${hoje}<br>Emitida às ${hm(agora)}</div></header>
+    <div class="tiles">
+      ${tile("Cliente", esc(c.clients?.full_name || "Cliente"), telVisivel(c.clients?.phone_e164) ? esc(telBonito(c.clients.phone_e164)) : "")}
+      ${tile("Aberta em", c.opened_at ? dataBr(c.opened_at) : "—", c.opened_at ? hm(c.opened_at) + (c.closed_at ? " · fechada " + dataBr(c.closed_at) : "") : "")}
+      ${tile("Situação", sitCmd)}
+      ${tile("Total", reais(total), `${kItens.length} ${kItens.length === 1 ? "item" : "itens"}`)}
+      ${tile("Pago", reais(pago))}
+      ${troco ? tile("Troco", reais(troco)) : tile("Falta", reais(falta), "", falta ? "al" : "")}
+      ${kDivAnt ? tile("Dívida anterior", reais(kDivAnt), "outras comandas", "al") : ""}
+    </div>
+    ${tabela("Serviços", serv, false)}
+    ${tabela("Produtos", prod, true)}
+    ${kItens.length ? "" : '<p class="mut">Nenhum item nesta comanda.</p>'}
+    ${pags.length ? `<h2>Pagamentos</h2><table><thead><tr><th>Forma</th><th>Quando</th><th class="n">Valor</th></tr></thead><tbody>${pags.map(g => `<tr><td>${METODOS[g.method] || g.method}${g.installments > 1 ? ` em ${g.installments}x` : ""}</td><td>${quando(g.paid_at)}</td><td class="n">${reais(g.amount_cents)}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${c.notes ? `<h2>Observações</h2><p>${esc(c.notes).replace(/\n/g, "<br>")}</p>` : ""}
+    <footer><div class="emp">${empLin.map((l, i) => i ? esc(l) : `<b>${esc(l)}</b>`).join("<br>")}</div>
+      <table class="res"><tbody>
+        <tr><td>Valor dos itens</td><td class="n">${reais(total + desc)}</td></tr>
+        ${desc ? `<tr><td>(−) Descontos, pacote e crédito</td><td class="n">${reais(desc)}</td></tr>` : ""}
+        <tr><td>(=) Valor total da comanda</td><td class="n">${reais(total)}</td></tr>
+        <tr><td>(−) Pago</td><td class="n">${reais(pago)}</td></tr>
+        ${kDivAnt ? `<tr class="al"><td>(+) Dívida anterior</td><td class="n">${reais(kDivAnt)}</td></tr>` : ""}
+        <tr class="fim ${falta + kDivAnt ? "al" : ""}"><td>${troco && !kDivAnt ? "Troco" : "Valor a pagar"}</td><td class="n">${reais(troco && !kDivAnt ? troco : falta + kDivAnt)}</td></tr>
+      </tbody></table></footer>
+    </body></html>`;
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+}
 $("agComandasBtn").onclick = () => document.querySelector('.tabs button[data-tab="comandas"]').click();
 $("kAtualizar").onclick = carregarComandas;
 $("kNovaBtn").onclick = () => { $("kNova").classList.toggle("hidden"); if (!$("kNova").classList.contains("hidden")) $("kNome").focus(); };
@@ -6676,7 +6799,7 @@ async function fecharCaixa(id, contadoTxt, obs) {
 }
 // Caixa associado à comanda: os pagamentos dela vão para ele
 async function desenharDividas(c) {
-  const box = $("kDiv"); box.innerHTML = '<span class="muted">Nenhuma dívida em aberto. </span>'; box.classList.add("vazio"); kb("kbDiv", "");
+  const box = $("kDiv"); box.innerHTML = '<span class="muted">Nenhuma dívida em aberto. </span>'; box.classList.add("vazio"); kb("kbDiv", ""); kDivAnt = 0;
   if (!c.client_id) return;
   const r = await sb.from("comandas").select("id, number, opened_at, comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)")
     .eq("tenant_id", tenantId).eq("client_id", c.client_id).eq("status", "closed").order("opened_at");
@@ -6684,7 +6807,7 @@ async function desenharDividas(c) {
   const div = (r.data || []).map(k => ({ ...k, falta: (k.comanda_items || []).reduce((t, i) => t + totalItem(i), 0) - (k.payments || []).reduce((t, g) => t + g.amount_cents, 0) })).filter(k => k.falta > 0 && k.id !== c.id);
   if (!div.length) return;
   const total = div.reduce((t, k) => t + k.falta, 0);
-  box.classList.remove("vazio"); kb("kbDiv", reais(total), true);
+  box.classList.remove("vazio"); kb("kbDiv", reais(total), true); kDivAnt = total;
   if ($("kTopoDiv")) { $("kTopoDiv").classList.remove("hidden"); $("kTopoDiv").querySelector("b").textContent = reais(total); }
   box.innerHTML = `<b>DÍVIDA da cliente: ${reais(total)}</b> em ${div.length} comanda(s) anterior(es).`
     + div.map(k => `<div class="kdiv-l">Comanda ${k.number ? "nº " + k.number + " " : ""}de ${dataBr(k.opened_at)}: falta <b>${reais(k.falta)}</b>`
