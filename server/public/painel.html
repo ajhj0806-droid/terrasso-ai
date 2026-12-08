@@ -838,6 +838,21 @@
   #clDash .cdb-st.aberto { background:#E3F1E7; color:#24603A; border-color:#B5D8C0; }
   #clDash .cdb-st.vencido, #clDash .cdb-st.cancelado { background:#fdecea; color:#a8321f; border-color:#f3b8b0; }
   .sem-caixa .d-mini { margin-left:6px; height:26px; min-height:0; padding:1px 12px; background:#c0392b; color:#fff; border:0; }
+  /* ===== metas (aba Metas e Kiara da gestão) ===== */
+  .ma-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; } .ma-grid > * { min-width:0; }
+  @media (max-width:1000px) { .ma-grid { grid-template-columns:1fr; } }
+  .ma-tab input { min-height:0; padding:4px 8px; font-size:13px; }
+  .ma-tab input.ma-v { width:110px; text-align:right; } .ma-tab input.ma-q { width:64px; text-align:right; } .ma-tab input.ma-n { width:120px; } .ma-tab td, .ma-tab th { padding-left:5px; padding-right:5px; } #maGraf .mt-g, #maHist .mt-g { border-radius:14px; }
+  .ma-tab tr.mudou td:first-child { box-shadow:inset 3px 0 0 var(--brand); }
+  .ma-st { display:inline-block; font-size:11.5px; font-weight:700; border-radius:999px; padding:1px 9px; border:1px solid var(--line); background:var(--bg); white-space:nowrap; }
+  .ma-st.aceita { background:#E3F1E7; color:#24603A; border-color:#B5D8C0; } .ma-st.revisao { background:#fdecea; color:#a8321f; border-color:#f3b8b0; } .ma-st.proposta { background:#fff4dc; color:#7a5410; border-color:#efd9a6; }
+  .ma-com { display:block; font-size:11.5px; color:#a8321f; max-width:220px; white-space:normal; }
+  .ma-pct { display:inline-block; min-width:44px; } .ma-mini { height:6px; border-radius:4px; background:var(--bg); overflow:hidden; width:70px; display:inline-block; vertical-align:middle; margin-left:6px; } .ma-mini i { display:block; height:100%; background:#8a6d1f; } .ma-mini.ok i { background:#1f7a52; }
+  .ma-tab tfoot td { font-weight:700; border-top:2px solid var(--line); }
+  #kgBtn { background:#7d6a2e; color:#fff; border:0; border-radius:999px; padding:5px 14px; font-weight:700; }
+  #kgDrawer { position:fixed; top:0; right:0; bottom:0; width:min(440px,100vw); background:#fff; box-shadow:-8px 0 30px #0003; z-index:200; display:flex; flex-direction:column; padding:16px; }
+  #kgDrawer .kg-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; } #kgDrawer .kg-top b { font-family:Fraunces, Georgia, serif; font-size:20px; }
+  #kgDrawer .kg-corpo { flex:1; overflow:auto; } #kgDrawer .mt-chat .msgs { max-height:none; }
 </style>
 </head>
 <body>
@@ -857,6 +872,7 @@
     </div></div>
     <div class="grp" data-grp="financas"><button type="button" class="grp-bt">Finanças</button><div class="grp-menu">
       <button data-tab="gerencial">Gerencial</button>
+      <button data-tab="metas">Metas</button>
       <button data-tab="caixadia">Caixa</button>
       <button data-tab="caixa">Faturamento</button>
       <button data-tab="projecao">Projeções</button>
@@ -879,11 +895,14 @@
     </div></div>
   </nav>
   <div class="al-faixa hidden" id="alFaixa" role="status" aria-live="polite"><button type="button" class="al-txt" id="alTxt" title="Abrir a área de alertas"></button><span class="al-n" id="alN"></span><button type="button" class="al-ok" id="alOk" title="Marcar este alerta como visto: ele sai da faixa">OK</button></div>
+  <button class="hidden admin-only" id="kgBtn" title="Pergunte à Kiara sobre o faturamento, as metas e os indicadores do salão">✦ Pergunte à Kiara</button>
   <button class="hidden" id="btnKiara" title="Liga ou desliga as respostas automáticas no WhatsApp"></button>
   <span class="who" id="who"></span>
   <button class="ghost hidden" id="btnSair">Sair</button>
 </header>
 
+<div id="kgDrawer" class="hidden" role="dialog" aria-label="Kiara: perguntas sobre os números do salão"><div class="kg-top"><b>Kiara · gestão</b><button class="ghost" id="kgFechar">Fechar</button></div>
+  <p class="muted" style="font-size:12.5px;margin:0 0 10px">Pergunte sobre faturamento, ticket médio, atendimentos, ocupação, metas e o que mais vendeu. Ela usa os mesmos números do Gerencial e das Metas.</p><div class="kg-corpo" id="kgChat"></div></div>
 <main>
   <div id="msg" class="msg"></div>
 
@@ -1298,6 +1317,36 @@
       </div>
     </div>
 
+    <div id="tab-metas" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0" class="ge-h">Metas</h2>
+        <div class="ag-top" style="flex-wrap:wrap">
+          <button class="ghost" id="maAntes" aria-label="Mês anterior">‹</button>
+          <b id="maMesTxt" style="min-width:150px;text-align:center"></b>
+          <button class="ghost" id="maDepois" aria-label="Próximo mês">›</button>
+          <span style="flex:1"></span>
+          <button class="ghost" id="maCopiar" title="Preenche com as metas do mês anterior (não salva sozinho)">Copiar do mês anterior</button>
+          <button class="ghost" id="maSugerir" title="Média do realizado nos 3 meses anteriores + 10%, arredondada (não salva sozinho)">Sugerir pela média + 10%</button>
+          <button id="maSalvar">Salvar metas</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">A meta é de faturamento em serviços e vale para o mês. Combine com cada profissional: ele vê a meta na Área do Profissional e responde "Concordo" ou "Pedir revisão". Se você mudar o valor depois, volta a ficar como proposta. A meta do salão é a soma das metas dos profissionais.</p>
+      </div>
+      <div class="ma-grid">
+        <div class="card"><b class="ge-tit fin">Salão · soma dos profissionais</b><div id="maResumo" style="margin-top:10px"></div></div>
+        <div><div id="maGraf"></div><div id="maHist"></div></div>
+      </div>
+      <div class="card">
+        <b class="ge-tit fin">Metas por profissional</b>
+        <div style="overflow-x:auto"><table class="ge-tab ma-tab"><thead><tr><th>Profissional</th><th class="n">Meta (R$)</th><th class="n">Atend.</th><th>Combinado</th><th>Situação</th><th class="n">Realizado</th><th class="n">A faturar</th><th class="n">% da meta</th><th class="n">Falta</th><th class="n">Por dia</th><th class="n" title="Média do realizado nos 3 meses anteriores">Média 3m</th><th></th></tr></thead>
+          <tbody id="maTab"></tbody><tfoot id="maTot"></tfoot></table></div>
+        <p class="muted" style="font-size:12px;margin-bottom:0" id="maNota"></p>
+      </div>
+      <div class="card hidden" id="maDet">
+        <div class="ag-top"><b id="maDetNome" style="flex:1;font-size:16px"></b><button class="ghost" id="maDetFechar">Fechar</button></div>
+        <div class="ma-grid"><div><div id="maDetResumo"></div><div id="maDetRent"></div></div><div><div id="maDetGraf"></div><div id="maDetHist"></div></div></div>
+      </div>
+    </div>
+
     <div id="tab-caixadia" class="hidden">
       <div class="card">
         <h2 style="margin-top:0">Caixa</h2>
@@ -1694,6 +1743,8 @@
 </details>
 
 <details data-p="adm"><summary>11. Gerencial, Faturamento e Projeções <span class="mn-pap">administrador</span></summary>
+<p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
+<p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
@@ -1778,6 +1829,7 @@
 <li><b>Agenda</b>: os próprios horários, dia a dia (só consulta).</li>
 <li><b>Comissões</b>: o que já recebeu e o que tem a receber, atendimento por atendimento.</li>
 <li><b>Fluxo</b>: controle financeiro pessoal. A comissão paga pelo salão entra sozinha. Em <b>+ Lançar</b>, registre receitas e despesas próprias, previstas ou realizadas. Só o profissional vê o fluxo dele.</li>
+<li><b>Metas</b>: a meta do mês proposta pelo salão (botões <b>Concordo</b> e <b>Pedir revisão</b>), o realizado, o que está agendado (a faturar), a projeção, quanto falta e quanto precisa por dia de trabalho. Dá para olhar só o realizado, realizado + agendado ou só o agendado. Mostra também a evolução no mês, os últimos 6 meses, os serviços que mais rendem por hora (onde focar) e a <b>Kiara</b>, que responde perguntas como "Como está o meu mês?".</li>
 <li><b>Feedback</b>: as avaliações que as clientes deram pelo WhatsApp.</li>
 </ul>
 </details>
@@ -2380,6 +2432,7 @@
 </main>
 
 <script src="/painel/supabase.js"></script>
+<script src="/kiara/metas.js"></script>
 <script>
 const SUPABASE_URL = "https://mfxkiszyrnxomvfwbnkj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_apq4DYqUCLSr82maiLjIiQ_PmknYK9b";
@@ -2517,6 +2570,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "caixa") carregarCaixa();
   if (b.dataset.tab === "caixadia") carregarCaixaDia();
   if (b.dataset.tab === "gerencial") carregarGerencial();
+  if (b.dataset.tab === "metas") carregarMetasAdm();
   if (b.dataset.tab === "clientes") carregarClientes();
   if (b.dataset.tab === "produtos") desenharProdutos();
   if (b.dataset.tab === "horarios") desenharHorarios();
@@ -2554,6 +2608,7 @@ const MAPA = {
       ["caixa", "Faturamento", "Relatório de faturamento por período."]] },
     { t: "Gestão", n: [
       ["gerencial", "Gerencial", "Indicadores, rankings, ocupação, comparação com o período anterior."],
+      ["metas", "Metas", "Meta mensal por profissional (soma = salão), aceite do profissional, realizado x agendado; Kiara responde."],
       ["projecao", "Projeções", "Meta de resultado e quantidade de atendimentos necessária."],
       ["pro", "Área do Profissional", "Celular do profissional: agenda, comissões e fluxo (/pro)."]] },
   ],
@@ -2566,7 +2621,7 @@ const MAPA = {
     ["caixadia", "comandas", "caixa aberto recebe"], ["comandas", "caixadia", "receitas, pagamentos, dívidas"], ["comandas", "comissoes", "comissão no fechamento"],
     ["caixadia", "comissoes", "adiantamentos"], ["comandas", "caixa", "faturamento"], ["comandas", "gerencial", "vendas e atendimentos"],
     ["caixadia", "gerencial", "despesas e resultado"], ["agenda", "gerencial", "ocupação e faltas"], ["servicos", "projecao", "preços"],
-    ["profissionais", "projecao", "capacidade e comissão"], ["comissoes", "pro", "comissões"], ["agenda", "pro", "agenda do dia"],
+    ["profissionais", "projecao", "capacidade e comissão"], ["comissoes", "pro", "comissões"], ["agenda", "pro", "agenda do dia"], ["comandas", "metas", "realizado"], ["agenda", "metas", "a faturar"], ["metas", "pro", "meta e aceite"],
   ],
 };
 let mpSel = null;
@@ -2637,7 +2692,7 @@ document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mn
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
   reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
@@ -6556,6 +6611,122 @@ async function cdCalcular(de, ate, settings, caixa) {
 
 const sedeDe = (settings) => Array.isArray(settings.caixa_sede) ? settings.caixa_sede
   : (settings.projecao?.prem?.estrutura ?? settings.projecao?.estrutura) ? [{ nome: "Estrutura (valor da Projeção, confira)", mensal_cents: Math.round(Number(settings.projecao.prem?.estrutura ?? settings.projecao.estrutura) * 100) }] : [];
+
+// ---------- Metas (só administrador): meta mensal por profissional, soma do salão, acompanhamento ----------
+// Os números vêm do servidor (/api/metas), a mesma conta da Área do Profissional e da Kiara.
+let maMes = null, maModo = localStorage.getItem("painel.metaModo") || "ambos", maDados = null, maDet = null;
+async function apiGestao(caminho, corpo) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(caminho, corpo ? { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session?.access_token || "") }, body: JSON.stringify(corpo) }
+    : { headers: { Authorization: "Bearer " + (session?.access_token || "") } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || "Não deu certo agora."); return j;
+}
+const maSomarMes = (ym, n) => { const [y, m] = ym.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); };
+$("maAntes").onclick = () => { if (maSujo() && !confirm("Há metas não salvas. Trocar de mês sem salvar?")) return; maMes = maSomarMes(maMes, -1); carregarMetasAdm(); };
+$("maDepois").onclick = () => { if (maSujo() && !confirm("Há metas não salvas. Trocar de mês sem salvar?")) return; maMes = maSomarMes(maMes, 1); carregarMetasAdm(); };
+$("maDetFechar").onclick = () => { maDet = null; $("maDet").classList.add("hidden"); };
+const maSujo = () => [...document.querySelectorAll("#maTab tr.mudou")].length > 0;
+async function carregarMetasAdm() {
+  if (!tenantId || !ehAdmin()) return;
+  if (!maMes) maMes = hojeLocal().slice(0, 7);
+  $("maMesTxt").textContent = Metas.nomeMes(maMes);
+  $("maTab").innerHTML = '<tr><td colspan="12" class="muted">Calculando…</td></tr>';
+  try { maDados = await apiGestao("/api/metas?mes=" + maMes); } catch (e) { $("maTab").innerHTML = ""; return erro(e); }
+  desenharMetasAdm();
+  if (maDet) abrirMetaProf(maDet);
+}
+function maLinhaValores(tr) {
+  const v = paraCentavos(tr.querySelector(".ma-v").value), q = tr.querySelector(".ma-q").value.trim();
+  return { v: tr.querySelector(".ma-v").value.trim() === "" ? null : v, q: q === "" ? null : Math.max(0, Math.round(Number(q))), n: tr.querySelector(".ma-n").value.trim() || null };
+}
+function desenharMetasAdm() {
+  const m = maDados, S = m.metas.salao, mes = m.mes;
+  Metas.resumo($("maResumo"), { meta: S.meta_cents, metaAtend: S.meta_atendimentos, real: S.realizado_cents, prev: S.previsto_cents, comissao: S.comissao_cents,
+    comissaoPrev: S.comissao_prevista_cents, atend: S.atendimentos, agendados: S.agendados, diasRest: S.dias_trabalho_restantes }, maModo,
+    (k) => { maModo = k; localStorage.setItem("painel.metaModo", k); desenharMetasAdm(); if (maDet) abrirMetaProf(maDet); });
+  Metas.grafico($("maGraf"), mes, m.hoje, S.dias, S.meta_cents);
+  Metas.historico($("maHist"), m.historico, m.hoje);
+  const ST = { proposta: "Aguardando", aceita: "Combinada", revisao: "Pediu revisão" };
+  const v = (c) => c ? (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+  $("maTab").innerHTML = m.metas.profissionais.map((x) => {
+    const g = x.meta, s = Metas.situacao(g?.target_cents || 0, x.realizado_cents, x.previsto_cents, x.dias_trabalho_restantes, maModo);
+    return `<tr data-prof="${x.professional_id}" data-orig="${esc(JSON.stringify({ v: g?.target_cents ?? null, q: g?.target_services ?? null, n: g?.notes ?? null }))}" data-media="${x.media3_cents || 0}">
+      <td>${esc(x.nome)}${x.ativo ? "" : ' <small class="muted">(inativo)</small>'}</td>
+      <td class="n"><input class="ma-v" inputmode="decimal" value="${v(g?.target_cents)}" placeholder="0,00" aria-label="Meta de ${esc(x.nome)} em reais"></td>
+      <td class="n"><input class="ma-q" inputmode="numeric" value="${g?.target_services ?? ""}" aria-label="Meta de atendimentos de ${esc(x.nome)}"></td>
+      <td><input class="ma-n" maxlength="200" value="${esc(g?.notes || "")}" placeholder="Ex.: foco em coloração" aria-label="Combinado com ${esc(x.nome)}"></td>
+      <td>${g ? `<span class="ma-st ${g.status}">${ST[g.status] || g.status}</span>${g.status === "revisao" && g.pro_comment ? `<span class="ma-com">“${esc(g.pro_comment)}”</span>` : ""}` : '<span class="muted">sem meta</span>'}</td>
+      <td class="n">${reais(x.realizado_cents)}</td><td class="n">${reais(x.previsto_cents)}</td>
+      <td class="n">${s.pct == null ? "—" : `<span class="ma-pct">${Math.round(s.pct)}%</span><span class="ma-mini${s.atingida ? " ok" : ""}"><i style="width:${Math.min(100, s.pct)}%"></i></span>`}</td>
+      <td class="n">${g ? (s.atingida ? '<b style="color:#1f7a52">atingida</b>' : reais(s.falta)) : ""}</td>
+      <td class="n">${g && !s.atingida && s.porDia ? reais(s.porDia) : ""}</td>
+      <td class="n muted">${x.media3_cents ? reais(x.media3_cents) : "—"}</td>
+      <td><button class="ghost" data-maver="${x.professional_id}" style="padding:2px 10px;min-height:0">Ver</button></td></tr>`;
+  }).join("") || '<tr><td colspan="12" class="muted">Nenhum profissional ativo.</td></tr>';
+  const st = Metas.situacao(S.meta_cents, S.realizado_cents, S.previsto_cents, S.dias_trabalho_restantes, maModo);
+  $("maTot").innerHTML = `<tr><td>Salão (soma)</td><td class="n">${reais(S.meta_cents)}</td><td class="n">${S.meta_atendimentos || ""}</td><td></td><td>${S.com_meta} de ${m.metas.profissionais.length} com meta</td>
+    <td class="n">${reais(S.realizado_cents)}</td><td class="n">${reais(S.previsto_cents)}</td><td class="n">${st.pct == null ? "—" : Math.round(st.pct) + "%"}</td><td class="n">${S.meta_cents ? (st.atingida ? "atingida" : reais(st.falta)) : ""}</td><td class="n">${S.meta_cents && !st.atingida && st.porDia ? reais(st.porDia) : ""}</td><td></td><td></td></tr>`;
+  $("maNota").textContent = `% e falta conforme "${Metas.MODOS.find((x) => x[0] === maModo)[1]}". Por dia = o que falta ÷ dias de trabalho na escala até o fim do mês. Realizado = serviços em comandas fechadas no mês; a faturar = agendamentos do mês ainda sem comanda fechada.`;
+  document.querySelectorAll("#maTab tr[data-prof]").forEach((tr) => tr.querySelectorAll("input").forEach((i) => i.oninput = () => maMarcar(tr)));
+  document.querySelectorAll("[data-maver]").forEach((b) => b.onclick = () => abrirMetaProf(b.dataset.maver));
+}
+function maMarcar(tr) {
+  const o = JSON.parse(tr.dataset.orig), a = maLinhaValores(tr);
+  tr.classList.toggle("mudou", o.v !== a.v || o.q !== a.q || (o.n || null) !== a.n);
+}
+$("maSugerir").onclick = () => {
+  let n = 0;
+  document.querySelectorAll("#maTab tr[data-prof]").forEach((tr) => { const md = Number(tr.dataset.media); const i = tr.querySelector(".ma-v");
+    if (!md || i.value.trim()) return; i.value = (Math.ceil(md * 1.1 / 10000) * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }); maMarcar(tr); n++; });
+  aviso(n ? `Sugestão preenchida para ${n} profissional(is) sem meta. Revise e clique em Salvar metas.` : "Nada para sugerir: quem tem histórico já tem meta preenchida.");
+};
+$("maCopiar").onclick = async () => {
+  const ant = maSomarMes(maMes, -1);
+  const { data, error } = await sb.from("goals").select("professional_id, target_cents, target_services, notes").eq("tenant_id", tenantId).eq("month", ant + "-01");
+  if (error) return erro(error);
+  if (!data.length) return aviso("O mês anterior não tem metas.");
+  let n = 0;
+  document.querySelectorAll("#maTab tr[data-prof]").forEach((tr) => { const g = data.find((x) => x.professional_id === tr.dataset.prof); if (!g) return;
+    tr.querySelector(".ma-v").value = (g.target_cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }); tr.querySelector(".ma-q").value = g.target_services ?? "";
+    if (!tr.querySelector(".ma-n").value) tr.querySelector(".ma-n").value = g.notes || ""; maMarcar(tr); n++; });
+  aviso(`${n} meta(s) copiada(s) de ${Metas.nomeMes(ant)}. Revise e clique em Salvar metas.`);
+};
+$("maSalvar").onclick = async () => {
+  const up = [], del = [];
+  for (const tr of document.querySelectorAll("#maTab tr.mudou")) {
+    const a = maLinhaValores(tr);
+    if (a.v != null && !Number.isFinite(a.v)) return aviso("Valor de meta inválido em " + tr.cells[0].textContent, "err");
+    if (a.v == null || a.v === 0) { if (JSON.parse(tr.dataset.orig).v != null) del.push(tr.dataset.prof); continue; }
+    up.push({ tenant_id: tenantId, professional_id: tr.dataset.prof, month: maMes + "-01", target_cents: a.v, target_services: a.q, notes: a.n });
+  }
+  if (!up.length && !del.length) return aviso("Nenhuma mudança para salvar.");
+  if (up.length) { const r = await sb.from("goals").upsert(up, { onConflict: "tenant_id,professional_id,month" }); if (r.error) return erro(/goals/.test(r.error.message) && /exist|schema cache/i.test(r.error.message) ? new Error("Falta rodar o SQL das metas (20261208000100_metas.sql) no Supabase.") : r.error); }
+  if (del.length) { const r = await sb.from("goals").delete().eq("tenant_id", tenantId).eq("month", maMes + "-01").in("professional_id", del); if (r.error) return erro(r.error); }
+  aviso("Metas salvas. Cada profissional vê a sua na Área do Profissional para concordar.");
+  carregarMetasAdm();
+};
+async function abrirMetaProf(id) {
+  maDet = id; $("maDet").classList.remove("hidden");
+  let d; try { d = await apiGestao(`/api/metas?mes=${maMes}&prof=${id}`); } catch (e) { return erro(e); }
+  const x = d.metas.profissionais[0]; if (!x) return;
+  $("maDetNome").textContent = `${x.nome} · ${Metas.nomeMes(maMes)}`;
+  Metas.resumo($("maDetResumo"), { meta: x.meta?.target_cents || 0, metaAtend: x.meta?.target_services || 0, real: x.realizado_cents, prev: x.previsto_cents, comissao: x.comissao_cents,
+    comissaoPrev: x.comissao_prevista_cents, atend: x.atendimentos, agendados: x.agendados, diasRest: x.dias_trabalho_restantes }, maModo,
+    (k) => { maModo = k; localStorage.setItem("painel.metaModo", k); desenharMetasAdm(); abrirMetaProf(id); });
+  Metas.grafico($("maDetGraf"), d.mes, d.hoje, x.dias, x.meta?.target_cents || 0);
+  Metas.historico($("maDetHist"), d.historico, d.hoje);
+  Metas.rentaveis($("maDetRent"), d.rentaveis);
+  $("maDet").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- Kiara da gestão: perguntas sobre os números (administrador) ----------
+let kgIniciada = false;
+$("kgBtn").onclick = () => {
+  $("kgDrawer").classList.toggle("hidden");
+  if (!kgIniciada) { kgIniciada = true; Metas.chat($("kgChat"), (q, h) => apiGestao("/api/kiara/perguntar", { pergunta: q, historico: h }).then((r) => r.resposta),
+    ["Como está o mês?", "Como estão as metas da equipe?", "Serviços e produtos que mais venderam", "Quem está mais longe da meta e o que fazer?"]); }
+};
+$("kgFechar").onclick = () => $("kgDrawer").classList.add("hidden");
 
 // ---------- Gerencial (só administrador): indicadores, rankings, ocupação e gráficos, com comparação ao período anterior ----------
 let ge = null;
