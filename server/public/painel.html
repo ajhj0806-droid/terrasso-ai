@@ -712,6 +712,8 @@
   .gh .av { padding:0 10px; height:22px; font-size:12px; letter-spacing:.01em; max-width:100%; overflow:hidden; }
   .gh .av .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .gh .av .ini { display:none; }
+  .gh .av.av-cad { cursor:pointer; transition:box-shadow .12s, filter .12s; }
+  .gh .av.av-cad:hover, .gh .av.av-cad:focus-visible { box-shadow:0 0 0 2px var(--card), 0 0 0 4px rgba(0,0,0,.35); filter:brightness(1.08); outline:none; text-decoration:underline; }
   .grade.estreita .gh .av { padding:0 4px; font-size:10.5px; } .grade.estreita .gh .av .ini { display:inline; }
   /* nota fiscal do profissional no termo de acerto */
   .nf-sub { font-size:13px; margin:4px 0 8px; }
@@ -2261,7 +2263,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <h2 style="margin:0" id="fpTitulo">Novo profissional</h2>
-          <button class="ghost" id="pListar">Ver lista de profissionais ↓</button>
+          <span class="actions" style="margin:0"><button class="ghost hidden" id="pVoltarAg" type="button">← Voltar à agenda</button><button class="ghost" id="pListar">Ver lista de profissionais ↓</button></span>
         </div>
         <input type="hidden" id="pId">
         <div class="row">
@@ -2559,6 +2561,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   }
   const abaAnteriorAg = document.querySelector(".tabs button[data-tab].on")?.dataset.tab;
   if (b.dataset.tab !== "comandas" || (!manterComanda && abaAnteriorAg !== "comandas")) kDaAgenda = false;
+  if (abaAnteriorAg === "profissionais" && b.dataset.tab !== "profissionais") $("pVoltarAg").classList.add("hidden");
   document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".grp").forEach(x => x.classList.remove("aberto")); marcarGrupo();
   const aba = b.dataset.tab === "projecao" ? "caixa" : b.dataset.tab;
@@ -4033,7 +4036,15 @@ const passoAgenda = () => Math.max(160, $("agWrap").clientWidth - 48 - 40);
 $("agEsq").onclick = () => { $("agWrap").scrollLeft -= passoAgenda(); };
 $("agDir").onclick = () => { $("agWrap").scrollLeft += passoAgenda(); };
 // No modo "Ver todos", qualquer clique na grade amplia de novo e leva até a coluna clicada.
+// Nome do profissional no cabeçalho: abre o cadastro dele (quem tem acesso à aba Profissionais)
+function abrirCadastroProfDaAgenda(id) {
+  if (!podeVer("profissionais") || !profissionais.some(p => p.id === id)) return;
+  irParaAba("profissionais"); editarProfissional(id);
+  $("pVoltarAg").classList.remove("hidden");
+}
 $("agGrade").addEventListener("click", (ev) => {
+  const cad = ev.target.closest("[data-cadprof]");
+  if (cad) { ev.stopPropagation(); ev.preventDefault(); abrirCadastroProfDaAgenda(cad.dataset.cadprof); return; }
   if (!agCompacto) return;
   const col = ev.target.closest("[data-colidx]"); if (!col) return;
   ev.stopPropagation(); ev.preventDefault();
@@ -4044,6 +4055,8 @@ $("agGrade").addEventListener("click", (ev) => {
   if (alvo) { $("agWrap").style.scrollBehavior = "auto"; $("agWrap").scrollLeft = Math.max(0, alvo.offsetLeft - 56); $("agWrap").style.scrollBehavior = ""; setasAgenda(); }
   if (ag) abrirAgendamento(ag);
 }, true);
+$("agGrade").addEventListener("keydown", (ev) => { const cad = ev.target.closest?.("[data-cadprof]"); if (cad && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); abrirCadastroProfDaAgenda(cad.dataset.cadprof); } });
+$("pVoltarAg").onclick = () => { $("pVoltarAg").classList.add("hidden"); document.querySelector('.tabs button[data-tab="agenda"]').click(); };
 // Atendimentos que se sobrepõem na mesma coluna ficam lado a lado
 function emFaixas(lista) {
   const ord = [...lista].sort((x, y) => x.ini - y.ini || x.fim - y.fim);
@@ -4111,7 +4124,8 @@ function desenharGrade() {
     const fila = profissionais.filter(p => p.active && p.in_turn_queue !== false && escalaDo(p.id, wd).length)
       .sort((a, b) => (a.last_turn_at || "") < (b.last_turn_at || "") ? -1 : (a.last_turn_at || "") > (b.last_turn_at || "") ? 1 : a.name.localeCompare(b.name));
     for (const g of grupos) { const p = fila.find(x => catDe(x) === g.c); if (p) daVez.add(p.id); }
-    titulos = profs.map(p => `<span class="av" style="background:${esc(corProf(p))}" title="${esc(p.name)}${daVez.has(p.id) ? " · profissional da vez" : ""}"><span class="nm">${esc(p.name)}</span><span class="ini">${esc(iniciaisProf(p.name))}</span></span>${daVez.has(p.id) ? '<span class="vez" title="Profissional da vez nesta categoria">★</span>' : ""}`);
+    const cadOk = podeVer("profissionais");
+    titulos = profs.map(p => `<span class="av${cadOk ? " av-cad" : ""}" ${cadOk ? `data-cadprof="${p.id}" role="button" tabindex="0"` : ""} style="background:${esc(corProf(p))}" title="${esc(p.name)}${daVez.has(p.id) ? " · profissional da vez" : ""}${cadOk ? " · clique para abrir o cadastro" : ""}"><span class="nm">${esc(p.name)}</span><span class="ini">${esc(iniciaisProf(p.name))}</span></span>${daVez.has(p.id) ? '<span class="vez" title="Profissional da vez nesta categoria">★</span>' : ""}`);
     colunas = profs.map(p => {
       const turnos = escalaDo(p.id, wd);
       const cels = [];
