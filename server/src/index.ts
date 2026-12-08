@@ -12,6 +12,7 @@ import { startReminders } from "./reminders.js";
 import { startFeedback } from "./feedback.js";
 import { startPackages } from "./packages.js";
 import { statusKiara } from "./alerts.js";
+import { metasApi, perguntarKiara } from "./gestao.js";
 
 // Painel do gestor: página estática; os dados vêm da Supabase com login e RLS
 const painelHtml = readFileSync(new URL("../public/painel.html", import.meta.url), "utf8");
@@ -129,6 +130,22 @@ const server = createServer(async (req, res) => {
       let payload: unknown;
       try { payload = JSON.parse(raw.toString("utf8")); } catch { return; }
       handleWebhook(payload).catch((e) => console.error("webhook", e));
+      return;
+    }
+
+    // Metas e Kiara da gestão (painel e Área do Profissional, com o login da equipe)
+    if ((req.method === "GET" && url.pathname === "/api/metas") || (req.method === "POST" && url.pathname === "/api/kiara/perguntar")) {
+      let body: unknown = null;
+      if (req.method === "POST") { try { body = JSON.parse((await readBody(req, 50_000)).toString("utf8")); } catch { body = null; } }
+      try {
+        const out = req.method === "GET" ? await metasApi(req.headers.authorization, url.searchParams) : await perguntarKiara(req.headers.authorization, body);
+        res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(out));
+      } catch (e: any) {
+        const status = e instanceof HttpError ? e.status : 500;
+        if (!(e instanceof HttpError)) console.error(url.pathname, e);
+        res.writeHead(status, { "Content-Type": "application/json" })
+          .end(JSON.stringify({ erro: e instanceof HttpError ? e.message : "Não deu certo agora. Tente de novo em instantes." }));
+      }
       return;
     }
 

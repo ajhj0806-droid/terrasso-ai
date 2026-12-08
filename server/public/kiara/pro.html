@@ -67,7 +67,7 @@ th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .barra span:last-child{width:30px;text-align:right;font-weight:700}
 .coment{padding:12px 0;border-top:1px solid var(--line)}.coment:first-child{border-top:0}
 .coment p{margin:6px 0 0;font-size:14px}.coment small{color:var(--muted);font-size:12px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:11;background:#fffdfb;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:11;background:#fffdfb;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;font-size:12px;font-weight:700;color:var(--muted);min-height:58px}
 nav.tabs button .i{font-size:22px;line-height:1}
 nav.tabs button[aria-current="page"]{color:var(--deep);background:var(--soft)}
@@ -150,6 +150,21 @@ input.f,select.f{width:100%;border:1px solid #ddd2e4;background:#fff;border-radi
       <button class="fab" id="fxNovo">+ Lançar</button>
     </section>
 
+    <!-- Minhas metas -->
+    <section id="p-metas" class="hidden">
+      <h1>Minhas metas</h1>
+      <div class="datebar"><button id="mtAntes" aria-label="Mês anterior">‹</button><label><span id="mtRotulo"></span></label><button id="mtDepois" aria-label="Próximo mês">›</button></div>
+      <div id="mtAceite"></div>
+      <div id="mtResumo"></div>
+      <div id="mtGrafico"></div>
+      <div id="mtRent"></div>
+      <div id="mtHist"></div>
+      <div class="card"><h2 style="font:500 22px 'Cormorant Garamond',serif;margin:0 0 8px">Pergunte à Kiara</h2><div id="mtChat"></div></div>
+      <div class="dia"><span>Dia a dia</span></div>
+      <div id="mtDias"></div>
+      <p class="nota">Realizado = serviços de comandas fechadas no mês (sessão de pacote pelo valor proporcional). A faturar = seus agendamentos do mês que ainda não viraram comanda fechada. Comissão prevista é estimada pelo seu % de cada serviço.</p>
+    </section>
+
     <!-- Meu feedback -->
     <section id="p-feedback" class="hidden">
       <h1>Meu feedback</h1>
@@ -163,6 +178,7 @@ input.f,select.f{width:100%;border:1px solid #ddd2e4;background:#fff;border-radi
     <button data-p="agenda" aria-current="page"><span class="i" aria-hidden="true">◷</span>Agenda</button>
     <button data-p="comissoes"><span class="i" aria-hidden="true">✦</span>Comissões</button>
     <button data-p="fluxo"><span class="i" aria-hidden="true">⇅</span>Fluxo</button>
+    <button data-p="metas"><span class="i" aria-hidden="true">◎</span>Metas</button>
     <button data-p="feedback"><span class="i" aria-hidden="true">♡</span>Feedback</button>
   </nav>
 </div>
@@ -184,6 +200,7 @@ input.f,select.f{width:100%;border:1px solid #ddd2e4;background:#fff;border-radi
 <div class="msg" id="msg" role="status"></div>
 
 <script src="/painel/supabase.js"></script>
+<script src="/kiara/metas.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -243,6 +260,17 @@ const real = {
     if (r.error) throw r.error;
   },
   async excluir(id) { const r = await sb.from("pro_ledger").delete().eq("id", id); if (r.error) throw r.error; },
+  async metas(mes) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch("/api/metas?mes=" + mes, { headers: { Authorization: "Bearer " + (session?.access_token || "") } });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || "Não deu para carregar as metas."); return j;
+  },
+  async responderMeta(id, aceita, comentario) { const r = await sb.rpc("responder_meta", { p_goal: id, p_aceita: aceita, p_comentario: comentario || null }); if (r.error) throw r.error; },
+  async perguntar(pergunta, historico) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch("/api/kiara/perguntar", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session?.access_token || "") }, body: JSON.stringify({ pergunta, historico }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || "Kiara indisponível."); return j.resposta;
+  },
   async feedbacks() {
     const r = await sb.from("feedbacks").select("rating, comment, created_at, clients(full_name)").in("professional_id", ctx.profIds).order("created_at", { ascending: false });
     if (r.error) throw r.error; return r.data.map(f => ({ ...f, cliente: f.clients?.full_name }));
@@ -289,6 +317,28 @@ const demo = (() => {
     { id: "l6", kind: "despesa", description: "Aluguel da cadeira", amount_cents: 60000, due_date: somarMeses(m, -1) + "-05", status: "realizado" },
     { id: "l7", kind: "despesa", description: "Aluguel da cadeira", amount_cents: 60000, due_date: somarMeses(m, -2) + "-05", status: "realizado" },
   ], prox = 8;
+  // metas de demonstração: realizado a partir dos serviços fictícios, agenda até o fim do mês
+  const metaDemo = { id: "g1", target_cents: 900000, target_services: 70, notes: "Combinado na reunião de início do mês", status: "proposta", pro_comment: null, answered_at: null };
+  const DUR = { "Corte feminino": 60, "Escova": 45, "Coloração": 120, "Hidratação": 50, "Manicure": 45, "Design de sobrancelha": 30 };
+  function demoMetas(mes) {
+    const fim = somarDias(somarMeses(mes, 1) + "-01", -1), dias = {};
+    let real = 0, com = 0, n = 0;
+    for (const i of itens) { const d = dataLocal(i.data); if (d.slice(0, 7) !== mes) continue; const x = dias[d] || (dias[d] = { dia: d, realizado_cents: 0, previsto_cents: 0 }); x.realizado_cents += i.valor; real += i.valor; com += i.comissao; n++; }
+    let prev = 0, nag = 0;
+    if (fim >= t) for (let d = somarDias(t > mes + "-01" ? t : mes + "-01", 1); d <= fim; d = somarDias(d, 1)) {
+      if (new Date(d + "T12:00:00Z").getUTCDay() === 0) continue; const k = Math.max(0, 4 - Math.floor((Number(d.slice(8)) - Number(t.slice(8))) / 4)); if (!k) continue;
+      const v = k * 9500; (dias[d] = { dia: d, realizado_cents: 0, previsto_cents: v }); prev += v; nag += k;
+    }
+    let rest = 0; for (let d = somarDias(t, 1); d <= fim; d = somarDias(d, 1)) if (new Date(d + "T12:00:00Z").getUTCDay() !== 0) rest++;
+    const meta = mes === mesDe(t) ? metaDemo : { ...metaDemo, status: "aceita" };
+    const hist = []; for (let k = 5; k >= 0; k--) { const ym = somarMeses(mes, -k); hist.push({ mes: ym, meta_cents: 900000, realizado_cents: itens.filter(i => dataLocal(i.data).slice(0, 7) === ym).reduce((s, i) => s + i.valor, 0), previsto_cents: ym === mes ? prev : 0 }); }
+    const g = {}; for (const i of itens) { if (dataLocal(i.data) < somarDias(t, -89)) continue; const x = g[i.servico] || (g[i.servico] = { nome: i.servico, qtd: 0, valor_cents: 0, comissao_cents: 0, minutos: 0 }); x.qtd++; x.valor_cents += i.valor; x.comissao_cents += i.comissao; x.minutos += DUR[i.servico] || 60; }
+    const feitos = Object.values(g).map(x => ({ ...x, valor_hora_cents: Math.round(x.valor_cents / x.minutos * 60), comissao_hora_cents: Math.round(x.comissao_cents / x.minutos * 60) })).sort((a, b) => b.comissao_hora_cents - a.comissao_hora_cents);
+    const catalogo = servicos.map(([nome, preco]) => ({ nome, preco_cents: preco, minutos: DUR[nome], comissao_pct: 40, valor_hora_cents: Math.round(preco / DUR[nome] * 60), comissao_hora_cents: Math.round(preco * .4 / DUR[nome] * 60), feitos_90d: g[nome]?.qtd || 0 })).sort((a, b) => b.comissao_hora_cents - a.comissao_hora_cents);
+    return { papel: "profissional", hoje: t, mes, historico: hist, rentaveis: { feitos, catalogo },
+      metas: { profissionais: [{ professional_id: "p1", nome: "Camila Souza", meta, realizado_cents: real, comissao_cents: com, atendimentos: n, previsto_cents: prev, comissao_prevista_cents: Math.round(prev * .4), agendados: nag,
+        dias: Object.values(dias).sort((a, b) => a.dia < b.dia ? -1 : 1), dias_trabalho_restantes: mes === mesDe(t) ? rest : 0 }] } };
+  }
   const pausa = () => new Promise(r => setTimeout(r, 120));
   return {
     async agenda(data) { await pausa(); return ags.filter(a => dataLocal(a.ini) === data); },
@@ -297,7 +347,15 @@ const demo = (() => {
     async salvar(row) { await pausa(); if (row.id) lanc = lanc.map(l => l.id === row.id ? { ...l, ...row } : l); else lanc.push({ ...row, id: "l" + prox++ }); },
     async excluir(id) { await pausa(); lanc = lanc.filter(l => l.id !== id); },
     async feedbacks() { await pausa(); return fbs; },
+    async metas(mes) { await pausa(); return demoMetas(mes); },
+    async responderMeta(id, aceita, comentario) { await pausa(); metaDemo.status = aceita ? "aceita" : "revisao"; metaDemo.pro_comment = comentario || null; metaDemo.answered_at = new Date().toISOString(); },
+    async perguntar(q) {
+      await new Promise(r => setTimeout(r, 700)); const m = demoMetas(mesDe(t)), x = m.metas.profissionais[0], f = Metas.situacao(x.meta.target_cents, x.realizado_cents, x.previsto_cents, x.dias_trabalho_restantes, "ambos");
+      if (/servi|foc|rent/i.test(q)) return `**${m.rentaveis.feitos[0].nome}** é o que mais rende pelo seu tempo: ${reais(m.rentaveis.feitos[0].comissao_hora_cents)} de comissão por hora. Vale encaixar mais desse serviço nos horários livres.`;
+      return `**Faturamento:** ${reais(x.realizado_cents)} realizados no mês, ${x.atendimentos} atendimentos\n**A faturar:** ${reais(x.previsto_cents)} em ${x.agendados} agendamentos\n**Meta:** ${Math.round(f.pct)}% de ${reais(x.meta.target_cents)} somando a agenda; faltam ${reais(f.falta)} (${reais(f.por_dia || f.porDia || 0)} por dia de trabalho)\n**Comissão:** ${reais(x.comissao_cents)} até agora\n\n(Demonstração: no sistema real a Kiara responde com os seus números.)`;
+    },
   };
+
 })();
 const api = DEMO ? demo : real;
 
@@ -337,10 +395,10 @@ let pagina = "agenda";
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => abrir(b.dataset.p));
 function abrir(p) {
   pagina = p;
-  for (const x of ["agenda", "comissoes", "fluxo", "feedback"]) $("p-" + x).classList.toggle("hidden", x !== p);
+  for (const x of ["agenda", "comissoes", "fluxo", "metas", "feedback"]) $("p-" + x).classList.toggle("hidden", x !== p);
   document.querySelectorAll("nav.tabs button").forEach(b => b.dataset.p === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
-  ({ agenda: carregarAgenda, comissoes: carregarComissoes, fluxo: carregarFluxo, feedback: carregarFeedback })[p]().catch(erro);
+  ({ agenda: carregarAgenda, comissoes: carregarComissoes, fluxo: carregarFluxo, metas: carregarMetas, feedback: carregarFeedback })[p]().catch(erro);
 }
 function barraData(pref, carregar) {
   const set = (d) => { $(pref + "Data").value = d; carregar(); };
@@ -393,6 +451,43 @@ async function carregarComissoes() {
     <span>Semana <small style="color:var(--muted)">${sIni.slice(8)}/${sIni.slice(5, 7)} a ${sFim.slice(8)}/${sFim.slice(5, 7)}</small></span><b class="ok">${reais(sem[0])}</b><b class="prev">${reais(sem[1])}</b>
     <span>Mês <small style="color:var(--muted)">${nomeMes(mesDe(d))}</small></span><b class="ok">${reais(mes[0])}</b><b class="prev">${reais(mes[1])}</b>
     <span><b style="text-align:left">Total do mês</b></span><b style="grid-column:span 2">${reais(mes[0] + mes[1])}</b>`;
+}
+
+// ---------- Minhas metas ----------
+let mtMes = null, mtModo = localStorage.getItem("pro.metaModo") || "ambos", mtDados = null, mtChatOk = false;
+$("mtAntes").onclick = () => { mtMes = somarMeses(mtMes, -1); carregarMetas().catch(erro); };
+$("mtDepois").onclick = () => { mtMes = somarMeses(mtMes, 1); carregarMetas().catch(erro); };
+async function carregarMetas() {
+  if (!mtMes) mtMes = mesDe(hoje());
+  $("mtRotulo").textContent = nomeMes(mtMes);
+  if (!mtChatOk) { mtChatOk = true; Metas.chat($("mtChat"), (q, h) => api.perguntar(q, h), ["Como está o meu mês?", "Quanto falta para a minha meta?", "Quais serviços me dão mais retorno?"]); }
+  $("mtResumo").innerHTML = '<div class="vazio">Carregando…</div>';
+  mtDados = await api.metas(mtMes);
+  desenharMetas();
+}
+function desenharMetas() {
+  const m = mtDados, x = m.metas.profissionais[0];
+  if (!x) { $("mtResumo").innerHTML = '<div class="vazio">Sem dados neste mês.</div>'; return; }
+  const g = x.meta;
+  $("mtAceite").innerHTML = !g ? "" : g.status === "proposta"
+    ? `<div class="card" style="border-color:#e6c8a3;background:#fff8ee"><b>Meta proposta pelo salão: ${reais(g.target_cents)}${g.target_services ? ` · ${g.target_services} atendimentos` : ""}</b>
+        ${g.notes ? `<p class="nota" style="margin-top:4px">${esc(g.notes)}</p>` : ""}<p class="nota" style="margin-top:4px">Você concorda com essa meta para ${nomeMes(m.mes).toLowerCase()}?</p>
+        <div class="duas"><button class="btn" id="mtSim" style="margin-top:10px">Concordo</button><button class="btn sec" id="mtNao" style="margin-top:10px">Pedir revisão</button></div></div>`
+    : `<div class="card" style="padding:10px 16px"><span class="st ${g.status === "aceita" ? "concluido" : "atendendo"}">${g.status === "aceita" ? "Meta combinada" : "Revisão pedida"}</span>
+        <span class="nota" style="margin-left:6px">${reais(g.target_cents)}${g.answered_at ? " · " + new Date(g.answered_at).toLocaleDateString("pt-BR") : ""}</span>
+        ${g.pro_comment ? `<p class="nota" style="margin:6px 0 0">Seu comentário: ${esc(g.pro_comment)}</p>` : ""}${g.notes ? `<p class="nota" style="margin:4px 0 0">Combinado: ${esc(g.notes)}</p>` : ""}</div>`;
+  if ($("mtSim")) {
+    $("mtSim").onclick = async () => { try { await api.responderMeta(g.id, true); aviso("Meta combinada. Bom mês!"); await carregarMetas(); } catch (e) { erro(e); } };
+    $("mtNao").onclick = async () => { const c = prompt("O que você gostaria de rever na meta? (valor, serviços, agenda...)"); if (!c || !c.trim()) return;
+      try { await api.responderMeta(g.id, false, c.trim()); aviso("Pedido de revisão enviado ao administrador."); await carregarMetas(); } catch (e) { erro(e); } };
+  }
+  Metas.resumo($("mtResumo"), { meta: g?.target_cents || 0, metaAtend: g?.target_services || 0, real: x.realizado_cents, prev: x.previsto_cents, comissao: x.comissao_cents,
+    comissaoPrev: x.comissao_prevista_cents, atend: x.atendimentos, agendados: x.agendados, diasRest: x.dias_trabalho_restantes }, mtModo,
+    (k) => { mtModo = k; localStorage.setItem("pro.metaModo", k); desenharMetas(); });
+  Metas.grafico($("mtGrafico"), m.mes, m.hoje, x.dias, g?.target_cents || 0);
+  Metas.rentaveis($("mtRent"), m.rentaveis);
+  Metas.historico($("mtHist"), m.historico, m.hoje);
+  Metas.diaADia($("mtDias"), x.dias, m.hoje);
 }
 
 // ---------- Meu fluxo ----------
