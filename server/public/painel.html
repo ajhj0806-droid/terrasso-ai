@@ -8160,11 +8160,23 @@ $("tSalvar").onclick = async () => {
 };
 let listaClientes = [];
 let clPacFim = {};
+let clSemLegado = false;
 async function carregarClientes() {
   await carregarCategorias();
+  // Lê em páginas de 1000 (a importação pode trazer mais clientes que o limite de uma consulta).
+  const todas = async (q) => { const l = []; for (let de = 0; ; de += 1000) { const r = await q().range(de, de + 999); if (r.error) return r; l.push(...r.data); if (r.data.length < 1000) return { data: l }; } };
+  const colsCli = ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id" : "id, full_name, phone_e164, referred_by_professional_id";
+  const lerCli = async () => {
+    if (ehAdmin() && !clSemLegado) {
+      const r = await todas(() => sb.from("clients").select(colsCli + ", legacy_last_visit, legacy_total_spent_cents, legacy_visits").eq("tenant_id", tenantId).order("full_name"));
+      if (!r.error) return r;
+      clSemLegado = true; // SQL da importação ainda não rodado: segue sem os dados do sistema anterior
+    }
+    return todas(() => sb.from("clients").select(colsCli).eq("tenant_id", tenantId).order("full_name"));
+  };
   const [c, s, pkc] = await Promise.all([
-    sb.from("clients").select(ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id" : "id, full_name, phone_e164, referred_by_professional_id").eq("tenant_id", tenantId).order("full_name").limit(1000),
-    sb.from("client_stats").select("*").eq("tenant_id", tenantId).limit(1000),
+    lerCli(),
+    todas(() => sb.from("client_stats").select("*").eq("tenant_id", tenantId).order("client_id")),
     sb.from("client_packages").select("client_id, name, expires_at, status, client_package_items(quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("status", "active").gte("expires_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(1000),
   ]);
   for (const r of [c, s]) if (r.error) return erro(r.error);
@@ -8385,10 +8397,18 @@ function desenharClientes() {
       || '<tr><td colspan="2" class="muted">Nenhum cliente encontrado.</td></tr>';
     return;
   }
+  // Dados do sistema anterior (importação de clientes) aparecem em linha menor, marcados "antes".
+  const ant = (v) => `<br><span class="muted" style="font-size:12px" title="Sistema anterior (importado)">antes: ${v}</span>`;
+  const ultVisita = (st, c) => {
+    const nova = st.last_visit ? new Date(st.last_visit).toLocaleDateString("en-CA", { timeZone: TZ }) : null, velha = c.legacy_last_visit || null;
+    if (nova && (!velha || nova >= velha)) return fmtDia(nova);
+    if (velha) return `${fmtDia(velha)}<br><span class="muted" style="font-size:12px">sistema anterior</span>`;
+    return "—";
+  };
   $("clLista").innerHTML = lista.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
     return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
-      <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
-      <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${st.last_visit ? quando(st.last_visit) : "—"}</td>
+      <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}${c.legacy_visits != null ? ant(c.legacy_visits) : ""}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
+      <td>${reais(st.spent_12m_cents ?? 0)}${c.legacy_total_spent_cents != null ? ant(reais(c.legacy_total_spent_cents)) : ""}</td><td class="muted">${ultVisita(st, c)}</td>
       <td><button class="ghost" data-cle="${c.id}">Editar</button></td></tr>`; }).join("")
     || '<tr><td colspan="9" class="muted">Nenhum cliente encontrado.</td></tr>';
   $("clLista").querySelectorAll("[data-cle]").forEach(b => b.onclick = () => abrirCliente(b.dataset.cle));
