@@ -787,6 +787,19 @@
   #agNovo .n-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
   #agNovo .n-topo { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#F6EEE6; border:1px solid #E6D3C3; border-radius:999px; padding:3px 4px 3px 12px; font-size:13px; }
   #agNovo .n-topo .d-mini { min-height:26px; padding:2px 12px; }
+  #agNovo .n-hist { background:#faf6f1; border:1px solid var(--line); border-left:4px solid #b4532f; border-radius:10px; padding:6px 10px 8px; margin-top:10px; }
+  #agNovo .n-hist h4 { margin:2px 0 4px; font-size:13px; }
+  #agNovo .n-hist td { padding:3px 6px; font-size:12.5px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .mot-pop { position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; background:rgba(30,36,32,.45); }
+  .mot-pop .card { width:min(460px, calc(100vw - 32px)); margin:0; box-shadow:0 12px 32px rgba(0,0,0,.3); }
+  .mot-pop .mot-quem { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+  .mot-pop .mot-quem label { display:flex; gap:6px; align-items:center; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; margin:0; font-weight:400; min-height:0; }
+  .mot-pop .mot-quem label:has(input:checked) { border-color:var(--brand); background:var(--tint); font-weight:600; }
+  .mot-pop .mot-quem input { width:auto; min-height:0; margin:0; }
+  .mot-pop .mot-sug { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+  .mot-pop .mot-sug button { min-height:24px !important; padding:1px 8px; font-size:12px; }
+  .cdb-hist td { font-size:12.5px; vertical-align:top; }
+  .imp-linha { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid var(--line); }
   #agNovo .n-outros { background:#E8F0FB; border:1px solid #BCD0EC; border-left:4px solid #3E6FB0; border-radius:10px; padding:6px 10px 8px; margin-top:10px; }
   #agNovo .n-outros h4 { margin:2px 0 4px; font-size:13px; color:#24406B; }
   #agNovo .n-outros table { width:100%; } #agNovo .n-outros td { padding:3px 6px; font-size:13px; border-bottom:1px solid #CFDDF0; white-space:nowrap; }
@@ -977,6 +990,7 @@
         <label class="n-ed hidden" id="nUsoBox" style="display:flex;gap:6px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="nUso" style="width:auto"> Usar pacote ou crédito da cliente neste agendamento <span class="muted" id="nUsoInfo"></span></label>
         <p class="muted n-ed hidden" id="nOrigem" style="font-size:12.5px;margin:6px 0 0"></p>
         <div id="nOutros" class="n-outros hidden"></div>
+        <div id="nHist" class="n-hist hidden"></div>
         <div class="actions">
           <button id="nSalvar">Marcar horário</button>
           <button class="danger hidden" id="nCancelarAg">Cancelar agendamento</button>
@@ -1530,7 +1544,8 @@
 </ol></div>
 <div class="mn-passo"><b>Como remarcar, mudar a situação ou cancelar</b>
 <ol>
-<li><b>Remarcar</b>: arraste o cartão para o novo horário ou profissional e confirme.</li>
+<li><b>Remarcar</b>: arraste o cartão para o novo horário ou profissional. O sistema pergunta <b>quem pediu</b> (cliente, profissional ou salão) e o <b>motivo</b>. O mesmo vale ao mudar dia, hora ou profissional na tela Agendamento.</li>
+<li><b>Cancelar</b>: em qualquer lugar (✕ do cartão, Cancelar agendamento, situação na comanda, Cancelar dia da cliente) o sistema pede quem pediu e o motivo. Só o cancelamento pedido pela cliente conta na classificação dela. Tudo fica no <b>histórico do agendamento</b> (embaixo, na tela Agendamento) e no <b>Dashboard da cliente</b>, em "Cancelamentos e remarcações". Quando a cliente cancela ou remarca pelo WhatsApp, a Kiara pergunta o motivo e registra como pedido da cliente.</li>
 <li><b>Mudar a situação</b>: clique na situação do cartão para avançar, ou abra o horário e escolha Atendendo, Cliente confirmou, Faltou ou Cancelar.</li>
 <li><b>Editar</b> (recepção e administrador): clique no horário. Abre a tela <b>Agendamento</b> com todos os dados: serviço, profissional (ou da vez), data, hora, preço, desconto, situação (Agendado, Confirmado, Atendendo, Concluído, Faltou) e observação. No topo aparece a <b>comanda</b> do agendamento com o botão <b>Editar</b>, ou o botão <b>Abrir comanda</b> quando ainda não tem. Embaixo ficam os <b>outros agendamentos da cliente no dia</b> (clique para abrir). Botões: <b>Salvar</b>, <b>Cancelar agendamento</b> e <b>Fechar</b>. Se a comanda estiver aberta, ela acompanha a mudança de serviço, profissional, preço e desconto. Produtos, pagamentos e pacotes são lançados na tela da comanda.</li>
 <li><b>Botões</b>, nesta ordem: Salvar, Serviço concluído, Cancelado, Abrir comanda (se já existe) ou Nova comanda, Voltar para agendado, Cancelar comanda e Fechar. Atendendo, Cliente confirmou, Faltou e Remarcar ficam depois, separados.</li>
@@ -1620,7 +1635,7 @@
 <ol>
 <li>Em <b>Pagamentos</b>, escolha a forma, o valor (e as parcelas, no crédito) e clique em <b>+ Registrar pagamento</b>. Pode usar mais de uma forma (ex.: parte no Pix, parte no cartão).</li>
 <li>Confira o quadro de totais: total, pago e falta.</li>
-<li>Clique em <b>Fechar comanda</b>. O sistema baixa o estoque, marca os atendimentos como concluídos e calcula as comissões.</li>
+<li>Clique em <b>Fechar comanda</b>. Se a comanda não tiver nenhum produto, o sistema pergunta "Confirma que nessa comanda não tem produtos?" (OK fecha; Cancelar volta para lançar o produto). O sistema baixa o estoque, marca os atendimentos como concluídos e calcula as comissões.</li>
 <li>Se ainda falta valor, ele pergunta se fecha como <b>DÍVIDA</b>. Confirme só se a cliente vai pagar depois.</li>
 </ol></div>
 <div class="mn-passo"><b>Como receber uma dívida antiga</b>
@@ -1812,17 +1827,20 @@
 <p><b>Equipe</b>: convites, funções e acesso (seção 1).</p>
 </details>
 
-<details data-p="adm"><summary>14. Importar planilhas (serviços e profissionais) <span class="mn-pap">administrador</span></summary>
+<details data-p="adm"><summary>14. Importar planilhas (serviços, profissionais, produtos, clientes e agendamentos) <span class="mn-pap">administrador</span></summary>
 <p>Serve para cadastrar muita coisa de uma vez, por exemplo ao trazer os dados de outro sistema.</p>
 <div class="mn-passo"><b>Como importar</b>
 <ol>
-<li>Em <b>Serviços</b> (ou <b>Profissionais</b>), clique em <b>Baixar modelo</b>. A planilha já vem com o que está cadastrado.</li>
+<li>Em <b>Serviços</b>, <b>Profissionais</b> ou <b>Produtos</b>, clique em <b>Baixar modelo</b> (a planilha já vem com o que está cadastrado). Clientes e agendamentos ficam em <b>Agenda › Clientes</b>, no quadro <b>Importar do sistema anterior</b>.</li>
 <li>Preencha no Excel ou no Google Planilhas, uma linha por serviço (ou por profissional), e salve em .xlsx ou .csv.</li>
 <li>Clique em <b>Importar planilha</b> e escolha o arquivo.</li>
 <li><b>Confira os campos</b>: para cada campo do sistema, escolha de qual coluna da planilha ele vem ("não importar" deixa como está).</li>
 <li>Veja a prévia: o que será criado, atualizado ou tem erro. Confirme a importação.</li>
 </ol></div>
 <p><b>Regras</b>: item com o mesmo nome é atualizado; os demais são criados. Campo em branco mantém o valor atual, e nada é apagado pela importação. Em Profissionais, os serviços da planilha são somados aos que a pessoa já faz; pode usar uma linha por serviço repetindo o nome, ou vários serviços na mesma célula separados por ponto e vírgula.</p>
+<p><b>Produtos</b>: colunas Produto, Categoria, Custo, Valor venda, Custo Médio Ponderado, Medida, Qtd. Estoque, Qtd. Estoque Absoluto, Marca, Linha, Cód. Barras, Cód. Interno, Local de estoque, Custo Total e Preço Venda Total. O Cód. Interno é o código do produto e identifica o cadastro (sem ele, vale o código de barras e depois o nome). Estoque em embalagens = Qtd. Estoque ÷ Medida (ex.: 1500 ml ÷ 300 ml = 5). Custo Total e Preço Venda Total são só conferência. Em produto que já existe, o estoque passa a ser o da planilha e a diferença fica registrada como ajuste.</p>
+<p><b>Clientes</b>: Cliente, Celular, Última Visita, Valor total gasto e Número de Visitas. A cliente é achada pelo celular (ou pelo nome, se o celular estiver vazio); a que não existe é cadastrada (precisa de celular). Os três números do sistema anterior aparecem no Dashboard da cliente.</p>
+<p><b>Agendamentos</b>: Data Cadastro Reserva, Data do Agendamento, Horário, Cliente, Celular, Profissional, Serviço, Status, Observação, Data Comanda, Número Comanda e Quem Cadastrou. Status: Agendado, Aguardando (vira Confirmado), Cancelado e Pago (vira Concluído). Cliente, profissional e serviço que não existem são cadastrados (serviço novo com 60 min e R$ 0,00: ajuste depois; profissional novo sem horário futuro entra inativo). Atendimentos pagos entram como histórico, sem comanda e sem caixa; data e número da comanda antiga ficam no agendamento. Importar o mesmo arquivo de novo não duplica. Horários passados não recebem lembrete nem pedido de avaliação.</p>
 </details>
 
 <details data-p="pro adm"><summary>15. Área do Profissional (celular) <span class="mn-pap">profissional</span></summary>
@@ -2139,6 +2157,23 @@
         </div>
       </div>
 
+      <div class="card admin-only" id="clImpCard">
+        <b>Importar do sistema anterior</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span>
+        <div class="imp-linha">
+          <span><b>Clientes</b> <span class="muted" style="font-size:13px">Cliente, Celular, Última Visita, Valor total gasto, Número de Visitas</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="clModelo">Baixar modelo</button><button class="ghost" id="clImportar">Importar clientes</button></span>
+        </div>
+        <input type="file" id="clArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="clPrevia"></div>
+        <div class="imp-linha">
+          <span><b>Agendamentos</b> <span class="muted" style="font-size:13px">Data Cadastro Reserva, Data do Agendamento, Horário, Cliente, Celular, Profissional, Serviço, Status, Observação, Data Comanda, Número Comanda, Quem Cadastrou</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="aiModelo">Baixar modelo</button><button class="ghost" id="aiImportar">Importar agendamentos</button></span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:2px 0 0">Cliente, profissional e serviço que não existem são cadastrados. Importar o mesmo arquivo de novo não duplica. Atendimentos pagos entram como histórico (sem comanda e sem caixa).</p>
+        <input type="file" id="aiArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="aiPrevia"></div>
+      </div>
+
       <div class="card tabela-wrap" id="clListaCard">
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
           <b>Clientes</b>
@@ -2166,6 +2201,11 @@
           <div><label for="prMarca">Marca</label><input id="prMarca" placeholder="Ex.: Wella, L'Oréal, Truss" list="prMarcas"><datalist id="prMarcas"></datalist></div>
           <div id="prEstBox"><label for="prEst">Estoque atual</label><input id="prEst" inputmode="decimal" value="0"></div>
           <div><label for="prMin">Avisar quando ficar com</label><input id="prMin" inputmode="decimal" value="2"></div>
+          <div><label for="prCodigo">Cód. interno (código do produto)</label><input id="prCodigo" placeholder="Ex.: SH001"></div>
+          <div><label for="prBarras">Cód. de barras</label><input id="prBarras" inputmode="numeric"></div>
+          <div><label for="prLinha">Linha</label><input id="prLinha" placeholder="Ex.: Uso obrigatório"></div>
+          <div><label for="prLocal">Local de estoque</label><input id="prLocal" placeholder="Ex.: Prateleira A"></div>
+          <div><label for="prCustoMed">Custo médio ponderado (R$)</label><input id="prCustoMed" inputmode="decimal"></div>
           <div class="pr-desc" style="grid-column:1 / -1"><label for="prDesc">Descrição (opcional)</label><textarea id="prDesc" rows="2" placeholder="Ex.: reconstrução para cabelos danificados, uso profissional, aplicar após lavagem"></textarea></div>
         </div>
         <label class="checks"><span><input type="checkbox" id="prAtivo" checked> Ativo (aparece na comanda)</span><span><input type="checkbox" id="prFrac"> Pode ser vendido fracionado (ex.: 0,5 frasco)</span></label>
@@ -2173,6 +2213,15 @@
           <button id="prSalvar">Salvar produto</button>
           <button class="ghost" id="prLimpar">Limpar</button>
         </div>
+      </div>
+      <div class="card admin-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span><b>Importar planilha de produtos</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="prModelo">Baixar modelo (com os produtos atuais)</button><button class="ghost" id="prImportar">Importar planilha</button></span>
+        </div>
+        <p class="muted" style="font-size:13px">Colunas: Produto, Categoria, Custo, Valor venda, Custo Médio Ponderado, Medida, Qtd. Estoque, Qtd. Estoque Absoluto, Marca, Linha, Cód. Barras, Cód. Interno, Local de estoque, Custo Total e Preço Venda Total. Produto com o mesmo Cód. Interno é atualizado (sem código: código de barras, depois nome). Estoque em embalagens = Qtd. Estoque ÷ Medida. Nada é apagado.</p>
+        <input type="file" id="prArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="prPrevia"></div>
       </div>
       <div class="card">
         <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Conteúdo</th><th>Unidade</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
@@ -3181,7 +3230,7 @@ function lerCsv(texto) {
 }
 function valorCelula(v) {
   if (v == null) return "";
-  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (v instanceof Date) { const t = v.toISOString(); return t.slice(11, 16) === "00:00" ? t.slice(0, 10) : t.slice(0, 10) + " " + t.slice(11, 16); }
   if (typeof v === "object") { if (v.richText) return v.richText.map(x => x.text).join(""); if ("result" in v) return v.result ?? ""; if (v.text) return v.text; return ""; }
   return v;
 }
@@ -3326,7 +3375,7 @@ function prepararProfissionais({ cab, regs }) {
 }
 function mostrarPrevia(box, itens, confirmar, voltar) {
   const ok = itens.filter(x => !x.erro), novos = ok.filter(x => x.acao === "novo").length, atu = ok.length - novos, err = itens.length - ok.length;
-  $(box).innerHTML = `<div class="pj-aviso" style="background:var(--bg);color:var(--ink)"><b>2. Prévia:</b> ${novos} novo${novos === 1 ? "" : "s"}, ${atu} para atualizar${err ? `, <span class="ruim">${err} com erro (serão ignorados)</span>` : ""}.
+  $(box).innerHTML = `<div class="pj-aviso" style="background:var(--bg);color:var(--ink)"><b>2. Prévia:</b> ${novos} novo${novos === 1 ? "" : "s"}, ${atu} para atualizar${err ? `, <span class="ruim">${err} com erro (serão ignorados)</span>` : ""}.${itens.resumo ? `<br>${itens.resumo}` : ""}
     <div class="tabela-wrap" style="max-height:340px;overflow:auto;margin-top:6px"><table class="pj"><thead><tr><th>Linha</th><th>Nome</th><th>O que acontece</th><th>Detalhes</th></tr></thead><tbody>
     ${itens.map(x => `<tr><td>${x.linha}</td><td>${esc(x.nome || "")}</td><td class="${x.erro ? "ruim" : "ok"}">${x.erro ? "erro: " + esc(x.erro) : x.acao === "novo" ? "novo" : "atualizar"}</td><td>${x.det ? (x.detHtml ? x.det : esc(x.det)) : ""}</td></tr>`).join("")}
     </tbody></table></div>
@@ -3335,7 +3384,7 @@ function mostrarPrevia(box, itens, confirmar, voltar) {
   if (voltar) $(box).querySelector("[data-imp-voltar]").onclick = voltar;
   $(box).querySelector("[data-imp-ok]").onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = "Importando...";
-    try { await confirmar(ok); $(box).innerHTML = ""; } catch (er) { erro(er); e.target.disabled = false; e.target.textContent = `Confirmar importação (${ok.length})`; }
+    try { await confirmar(ok, itens); $(box).innerHTML = ""; } catch (er) { erro(er); e.target.disabled = false; e.target.textContent = `Confirmar importação (${ok.length})`; }
   };
 }
 async function emLotes(lista, n, fn) { for (let i = 0; i < lista.length; i += n) await Promise.all(lista.slice(i, i + n).map(fn)); }
@@ -3373,8 +3422,9 @@ function ligarImportacao(pref, campos, preparar, importar) {
     catch (e) { $(pref + "Previa").innerHTML = ""; return aviso("Não consegui ler a planilha: " + (e.message || e), "err"); }
     const cs = campos(), mapa = sugerirMapa(cs, plan.rot);
     const etapaMapa = () => mostrarMapa(pref, plan, cs, mapa, () => {
-      try { mostrarPrevia(pref + "Previa", preparar(aplicarMapa(plan, mapa)), importar, etapaMapa); }
-      catch (e) { aviso("Não consegui preparar a importação: " + (e.message || e), "err"); }
+      $(pref + "Previa").querySelectorAll("[data-mapa-ok]").forEach(b => { b.disabled = true; b.textContent = "Preparando…"; });
+      Promise.resolve().then(() => preparar(aplicarMapa(plan, mapa))).then(itens => mostrarPrevia(pref + "Previa", itens, importar, etapaMapa))
+        .catch(e => { aviso("Não consegui preparar a importação: " + (e.message || e), "err"); $(pref + "Previa").querySelectorAll("[data-mapa-ok]").forEach(b => { b.disabled = false; b.textContent = "Ver prévia"; }); });
     });
     etapaMapa();
   };
@@ -3417,6 +3467,300 @@ $("pModelo").onclick = () => {
      "Comissão do serviço (%): a comissão daquele serviço para aquele profissional. Em branco = usa a Comissão padrão.",
      "Comissão padrão em % (ex.: 40), usada nos serviços sem comissão própria. Cor no formato #RRGGBB (opcional). Ativo: Sim ou Não.", "O login do profissional não é importado; ligue pela tela de edição."]);
 };
+
+// ---------- Importar produtos, clientes e agendamentos (planilha do sistema anterior) ----------
+// Mesmo fluxo de Serviços/Profissionais: escolher colunas → prévia → confirmar. Nada é apagado.
+const SQL_IMP = "20261210000100_importacoes_e_cancelamentos.sql";
+const celVazia = (v) => /^\s*-*\s*$/.test(String(v ?? ""));          // "-" do Excel contábil = vazio
+const numImp = (v) => celVazia(v) ? NaN : numeroBr(v);
+// data da planilha: 31/12/2025, 31/12/25, 2025-12-31 (pode vir com hora) ou número de série do Excel
+function dataImp(v) {
+  const t = String(v ?? "").trim(); if (!t || celVazia(t)) return null;
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; }
+  if (/^\d{4,6}(\.\d+)?$/.test(t) && Number(t) > 20000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000).toISOString().slice(0, 10);
+  return undefined; // inválida
+}
+// hora: 09:30, 9h30, 9:30:00, 0,395833 (fração do dia no Excel) ou junto da data "31/12/2025 09:30"
+function horaImp(v) {
+  const t = String(v ?? "").trim(); if (!t) return null;
+  let m = t.match(/(\d{1,2})\s*[:hH]\s*(\d{2})?/);
+  if (m && !/^\d+[.,]\d+$/.test(t)) { const h = Number(m[1]), mi = Number(m[2] || 0); return h < 24 && mi < 60 ? `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}` : undefined; }
+  const f = numeroBr(t); if (f >= 0 && f < 1) { const min = Math.round(f * 1440); return hhmm(min); }
+  return undefined;
+}
+function dataHoraImp(v) { const d = dataImp(v); if (!d) return d; const h = horaImp(String(v).replace(/^\S+\s*/, "")); return { d, h: h || "00:00" }; }
+async function todosClientesImp() {
+  const l = [];
+  for (let de = 0; ; de += 1000) {
+    const r = await sb.from("clients").select("id, full_name, phone_e164").eq("tenant_id", tenantId).order("created_at").range(de, de + 999);
+    if (r.error) throw r.error; l.push(...r.data); if (r.data.length < 1000) break;
+  }
+  return l;
+}
+function indiceClientes(lista) {
+  const porTel = new Map(), porNome = new Map();
+  for (const c of lista) {
+    for (const v of variantesTel(c.phone_e164)) porTel.set(v, c);
+    const k = semAcento(c.full_name || ""); if (k) porNome.set(k, porNome.has(k) ? null : c); // nome repetido: não usa o nome
+  }
+  return { porTel, porNome, acharTel: (tel) => tel ? variantesTel(tel).map(v => porTel.get(v)).find(Boolean) : null };
+}
+function erroColunaNova(e) { return /avg_cost|product_line|barcode|internal_code|stock_location|legacy_|imported_at|import_key|created_by_name|schema cache/i.test(e?.message || ""); }
+function falhaImp(e) { if (erroColunaNova(e)) throw new Error(`rode antes no Supabase o SQL ${SQL_IMP}`); throw e; }
+
+// ----- Produtos -----
+const PR_CAMPOS = () => [["nome", "Produto", ["produto", "nome", "nomedoproduto", "descricao"], true], ["categoria", "Categoria", ["categoria", "grupo"]],
+  ["custo", "Custo (R$ por embalagem)", ["custo", "custor", "custounitario", "precodecusto"]], ["venda", "Valor de venda (R$)", ["valorvenda", "valordevenda", "precovenda", "precodevenda", "preco", "valor"]],
+  ["cmp", "Custo médio ponderado (R$)", ["customedioponderado", "customedio", "cmp"]], ["medida", "Medida (conteúdo da embalagem, ex.: 500 ml)", ["medida", "conteudo", "conteudodaembalagem", "volume"]],
+  ["qtd", "Qtd. estoque (na medida)", ["qtdestoque", "quantidadeestoque", "estoque", "qtd", "quantidade"]], ["qtdabs", "Qtd. estoque absoluto (embalagens)", ["qtdestoqueabsoluto", "estoqueabsoluto", "quantidadeabsoluta"]],
+  ["marca", "Marca", ["marca"]], ["linha", "Linha", ["linha", "linhadoproduto"]], ["barras", "Cód. barras", ["codbarras", "codigodebarras", "codigobarras", "ean", "gtin"]],
+  ["codigo", "Cód. interno (código do produto)", ["codinterno", "codigointerno", "codigo", "cod", "codigodoproduto"]], ["local", "Local de estoque", ["localdeestoque", "localestoque", "local"]],
+  ["ativo", "Ativo (Sim/Não)", C_ATIVO]];
+// "500 ml", "500ml", "1 L", "500" → { qtd, un }
+function medidaImp(v) {
+  const t = semAcento(v).replace(/\s+/g, ""); if (!t || celVazia(t)) return null;
+  const m = t.match(/^([\d.,]+)([a-z]*)$/); if (!m) return undefined;
+  const q = numeroBr(m[1]); if (!(q > 0)) return undefined;
+  const un = { ml: "ml", mililitro: "ml", mililitros: "ml", l: "l", lt: "l", litro: "l", litros: "l", g: "g", gr: "g", grama: "g", gramas: "g", kg: "kg", un: "un", und: "un", unid: "un", unidade: "un", "": null }[m[2]];
+  return un === undefined ? undefined : { qtd: q, un };
+}
+function prepararProdutos({ cab, regs }) {
+  const porCod = new Map(produtos.filter(p => p.internal_code).map(p => [semAcento(p.internal_code), p]));
+  const porBar = new Map(produtos.filter(p => p.barcode).map(p => [String(p.barcode).trim(), p]));
+  const porNome = new Map(produtos.map(p => [semAcento(p.name), p])), vistos = new Set();
+  return regs.map(o => {
+    const nome = String(o.nome || "").trim(), r = { linha: o._linha, nome };
+    if (!nome) return { ...r, erro: "sem nome" };
+    const cod = String(o.codigo || "").trim(), bar = String(o.barras || "").replace(/\.0$/, "").trim();
+    const chave = cod ? "c:" + semAcento(cod) : bar ? "b:" + bar : "n:" + semAcento(nome);
+    if (vistos.has(chave)) return { ...r, erro: cod ? "código interno repetido na planilha" : "produto repetido na planilha" };
+    vistos.add(chave);
+    const atual = (cod && porCod.get(semAcento(cod))) || (bar && porBar.get(bar)) || porNome.get(semAcento(nome));
+    const row = { tenant_id: tenantId, name: nome };
+    if (o.categoria && !celVazia(o.categoria)) row.category = nomesCategorias(produtos).find(c => semAcento(c) === semAcento(o.categoria)) || String(o.categoria).trim();
+    for (const [k, col] of [["custo", "cost_cents"], ["venda", "price_cents"], ["cmp", "avg_cost_cents"]]) {
+      if (celVazia(o[k])) continue; const n = numImp(o[k]);
+      if (!(n >= 0)) return { ...r, erro: `${k === "venda" ? "valor de venda" : k === "cmp" ? "custo médio" : "custo"} inválido` };
+      row[col] = Math.round(n * 100);
+    }
+    if (row.price_cents === undefined && !atual) row.price_cents = 0;
+    const md = medidaImp(o.medida);
+    if (md === undefined) return { ...r, erro: "medida inválida (use, por exemplo, 500 ou 500 ml)" };
+    if (md) { row.content_qty = md.qtd; if (md.un) row.unit = md.un; else if (!atual?.unit) row.unit = "un"; row.content = `${fmtNum(md.qtd)} ${row.unit || atual?.unit || "un"}`; }
+    // estoque em embalagens: Qtd. estoque ÷ Medida (ou a coluna "absoluto" quando não há as duas)
+    const qtd = numImp(o.qtd), abs = numImp(o.qtdabs);
+    let est = null;
+    if (Number.isFinite(qtd) && md?.qtd) est = qtd / md.qtd;
+    else if (Number.isFinite(abs)) est = abs;
+    else if (Number.isFinite(qtd)) est = qtd;
+    if (!celVazia(o.qtd) && !Number.isFinite(qtd)) return { ...r, erro: "quantidade em estoque inválida" };
+    if (est != null) row.stock_qty = Math.round(est * 1000) / 1000;
+    for (const [k, col] of [["marca", "brand"], ["linha", "product_line"], ["local", "stock_location"]]) if (!celVazia(o[k])) row[col] = String(o[k]).trim();
+    if (cod) row.internal_code = cod; if (bar) row.barcode = bar;
+    if (!celVazia(o.ativo)) row.active = simNao(o.ativo); else if (!atual) row.active = true;
+    const custoTot = row.stock_qty != null && (row.cost_cents ?? atual?.cost_cents) != null ? Math.round(row.stock_qty * (row.cost_cents ?? atual.cost_cents)) : null;
+    const vendaTot = row.stock_qty != null ? Math.round(row.stock_qty * (row.price_cents ?? atual?.price_cents ?? 0)) : null;
+    const det = [cod && `cód. ${cod}`, row.price_cents !== undefined && `venda ${reais(row.price_cents)}`, row.cost_cents !== undefined && `custo ${reais(row.cost_cents)}`,
+      row.content && row.content, row.stock_qty != null && `estoque ${fmtQ(row.stock_qty)} emb.` + (atual ? ` (hoje ${fmtQ(atual.stock_qty)})` : ""),
+      custoTot != null && `custo total ${reais(custoTot)}`, vendaTot != null && `venda total ${reais(vendaTot)}`, row.active === false && "inativo"].filter(Boolean).join(" · ");
+    return { ...r, row, id: atual?.id, atual, acao: atual ? "atualizar" : "novo", det };
+  });
+}
+async function importarProdutos(ok) {
+  const novasCats = [...new Set(ok.map(x => x.row.category).filter(c => c && !cats.some(k => semAcento(k.name) === semAcento(c))))];
+  for (const c of novasCats) { const { error } = await sb.from("categories").insert({ tenant_id: tenantId, name: c }); if (error && error.code !== "23505") throw error; }
+  let novos = 0;
+  await emLotes(ok, 6, async (x) => {
+    const row = { ...x.row }, est = row.stock_qty; delete row.stock_qty;
+    if (x.id) {
+      const delta = est != null ? Math.round((est - Number(x.atual.stock_qty || 0)) * 1000) / 1000 : 0;
+      if (est != null) row.stock_qty = est;
+      const { error } = await sb.from("products").update(row).eq("id", x.id); if (error) falhaImp(error);
+      if (delta) await sb.from("stock_movements").insert({ tenant_id: tenantId, product_id: x.id, qty_delta: delta, reason: "ajuste (importação)", created_by: usuarioId });
+    } else {
+      const { data, error } = await sb.from("products").insert({ ...row, stock_qty: est || 0 }).select("id").single(); if (error) falhaImp(error);
+      novos++;
+      if (est) await sb.from("stock_movements").insert({ tenant_id: tenantId, product_id: data.id, qty_delta: est, reason: "estoque inicial (importação)", created_by: usuarioId });
+    }
+  });
+  await carregar();
+  aviso(`Importação concluída: ${novos} produto(s) novo(s) e ${ok.length - novos} atualizado(s).`);
+}
+
+// ----- Clientes -----
+const CL_CAMPOS = () => [["nome", "Cliente (nome)", ["cliente", "nome", "nomedocliente", "nomedacliente"], true], ["cel", "Celular", ["celular", "telefone", "whatsapp", "fone", "cel"]],
+  ["ultima", "Última visita", ["ultimavisita", "ultimoatendimento", "dataultimavisita"]], ["gasto", "Valor total gasto (R$)", ["valortotalgasto", "totalgasto", "valorgasto", "gastototal"]],
+  ["visitas", "Número de visitas", ["numerodevisitas", "visitas", "qtdvisitas", "numerovisitas"]]];
+async function prepararClientes({ regs }) {
+  const ix = indiceClientes(await todosClientesImp()), vistos = new Set();
+  return regs.map(o => {
+    const nome = String(o.nome || "").trim(), r = { linha: o._linha, nome };
+    if (!nome) return { ...r, erro: "sem nome" };
+    const telTxt = String(o.cel || "").trim(), tel = telTxt ? normalizarTel(telTxt) : null;
+    if (telTxt && !tel) return { ...r, erro: `celular inválido (${telTxt})` };
+    const atual = (tel && ix.acharTel(tel)) || ix.porNome.get(semAcento(nome)) || null;
+    if (!atual && !tel) return { ...r, erro: "sem celular e não está no cadastro" };
+    const chave = atual ? atual.id : tel;
+    if (vistos.has(chave)) return { ...r, erro: "cliente repetida na planilha" };
+    vistos.add(chave);
+    const row = { imported_at: new Date().toISOString() };
+    const ul = dataImp(o.ultima); if (ul === undefined) return { ...r, erro: "data da última visita inválida" }; if (ul) row.legacy_last_visit = ul;
+    if (!celVazia(o.gasto)) { const g = numImp(o.gasto); if (!(g >= 0)) return { ...r, erro: "valor gasto inválido" }; row.legacy_total_spent_cents = Math.round(g * 100); }
+    if (!celVazia(o.visitas)) { const v = numImp(o.visitas); if (!(v >= 0)) return { ...r, erro: "número de visitas inválido" }; row.legacy_visits = Math.round(v); }
+    if (!atual) { row.tenant_id = tenantId; row.full_name = nome; row.phone_e164 = tel; }
+    else if (!atual.full_name) row.full_name = nome;
+    const det = [tel ? telBonito(tel) : "", ul && `última visita ${fmtDia(ul)}`, row.legacy_total_spent_cents != null && `gasto ${reais(row.legacy_total_spent_cents)}`,
+      row.legacy_visits != null && `${row.legacy_visits} visita(s)`, atual && semAcento(atual.full_name || "") !== semAcento(nome) && `no cadastro: ${atual.full_name || "sem nome"}`].filter(Boolean).join(" · ");
+    return { ...r, row, id: atual?.id, acao: atual ? "atualizar" : "novo", det };
+  });
+}
+async function importarClientes(ok) {
+  const novos = ok.filter(x => x.acao === "novo").map(x => x.row);
+  for (let i = 0; i < novos.length; i += 500) { const { error } = await sb.from("clients").insert(novos.slice(i, i + 500)); if (error) falhaImp(error); }
+  await emLotes(ok.filter(x => x.acao === "atualizar"), 8, async (x) => { const { error } = await sb.from("clients").update(x.row).eq("id", x.id); if (error) falhaImp(error); });
+  clientStats = {}; await carregarClientes();
+  aviso(`Importação concluída: ${novos.length} cliente(s) nova(s) e ${ok.length - novos.length} atualizada(s).`);
+}
+
+// ----- Agendamentos -----
+// Cliente: pelo celular (senão pelo nome); profissional e serviço: pelo nome. O que não existe é cadastrado.
+// Importar o mesmo arquivo de novo não duplica (chave = dia + hora + cliente + profissional + serviço).
+const AI_CAMPOS = () => [["cad", "Data cadastro da reserva", ["datacadastroreserva", "datacadastro", "datadecadastro", "cadastradoem"]],
+  ["data", "Data do agendamento", ["datadoagendamento", "dataagendamento", "data", "dia"], true], ["hora", "Horário", ["horario", "hora", "inicio"], true],
+  ["cliente", "Cliente", ["cliente", "nomedocliente", "nomedacliente"], true], ["cel", "Celular", ["celular", "telefone", "whatsapp", "fone"]],
+  ["prof", "Profissional", ["profissional", "nomedoprofissional"], true], ["serv", "Serviço", ["servico", "procedimento", "nomedoservico"], true],
+  ["status", "Status (Agendado, Aguardando, Cancelado, Pago)", ["status", "situacao"]], ["obs", "Observação", ["observacao", "obs", "observacoes"]],
+  ["dcmd", "Data comanda", ["datacomanda", "datadacomanda"]], ["ncmd", "Número comanda", ["numerocomanda", "numerodacomanda", "comanda", "ncomanda"]],
+  ["quem", "Quem cadastrou", ["quemcadastrou", "cadastradopor", "usuario", "atendente"]]];
+const STATUS_IMP = { agendado: "scheduled", confirmado: "confirmed", aguardando: "confirmed", "em atendimento": "in_service", atendendo: "in_service",
+  pago: "done", finalizado: "done", concluido: "done", atendido: "done", cancelado: "cancelled", faltou: "no_show", falta: "no_show", "nao compareceu": "no_show" };
+async function prepararAgendamentos({ regs }) {
+  const ix = indiceClientes(await todosClientesImp());
+  const profN = new Map(profissionais.map(p => [semAcento(p.name), p])), servN = new Map(servicos.map(s => [semAcento(s.name), s]));
+  const novosCli = new Map(), novosProf = new Map(), novosServ = new Map(), chaves = new Set(), itens = [];
+  for (const o of regs) {
+    const nome = String(o.cliente || "").trim(), r = { linha: o._linha, nome };
+    const err = (e) => itens.push({ ...r, erro: e });
+    if (!nome) { err("sem cliente"); continue; }
+    const d = dataImp(o.data); if (!d) { err(d === null ? "sem data" : "data inválida"); continue; }
+    let h = horaImp(o.hora); if (!h && /\d[:h]\d/.test(String(o.data))) h = horaImp(String(o.data).replace(/^\S+\s*/, ""));
+    if (!h) { err(h === null ? "sem horário" : "horário inválido"); continue; }
+    const pn = String(o.prof || "").trim(), sn = String(o.serv || "").trim();
+    if (!pn) { err("sem profissional"); continue; } if (!sn) { err("sem serviço"); continue; }
+    const stTxt = semAcento(o.status || ""), st = stTxt ? STATUS_IMP[stTxt] : "scheduled";
+    if (!st) { err(`status desconhecido (${o.status}); use Agendado, Aguardando, Cancelado ou Pago`); continue; }
+    const telTxt = String(o.cel || "").trim(), tel = telTxt ? normalizarTel(telTxt) : null;
+    let cli = (tel && ix.acharTel(tel)) || ix.porNome.get(semAcento(nome)) || null, cliNovo = null;
+    if (!cli) {
+      if (!tel) { err(telTxt ? `celular inválido (${telTxt}) e cliente não cadastrada` : "sem celular e cliente não cadastrada"); continue; }
+      cliNovo = novosCli.get(tel) || { tel, nome }; novosCli.set(tel, cliNovo);
+    }
+    const prof = profN.get(semAcento(pn)); if (!prof && !novosProf.has(semAcento(pn))) novosProf.set(semAcento(pn), { nome: pn, futuro: false });
+    const serv = servN.get(semAcento(sn)); if (!serv && !novosServ.has(semAcento(sn))) novosServ.set(semAcento(sn), { nome: sn });
+    const chave = semAcento(`${d}|${h}|${tel || nome}|${pn}|${sn}`);
+    if (chaves.has(chave)) { err("agendamento repetido na planilha"); continue; }
+    chaves.add(chave);
+    if (!prof && d >= hojeLocal() && !["cancelled", "no_show"].includes(st)) novosProf.get(semAcento(pn)).futuro = true;
+    const cad = dataHoraImp(o.cad), dc = dataImp(o.dcmd);
+    const det = [`${fmtDia(d)} ${h}`, sn + (serv ? "" : " (novo)"), pn + (prof ? "" : " (novo)"), STATUS[st] || st, cliNovo ? "cliente nova" : "", String(o.ncmd || "").trim() && `comanda ${String(o.ncmd).trim()}`].filter(Boolean).join(" · ");
+    itens.push({ ...r, chave, d, h, st, cli, cliNovo, pk: semAcento(pn), sk: semAcento(sn), prof, serv, obs: String(o.obs || "").trim(), cad: cad || null,
+      ncmd: String(o.ncmd || "").trim().replace(/\.0$/, "") || null, dcmd: dc || null, quem: String(o.quem || "").trim() || null, acao: "novo", det });
+  }
+  // já importados antes: atualiza situação e observação em vez de duplicar
+  const ok = itens.filter(x => !x.erro), ja = new Map();
+  for (let i = 0; i < ok.length; i += 150) {
+    const r = await sb.from("appointments").select("id, import_key").eq("tenant_id", tenantId).in("import_key", ok.slice(i, i + 150).map(x => x.chave));
+    if (r.error) { if (erroColunaNova(r.error)) throw new Error(`rode antes no Supabase o SQL ${SQL_IMP}`); throw r.error; }
+    for (const a of r.data) ja.set(a.import_key, a.id);
+  }
+  for (const x of ok) if (ja.has(x.chave)) { x.id = ja.get(x.chave); x.acao = "atualizar"; }
+  itens.sort((a, b) => a.linha - b.linha);
+  itens.extra = { novosCli, novosProf, novosServ };
+  if (novosCli.size || novosProf.size || novosServ.size) itens.resumo = `Serão cadastrados: ${novosCli.size} cliente(s), ${novosProf.size} profissional(is)${novosProf.size ? ` (${[...novosProf.values()].map(p => esc(p.nome)).join(", ")})` : ""} e ${novosServ.size} serviço(s)${novosServ.size ? ` (${[...novosServ.values()].map(s => esc(s.nome)).join(", ")}; 60 min e R$ 0,00, ajuste depois em Serviços)` : ""}. Profissional novo sem horário futuro na planilha entra como inativo.`;
+  return itens;
+}
+async function importarAgendamentos(ok, todos) {
+  const { novosCli, novosProf, novosServ } = todos.extra, usados = (f) => ok.some(f);
+  // 1) cadastros que faltam (só os usados pelas linhas sem erro)
+  const cliId = new Map();
+  const cl = [...novosCli.values()].filter(c => usados(x => x.cliNovo === c));
+  for (let i = 0; i < cl.length; i += 500) {
+    const r = await sb.from("clients").insert(cl.slice(i, i + 500).map(c => ({ tenant_id: tenantId, full_name: c.nome, phone_e164: c.tel, imported_at: new Date().toISOString() }))).select("id, phone_e164");
+    if (r.error) falhaImp(r.error); for (const c of r.data) cliId.set(c.phone_e164, c.id);
+  }
+  const profId = new Map(profissionais.map(p => [semAcento(p.name), p.id])), servId = new Map(servicos.map(s => [semAcento(s.name), s.id]));
+  for (const [k, p] of novosProf) if (usados(x => x.pk === k)) {
+    const r = await sb.from("professionals").insert({ tenant_id: tenantId, name: p.nome, commission_pct: 0, color: "#b4532f", active: p.futuro }).select("id").single();
+    if (r.error) throw r.error; profId.set(k, r.data.id);
+  }
+  for (const [k, s] of novosServ) if (usados(x => x.sk === k)) {
+    const r = await sb.from("services").insert({ tenant_id: tenantId, name: s.nome, duration_min: 60, price_cents: 0, active: true }).select("id").single();
+    if (r.error) throw r.error; servId.set(k, r.data.id);
+  }
+  // quem faz o quê: liga profissional e serviço que aparecem juntos
+  const pares = new Set(ok.map(x => `${profId.get(x.pk)}|${servId.get(x.sk)}`)), lig = [];
+  for (const par of pares) { const [p, s] = par.split("|"); if (!vinculos.some(v => v.professional_id === p && v.service_id === s)) lig.push({ tenant_id: tenantId, professional_id: p, service_id: s }); }
+  for (let i = 0; i < lig.length; i += 500) { const { error } = await sb.from("professional_services").insert(lig.slice(i, i + 500)); if (error && error.code !== "23505") throw error; }
+  // 2) agendamentos
+  const agora = new Date(), linha = (x) => {
+    const p = profId.get(x.pk), s = servId.get(x.sk), ini = localParaUtc(x.d, x.h);
+    const dur = x.serv ? duracaoDe(s, p) : 60, fim = new Date(ini.getTime() + dur * 60000);
+    const row = { tenant_id: tenantId, client_id: x.cli ? x.cli.id : cliId.get(x.cliNovo.tel), professional_id: p, service_id: s, period: faixa(ini, fim),
+      status: x.st, price_cents: x.serv ? precoDe(s, p) : 0, source: "import", notes: x.obs || null, import_key: x.chave,
+      legacy_comanda_number: x.ncmd, legacy_comanda_date: x.dcmd, created_by_name: x.quem, created_by: usuarioId };
+    if (x.cad) row.created_at = localParaUtc(x.cad.d, x.cad.h).toISOString();
+    if (x.st === "cancelled") row.cancelled_at = ini.toISOString();
+    if (ini < agora) { row.reminder_sent_at = agora.toISOString(); row.feedback_sent_at = agora.toISOString(); } // passado: não manda lembrete nem pedido de avaliação
+    return row;
+  };
+  const novos = ok.filter(x => x.acao === "novo").map(linha);
+  for (let i = 0; i < novos.length; i += 300) { const { error } = await sb.from("appointments").insert(novos.slice(i, i + 300)); if (error) falhaImp(error); }
+  await emLotes(ok.filter(x => x.acao === "atualizar"), 8, async (x) => {
+    const r = linha(x), up = { status: r.status, notes: r.notes, legacy_comanda_number: r.legacy_comanda_number, legacy_comanda_date: r.legacy_comanda_date, created_by_name: r.created_by_name, updated_at: agora.toISOString() };
+    const { error } = await sb.from("appointments").update(up).eq("id", x.id); if (error) falhaImp(error);
+  });
+  await carregar(); clientStats = {}; await carregarClientes();
+  aviso(`Importação concluída: ${novos.length} agendamento(s) novo(s) e ${ok.length - novos.length} atualizado(s); ${cl.length} cliente(s), ${[...novosProf.keys()].filter(k => usados(x => x.pk === k)).length} profissional(is) e ${[...novosServ.keys()].filter(k => usados(x => x.sk === k)).length} serviço(s) cadastrados.`);
+}
+ligarImportacao("pr", PR_CAMPOS, prepararProdutos, importarProdutos);
+ligarImportacao("cl", CL_CAMPOS, prepararClientes, importarClientes);
+ligarImportacao("ai", AI_CAMPOS, prepararAgendamentos, importarAgendamentos);
+$("prModelo").onclick = () => {
+  const l = [...produtos].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map(p => {
+    const md = medidaProd(p), abs = Number(p.stock_qty || 0), med = md?.qtd || null;
+    return [p.name, p.category || "", p.cost_cents != null ? p.cost_cents / 100 : "", p.price_cents / 100, p.avg_cost_cents != null ? p.avg_cost_cents / 100 : "",
+      md ? `${fmtNum(md.qtd)} ${md.un}` : "", med ? Math.round(abs * med * 1000) / 1000 : abs, abs, p.brand || "", p.product_line || "", p.barcode || "", p.internal_code || "", p.stock_location || "",
+      p.cost_cents != null ? Math.round(abs * p.cost_cents) / 100 : "", Math.round(abs * p.price_cents) / 100];
+  });
+  baixarModelo(`produtos-${hojeLocal()}.xlsx`, "Produtos", ["Produto", "Categoria", "Custo", "Valor venda", "Custo Médio Ponderado", "Medida", "Qtd. Estoque", "Qtd. Estoque Absoluto", "Marca", "Linha", "Cód. Barras", "Cód. Interno", "Local de estoque", "Custo Total", "Preço Venda Total"],
+    l.length ? l : [["Shampoo reconstrutor", "Cabelo", 45, 89.9, 44.5, "300 ml", 1500, 5, "Truss", "Uso obrigatório", "7898000000000", "SH001", "Prateleira A", 225, 449.5]],
+    ["Uma linha por produto. A primeira linha (títulos) pode ficar como está; na importação você confere de qual coluna vem cada campo.",
+     "Cód. Interno é o código do produto: produto com o mesmo código é atualizado. Sem código, vale o código de barras e depois o nome.",
+     "Custo e Valor venda são por embalagem. Medida é o conteúdo da embalagem (ex.: 300 ml, 1 l, 500 g; só o número = mesma unidade).",
+     "Qtd. Estoque é a quantidade na medida (ex.: 1500 ml). Qtd. Estoque Absoluto = Qtd. Estoque ÷ Medida, em embalagens (ex.: 1500 ÷ 300 = 5). O sistema guarda o absoluto.",
+     "Custo Total = Qtd. Estoque Absoluto × Custo. Preço Venda Total = Qtd. Estoque Absoluto × Valor venda. Essas duas colunas são só conferência (o sistema calcula).",
+     "Produto que já existe: o estoque passa a ser o da planilha e a diferença fica registrada como ajuste. Campo em branco mantém o valor atual. Nada é apagado.",
+     "Categoria que não existe é criada. Pode salvar também como CSV (separado por ponto e vírgula)."]);
+};
+$("clModelo").onclick = () => baixarModelo("clientes-modelo.xlsx", "Clientes", ["Cliente", "Celular", "Última Visita", "Valor total gasto", "Número de Visitas"],
+  [["Maria Silva", "41 99999-0000", "15/11/2026", 1250.5, 8]],
+  ["Uma linha por cliente. Celular com DDD (é o WhatsApp da cliente e identifica o cadastro).",
+   "Cliente que já existe (mesmo celular, ou mesmo nome quando o celular está vazio) é atualizada; as demais são cadastradas. Sem celular, só atualiza quem já existe.",
+   "Última visita, Valor total gasto e Número de visitas ficam guardados como histórico do sistema anterior (aparecem no Dashboard da cliente).",
+   "Datas no formato dd/mm/aaaa. Valores com vírgula (ex.: 1.250,50)."]);
+$("aiModelo").onclick = () => baixarModelo("agendamentos-modelo.xlsx", "Agendamentos", ["Data Cadastro Reserva", "Data do Agendamento", "Horário", "Cliente", "Celular", "Profissional", "Serviço", "Status", "Observação", "Data Comanda", "Número Comanda", "Quem Cadastrou"],
+  [["01/12/2026", "15/12/2026", "09:30", "Maria Silva", "41 99999-0000", "Ana", "Corte feminino", "Agendado", "Prefere água sem gás", "", "", "Recepção"],
+   ["20/11/2026", "28/11/2026", "14:00", "Maria Silva", "41 99999-0000", "Ana", "Escova", "Pago", "", "28/11/2026", "1534", "Recepção"]],
+  ["Uma linha por serviço agendado. Datas no formato dd/mm/aaaa e horário hh:mm.",
+   "Status: Agendado, Aguardando, Cancelado ou Pago (também aceita Confirmado, Em atendimento e Faltou). Pago vira Concluído; Aguardando vira Confirmado (cliente já confirmou).",
+   "Cliente: procurada pelo celular (ou pelo nome, se o celular estiver vazio). Se não existir, é cadastrada (precisa do celular).",
+   "Profissional e Serviço: procurados pelo nome. Se não existirem, são cadastrados. Serviço novo entra com 60 min e R$ 0,00: ajuste depois em Serviços.",
+   "A duração e o valor vêm do cadastro do serviço (e do preço do profissional, quando houver).",
+   "Atendimentos pagos entram só como histórico: não criam comanda nem mexem no caixa. Data e número da comanda ficam guardados no agendamento.",
+   "Importar o mesmo arquivo de novo não duplica: o agendamento já importado só tem situação e observação atualizadas.",
+   "O histórico importado não passa pelo limite de atendimentos ao mesmo tempo. Horários passados não recebem lembrete nem pedido de avaliação."]);
 
 // ---------- Horários ----------
 // Uma linha por dia (chave "Trabalha" + intervalos na mesma linha), aviso de alteração não salva,
@@ -4209,8 +4553,9 @@ async function moverHorario(id, profId, data, hora) {
   const fazem = vinculos.filter(v => v.service_id === a.service_id).map(v => v.professional_id);
   const aviso1 = fazem.length && !fazem.includes(profId) ? `\n\nAtenção: ${prof?.name} não está cadastrada para ${a.services?.name}.` : "";
   const aviso2 = data === agenda.data && bloqueado(profId, ini, fim) ? `\n\nAtenção: esse horário está bloqueado para ${prof?.name}.` : "";
-  if (!confirm(`Remarcar ${a.clients?.full_name || "cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}?${aviso1}${aviso2}`)) return;
-  const { error } = await sb.from("appointments").update({ professional_id: profId, period: faixa(ini, fim), reminder_sent_at: null, updated_at: new Date().toISOString() }).eq("id", id);
+  const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}.${aviso1}${aviso2}`);
+  if (!mot) return;
+  const { error } = await atualizarAg(id, { professional_id: profId, period: faixa(ini, fim), reminder_sent_at: null, ...mot, updated_at: new Date().toISOString() });
   if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário.`), "err") : erro(error);
   aviso(`Remarcado para ${hora} com ${prof?.name}. Avise a cliente pelo WhatsApp.`);
   carregarAgenda();
@@ -4815,10 +5160,75 @@ async function soltarDaComanda(apptId) {
   return (n ? " O serviço saiu da comanda (pacote ou crédito voltaram para o saldo)." : "")
     + (fechada ? ` A comanda${fechada.number ? " nº " + fechada.number : ""} já está fechada: reabra a comanda para devolver pacote ou crédito.` : "");
 }
+// ---------- Cancelamento e remarcação: quem pediu e o motivo ----------
+// O banco grava o histórico (appointment_history) a partir de change_by/change_reason enviados junto com a mudança.
+const QUEM_PEDIU = { cliente: "Cliente", profissional: "Profissional", salao: "Salão" };
+const MOTIVOS_SUG = {
+  cliente: ["Imprevisto pessoal", "Doença", "Viagem", "Trabalho", "Horário não serve mais", "Desistiu do serviço"],
+  profissional: ["Doença", "Imprevisto pessoal", "Atraso no atendimento anterior", "Curso ou evento", "Folga"],
+  salao: ["Reorganização da agenda", "Falta de produto", "Problema no salão", "Encaixe de outro atendimento"],
+};
+// Pergunta quem pediu (cliente, profissional ou salão) e o motivo. Devolve { change_by, change_reason } ou null se desistiu.
+function pedirMotivo(tipo, texto) {
+  return new Promise((ok) => {
+    const cancelar = tipo === "cancelar", el = document.createElement("div");
+    el.className = "mot-pop"; el.id = "motPop";
+    el.innerHTML = `<div class="card" role="dialog" aria-modal="true">
+      <h2 style="margin:0 0 4px">${cancelar ? "Cancelar horário" : "Remarcar horário"}</h2>
+      <p class="muted" style="font-size:13px;margin:0 0 6px;white-space:pre-line">${esc(texto || "")}</p>
+      <b style="font-size:13px">Quem pediu ${cancelar ? "o cancelamento" : "a remarcação"}?</b>
+      <div class="mot-quem">${Object.entries(QUEM_PEDIU).map(([k, n]) => `<label><input type="radio" name="motQuem" value="${k}"> ${n}</label>`).join("")}</div>
+      <label for="motTxt">Motivo</label><input id="motTxt" maxlength="300" placeholder="Ex.: imprevisto no trabalho" autocomplete="off">
+      <div class="mot-sug" id="motSug"></div>
+      ${cancelar ? '<p class="muted" style="font-size:12px;margin:8px 0 0">Só o cancelamento pedido pela cliente conta na classificação dela.</p>' : ""}
+      <div class="actions"><button id="motOk">${cancelar ? "Confirmar cancelamento" : "Confirmar remarcação"}</button><button class="ghost" id="motNao">Voltar</button></div></div>`;
+    document.body.appendChild(el);
+    const fim = (v) => { window.removeEventListener("keydown", tecla, true); el.remove(); ok(v); };
+    const tecla = (ev) => { if (ev.key === "Escape") { ev.stopImmediatePropagation(); ev.preventDefault(); fim(null); } else if (ev.key === "Enter" && ev.target.id === "motTxt") { ev.preventDefault(); el.querySelector("#motOk").click(); } };
+    window.addEventListener("keydown", tecla, true);
+    const sug = () => { const q = el.querySelector("[name=motQuem]:checked")?.value; el.querySelector("#motSug").innerHTML = q ? MOTIVOS_SUG[q].map(m => `<button type="button" class="ghost">${esc(m)}</button>`).join("") : "";
+      el.querySelectorAll("#motSug button").forEach(b => b.onclick = () => { el.querySelector("#motTxt").value = b.textContent; el.querySelector("#motTxt").focus(); }); };
+    el.querySelectorAll("[name=motQuem]").forEach(r => r.onchange = () => { sug(); el.querySelector("#motTxt").focus(); });
+    el.querySelector("#motNao").onclick = () => fim(null);
+    el.querySelector("#motOk").onclick = () => {
+      const q = el.querySelector("[name=motQuem]:checked")?.value, m = el.querySelector("#motTxt").value.trim();
+      if (!q) return aviso("Informe quem pediu: cliente, profissional ou salão.", "err");
+      if (!m) { el.querySelector("#motTxt").focus(); return aviso("Escreva o motivo.", "err"); }
+      fim({ change_by: q, change_reason: m });
+    };
+    el.querySelector("[name=motQuem]").focus();
+  });
+}
+// update de agendamento que aceita o banco ainda sem as colunas novas (SQL 20261210000100 não rodado)
+let semColMotivo = false;
+async function atualizarAg(id, up) {
+  if (semColMotivo) { up = { ...up }; delete up.change_by; delete up.change_reason; }
+  let r = await sb.from("appointments").update(up).eq("id", id);
+  if (r.error && ("change_by" in up) && /change_by|change_reason|schema cache/i.test(r.error.message || "")) {
+    semColMotivo = true; aviso("O motivo não foi gravado: rode no Supabase o SQL 20261210000100_importacoes_e_cancelamentos.sql.", "err");
+    const u2 = { ...up }; delete u2.change_by; delete u2.change_reason;
+    r = await sb.from("appointments").update(u2).eq("id", id);
+  }
+  return r;
+}
+const EVENTO_HIST = { cancelado: "Cancelado", remarcado: "Remarcado", restaurado: "Restaurado", falta: "Faltou" };
+function textoQuemPediu(by) { return by === "cliente" ? "pela cliente" : by === "profissional" ? "pelo profissional" : by === "salao" ? "pelo salão" : ""; }
+async function desenharHistoricoAg(a) {
+  const box = $("nHist"); box.classList.add("hidden"); box.innerHTML = "";
+  const r = await sb.from("appointment_history").select("*").eq("appointment_id", a.id).order("created_at");
+  if (r.error || !r.data.length || editando?.id !== a.id) return;
+  const quando = (t) => new Date(t).toLocaleString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const de = (h) => { if (h.event !== "remarcado") return ""; const o = h.old_period ? lerFaixa(h.old_period).ini : null, n = h.new_period ? lerFaixa(h.new_period).ini : null;
+    const pn = (id) => profissionais.find(p => p.id === id)?.name || "";
+    return `${o ? quando(o) : ""}${h.old_professional_id !== h.new_professional_id ? " " + esc(pn(h.old_professional_id)) : ""} → ${n ? quando(n) : ""}${h.old_professional_id !== h.new_professional_id ? " " + esc(pn(h.new_professional_id)) : ""}`; };
+  box.innerHTML = `<h4>Histórico deste agendamento</h4><table><tbody>${r.data.map(h => `<tr><td>${quando(h.created_at)}</td><td><b>${EVENTO_HIST[h.event] || esc(h.event)}</b>${h.by_party ? " " + textoQuemPediu(h.by_party) : ""}${de(h) ? `<br><span class="muted">${de(h)}</span>` : ""}</td><td>${h.reason ? esc(h.reason) : '<span class="muted">sem motivo</span>'}</td><td class="muted">${esc(h.actor_name || "")}</td></tr>`).join("")}</tbody></table>`;
+  box.classList.remove("hidden");
+}
 async function mudarStatus(a, st) {
-  if (st === "cancelled" && !confirm(`Cancelar o horário de ${a.clients?.full_name || "cliente"}? O espaço fica livre na agenda e o cancelamento conta na classificação da cliente.`)) return;
+  let mot = {};
+  if (st === "cancelled") { mot = await pedirMotivo("cancelar", `${a.clients?.full_name || "Cliente"} · ${a.services?.name || servicos.find(s => s.id === a.service_id)?.name || ""}. O espaço fica livre na agenda.`); if (!mot) return; }
   if (st === "no_show" && !confirm("Marcar que a cliente faltou?")) return;
-  const { error } = await sb.from("appointments").update({ status: st, updated_at: new Date().toISOString() }).eq("id", a.id);
+  const { error } = await atualizarAg(a.id, { status: st, ...mot, updated_at: new Date().toISOString() });
   if (error) return error.code === "23P01" ? aviso(ocupado(error, null, "Esse horário já foi ocupado por outra cliente. Marque um novo horário."), "err") : erro(error);
   const solto = ["cancelled", "no_show"].includes(st) ? await soltarDaComanda(a.id) : "";
   aviso(`Situação alterada para "${STATUS[st]}".` + (["confirmed", "in_service"].includes(st) && !ehProf() ? " Já pode abrir a comanda." : "") + solto);
@@ -4834,7 +5244,7 @@ function fecharPops() {
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && document.querySelector(".pop:not(.hidden)")) fecharPops(); });
 document.addEventListener("mousedown", (ev) => {
   const d = $("agDetalhe");
-  if (!d.classList.contains("hidden") && !d.contains(ev.target) && !ev.target.closest("#msg") && !dSujo) $("dFechar").onclick();
+  if (!d.classList.contains("hidden") && !d.contains(ev.target) && !ev.target.closest("#msg") && !ev.target.closest("#motPop") && !dSujo) $("dFechar").onclick();
 });
 // Filtra as opções de um select conforme se digita (sem acento, qualquer parte do nome)
 function filtrarSelect(inpId, selId) {
@@ -4907,7 +5317,7 @@ function novoHorario(profId, hora, servId) {
   agSel = null; $("agDetalhe").classList.add("hidden"); $("agBloq").classList.add("hidden");
   remarcando = null; editando = null; $("nTitulo").textContent = "Agendamento"; $("nSalvar").textContent = "Marcar horário";
   document.querySelectorAll("#agNovo .n-ed").forEach(x => x.classList.add("hidden"));
-  for (const id of ["nTopo", "nOutros", "nCancelarAg"]) $(id).classList.add("hidden");
+  for (const id of ["nTopo", "nOutros", "nHist", "nCancelarAg"]) $(id).classList.add("hidden");
   $("nDesc").value = "";
   $("nClienteBox").classList.remove("hidden"); $("nClienteInfo").textContent = "";
   nBusca.limpar(); clienteAchado = null; $("nServBusca").value = "";
@@ -4953,13 +5363,15 @@ function editarAgendamento(a) {
   $("nSit").disabled = a.status === "cancelled";
   $("nObs").value = a.notes || "";
   document.querySelectorAll("#agNovo .n-ed").forEach(x => x.classList.remove("hidden"));
-  $("nOrigem").textContent = `Marcado ${a.source === "whatsapp_ai" ? "pela Kiara no WhatsApp" : a.source === "avec_import" ? "no AVEC" : "pela recepção"}${a.by_turn ? " · profissional da vez" : ""}${a.status === "cancelled" ? " · CANCELADO" : ""}`;
+  $("nOrigem").textContent = `Marcado ${a.source === "whatsapp_ai" ? "pela Kiara no WhatsApp" : a.source === "avec_import" ? "no AVEC" : a.source === "import" ? "no sistema anterior (importado)" : "pela recepção"}`
+    + (a.created_by_name ? ` por ${a.created_by_name}` : "") + (a.legacy_comanda_number ? ` · comanda nº ${a.legacy_comanda_number}${a.legacy_comanda_date ? " de " + fmtDia(a.legacy_comanda_date) : ""} no sistema anterior` : "")
+    + `${a.by_turn ? " · profissional da vez" : ""}${a.status === "cancelled" ? ` · CANCELADO${a.cancel_by ? " " + textoQuemPediu(a.cancel_by) : ""}${a.cancel_reason ? ": " + a.cancel_reason : ""}` : ""}`;
   $("nCancelarAg").classList.toggle("hidden", a.status === "cancelled");
   const temUso = "use_balance" in a;
   $("nUsoBox").classList.toggle("hidden", !temUso);
   $("nUso").checked = a.use_balance !== false;
   $("nUsoInfo").textContent = a.client_package_item_id ? "(reservada 1 sessão do pacote)" : Number(a.credit_cents) > 0 ? `(reservado ${reais(a.credit_cents)} do crédito)` : a.use_balance === false ? "(cobrado avulso)" : "(sem pacote ou crédito para este serviço)";
-  desenharOutrosDoDia(a); carregarComandaDaEdicao(a);
+  desenharOutrosDoDia(a); carregarComandaDaEdicao(a); desenharHistoricoAg(a);
 }
 // Outros agendamentos da cliente no mesmo dia (clicar abre aquele para editar)
 function desenharOutrosDoDia(a) {
@@ -5017,9 +5429,14 @@ async function salvarEdicaoAg(a) {
   if ("use_balance" in a && $("nUso").checked !== (a.use_balance !== false)) up.use_balance = $("nUso").checked;
   if (vez) up.by_turn = true; else if (profId !== a.professional_id) up.by_turn = false;
   if (ini.getTime() !== a.ini.getTime()) up.reminder_sent_at = null;
+  // mudou dia, hora ou profissional: é remarcação (pergunta quem pediu e o motivo)
+  if (!["cancelled", "no_show"].includes(up.status || a.status) && (ini.getTime() !== a.ini.getTime() || profId !== a.professional_id)) {
+    const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name || ""}.`);
+    if (!mot) return; Object.assign(up, mot);
+  }
   $("nSalvar").disabled = true;
   try {
-    const { error } = await sb.from("appointments").update(up).eq("id", a.id);
+    const { error } = await atualizarAg(a.id, up);
     if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
     // comanda aberta: leva serviço, profissional, valor e desconto para o item (menos sessão de pacote)
     if (s.id !== a.service_id || profId !== a.professional_id || preco !== a.price_cents || desc !== Number(a.discount_cents || 0)) {
@@ -5036,8 +5453,8 @@ async function salvarEdicaoAg(a) {
 }
 $("nCancelarAg").onclick = async () => {
   const a = editando; if (!a) return;
-  if (!confirm(`Cancelar o agendamento de ${a.clients?.full_name || "cliente"}? O espaço fica livre na agenda e o cancelamento conta na classificação da cliente.`)) return;
-  const { error } = await sb.from("appointments").update({ status: "cancelled", updated_at: new Date().toISOString() }).eq("id", a.id);
+  const mot = await pedirMotivo("cancelar", `${a.clients?.full_name || "Cliente"} · ${a.services?.name || servicos.find(s => s.id === a.service_id)?.name || ""}. O espaço fica livre na agenda.`); if (!mot) return;
+  const { error } = await atualizarAg(a.id, { status: "cancelled", ...mot, updated_at: new Date().toISOString() });
   if (error) return erro(error);
   const solto = await soltarDaComanda(a.id);
   aviso("Agendamento cancelado." + (a.client_package_item_id ? " A sessão do pacote voltou para o saldo." : Number(a.credit_cents) > 0 ? ` ${reais(a.credit_cents)} voltaram para o crédito da cliente.` : "") + solto); editando = null; $("agNovo").classList.add("hidden"); carregarAgenda();
@@ -5076,11 +5493,13 @@ $("nSalvar").onclick = async () => {
   $("nSalvar").disabled = true;
   try {
     if (remarcando) {
-      const { error } = await sb.from("appointments").update({
+      const mot = await pedirMotivo("remarcar", `${remarcando.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name || ""}.`);
+      if (!mot) return;
+      const { error } = await atualizarAg(remarcando.id, {
         service_id: s.id, professional_id: profId, period: faixa(ini, fim), price_cents: preco,
         notes: $("nObs").value.trim() || null, reminder_sent_at: null, updated_at: new Date().toISOString(),
-        ...(vez ? { by_turn: true } : profId !== remarcando.professional_id ? { by_turn: false } : {}),
-      }).eq("id", remarcando.id);
+        ...(vez ? { by_turn: true } : profId !== remarcando.professional_id ? { by_turn: false } : {}), ...mot,
+      });
       if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
       aviso(`Remarcado: ${s.name} com ${prof?.name}${vez ? " (da vez)" : ""}, ${data.split("-").reverse().join("/")} às ${hora}. Avise a cliente pelo WhatsApp.`);
       agSel = remarcando.id; remarcando = null; $("nObs").value = "";
@@ -5708,8 +6127,9 @@ async function abrirComanda() {
   $("kItens").querySelectorAll("[data-ksit]").forEach(sel => sel.onchange = async () => {
     const x = kItens.find(i => i.id === sel.dataset.ksit), v = sel.value;
     if (v === "cancelled") {
-      if (!confirm(`Cancelar ${x.description}? O horário fica cancelado na agenda e o serviço sai da comanda.`)) { sel.value = SIT[x.appointments.status]; return; }
-      const a = await sb.from("appointments").update({ status: "cancelled", updated_at: new Date().toISOString() }).eq("id", x.appointment_id);
+      const mot = await pedirMotivo("cancelar", `${x.description}. O horário fica cancelado na agenda e o serviço sai da comanda.`);
+      if (!mot) { sel.value = SIT[x.appointments.status]; return; }
+      const a = await atualizarAg(x.appointment_id, { status: "cancelled", ...mot, updated_at: new Date().toISOString() });
       if (a.error) return erro(a.error);
       const d = await sb.from("comanda_items").delete().eq("id", x.id); if (d.error) return aviso(d.error.message, "err");
       aviso("Serviço cancelado e retirado da comanda."); return carregarComandas();
@@ -5981,6 +6401,8 @@ async function salvarItensComanda(silencioso) {
 $("kSalvar").onclick = async () => { $("kSalvar").disabled = true; try { if (await salvarItensComanda()) carregarComandas(); } finally { $("kSalvar").disabled = false; } };
 $("kFechar").onclick = async () => {
   if (!(await salvarItensComanda(true))) return;
+  // aviso de produto: a recepção confirma que não houve venda nem uso de produto
+  if (!kItens.some(i => i.product_id) && !confirm("Confirma que nessa comanda não tem produtos?")) return;
   const tot = kItens.reduce((t, i) => t + totalItem(i), 0), pg = kPags.reduce((t, g) => t + g.amount_cents, 0), falta = tot - pg;
   if (falta > 0 && !confirm(`Falta receber ${reais(falta)}. Fechar a comanda mesmo assim, deixando ${reais(falta)} como DÍVIDA da cliente? A dívida aparece em destaque na próxima comanda dela.`)) return;
   const { error } = await sb.rpc("close_comanda", falta > 0 ? { p_comanda: comandaAberta, p_divida: true } : { p_comanda: comandaAberta });
@@ -5998,8 +6420,13 @@ async function cancelarDiaCliente(clientId, dia, nome) {
   if (r.error) { erro(r.error); return false; }
   const ags = r.data.map(x => ({ ...x, ...lerFaixa(x.period) })).filter(x => diaLocal(x.ini) === dia).sort((x, y) => x.ini - y.ini);
   const lista = ags.map(x => `- ${x.ini.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ })} ${x.services?.name || "Serviço"} com ${x.professionals?.name || ""}`).join("\n");
-  if (!confirm(`Cancelar o dia ${fmtDia(dia)} de ${nome || "cliente"}?\n\n${ags.length ? `${ags.length} agendamento(s):\n${lista}` : "Nenhum agendamento ativo."}\n\nA comanda do dia também é cancelada. Sessões de pacote e crédito antecipado voltam para o saldo. Os cancelamentos contam na classificação da cliente.`)) return false;
-  const { data, error } = await sb.rpc("cancel_client_day", { p_client: clientId, p_day: dia });
+  const mot = await pedirMotivo("cancelar", `Dia ${fmtDia(dia)} de ${nome || "cliente"}.\n${ags.length ? `${ags.length} agendamento(s):\n${lista}` : "Nenhum agendamento ativo."}\nA comanda do dia também é cancelada. Sessões de pacote e crédito antecipado voltam para o saldo.`);
+  if (!mot) return false;
+  let { data, error } = await sb.rpc("cancel_client_day", { p_client: clientId, p_day: dia, p_by: mot.change_by, p_reason: mot.change_reason });
+  if (error && /p_by|p_reason|could not find|schema cache/i.test(error.message)) { // SQL novo ainda não rodado
+    ({ data, error } = await sb.rpc("cancel_client_day", { p_client: clientId, p_day: dia }));
+    if (!error) aviso("O motivo não foi gravado: rode no Supabase o SQL 20261210000100_importacoes_e_cancelamentos.sql.", "err");
+  }
   if (error) { aviso(/cancel_client_day|could not find|function/i.test(error.message) ? "Para cancelar o dia, rode no Supabase o SQL 20261202000100_pacote_credito_agenda.sql." : error.message, "err"); return false; }
   aviso(`Dia cancelado: ${data?.agendamentos ?? 0} agendamento(s)${data?.comandas ? ` e ${data.comandas} comanda(s)` : ""}. O espaço ficou livre na agenda.`);
   return true;
@@ -6604,7 +7031,7 @@ async function cdCalcular(de, ate, settings, caixa) {
   }
   for (const a of ag.data) {
     const f = lerFaixa(a.period);
-    add("aReceber", a.price_cents || 0, { quem: `${a.clients?.full_name || "Cliente"} · ${a.services?.name || ""} · ${nomeProf(a.professional_id)}`, quando: f.ini.toISOString(), ag: a.id });
+    add("aReceber", a.price_cents || 0, { quem: `${a.clients?.full_name || "Cliente"} · ${a.services?.name || servicos.find(s => s.id === a.service_id)?.name || ""} · ${nomeProf(a.professional_id)}`, quando: f.ini.toISOString(), ag: a.id });
   }
   if (!dv.error) for (const g of dv.data || []) {
     const fc = g.comandas?.closed_at; if (!fc || new Date(fc) >= ini || (caixa && g.cash_register_id !== caixa)) continue;
@@ -7706,6 +8133,12 @@ async function abrirDashCliente(cid) {
     sb.from("comandas").select("id, closed_at, comanda_items(quantity, unit_price_cents, discount_cents, service_id, product_id, sold_package_id)").eq("tenant_id", tenantId).eq("client_id", cid).eq("status", "closed").limit(2000),
   ]);
   for (const r of [ag, pk, cr, pg, cm]) if (r.error) { $("cdbCorpo").innerHTML = `<p class="muted">Não deu para carregar: ${esc(r.error.message)}</p>`; return; }
+  // histórico do sistema anterior e cancelamentos/remarcações (colunas do SQL 20261210000100; sem elas, só não aparecem)
+  const [lg, hs] = await Promise.all([
+    sb.from("clients").select("legacy_last_visit, legacy_total_spent_cents, legacy_visits").eq("id", cid).maybeSingle(),
+    sb.from("appointment_history").select("*").eq("tenant_id", tenantId).eq("client_id", cid).order("created_at", { ascending: false }).limit(100),
+  ]);
+  const leg = lg.error ? null : lg.data, hist = hs.error ? [] : hs.data || [];
   if ($("clDash").classList.contains("hidden")) return;
   const itensPac = (pk.data || []).flatMap(p => (p.client_package_items || []).map(i => i.id));
   const [rp, rc] = await Promise.all([
@@ -7798,7 +8231,20 @@ async function abrirDashCliente(cid) {
       <div class="kpi"><b>${reais(credReserv)}</b>Reservado na agenda</div>
       <div class="kpi"><b>${reais(Math.max(saldoCred - credReserv, 0))}</b>Livre para usar</div></div>`;
 
-  $("cdbCorpo").innerHTML = kpis + tabInd
+  const temLeg = leg && (leg.legacy_last_visit || leg.legacy_total_spent_cents != null || leg.legacy_visits != null);
+  const secLeg = temLeg ? `<h3 class="cdb-h">Sistema anterior <span class="muted">(importado)</span></h3><div class="kpis cdb-kpis">
+      <div class="kpi"><b>${leg.legacy_last_visit ? fmtDia(leg.legacy_last_visit) : "—"}</b>Última visita</div>
+      <div class="kpi"><b>${leg.legacy_total_spent_cents != null ? reais(leg.legacy_total_spent_cents) : "—"}</b>Valor total gasto</div>
+      <div class="kpi"><b>${leg.legacy_visits ?? "—"}</b>Número de visitas</div></div>` : "";
+  const quandoH = (t) => new Date(t).toLocaleString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const histCanc = hist.filter(h => ["cancelado", "remarcado"].includes(h.event));
+  const porQuem = (ev, q) => histCanc.filter(h => h.event === ev && h.by_party === q).length;
+  const secHist = `<h3 class="cdb-h">Cancelamentos e remarcações</h3>` + (histCanc.length ? `<p class="muted" style="font-size:12.5px;margin:0 0 4px">Cancelamentos: ${porQuem("cancelado", "cliente")} pela cliente, ${porQuem("cancelado", "profissional")} pelo profissional, ${porQuem("cancelado", "salao")} pelo salão. Remarcações: ${porQuem("remarcado", "cliente")} pela cliente, ${porQuem("remarcado", "profissional")} pelo profissional, ${porQuem("remarcado", "salao")} pelo salão.</p>
+      <div class="tabela-wrap"><table class="cdb-tab cdb-hist"><thead><tr><th>Quando</th><th>O quê</th><th>Horário</th><th>Quem pediu</th><th>Motivo</th><th>Registrado por</th></tr></thead><tbody>${histCanc.map(h => {
+        const o = h.old_period ? lerFaixa(h.old_period).ini : null, n = h.new_period ? lerFaixa(h.new_period).ini : null;
+        return `<tr><td>${quandoH(h.created_at)}</td><td><b>${EVENTO_HIST[h.event]}</b></td><td>${o ? quandoH(o) : ""}${h.event === "remarcado" && n ? " → " + quandoH(n) : ""}</td><td>${QUEM_PEDIU[h.by_party] || '<span class="muted">não informado</span>'}</td><td>${h.reason ? esc(h.reason) : ""}</td><td class="muted">${esc(h.actor_name || "")}</td></tr>`; }).join("")}</tbody></table></div>`
+      : '<p class="muted">Nenhum cancelamento ou remarcação registrado.</p>');
+  $("cdbCorpo").innerHTML = kpis + tabInd + secLeg + secHist
     + `<h3 class="cdb-h">Pacotes abertos <span class="muted">(${pacAb.length})</span></h3>` + tabPac(pacAb, "Nenhum pacote aberto.")
     + `<h4 class="cdb-h2">Pacotes anteriores <span class="muted">(${pacAnt.length})</span></h4>` + tabPac(pacAnt, "Nenhum pacote anterior.")
     + `<h3 class="cdb-h">Créditos antecipados</h3>` + resumoCred
@@ -8027,7 +8473,7 @@ $("catAdd").onclick = async () => {
 // ---------- Produtos ----------
 function desenharProdutos() {
   $("prLista").innerHTML = produtos.length ? produtos.map(p => `<tr>
-      <td><b>${esc(p.name)}</b>${p.brand ? ` <span class="pr-marca">${esc(p.brand)}</span>` : ""}${p.category ? ` <span class="muted">· ${esc(p.category)}</span>` : ""}${p.active ? "" : ' <span class="pill off">inativo</span>'}${p.description ? `<div class="muted" style="font-size:12px;white-space:normal;max-width:420px">${esc(p.description)}</div>` : ""}</td>
+      <td><b>${esc(p.name)}</b>${p.internal_code ? ` <span class="muted" style="font-size:12px">cód. ${esc(p.internal_code)}</span>` : ""}${p.brand ? ` <span class="pr-marca">${esc(p.brand)}</span>` : ""}${p.product_line ? ` <span class="muted" style="font-size:12px">${esc(p.product_line)}</span>` : ""}${p.category ? ` <span class="muted">· ${esc(p.category)}</span>` : ""}${p.active ? "" : ' <span class="pill off">inativo</span>'}${p.description ? `<div class="muted" style="font-size:12px;white-space:normal;max-width:420px">${esc(p.description)}</div>` : ""}</td>
       ${(() => { const m = medidaProd(p); return m ? `<td class="n">${fmtNum(m.qtd)}</td><td>${esc(m.un)}${p.sell_fractional ? '<br><span class="muted" style="font-size:12px">fracionado</span>' : ""}</td>` : '<td class="n"><span class="muted">—</span></td><td><span class="muted">—</span></td>'; })()}
       <td class="n">${reais(p.price_cents)}</td>
       <td class="n">${p.cost_cents != null ? reais(p.cost_cents) : '<span class="muted">—</span>'}</td>
@@ -8042,7 +8488,7 @@ function desenharProdutos() {
   $("prLista").querySelectorAll("[data-ent]").forEach(b => b.onclick = () => entradaEstoque(b.dataset.ent));
 }
 function limparProduto() {
-  for (const id of ["prId", "prNome", "prPreco", "prCusto", "prDesc", "prConteudo", "prMarca"]) $(id).value = ""; opcoesCategoria("prCat", "");
+  for (const id of ["prId", "prNome", "prPreco", "prCusto", "prDesc", "prConteudo", "prMarca", "prCodigo", "prBarras", "prLinha", "prLocal", "prCustoMed"]) $(id).value = ""; opcoesCategoria("prCat", "");
   $("prEst").value = 0; $("prMin").value = 2; $("prAtivo").checked = true; $("prFrac").checked = false; $("prUnidade").value = "ml";
   $("prEstBox").classList.remove("hidden"); $("fprTitulo").textContent = "Novo produto";
 }
@@ -8052,6 +8498,8 @@ function editarProduto(id) {
   $("prPreco").value = (p.price_cents / 100).toFixed(2).replace(".", ",");
   $("prCusto").value = p.cost_cents != null ? (p.cost_cents / 100).toFixed(2).replace(".", ",") : "";
   $("prDesc").value = p.description || ""; $("prMarca").value = p.brand || "";
+  $("prCodigo").value = p.internal_code || ""; $("prBarras").value = p.barcode || ""; $("prLinha").value = p.product_line || ""; $("prLocal").value = p.stock_location || "";
+  $("prCustoMed").value = p.avg_cost_cents != null ? centsBr(p.avg_cost_cents) : "";
   const md = medidaProd(p);
   $("prConteudo").value = md ? fmtNum(md.qtd) : ""; $("prUnidade").value = md?.un || "ml"; $("prFrac").checked = !!p.sell_fractional;
   $("prMin").value = fmtQ(p.min_stock); $("prAtivo").checked = p.active;
@@ -8073,6 +8521,10 @@ $("prSalvar").onclick = async () => {
   if ($("prConteudo").value.trim() && !(cq > 0)) return aviso("Confira o conteúdo da embalagem, por exemplo 500.", "err");
   if (cq || antigo?.content_qty != null || antigo?.content) { row.content_qty = cq || null; row.unit = cq ? $("prUnidade").value : null; row.content = cq ? `${fmtNum(cq)} ${$("prUnidade").value}` : null; }
   if ($("prFrac").checked || antigo?.sell_fractional) row.sell_fractional = $("prFrac").checked;
+  // campos da importação (SQL 20261210000100): só vão quando usados
+  for (const [el, col] of [["prCodigo", "internal_code"], ["prBarras", "barcode"], ["prLinha", "product_line"], ["prLocal", "stock_location"]])
+    if ($(el).value.trim() || antigo?.[col]) row[col] = $(el).value.trim() || null;
+  if ($("prCustoMed").value.trim() || antigo?.avg_cost_cents != null) { row.avg_cost_cents = $("prCustoMed").value.trim() ? paraCentavos($("prCustoMed").value) : null; if (row.avg_cost_cents !== null && !(row.avg_cost_cents >= 0)) return aviso("Confira o custo médio.", "err"); }
   if (!row.name) return aviso("Informe o nome do produto.", "err");
   if (!(row.price_cents >= 0)) return aviso("Informe o preço de venda, por exemplo 89,90.", "err");
   if (row.cost_cents !== null && !(row.cost_cents >= 0)) return aviso("Confira o custo.", "err");
@@ -8086,7 +8538,7 @@ $("prSalvar").onclick = async () => {
   }
   aviso("Produto salvo."); limparProduto(); carregar();
 };
-function erroProduto(e) { if (/brand/i.test(e.message || "")) return aviso("Para gravar a marca, rode no Supabase o SQL 20261201000500_horarios_periodo_produto_marca.sql.", "err"); if (/content|unit|sell_fractional/i.test(e.message || "")) return aviso("Para gravar conteúdo, unidade e venda fracionada, rode no Supabase o SQL 20261201000400_produto_unidade_fracionado.sql.", "err"); return erro(e); }
+function erroProduto(e) { if (e.code === "23505" && /internal_code/i.test(e.message || "")) return aviso("Já existe outro produto com esse código interno.", "err"); if (erroColunaNova(e)) return aviso(`Para gravar código, linha, local e custo médio, rode no Supabase o SQL ${SQL_IMP}.`, "err"); if (/brand/i.test(e.message || "")) return aviso("Para gravar a marca, rode no Supabase o SQL 20261201000500_horarios_periodo_produto_marca.sql.", "err"); if (/content|unit|sell_fractional/i.test(e.message || "")) return aviso("Para gravar conteúdo, unidade e venda fracionada, rode no Supabase o SQL 20261201000400_produto_unidade_fracionado.sql.", "err"); return erro(e); }
 async function entradaEstoque(id) {
   const p = produtos.find(x => x.id === id); if (!p) return;
   const q = qtdBr(prompt(`Quanto de ${p.name} chegou? Pode usar vírgula (ex.: 2,5). Use número negativo para corrigir uma contagem.`, "1"));
