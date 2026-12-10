@@ -74,19 +74,23 @@ export const toolDefs: Anthropic.Beta.Messages.BetaTool[] = [
         data: { type: "string", description: "YYYY-MM-DD" },
         hora: { type: "string", description: "HH:MM" },
         profissional_id: { ...nullableStr },
+        motivo: { ...nullableStr, description: "Motivo da remarcação dito pela cliente (ex.: viagem, trabalho). Pergunte de forma breve se ela não disse; null se não quiser dizer." },
       },
-      required: ["agendamento_id", "data", "hora", "profissional_id"],
+      required: ["agendamento_id", "data", "hora", "profissional_id", "motivo"],
       additionalProperties: false,
     },
     strict: true,
   },
   {
     name: "cancelar_agendamento",
-    description: "Cancela um agendamento do cliente depois que ele confirmou que quer cancelar.",
+    description: "Cancela um agendamento do cliente depois que ele confirmou que quer cancelar. Pergunte o motivo de forma breve e gentil antes, se a cliente não disse.",
     input_schema: {
       type: "object",
-      properties: { agendamento_id: { type: "string" } },
-      required: ["agendamento_id"],
+      properties: {
+        agendamento_id: { type: "string" },
+        motivo: { ...nullableStr, description: "Motivo do cancelamento dito pela cliente (ex.: doença, viagem); null se não quiser dizer." },
+      },
+      required: ["agendamento_id", "motivo"],
       additionalProperties: false,
     },
     strict: true,
@@ -131,8 +135,8 @@ const schemas = {
   buscar_horarios: z.object({ servico_id: z.uuid(), data: z.iso.date(), profissional_id: z.uuid().nullable() }),
   agendar: z.object({ servico_id: z.uuid(), profissional_id: z.uuid(), data: z.iso.date(), hora: z.string().regex(/^\d\d:\d\d$/) }),
   meus_agendamentos: z.object({}),
-  remarcar_agendamento: z.object({ agendamento_id: z.uuid(), data: z.iso.date(), hora: z.string().regex(/^\d\d:\d\d$/), profissional_id: z.uuid().nullable() }),
-  cancelar_agendamento: z.object({ agendamento_id: z.uuid() }),
+  remarcar_agendamento: z.object({ agendamento_id: z.uuid(), data: z.iso.date(), hora: z.string().regex(/^\d\d:\d\d$/), profissional_id: z.uuid().nullable(), motivo: z.string().nullable().optional() }),
+  cancelar_agendamento: z.object({ agendamento_id: z.uuid(), motivo: z.string().nullable().optional() }),
   salvar_nome: z.object({ nome: z.string().min(2).max(120) }),
   avisar_equipe: z.object({ pedido: z.string().max(500) }),
   chamar_atendente: z.object({ motivo: z.string().max(500) }),
@@ -152,7 +156,7 @@ export async function runTool(name: string, input: unknown, ctx: Ctx): Promise<R
     case "agendar": return book(ctx, args);
     case "meus_agendamentos": return myAppointments(ctx);
     case "remarcar_agendamento": return reschedule(ctx, args);
-    case "cancelar_agendamento": return cancel(ctx, args.agendamento_id);
+    case "cancelar_agendamento": return cancel(ctx, args.agendamento_id, args.motivo ?? null);
     case "salvar_nome": return saveName(ctx, args.nome);
     case "avisar_equipe": return notifyTeam(ctx, args.pedido);
     case "chamar_atendente": return handoff(ctx, args.motivo);
@@ -396,7 +400,17 @@ async function ownAppointment(ctx: Ctx, id: string) {
   return data as any;
 }
 
-async function reschedule(ctx: Ctx, a: { agendamento_id: string; data: string; hora: string; profissional_id: string | null }): Promise<Result> {
+// Grava quem pediu e o motivo (histórico do agendamento). Se o banco ainda não tem as colunas, grava sem elas.
+async function updateAppointment(ctx: Ctx, id: string, up: Record<string, unknown>) {
+  let r = await db.from("appointments").update(up).eq("tenant_id", ctx.tenantId).eq("id", id);
+  if (r.error && /change_by|change_reason|schema cache/i.test(r.error.message || "")) {
+    const { change_by: _b, change_reason: _r, ...rest } = up;
+    r = await db.from("appointments").update(rest).eq("tenant_id", ctx.tenantId).eq("id", id);
+  }
+  return r;
+}
+
+async function reschedule(ctx: Ctx, a: { agendamento_id: string; data: string; hora: string; profissional_id: string | null; motivo?: string | null }): Promise<Result> {
   const appt = await ownAppointment(ctx, a.agendamento_id);
   if (!appt || !["scheduled", "confirmed"].includes(appt.status)) return { ok: false, erro: "agendamento não encontrado" };
   const proId = a.profissional_id ?? appt.professional_id;
@@ -412,13 +426,15 @@ async function reschedule(ctx: Ctx, a: { agendamento_id: string; data: string; h
   const start = localToUtc(a.data, a.hora, ctx.timeZone);
   const free = await slotsFor(ctx, proId, a.data, duration, appt.id);
   if (!free.some((s) => s.getTime() === start.getTime())) return { ok: false, erro: "horário indisponível" };
-  const { error } = await db.from("appointments").update({
+  const { error } = await updateAppointment(ctx, appt.id, {
     professional_id: proId,
     period: toRange(start, new Date(start.getTime() + duration * 60_000)),
     price_cents: novoPreco,
     status: "scheduled",
+    change_by: "cliente",
+    change_reason: a.motivo?.trim() || "Pedido pelo WhatsApp (Kiara)",
     updated_at: new Date().toISOString(),
-  }).eq("tenant_id", ctx.tenantId).eq("id", appt.id);
+  });
   if (error) {
     if (error.code === "23P01") return { ok: false, erro: "horário acabou de ser ocupado" };
     throw error;
@@ -427,12 +443,12 @@ async function reschedule(ctx: Ctx, a: { agendamento_id: string; data: string; h
   return { ok: true, resumo: `${appt.services.name} remarcado para ${formatBr(start, ctx.timeZone)}` };
 }
 
-async function cancel(ctx: Ctx, id: string): Promise<Result> {
+async function cancel(ctx: Ctx, id: string, motivo: string | null): Promise<Result> {
   const appt = await ownAppointment(ctx, id);
   if (!appt || !["scheduled", "confirmed"].includes(appt.status)) return { ok: false, erro: "agendamento não encontrado" };
-  const { error } = await db.from("appointments")
-    .update({ status: "cancelled", updated_at: new Date().toISOString() })
-    .eq("tenant_id", ctx.tenantId).eq("id", id);
+  const { error } = await updateAppointment(ctx, id, {
+    status: "cancelled", change_by: "cliente", change_reason: motivo?.trim() || "Pedido pelo WhatsApp (Kiara)", updated_at: new Date().toISOString(),
+  });
   if (error) throw error;
   await audit(ctx.tenantId, "ai", "appointment.cancel", "appointments", id, { conversation: ctx.conversationId });
   return { ok: true, resumo: `${appt.services.name} de ${formatBr(parseRange(appt.period).start, ctx.timeZone)} cancelado` };
