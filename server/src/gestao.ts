@@ -89,6 +89,30 @@ const toolDefs: Anthropic.Beta.Messages.BetaTool[] = [
     strict: true,
   },
   {
+    name: "catalogo_servicos",
+    description: "Serviços ativos do salão para montar combos: id, nome, categoria, preço (do cadastro e o menor preço entre os profissionais), duração e quanto vendeu nos últimos 90 dias (quantidade e valor). Só administrador.",
+    input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
+    strict: true,
+  },
+  {
+    name: "propor_combo",
+    description: "Preenche a tela \"Arte do combo\" do painel com o combo proposto. Chame UMA vez, depois de escolher os serviços com catalogo_servicos. O preço é o valor final do combo, em centavos, menor que a soma dos preços avulsos.",
+    input_schema: {
+      type: "object",
+      properties: {
+        titulo: { type: "string", description: "Nome do combo, curto (até 28 letras). Ex.: Combo Pé e Mão" },
+        chamada: { type: "string", description: "Frase curta acima do título (até 30 letras). Ex.: Especial de dezembro" },
+        servico_ids: { type: "array", items: { type: "string" }, description: "ids de 2 a 6 serviços do catalogo_servicos" },
+        preco_cents: { type: "integer", description: "Preço final do combo em centavos" },
+        validade: { type: "string", description: "Texto curto de validade. Ex.: Válido até 31/12" },
+        legenda: { type: "string", description: "Texto para postar junto da arte no Instagram e no WhatsApp (até 600 letras), com chamada para agendar pelo WhatsApp" },
+      },
+      required: ["titulo", "chamada", "servico_ids", "preco_cents", "validade", "legenda"],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
     name: "listar_profissionais",
     description: "Lista os profissionais do salão com id (só administrador).",
     input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
@@ -111,7 +135,32 @@ function legivel(x: any): any {
   return x;
 }
 
-async function rodar(q: Quem, nome: string, inp: any, cache: Map<string, Dados>) {
+export interface Combo { titulo: string; chamada: string; servico_ids: string[]; preco_cents: number; soma_cents: number; validade: string; legenda: string }
+
+async function catalogo(q: Quem, cache: Map<string, Dados>) {
+  const hoje = hojeLocal(q.tz), de = somarDias(hoje, -89);
+  const k = de + hoje;
+  if (!cache.has(k)) cache.set(k, await carregar(q.tenantId, q.tz, de, hoje));
+  const D = cache.get(k)!;
+  const [{ data: sv }, { data: ps }] = await Promise.all([
+    db.from("services").select("id, name, category, price_cents, duration_min").eq("tenant_id", q.tenantId).eq("active", true).order("name"),
+    db.from("professional_services").select("service_id, price_cents").eq("tenant_id", q.tenantId),
+  ]);
+  const vend: Record<string, { qtd: number; valor_cents: number }> = {};
+  for (const c of D.comandas) for (const i of c.comanda_items || []) {
+    if (!i.service_id) continue;
+    const x = vend[i.service_id] || (vend[i.service_id] = { qtd: 0, valor_cents: 0 });
+    x.qtd += Number(i.quantity) || 1; x.valor_cents += Math.round(Number(i.quantity) * i.unit_price_cents) - i.discount_cents;
+  }
+  return (sv ?? []).map((s: any) => {
+    const precos = (ps ?? []).filter((p: any) => p.service_id === s.id && p.price_cents != null).map((p: any) => p.price_cents as number);
+    return { id: s.id, nome: s.name, categoria: s.category || null, preco_cents: s.price_cents,
+      menor_preco_profissional_cents: precos.length ? Math.min(...precos) : null, duracao_min: s.duration_min,
+      vendidos_90d: vend[s.id]?.qtd || 0, faturado_90d_cents: vend[s.id]?.valor_cents || 0 };
+  });
+}
+
+async function rodar(q: Quem, nome: string, inp: any, cache: Map<string, Dados>, saida: { combo?: Combo }) {
   const hoje = hojeLocal(q.tz);
   const dados = async (de: string, ate: string) => {
     const k = de + ate;
@@ -127,6 +176,26 @@ async function rodar(q: Quem, nome: string, inp: any, cache: Map<string, Dados>)
     if (!q.admin) return { ok: false, erro: "só o administrador vê a equipe" };
     const { data } = await db.from("professionals").select("id, name, active").eq("tenant_id", q.tenantId).order("name");
     return { ok: true, profissionais: data };
+  }
+  if (nome === "catalogo_servicos") {
+    if (!q.admin) return { ok: false, erro: "só o administrador monta combos" };
+    return { ok: true, servicos: await catalogo(q, cache) };
+  }
+  if (nome === "propor_combo") {
+    if (!q.admin) return { ok: false, erro: "só o administrador monta combos" };
+    const ids = Array.isArray(inp.servico_ids) ? [...new Set(inp.servico_ids.map(String))] as string[] : [];
+    const { data: sv } = await db.from("services").select("id, price_cents").eq("tenant_id", q.tenantId).eq("active", true).in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const ok = ids.filter((id) => (sv ?? []).some((s: any) => s.id === id));
+    if (ok.length < 2) return { ok: false, erro: "escolha pelo menos 2 serviços com os ids do catalogo_servicos" };
+    if (ok.length > 6) return { ok: false, erro: "no máximo 6 serviços" };
+    const soma = ok.reduce((t, id) => t + ((sv as any[]).find((s) => s.id === id).price_cents || 0), 0);
+    const preco = Math.round(Number(inp.preco_cents));
+    if (!(preco > 0)) return { ok: false, erro: "preço inválido" };
+    if (preco >= soma) return { ok: false, erro: `o combo precisa sair mais barato que a soma avulsa (${reais(soma)})` };
+    const txt = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+    saida.combo = { titulo: txt(inp.titulo, 40), chamada: txt(inp.chamada, 40), servico_ids: ok, preco_cents: preco, soma_cents: soma,
+      validade: txt(inp.validade, 40), legenda: txt(inp.legenda, 900) };
+    return { ok: true, soma_avulsa_cents: soma, economia_cents: soma - preco, desconto_pct: Math.round((1 - preco / soma) * 100), obs: "arte preenchida no painel" };
   }
   if (nome === "indicadores") {
     const de = dataOk(inp.de), ate = dataOk(inp.ate);
@@ -192,6 +261,14 @@ function sistema(q: Quem) {
     "- Onde focar: use `servicos_rentaveis` e recomende os serviços com maior comissão por hora (ou faturamento por hora para o salão), explicando em uma frase.",
     "- Valores em reais já vêm formatados. Datas no formato dd/mm.",
     "- Sem tabelas markdown e sem títulos com #.",
+    ...(q.admin ? [
+      "",
+      "Combos para divulgar (\"monta um combo\", \"promoção de...\", \"arte do combo\"):",
+      "- Use `catalogo_servicos` e escolha de 2 a 4 serviços que combinam (mesma ocasião ou categoria vizinha; um mais procurado puxando um menos vendido é uma boa). Se a pessoa já disse os serviços, use esses.",
+      "- Preço: de 10% a 20% abaixo da soma avulsa, arredondado para um valor bonito (terminado em 0, 5 ou 9,90). Nunca abaixo do menor preço por profissional somado menos 25%.",
+      "- Escreva título curto, chamada, validade (até o fim do mês corrente se não disserem) e uma legenda para Instagram e WhatsApp: 3 a 6 linhas, tom acolhedor, poucos emojis, termina chamando para agendar pelo WhatsApp.",
+      "- Chame `propor_combo` uma vez. Depois responda em até 4 linhas: serviços, de quanto por quanto, economia, e diga que a arte já está preenchida na tela Arte do combo para ajustar e baixar.",
+    ] : []),
   ].join("\n");
 }
 
@@ -214,6 +291,7 @@ export async function perguntarKiara(authHeader: string | undefined, body: any) 
   else messages.push({ role: "user", content: pergunta });
 
   const cache = new Map<string, Dados>();
+  const saida: { combo?: Combo } = {};
   const useFallbacks = config.anthropicModel.startsWith("claude-opus-5");
   for (let i = 0; i < 8; i++) {
     const r = await client.beta.messages.create({
@@ -226,16 +304,16 @@ export async function perguntarKiara(authHeader: string | undefined, body: any) 
     if (r.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: r.content as any }); continue; }
     if (r.stop_reason !== "tool_use" || !usos.length) {
       const texto = r.content.filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === "text").map((b) => b.text).join("\n").trim();
-      return { resposta: texto || "Não consegui responder agora. Tente perguntar de outro jeito." };
+      return { resposta: texto || (saida.combo ? "Pronto, a arte do combo está preenchida." : "Não consegui responder agora. Tente perguntar de outro jeito."), combo: saida.combo ?? null };
     }
     messages.push({ role: "assistant", content: r.content as any });
     const res: Anthropic.Beta.Messages.BetaToolResultBlockParam[] = [];
     for (const u of usos) {
       let out: any;
-      try { out = await rodar(q, u.name, u.input, cache); } catch (e: any) { console.error("kiara gestao", u.name, e); out = { ok: false, erro: "falha ao ler os dados" }; }
+      try { out = await rodar(q, u.name, u.input, cache, saida); } catch (e: any) { console.error("kiara gestao", u.name, e); out = { ok: false, erro: "falha ao ler os dados" }; }
       res.push({ type: "tool_result", tool_use_id: u.id, content: JSON.stringify(legivel(out)), is_error: out?.ok === false });
     }
     messages.push({ role: "user", content: res });
   }
-  return { resposta: "Essa pergunta ficou complexa demais para mim. Tente dividir em partes." };
+  return { resposta: "Essa pergunta ficou complexa demais para mim. Tente dividir em partes.", combo: saida.combo ?? null };
 }
