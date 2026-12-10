@@ -868,6 +868,10 @@
   #kgDrawer { position:fixed; top:0; right:0; bottom:0; width:min(440px,100vw); background:#fff; box-shadow:-8px 0 30px #0003; z-index:200; display:flex; flex-direction:column; padding:16px; }
   #kgDrawer .kg-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; } #kgDrawer .kg-top b { font-family:Fraunces, Georgia, serif; font-size:20px; }
   #kgDrawer .kg-corpo { flex:1; overflow:auto; } #kgDrawer .mt-chat .msgs { max-height:none; }
+  /* cadastros: Editar + Excluir lado a lado em cada linha */
+  .cad-acoes { margin:0 !important; gap:6px; justify-content:flex-end; flex-wrap:nowrap; }
+  button.ghost.danger-lnk { color:var(--danger); border-color:#e3b8b4; }
+  button.ghost.danger-lnk:hover { background:#fdf1f0; }
 </style>
 </head>
 <body>
@@ -1110,10 +1114,12 @@
         </div>
         <table class="pa-itens"><tbody id="paItens"></tbody></table>
         <div id="paResumo" class="pa-resumo hidden"></div>
+        <label class="checks hidden" id="paAtivoBox"><span><input type="checkbox" id="paAtivo" checked> Ativo (aparece para vender)</span></label>
         <div class="actions">
           <button id="paVender">Vender para a cliente</button>
           <button class="hidden" id="paSalvarModelo">Salvar pacote</button>
           <button class="ghost" id="paLimpar">Limpar</button>
+          <button class="danger hidden" id="paExcluirModelo">Excluir pacote</button>
         </div>
       </div>
       <div class="card" id="paModelosCard">
@@ -1824,7 +1830,16 @@
 <li>Preencha o <b>Conteúdo da embalagem</b> (número) e a <b>unidade de medida</b> (ml, l, g, kg, un), e marque <b>Pode ser vendido fracionado</b> se puder vender meia embalagem.</li>
 <li>Clique em <b>Salvar produto</b>. O estoque baixa sozinho no fechamento da comanda, inclusive em fração (produto usado).</li>
 </ol></div>
-<p><b>Equipe</b>: convites, funções e acesso (seção 1).</p>
+<p><b>Equipe</b>: convites, funções e acesso (seção 1). <b>Editar nome</b> corrige o nome da pessoa ou do convite; <b>Excluir</b> tira a pessoa da equipe de vez (para voltar, precisa de convite novo).</p>
+<div class="mn-passo"><b>Como editar ou excluir um cadastro</b>
+<ol>
+<li>Em Clientes, Serviços, Profissionais, Produtos e Pacotes, cada linha da lista tem <b>Editar</b> e <b>Excluir</b>. A edição mostra todos os campos do cadastro, e o formulário também tem o botão <b>Excluir</b>.</li>
+<li>Na edição do produto, o <b>estoque atual</b> pode ser corrigido: a diferença fica gravada como "ajuste" no histórico de estoque.</li>
+<li>Na edição da cliente, o administrador vê e corrige os dados do <b>sistema anterior</b> (última visita, valor gasto e visitas).</li>
+<li>No profissional, <b>Entra na fila da vez</b> desmarcado faz ele não ser escolhido automaticamente como profissional da vez.</li>
+<li>Cadastro com histórico (agendamentos, comandas, vendas) não pode ser excluído, porque o caixa e os relatórios precisam dele. Nesse caso o sistema oferece <b>desativar</b>: ele some das listas de uso, mas o histórico continua. Cliente com histórico não pode ser excluída.</li>
+<li>Excluir um pacote não mexe nos pacotes já vendidos para as clientes.</li>
+</ol></div>
 </details>
 
 <details data-p="adm"><summary>14. Importar planilhas (serviços, profissionais, produtos, clientes e agendamentos) <span class="mn-pap">administrador</span></summary>
@@ -2123,6 +2138,12 @@
         </div>
         <label for="clObs">Observações (opcional)</label>
         <textarea id="clObs" placeholder="Ex.: alergia a amônia, prefere atendimento com a Ana"></textarea>
+        <div class="row hidden" id="clLegBox">
+          <div><label for="clLegUlt">Última visita (sistema anterior)</label><input id="clLegUlt" type="date"></div>
+          <div><label for="clLegGasto">Valor total gasto (sistema anterior, R$)</label><input id="clLegGasto" inputmode="decimal" placeholder="0,00"></div>
+          <div><label for="clLegVis">Número de visitas (sistema anterior)</label><input id="clLegVis" type="number" min="0" step="1"></div>
+        </div>
+        <p class="muted hidden" id="clInfo" style="font-size:12.5px;margin:6px 0 0"></p>
         <div class="actions">
           <button id="clSalvar">Salvar cliente</button>
           <button class="ghost" id="clCancelar">Fechar</button>
@@ -2207,7 +2228,7 @@
           <div><label for="prCusto">Custo (R$, opcional)</label><input id="prCusto" inputmode="decimal"></div>
           <div><label for="prConteudo">Conteúdo da embalagem</label><span class="pr-medida"><input id="prConteudo" inputmode="decimal" placeholder="Ex.: 500"><select id="prUnidade" aria-label="Unidade de medida"><option value="ml">ml</option><option value="l">l</option><option value="g">g</option><option value="kg">kg</option><option value="un">un</option></select></span></div>
           <div><label for="prMarca">Marca</label><input id="prMarca" placeholder="Ex.: Wella, L'Oréal, Truss" list="prMarcas"><datalist id="prMarcas"></datalist></div>
-          <div id="prEstBox"><label for="prEst">Estoque atual</label><input id="prEst" inputmode="decimal" value="0"></div>
+          <div id="prEstBox"><label for="prEst" id="prEstLbl">Estoque atual</label><input id="prEst" inputmode="decimal" value="0"></div>
           <div><label for="prMin">Avisar quando ficar com</label><input id="prMin" inputmode="decimal" value="2"></div>
           <div><label for="prCodigo">Cód. interno (código do produto)</label><input id="prCodigo" placeholder="Ex.: SH001"></div>
           <div><label for="prBarras">Cód. de barras</label><input id="prBarras" inputmode="numeric"></div>
@@ -2220,6 +2241,7 @@
         <div class="actions">
           <button id="prSalvar">Salvar produto</button>
           <button class="ghost" id="prLimpar">Limpar</button>
+          <button class="danger hidden" id="prExcluir">Excluir produto</button>
         </div>
       </div>
       <div class="card admin-only">
@@ -2260,6 +2282,7 @@
           <button id="sSalvar">Salvar serviço</button>
           <button class="ghost" id="sLimpar">Limpar</button>
           <button class="ghost admin-only" id="sCalcBt">Calculadora de preço</button>
+          <button class="danger hidden" id="sExcluirUm">Excluir serviço</button>
         </div>
       </div>
       <div class="card pop hidden cd-pop calc-pop" id="calcPop">
@@ -2341,10 +2364,11 @@
         </div>
         <div class="checks" id="pServicos" style="margin-top:10px"></div>
         <div class="muted" id="pResumoServ" style="font-size:13px;margin-top:8px"></div>
-        <label class="checks"><span><input type="checkbox" id="pAtivo" checked> Ativo</span></label>
+        <label class="checks"><span><input type="checkbox" id="pAtivo" checked> Ativo</span><span title="Desmarque para o profissional não ser escolhido automaticamente como profissional da vez"><input type="checkbox" id="pFila" checked> Entra na fila da vez</span></label>
         <div class="actions">
           <button id="pSalvar">Salvar profissional</button>
           <button class="ghost" id="pLimpar">Limpar</button>
+          <button class="danger hidden" id="pExcluirUm">Excluir profissional</button>
         </div>
       </div>
       <div class="card admin-only">
@@ -2834,7 +2858,7 @@ function linhaServico(s) {
         ${s.active ? "" : ' <span class="pill off">inativo</span>'}</td>
       <td class="n">${s.duration_min} min</td>
       <td class="n">${reais(s.price_cents)}${calcMargemTxt(s)}${temVariacao(s.id) ? '<br><span class="muted" style="font-size:12px" title="Algum profissional tem preço ou duração próprios">varia por profissional</span>' : ""}</td>
-      <td class="n"><button class="ghost" data-edit-s="${s.id}">Editar</button></td>
+      <td class="n"><span class="actions cad-acoes"><button class="ghost" data-edit-s="${s.id}">Editar</button>${ehAdmin() ? `<button class="ghost danger-lnk" data-del-s="${s.id}">Excluir</button>` : ""}</span></td>
     </tr>`;
 }
 function desenharServicos() {
@@ -2851,6 +2875,7 @@ function desenharServicos() {
       + (sAbertas.has(c) ? grupos[c].map(linhaServico).join("") : "")).join("");
     $("sLista").querySelectorAll("[data-sgrp]").forEach(tr => tr.onclick = () => { const c = tr.dataset.sgrp; sAbertas.has(c) ? sAbertas.delete(c) : sAbertas.add(c); desenharServicos(); });
     document.querySelectorAll("[data-edit-s]").forEach(b => b.onclick = () => editarServico(b.dataset.editS));
+    document.querySelectorAll("[data-del-s]").forEach(b => b.onclick = () => excluirUm("servico", b.dataset.delS));
     ligarMarcacao("s", sDel, sVisiveis);
     return;
   }
@@ -2858,11 +2883,12 @@ function desenharServicos() {
   sVisiveis = lista.map(s => s.id);
   $("sLista").innerHTML = lista.length ? lista.map(linhaServico).join("") : '<tr><td colspan="5" class="muted">Nenhum serviço encontrado.</td></tr>';
   document.querySelectorAll("[data-edit-s]").forEach(b => b.onclick = () => editarServico(b.dataset.editS));
+  document.querySelectorAll("[data-del-s]").forEach(b => b.onclick = () => excluirUm("servico", b.dataset.delS));
   ligarMarcacao("s", sDel, sVisiveis);
 }
 function limparServico() {
   for (const id of ["sId","sNome","sDur","sPreco","sDesc"]) $(id).value = ""; opcoesCategoria("sCat", "");
-  $("sAtivo").checked = true; $("fsTitulo").textContent = "Novo serviço";
+  $("sAtivo").checked = true; $("fsTitulo").textContent = "Novo serviço"; $("sExcluirUm").classList.add("hidden");
   desenharProfsDoServico();
 }
 // quadro "Profissionais que fazem este serviço": marca quem faz e, se precisar, preço/duração próprios
@@ -2887,7 +2913,7 @@ function editarServico(id) {
   $("sId").value = s.id; $("sNome").value = s.name; opcoesCategoria("sCat", s.category);
   $("sDur").value = s.duration_min; $("sPreco").value = (s.price_cents / 100).toFixed(2).replace(".", ",");
   $("sDesc").value = s.description || ""; $("sAtivo").checked = s.active;
-  $("fsTitulo").textContent = "Editar serviço"; desenharProfsDoServico(); window.scrollTo({ top: 0, behavior: "smooth" });
+  $("fsTitulo").textContent = "Editar serviço"; $("sExcluirUm").classList.toggle("hidden", !ehAdmin()); desenharProfsDoServico(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("sLimpar").onclick = limparServico;
 
@@ -3120,10 +3146,11 @@ function desenharProfissionais() {
       <td>${esc(especialidadeDe(p.id) === "Outros" ? "" : especialidadeDe(p.id)) || '<span class="muted">—</span>'}${Number(p.max_simultaneous) > 1 ? `<br><span class="muted" style="font-size:12px">${p.max_simultaneous} ao mesmo tempo</span>` : ""}</td>
       <td>${Number(p.commission_pct || 0).toLocaleString("pt-BR")}%${excecoes ? `<br><span class="muted" style="font-size:12px">${excecoes} serviço${excecoes > 1 ? "s" : ""} com % próprio</span>` : ""}</td>
       <td class="muted" title="${esc(nomes.join(", "))}">${nomes.length ? `<b style="color:var(--ink)">${nomes.length} serviço${nomes.length > 1 ? "s" : ""}</b> · ${esc(Object.entries(meus.reduce((o, v) => { const c = servicos.find(x => x.id === v.service_id)?.category || "Sem categoria"; o[c] = (o[c] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(" · "))}${excecoes ? `<br><span style="font-size:12px">% próprio: ${esc(meus.filter(v => v.commission_pct != null).map(v => `${servicos.find(x => x.id === v.service_id)?.name || ""} ${pctF(v.commission_pct)}%`).join(", "))}</span>` : ""}` : "nenhum"}</td>
-      <td><button class="ghost" data-edit-p="${p.id}">Editar</button></td>
+      <td><span class="actions cad-acoes"><button class="ghost" data-edit-p="${p.id}">Editar</button>${ehAdmin() ? `<button class="ghost danger-lnk" data-del-p="${p.id}">Excluir</button>` : ""}</span></td>
     </tr>`;
   }).join("") : '<tr><td colspan="6" class="muted">Nenhum profissional ainda.</td></tr>';
   document.querySelectorAll("[data-edit-p]").forEach(b => b.onclick = () => editarProfissional(b.dataset.editP));
+  document.querySelectorAll("[data-del-p]").forEach(b => b.onclick = () => excluirUm("profissional", b.dataset.delP));
   ligarMarcacao("p", pDel, profissionais.map(p => p.id));
 }
 // Especialidade principal: uma só, escolhida entre as categorias de serviço
@@ -3143,7 +3170,7 @@ function opcoesLogin(atual) {
 }
 function limparProfissional() {
   $("pId").value = ""; $("pNome").value = ""; $("pCor").value = "#b4532f"; $("pAtivo").checked = true; $("pComissao").value = ""; opcoesLogin("");
-  $("pSimult").value = "2"; pEspecSel = []; desenharEspecialidades();
+  $("pSimult").value = "2"; $("pFila").checked = true; $("pExcluirUm").classList.add("hidden"); pEspecSel = []; desenharEspecialidades();
   pMarcadosDe = null; $("pFiltroCat").value = ""; $("pBuscaServ").value = "";
   $("fpTitulo").textContent = "Novo profissional"; desenharProfissionais();
 }
@@ -3151,6 +3178,7 @@ function editarProfissional(id) {
   const p = profissionais.find(x => x.id === id); if (!p) return;
   $("pId").value = p.id; $("pNome").value = p.name; $("pCor").value = p.color || "#b4532f"; $("pAtivo").checked = p.active;
   $("pComissao").value = p.commission_pct ? String(p.commission_pct) : ""; opcoesLogin(p.user_id);
+  $("pFila").checked = p.in_turn_queue !== false; $("pExcluirUm").classList.toggle("hidden", !ehAdmin());
   $("pSimult").value = String(p.max_simultaneous ?? 1); pEspecSel = [especialidadeDe(p.id)].filter(x => x && x !== "Outros"); desenharEspecialidades();
   pMarcadosDe = null; $("pFiltroCat").value = ""; $("pBuscaServ").value = "";
   $("fpTitulo").textContent = "Editar profissional"; desenharProfissionais(); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3166,6 +3194,7 @@ $("pSalvar").onclick = async () => {
   if (!(simult >= 1 && simult <= 10)) return aviso("Atendimentos ao mesmo tempo: de 1 a 10.", "err");
   // colunas novas (SQL 20261202000100): só vão se o banco já tem
   if (profissionais.length && "max_simultaneous" in profissionais[0]) Object.assign(row, { max_simultaneous: simult, specialties: pEspecSel });
+  if (profissionais.length && "in_turn_queue" in profissionais[0]) row.in_turn_queue = $("pFila").checked;
   const invalida = [...document.querySelectorAll("[data-pcom]")].find(i => i.value.trim() !== "" && !(Number(i.value.replace(",", ".")) >= 0 && Number(i.value.replace(",", ".")) <= 100));
   if (invalida) return aviso("A comissão de cada serviço precisa ficar entre 0 e 100% (ou em branco para usar a padrão).", "err");
   let id = $("pId").value;
@@ -3217,6 +3246,28 @@ async function excluirMarcados(tipo, conj, rotulo) {
   const msg = `${ex.length} excluído${ex.length === 1 ? "" : "s"}.` + (mt.length ? ` Não excluídos por terem histórico: ${mt.map(x => `${x.nome} (${x.motivo})`).join("; ")}. Para tirar de uso, desmarque "Ativo".` : "");
   aviso(msg, mt.length ? "err" : "ok");
 }
+// Excluir um só (botão da linha ou do formulário). Com histórico não sai: oferece desativar.
+async function excluirUm(tipo, id) {
+  const serv = tipo === "servico", x = (serv ? servicos : profissionais).find(y => y.id === id); if (!x) return;
+  if (!confirm(`Excluir ${serv ? "o serviço" : "o profissional"} "${x.name}"? Isso não pode ser desfeito.`)) return;
+  const { data, error } = await sb.rpc("excluir_cadastros", { p_tipo: tipo, p_ids: [id] });
+  if (error) return erro(error);
+  const mt = (data.mantidos || [])[0];
+  if (mt) {
+    if (!x.active) return aviso(`"${x.name}" não pode ser excluído porque ${mt.motivo} (o histórico precisa dele). Ele já está inativo.`, "err");
+    if (!confirm(`"${x.name}" não pode ser excluído porque ${mt.motivo} (o histórico precisa dele). Quer desativar? ${serv ? "Ele some da lista das clientes e da agenda" : "Ele some da agenda e da fila da vez"}, mas o histórico continua.`)) return;
+    const d = await sb.from(serv ? "services" : "professionals").update({ active: false }).eq("id", id); if (d.error) return erro(d.error);
+    aviso(serv ? "Serviço desativado." : "Profissional desativado.");
+  } else aviso(serv ? "Serviço excluído." : "Profissional excluído.");
+  (serv ? sDel : pDel).delete(id);
+  const editS = serv && $("sId").value === id, editP = !serv && $("pId").value === id;
+  if (!mt && editP) $("pId").value = "";
+  await carregar();
+  if (mt) { if (editS) editarServico(id); if (editP) editarProfissional(id); }
+  else { if (editS) limparServico(); if (editP) limparProfissional(); }
+}
+$("sExcluirUm").onclick = () => excluirUm("servico", $("sId").value);
+$("pExcluirUm").onclick = () => excluirUm("profissional", $("pId").value);
 $("sExcluir").onclick = () => excluirMarcados("servico", sDel, "serviço");
 $("pExcluir").onclick = () => excluirMarcados("profissional", pDel, "profissional");
 
@@ -6793,16 +6844,26 @@ function paModoPara(modo) {
   $("paCancelarModelo").classList.toggle("hidden", !mod);
   $("paNovoModelo").classList.toggle("hidden", mod);
   $("paCard").classList.toggle("pa-modelo", mod);
+  $("paAtivoBox").classList.toggle("hidden", !mod); $("paAtivo").checked = true;
+  $("paExcluirModelo").classList.toggle("hidden", !(mod && paEditId));
   if (mod) { $("paModelo").value = ""; paLimparCampos(); }
   desenharMontagem();
 }
 function paEditar(id) {
   const m = paModelos.find(x => x.id === id); if (!m) return;
-  paEditId = id; paModoPara("modelo");
+  paEditId = id; paModoPara("modelo"); $("paAtivo").checked = m.active !== false;
   $("paNomePac").value = m.name; $("paDias").value = m.validity_days; $("paPreco").value = (m.price_cents / 100).toFixed(2).replace(".", ",");
   paMontagem = m.package_template_items.map(i => ({ service_id: i.service_id, qtd: i.quantity })); desenharMontagem();
   $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNomePac").focus();
 }
+// Excluir o modelo: os pacotes já vendidos para as clientes continuam (só perdem o vínculo com o modelo).
+async function paExcluir(id) {
+  const m = paModelos.find(x => x.id === id); if (!m) return;
+  if (!confirm(`Excluir o pacote "${m.name}"? Os pacotes já vendidos para as clientes continuam valendo como foram vendidos. Isso não pode ser desfeito.`)) return;
+  const { error } = await sb.from("package_templates").delete().eq("id", id); if (error) return erro(error);
+  aviso("Pacote excluído."); if (paEditId === id) paModoPara("venda"); carregarPacotes();
+}
+$("paExcluirModelo").onclick = () => paEditId && paExcluir(paEditId);
 $("paNovoModelo").onclick = () => { paEditId = null; paModoPara("modelo"); $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNomePac").focus(); };
 $("paCancelarModelo").onclick = () => paModoPara("venda");
 $("paLimpar").onclick = () => { paLimparCampos(); $("paModelo").value = ""; paBusca.limpar(); desenharMontagem(); };
@@ -6817,7 +6878,7 @@ function lerMontagem() {
 $("paSalvarModelo").onclick = async () => {
   let m; try { m = lerMontagem(); } catch (e) { return aviso("Falta: " + e.message, "err"); }
   if (paEditId) { // editar: troca os dados e os serviços do pacote (os já vendidos para clientes não mudam)
-    const u = await sb.from("package_templates").update({ name: m.nome, validity_days: m.dias, price_cents: m.preco }).eq("id", paEditId);
+    const u = await sb.from("package_templates").update({ name: m.nome, validity_days: m.dias, price_cents: m.preco, active: $("paAtivo").checked }).eq("id", paEditId);
     if (u.error) return erro(u.error);
     const d = await sb.from("package_template_items").delete().eq("template_id", paEditId);
     if (d.error) return erro(d.error);
@@ -6825,7 +6886,7 @@ $("paSalvarModelo").onclick = async () => {
     if (it.error) return erro(it.error);
     aviso("Pacote alterado. Vale para as próximas vendas; os pacotes já vendidos continuam como foram vendidos."); paModoPara("venda"); carregarPacotes(); return;
   }
-  const n = await sb.from("package_templates").insert({ tenant_id: tenantId, name: m.nome, validity_days: m.dias, price_cents: m.preco }).select("id").single();
+  const n = await sb.from("package_templates").insert({ tenant_id: tenantId, name: m.nome, validity_days: m.dias, price_cents: m.preco, active: $("paAtivo").checked }).select("id").single();
   if (n.error) return erro(n.error);
   const it = await sb.from("package_template_items").insert(paMontagem.map(i => ({ tenant_id: tenantId, template_id: n.data.id, service_id: i.service_id, quantity: i.qtd })));
   if (it.error) return erro(it.error);
@@ -6880,13 +6941,14 @@ async function carregarPacotes() {
     return `<tr class="${x.active ? "" : "pa-inativo"}"><td><b>${esc(x.name)}</b>${x.active ? "" : ' <span class="pill off">inativo</span>'}</td>
       <td class="muted">${x.package_template_items.map(i => `${i.quantity}× ${esc(nomeServ(i.service_id))}`).join(", ")}</td><td class="n">${x.validity_days} dias</td><td class="n">${reais(x.price_cents)}</td>
       <td class="n">${pct == null ? "—" : pct < 0 ? '<span style="color:var(--danger)">mais caro</span>' : pct + "%"}</td>
-      <td class="n pa-acoes">${x.active ? `<button class="ghost" data-pmvende="${x.id}">Vender</button>` : ""}<button class="ghost" data-pmedit="${x.id}">Editar</button><button class="ghost" data-pmativo="${x.id}">${x.active ? "Desativar" : "Ativar"}</button></td></tr>`; }).join("")
+      <td class="n pa-acoes">${x.active ? `<button class="ghost" data-pmvende="${x.id}">Vender</button>` : ""}<button class="ghost" data-pmedit="${x.id}">Editar</button><button class="ghost" data-pmativo="${x.id}">${x.active ? "Desativar" : "Ativar"}</button><button class="ghost danger-lnk" data-pmdel="${x.id}">Excluir</button></td></tr>`; }).join("")
     || '<tr><td colspan="6" class="muted">Nenhum pacote. Clique em "+ Novo pacote" para criar o primeiro.</td></tr>';
   $("paModelos").querySelectorAll("[data-pmativo]").forEach(b => b.onclick = async () => {
     const x = paModelos.find(y => y.id === b.dataset.pmativo);
     const { error } = await sb.from("package_templates").update({ active: !x.active }).eq("id", x.id); if (error) return erro(error); carregarPacotes();
   });
   $("paModelos").querySelectorAll("[data-pmedit]").forEach(b => b.onclick = () => paEditar(b.dataset.pmedit));
+  $("paModelos").querySelectorAll("[data-pmdel]").forEach(b => b.onclick = () => paExcluir(b.dataset.pmdel));
   $("paModelos").querySelectorAll("[data-pmvende]").forEach(b => b.onclick = () => {
     paModoPara("venda"); $("paModelo").value = b.dataset.pmvende; paAplicarModelo(b.dataset.pmvende);
     $("paCard").scrollIntoView({ behavior: "smooth" }); $("paNome").focus();
@@ -8165,7 +8227,7 @@ async function carregarClientes() {
   await carregarCategorias();
   // Lê em páginas de 1000 (a importação pode trazer mais clientes que o limite de uma consulta).
   const todas = async (q) => { const l = []; for (let de = 0; ; de += 1000) { const r = await q().range(de, de + 999); if (r.error) return r; l.push(...r.data); if (r.data.length < 1000) return { data: l }; } };
-  const colsCli = ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id" : "id, full_name, phone_e164, referred_by_professional_id";
+  const colsCli = ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id, created_at, blocked_at" : "id, full_name, phone_e164, referred_by_professional_id";
   const lerCli = async () => {
     if (ehAdmin() && !clSemLegado) {
       const r = await todas(() => sb.from("clients").select(colsCli + ", legacy_last_visit, legacy_total_spent_cents, legacy_visits").eq("tenant_id", tenantId).order("full_name"));
@@ -8345,6 +8407,12 @@ function abrirCliente(id) {
   $("clTrazida").innerHTML = '<option value="">Ninguém (veio sozinha)</option>' + profissionais.filter(p => p.active || p.id === c?.referred_by_professional_id).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("clTrazida").value = c?.referred_by_professional_id || "";
   $("clFormTit").textContent = c ? "Editar cliente" : "Novo cliente";
+  // dados do sistema anterior (importação): editáveis pelo administrador quando o banco tem as colunas
+  const leg = ehAdmin() && !clSemLegado;
+  $("clLegBox").classList.toggle("hidden", !leg);
+  $("clLegUlt").value = c?.legacy_last_visit || ""; $("clLegGasto").value = c?.legacy_total_spent_cents != null ? centsBr(c.legacy_total_spent_cents) : ""; $("clLegVis").value = c?.legacy_visits ?? "";
+  const info = c ? [c.created_at ? `Cadastrada em ${dataBr(c.created_at)}.` : "", c.blocked_at ? `<b style="color:var(--danger)">Número bloqueado</b> em ${dataBr(c.blocked_at)} (a Kiara não responde; desbloqueie em Perfil de IA › Conversas).` : ""].filter(Boolean).join(" ") : "";
+  $("clInfo").innerHTML = info; $("clInfo").classList.toggle("hidden", !info);
   $("clExcluir").classList.toggle("hidden", !c);
   $("clDashBtn").classList.toggle("hidden", !c);
   $("clDash").classList.add("hidden"); $("clListaCard").classList.remove("hidden");
@@ -8354,6 +8422,14 @@ $("clSalvar").onclick = async () => {
   const tel = normalizarTel($("clTel").value), id = $("clId").value;
   const row = { tenant_id: tenantId, full_name: $("clNome").value.trim(), phone_e164: tel, email: $("clEmail").value.trim() || null,
     birth_date: $("clNasc").value || null, notes: $("clObs").value.trim() || null, referred_by_professional_id: $("clTrazida").value || null };
+  if (!$("clLegBox").classList.contains("hidden")) {
+    const g = $("clLegGasto").value.trim(), v = $("clLegVis").value.trim();
+    row.legacy_last_visit = $("clLegUlt").value || null;
+    row.legacy_total_spent_cents = g ? paraCentavos(g) : null;
+    row.legacy_visits = v ? parseInt(v, 10) : null;
+    if (row.legacy_total_spent_cents !== null && !(row.legacy_total_spent_cents >= 0)) return aviso("Confira o valor gasto no sistema anterior.", "err");
+    if (row.legacy_visits !== null && !(row.legacy_visits >= 0)) return aviso("Confira o número de visitas do sistema anterior.", "err");
+  }
   if (!row.full_name) return aviso("Informe o nome do cliente.", "err");
   if (!tel) return aviso("Informe o WhatsApp com DDD, por exemplo 41 99999-9999.", "err");
   const dup = await sb.from("clients").select("id, full_name").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).neq("id", id || "00000000-0000-0000-0000-000000000000").limit(1);
@@ -8363,15 +8439,16 @@ $("clSalvar").onclick = async () => {
   if (error) return erro(error);
   aviso("Cliente salvo."); $("clForm").classList.add("hidden"); carregarClientes();
 };
-$("clExcluir").onclick = async () => {
-  const id = $("clId").value, c = listaClientes.find(x => x.id === id); if (!c) return;
-  if (!confirm(`Excluir ${c.full_name || "este cliente"}? Isso não pode ser desfeito.`)) return;
+$("clExcluir").onclick = () => excluirCliente($("clId").value);
+async function excluirCliente(id) {
+  const c = listaClientes.find(x => x.id === id); if (!c) return;
+  if (!confirm(`Excluir ${c.full_name || "este cliente"}? As conversas do WhatsApp dela também são apagadas. Isso não pode ser desfeito.`)) return;
   const { error } = await sb.from("clients").delete().eq("id", id);
   if (error) return error.code === "23503"
     ? aviso("Este cliente tem horários ou comandas registrados, então não pode ser excluído (o histórico do caixa precisa ficar). Edite os dados se precisar.", "err")
     : erro(error);
-  aviso("Cliente excluído."); $("clForm").classList.add("hidden"); carregarClientes();
-};
+  aviso("Cliente excluído."); if ($("clId").value === id) $("clForm").classList.add("hidden"); carregarClientes();
+}
 
 // Busca de cliente: nome sem acento (todas as palavras, em qualquer ordem) ou celular em qualquer formato (com ou sem 55, com ou sem o 9)
 const telLocal = (e) => { let d = String(e || "").replace(/\D/g, ""); if (d.startsWith("55") && d.length >= 12) d = d.slice(2); return d; };
@@ -8409,9 +8486,10 @@ function desenharClientes() {
     return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
       <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}${c.legacy_visits != null ? ant(c.legacy_visits) : ""}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
       <td>${reais(st.spent_12m_cents ?? 0)}${c.legacy_total_spent_cents != null ? ant(reais(c.legacy_total_spent_cents)) : ""}</td><td class="muted">${ultVisita(st, c)}</td>
-      <td><button class="ghost" data-cle="${c.id}">Editar</button></td></tr>`; }).join("")
+      <td><span class="actions cad-acoes"><button class="ghost" data-cle="${c.id}">Editar</button><button class="ghost danger-lnk" data-clx="${c.id}">Excluir</button></span></td></tr>`; }).join("")
     || '<tr><td colspan="9" class="muted">Nenhum cliente encontrado.</td></tr>';
   $("clLista").querySelectorAll("[data-cle]").forEach(b => b.onclick = () => abrirCliente(b.dataset.cle));
+  $("clLista").querySelectorAll("[data-clx]").forEach(b => b.onclick = () => excluirCliente(b.dataset.clx));
 }
 
 
@@ -8572,9 +8650,10 @@ function desenharProdutos() {
       <td class="n">${p.cost_cents != null ? reais(p.cost_cents) : '<span class="muted">—</span>'}</td>
       <td class="n">${p.cost_cents != null ? `${reais(p.price_cents - p.cost_cents)}<br><span class="muted" style="font-size:12px">${p.price_cents ? Math.round((p.price_cents - p.cost_cents) / p.price_cents * 100) : 0}%</span>` : '<span class="muted">—</span>'}</td>
       <td class="n">${Number(p.stock_qty) <= Number(p.min_stock) ? `<span class="m-deve">${fmtQ(p.stock_qty)}</span> <span class="pill off">repor</span>` : fmtQ(p.stock_qty)}</td>
-      <td class="n"><span class="actions" style="margin:0;justify-content:flex-end"><button class="ghost" data-ent="${p.id}">+ Entrada</button><button class="ghost" data-edit-pr="${p.id}">Editar</button></span></td></tr>`).join("")
+      <td class="n"><span class="actions" style="margin:0;justify-content:flex-end"><button class="ghost" data-ent="${p.id}">+ Entrada</button><button class="ghost" data-edit-pr="${p.id}">Editar</button>${ehAdmin() ? `<button class="ghost danger-lnk" data-del-pr="${p.id}">Excluir</button>` : ""}</span></td></tr>`).join("")
     : '<tr><td colspan="8" class="muted">Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão.</td></tr>';
   $("prLista").querySelectorAll("[data-edit-pr]").forEach(b => b.onclick = () => editarProduto(b.dataset.editPr));
+  $("prLista").querySelectorAll("[data-del-pr]").forEach(b => b.onclick = () => excluirProduto(b.dataset.delPr));
   // sugestões de marca: as que já existem no cadastro (evita "Wella" e "wella" como marcas diferentes)
   const marcas = [...new Map(produtos.filter(p => p.brand).map(p => [semAcento(p.brand.trim()), p.brand.trim()])).values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
   $("prMarcas").innerHTML = marcas.map(m => `<option value="${esc(m)}">`).join("");
@@ -8583,7 +8662,7 @@ function desenharProdutos() {
 function limparProduto() {
   for (const id of ["prId", "prNome", "prPreco", "prCusto", "prDesc", "prConteudo", "prMarca", "prCodigo", "prBarras", "prLinha", "prLocal", "prCustoMed"]) $(id).value = ""; opcoesCategoria("prCat", "");
   $("prEst").value = 0; $("prMin").value = 2; $("prAtivo").checked = true; $("prFrac").checked = false; $("prUnidade").value = "ml";
-  $("prEstBox").classList.remove("hidden"); $("fprTitulo").textContent = "Novo produto";
+  $("prEstLbl").textContent = "Estoque atual"; $("prExcluir").classList.add("hidden"); $("fprTitulo").textContent = "Novo produto";
 }
 function editarProduto(id) {
   const p = produtos.find(x => x.id === id); if (!p) return;
@@ -8596,10 +8675,27 @@ function editarProduto(id) {
   const md = medidaProd(p);
   $("prConteudo").value = md ? fmtNum(md.qtd) : ""; $("prUnidade").value = md?.un || "ml"; $("prFrac").checked = !!p.sell_fractional;
   $("prMin").value = fmtQ(p.min_stock); $("prAtivo").checked = p.active;
-  $("prEstBox").classList.add("hidden"); // estoque muda só por entrada ou venda, para ficar rastreável
+  // estoque aparece na edição; se mudar, o sistema grava um "ajuste" no histórico de estoque (fica rastreável)
+  $("prEst").value = fmtQ(p.stock_qty); $("prEstLbl").textContent = "Estoque atual (mudar grava um ajuste)";
+  $("prExcluir").classList.toggle("hidden", !ehAdmin());
   $("fprTitulo").textContent = "Editar produto"; window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("prLimpar").onclick = limparProduto;
+$("prExcluir").onclick = () => excluirProduto($("prId").value);
+// Produto que já foi vendido ou usado em comanda não pode sair (o histórico precisa dele): oferece desativar.
+async function excluirProduto(id) {
+  const p = produtos.find(x => x.id === id); if (!p) return;
+  if (!confirm(`Excluir o produto "${p.name}"? Isso não pode ser desfeito.`)) return;
+  const { error } = await sb.from("products").delete().eq("id", id);
+  if (error) {
+    if (error.code !== "23503") return erro(error);
+    if (!p.active) return aviso(`"${p.name}" já foi usado em comandas e não pode ser excluído (o histórico precisa dele). Ele já está inativo.`, "err");
+    if (!confirm(`"${p.name}" já foi usado em comandas, então não pode ser excluído (o histórico precisa dele). Quer desativar? Ele some da comanda e da agenda, mas o histórico continua.`)) return;
+    const d = await sb.from("products").update({ active: false }).eq("id", id); if (d.error) return erro(d.error);
+    aviso("Produto desativado."); if ($("prId").value === id) limparProduto(); return carregar();
+  }
+  aviso("Produto excluído."); if ($("prId").value === id) limparProduto(); carregar();
+}
 $("prSalvar").onclick = async () => {
   const row = {
     tenant_id: tenantId, name: $("prNome").value.trim(), category: $("prCat").value.trim() || null,
@@ -8623,7 +8719,11 @@ $("prSalvar").onclick = async () => {
   if (row.cost_cents !== null && !(row.cost_cents >= 0)) return aviso("Confira o custo.", "err");
   const id = $("prId").value;
   if (id) {
+    const est = qtdBr($("prEst").value), delta = Math.round(((est || 0) - Number(antigo?.stock_qty || 0)) * 1000) / 1000;
+    if ($("prEst").value.trim() && !Number.isFinite(est)) return aviso("Confira o estoque atual.", "err");
+    if ($("prEst").value.trim() && delta) row.stock_qty = est;
     const { error } = await sb.from("products").update(row).eq("id", id); if (error) return erroProduto(error);
+    if (row.stock_qty != null) { const m = await sb.from("stock_movements").insert({ tenant_id: tenantId, product_id: id, qty_delta: delta, reason: "ajuste", created_by: usuarioId }); if (m.error) console.error(m.error); }
   } else {
     const est = qtdBr($("prEst").value) || 0;
     const { data, error } = await sb.from("products").insert({ ...row, stock_qty: est }).select("id").single(); if (error) return erroProduto(error);
@@ -8665,11 +8765,11 @@ function desenharEquipe() {
       <td><b>${esc(e.full_name)}</b>${e.user_id === usuarioId ? ' <span class="muted">(você)</span>' : ""}<br><span class="muted">${esc(e.email || "")}</span></td>
       <td>${mexe ? `<select data-func="${e.user_id}" style="width:auto">${opcoes(e.role)}</select>` : FUNCOES[e.role]}</td>
       <td>${e.active ? '<span class="pill">com acesso</span>' : '<span class="pill off">sem acesso</span>'}</td>
-      <td>${mexe ? `<button class="${e.active ? "danger" : "ghost"}" data-ativo="${e.user_id}">${e.active ? "Tirar acesso" : "Devolver acesso"}</button>` : ""}</td></tr>`;
+      <td>${gere ? `<span class="actions cad-acoes"><button class="ghost" data-enome="${e.user_id}">Editar nome</button>${mexe ? `<button class="${e.active ? "danger" : "ghost"}" data-ativo="${e.user_id}">${e.active ? "Tirar acesso" : "Devolver acesso"}</button><button class="ghost danger-lnk" data-edel="${e.user_id}">Excluir</button>` : ""}</span>` : ""}</td></tr>`;
   }).join("") + convites.map(i => `<tr>
       <td><b>${esc(i.full_name)}</b><br><span class="muted">${esc(i.email)}</span></td>
       <td>${FUNCOES[i.role]}</td><td><span class="pill">convite enviado</span><br><span class="muted" style="font-size:12px">ainda não criou o acesso</span></td>
-      <td><button class="danger" data-cconv="${i.id}">Cancelar convite</button></td></tr>`).join("");
+      <td><span class="actions cad-acoes"><button class="ghost" data-cnome="${i.id}">Editar nome</button><button class="danger" data-cconv="${i.id}">Cancelar convite</button></span></td></tr>`).join("");
   $("eLista").querySelectorAll("[data-func]").forEach(sel => sel.onchange = async () => {
     const { error } = await sb.from("staff_members").update({ role: sel.value }).eq("tenant_id", tenantId).eq("user_id", sel.dataset.func);
     if (error) return erro(error);
@@ -8681,6 +8781,26 @@ function desenharEquipe() {
     const { error } = await sb.from("staff_members").update({ active: !e.active }).eq("tenant_id", tenantId).eq("user_id", e.user_id);
     if (error) return erro(error);
     aviso(e.active ? "Acesso retirado." : "Acesso devolvido."); carregarEquipe();
+  });
+  $("eLista").querySelectorAll("[data-enome],[data-cnome]").forEach(b => b.onclick = async () => {
+    const conv = !!b.dataset.cnome, x = conv ? convites.find(i => i.id === b.dataset.cnome) : equipe.find(e => e.user_id === b.dataset.enome); if (!x) return;
+    const nome = (prompt("Nome da pessoa:", x.full_name) ?? "").trim();
+    if (!nome || nome === x.full_name) return;
+    const { error } = conv ? await sb.from("staff_invites").update({ full_name: nome }).eq("id", x.id)
+      : await sb.from("staff_members").update({ full_name: nome }).eq("tenant_id", tenantId).eq("user_id", x.user_id);
+    if (error) return erro(error);
+    aviso("Nome alterado."); carregarEquipe();
+  });
+  // Excluir da equipe: a pessoa perde o acesso de vez (para voltar, precisa de um convite novo).
+  // O histórico (agendamentos, comandas, caixas) guarda o nome e não depende do cadastro da equipe.
+  $("eLista").querySelectorAll("[data-edel]").forEach(b => b.onclick = async () => {
+    const e = equipe.find(x => x.user_id === b.dataset.edel); if (!e) return;
+    if (!confirm(`Excluir ${e.full_name} da equipe? A pessoa perde o acesso ao painel e, para voltar, precisa de um convite novo. Se ela estiver ligada a um profissional, o login dele fica em branco. Isso não pode ser desfeito.`)) return;
+    const p = profissionais.filter(x => x.user_id === e.user_id);
+    if (p.length) { const u = await sb.from("professionals").update({ user_id: null }).in("id", p.map(x => x.id)); if (u.error) return erro(u.error); }
+    const { error } = await sb.from("staff_members").delete().eq("tenant_id", tenantId).eq("user_id", e.user_id);
+    if (error) return erro(error);
+    aviso(`${e.full_name} saiu da equipe.`); carregarEquipe(); if (p.length) carregar();
   });
   $("eLista").querySelectorAll("[data-cconv]").forEach(b => b.onclick = async () => {
     if (!confirm("Cancelar este convite?")) return;
