@@ -3697,7 +3697,7 @@ const STATUS_IMP = { agendado: "scheduled", confirmado: "confirmed", aguardando:
   pago: "done", finalizado: "done", concluido: "done", atendido: "done", cancelado: "cancelled", faltou: "no_show", falta: "no_show", "nao compareceu": "no_show" };
 async function prepararAgendamentos({ regs }) {
   const ix = indiceClientes(await todosClientesImp());
-  const profN = new Map(profissionais.map(p => [semAcento(p.name), p])), servN = new Map(servicos.map(s => [semAcento(s.name), s]));
+  const profN = indiceProf(profissionais), servN = new Map(servicos.map(s => [semAcento(s.name), s]));
   const novosCli = new Map(), novosProf = new Map(), novosServ = new Map(), chaves = new Set(), itens = [];
   for (const o of regs) {
     const nome = String(o.cliente || "").trim(), r = { linha: o._linha, nome };
@@ -3716,7 +3716,7 @@ async function prepararAgendamentos({ regs }) {
       if (!tel) { err(telTxt ? `celular inválido (${telTxt}) e cliente não cadastrada` : "sem celular e cliente não cadastrada"); continue; }
       cliNovo = novosCli.get(tel) || { tel, nome }; novosCli.set(tel, cliNovo);
     }
-    const prof = profN.get(semAcento(pn)); if (!prof && !novosProf.has(semAcento(pn))) novosProf.set(semAcento(pn), { nome: pn, futuro: false });
+    const prof = profN.get(pn); if (!prof && !novosProf.has(semAcento(pn))) novosProf.set(semAcento(pn), { nome: pn, futuro: false });
     const serv = servN.get(semAcento(sn)); if (!serv && !novosServ.has(semAcento(sn))) novosServ.set(semAcento(sn), { nome: sn });
     const chave = semAcento(`${d}|${h}|${tel || nome}|${pn}|${sn}`);
     if (chaves.has(chave)) { err("agendamento repetido na planilha"); continue; }
@@ -3791,9 +3791,24 @@ ligarImportacao("ai", AI_CAMPOS, prepararAgendamentos, importarAgendamentos);
 const LC_CAMPOS = () => [["num", "Comanda (número)", ["comanda", "numerocomanda", "numerodacomanda", "ncomanda", "numero"], true], ["data", "Data", ["data", "datacomanda", "datadacomanda", "dia"]],
   ["item", "Item (serviço ou produto)", ["item", "servico", "produto", "descricao", "servicoproduto"], true], ["cliente", "Cliente", ["cliente", "nomedocliente", "nomedacliente"]],
   ["prof", "Profissional", ["profissional", "nomedoprofissional"]], ["valor", "Valor (R$)", ["valor", "valorr", "total", "preco", "valortotal"], true]];
+// Profissional pelo nome da planilha: nome igual; senão o cadastro cujas palavras começam as palavras do nome completo,
+// na mesma ordem ("Leo" = "Leonardo Sousa dos Santos", "Renata Catai" = "Renata Menezes Marques Catai").
+// Vence o cadastro com mais palavras; empate fica com o ativo; se ainda empatar, não liga a ninguém.
+function indiceProf(lista) {
+  const ex = new Map(lista.map(p => [semAcento(p.name), p])), cache = new Map();
+  const bate = (cad, pl) => { let j = 0; for (const w of cad) { while (j < pl.length && !pl[j].startsWith(w)) j++; if (j++ >= pl.length) return false; } return true; };
+  return { get(nome) {
+    const k = semAcento(nome); if (!k) return undefined; if (ex.has(k)) return ex.get(k); if (cache.has(k)) return cache.get(k);
+    const pl = k.split(" ");
+    const cands = lista.map(p => ({ p, w: semAcento(p.name).split(" ").filter(Boolean) })).filter(c => c.w.length && c.w[0].length >= 3 && pl[0].startsWith(c.w[0]) && bate(c.w, pl))
+      .sort((a, b) => b.w.length - a.w.length || (b.p.active !== false) - (a.p.active !== false));
+    const [a, b] = cands, r = a && !(b && b.w.length === a.w.length && (b.p.active !== false) === (a.p.active !== false)) ? a.p : undefined;
+    cache.set(k, r); return r;
+  } };
+}
 async function prepararComandasAnt({ regs }) {
   const ix = indiceClientes(await todosClientesImp());
-  const profN = new Map(profissionais.map(p => [semAcento(p.name), p])), servN = new Map(servicos.map(s => [semAcento(s.name), s])), prodN = new Map(produtos.map(p => [semAcento(p.name), p]));
+  const profN = indiceProf(profissionais), servN = new Map(servicos.map(s => [semAcento(s.name), s])), prodN = new Map(produtos.map(p => [semAcento(p.name), p]));
   const itens = [];
   for (const o of regs) {
     const num = String(o.num || "").trim().replace(/\.0$/, ""), item = String(o.item || "").trim(), r = { linha: o._linha, nome: num ? `nº ${num}` : "" };
@@ -3802,7 +3817,7 @@ async function prepararComandasAnt({ regs }) {
     const d = dataImp(o.data); if (d === undefined) { itens.push({ ...r, erro: "data inválida" }); continue; }
     const v = numImp(o.valor); if (!Number.isFinite(v)) { itens.push({ ...r, erro: "valor inválido" }); continue; }
     const cn = String(o.cliente || "").trim(), pn = String(o.prof || "").trim();
-    itens.push({ ...r, num, d, item, v: Math.round(v * 100), cn, pn, cli: cn ? ix.porNome.get(semAcento(cn)) || null : null, prof: pn ? profN.get(semAcento(pn)) || null : null,
+    itens.push({ ...r, num, d, item, v: Math.round(v * 100), cn, pn, cli: cn ? ix.porNome.get(semAcento(cn)) || null : null, prof: pn ? profN.get(pn) || null : null,
       serv: servN.get(semAcento(item)) || null, prod: prodN.get(semAcento(item)) || null });
   }
   const ok = itens.filter(x => !x.erro), nums = [...new Set(ok.map(x => x.num))];
