@@ -4535,14 +4535,28 @@ function emFaixas(lista) {
   return ord;
 }
 
+// Horários (não cancelados) de profissionais inativos no dia: não entram na grade, mas a recepção é avisada para remarcar.
+function avisoInativosAgenda() {
+  let el = $("agInativos");
+  if (!el) { el = document.createElement("div"); el.id = "agInativos"; el.className = "ag-inativos"; $("agWrap").before(el); }
+  const inativos = new Map(profissionais.filter(p => !p.active).map(p => [p.id, p]));
+  const ags = agenda.ags.filter(a => inativos.has(a.professional_id) && !["cancelled", "no_show", "done"].includes(a.status) && (!ehProf() || meusProfs().includes(a.professional_id)));
+  if (!ags.length) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = `<b>Profissional inativo com horário marcado neste dia</b> (não aparece na agenda). Remarque ou cancele: `
+    + ags.sort((x, y) => x.ini - y.ini).map(a => `<a href="#" data-aginat="${a.id}">${hhmm(minutoNoDia(a.ini, agenda.ini))} · ${esc(inativos.get(a.professional_id).name)}${a.clients?.full_name ? " · " + esc(a.clients.full_name) : ""}</a>`).join(" · ");
+  el.querySelectorAll("[data-aginat]").forEach(b => b.onclick = (e) => { e.preventDefault(); abrirAgendamento(b.dataset.aginat); });
+}
+
 function desenharGrade() {
   const wd = diaSemana(agenda.data), px = agCompacto ? PX * 0.7 : PX;
   document.querySelectorAll("[data-agvis]").forEach(b => b.classList.toggle("on", b.dataset.agvis === agVis));
   $("agCompacto").classList.toggle("on", agCompacto); $("agCompacto").textContent = agCompacto ? "Ampliar" : "Ver todos";
   $("agGrade").classList.toggle("compacto", agCompacto);
-  const comAg = new Set(agenda.ags.map(a => a.professional_id));
-  const profsBase = profissionais.filter(p => (p.active || comAg.has(p.id)) && (!ehProf() || meusProfs().includes(p.id)));
-  desenharFiltroTopo(profsBase.filter(p => p.active || comAg.has(p.id)));
+  // profissional inativo não aparece na agenda (nem com horário marcado); se sobrou horário dele, avisa
+  const profsBase = profissionais.filter(p => p.active && (!ehProf() || meusProfs().includes(p.id)));
+  desenharFiltroTopo(profsBase);
+  avisoInativosAgenda();
   // o profissional escolhido no topo aparece mesmo se estiver desmarcado no painel lateral
   let profs = agfProf ? profsBase.filter(p => p.id === agfProf) : profsBase.filter(profNoFiltro);
   if (agfCli) { const daCli = new Set(agenda.ags.filter(a => a.client_id === agfCli && a.status !== "cancelled").map(a => a.professional_id)); profs = profs.filter(p => daCli.has(p.id)); }
@@ -4553,7 +4567,7 @@ function desenharGrade() {
   // faixa de horas: do primeiro turno ao último, cobrindo os atendimentos
   let de = Infinity, ate = -Infinity;
   for (const p of profs) for (const [a, b] of escalaDo(p.id, wd)) { de = Math.min(de, a); ate = Math.max(ate, b); }
-  for (const a of agenda.ags) { de = Math.min(de, minutoNoDia(a.ini, agenda.ini)); ate = Math.max(ate, minutoNoDia(a.fim, agenda.ini)); }
+  for (const a of visiveis) { de = Math.min(de, minutoNoDia(a.ini, agenda.ini)); ate = Math.max(ate, minutoNoDia(a.fim, agenda.ini)); }
   if (!isFinite(de)) { de = 8 * 60; ate = 20 * 60; }
   de = Math.max(0, Math.floor(de / 60) * 60); ate = Math.min(24 * 60, Math.ceil(ate / 60) * 60);
   const altura = (ate - de) * px, top = (min) => (min - de) * px;
@@ -8138,7 +8152,10 @@ function imprimirTermo(x, adiants, nf, janela) {
     body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:28px;font-size:12.5px} h1{font-size:18px;margin:0 0 4px} .sub{color:#555;margin-bottom:14px}
     table{width:100%;border-collapse:collapse;margin:8px 0 14px} th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top} th{background:#f1ece6;font-size:11.5px} .n{text-align:right;white-space:nowrap}
     .res td{border:none;padding:2px 6px} .res td.n{width:140px} .decl{margin:16px 0 40px;line-height:1.5} .ass{display:flex;gap:60px;margin-top:50px} .ass div{flex:1;border-top:1px solid #333;padding-top:4px;text-align:center}
-    .nf{border:1px solid #bbb;padding:8px 10px;margin:10px 0} .bt{margin-bottom:14px} @media print{.bt{display:none} body{margin:12mm}}</style></head><body>
+    .nf{border:1px solid #bbb;padding:8px 10px;margin:10px 0} .bt{margin-bottom:14px} @media print{.bt{display:none} body{margin:12mm}}  /* agenda: aviso de profissional inativo com horário */
+  .ag-inativos { margin:6px 0; padding:6px 10px; border-radius:8px; background:#FFF4E5; border:1px solid #E0B070; color:#6b4a12; font-size:12.5px; }
+  .ag-inativos a { color:#8a3d1f; }
+</style></head><body>
     <div class="bt"><button onclick="print()">Imprimir</button></div>
     <h1>Termo de acerto de comissões</h1>
     <div class="sub">${esc(salaoNome || "Salão")} · Profissional: <b>${esc(x.nome)}</b> · Período: ${br(de)} a ${br(ate)} · Emitido em ${new Date().toLocaleString("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" })}</div>
