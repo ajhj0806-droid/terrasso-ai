@@ -1841,6 +1841,7 @@
 <p><b>Produtos</b>: colunas Produto, Categoria, Custo, Valor venda, Custo Médio Ponderado, Medida, Qtd. Estoque, Qtd. Estoque Absoluto, Marca, Linha, Cód. Barras, Cód. Interno, Local de estoque, Custo Total e Preço Venda Total. O Cód. Interno é o código do produto e identifica o cadastro (sem ele, vale o código de barras e depois o nome). Estoque em embalagens = Qtd. Estoque ÷ Medida (ex.: 1500 ml ÷ 300 ml = 5). Custo Total e Preço Venda Total são só conferência. Em produto que já existe, o estoque passa a ser o da planilha e a diferença fica registrada como ajuste.</p>
 <p><b>Clientes</b>: Cliente, Celular, Última Visita, Valor total gasto e Número de Visitas. A cliente é achada pelo celular (ou pelo nome, se o celular estiver vazio); a que não existe é cadastrada (precisa de celular). Os três números do sistema anterior aparecem no Dashboard da cliente.</p>
 <p><b>Agendamentos</b>: Data Cadastro Reserva, Data do Agendamento, Horário, Cliente, Celular, Profissional, Serviço, Status, Observação, Data Comanda, Número Comanda e Quem Cadastrou. Status: Agendado, Aguardando (vira Confirmado), Cancelado e Pago (vira Concluído). Cliente, profissional e serviço que não existem são cadastrados (serviço novo com 60 min e R$ 0,00: ajuste depois; profissional novo sem horário futuro entra inativo). Atendimentos pagos entram como histórico, sem comanda e sem caixa; data e número da comanda antiga ficam no agendamento. Importar o mesmo arquivo de novo não duplica. Horários passados não recebem lembrete nem pedido de avaliação.</p>
+<p><b>Comandas</b>: Comanda, Data, Item, Cliente, Profissional e Valor, uma linha por item. Entram só como histórico, no Dashboard da cliente: não criam comanda, pagamento, comissão nem dívida, e não mudam caixa nem Gerencial. A cliente é achada pelo nome (ou pelo agendamento importado com o mesmo número de comanda). Reimportar a mesma comanda substitui os itens dela.</p>
 </details>
 
 <details data-p="pro adm"><summary>15. Área do Profissional (celular) <span class="mn-pap">profissional</span></summary>
@@ -2172,6 +2173,13 @@
         <p class="muted" style="font-size:12.5px;margin:2px 0 0">Cliente, profissional e serviço que não existem são cadastrados. Importar o mesmo arquivo de novo não duplica. Atendimentos pagos entram como histórico (sem comanda e sem caixa).</p>
         <input type="file" id="aiArq" accept=".xlsx,.csv,.txt" class="hidden">
         <div id="aiPrevia"></div>
+        <div class="imp-linha">
+          <span><b>Comandas</b> <span class="muted" style="font-size:13px">Comanda, Data, Item, Cliente, Profissional, Valor</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="lcModelo">Baixar modelo</button><button class="ghost" id="lcImportar">Importar comandas</button></span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:2px 0 0">Uma linha por item. Entram só como histórico (Dashboard da cliente): não mexem em caixa, faturamento, comissões nem dívidas. Reimportar a mesma comanda substitui os itens.</p>
+        <input type="file" id="lcArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="lcPrevia"></div>
       </div>
 
       <div class="card tabela-wrap" id="clListaCard">
@@ -3727,6 +3735,66 @@ async function importarAgendamentos(ok, todos) {
 ligarImportacao("pr", PR_CAMPOS, prepararProdutos, importarProdutos);
 ligarImportacao("cl", CL_CAMPOS, prepararClientes, importarClientes);
 ligarImportacao("ai", AI_CAMPOS, prepararAgendamentos, importarAgendamentos);
+// ----- Comandas do sistema anterior (só histórico: não cria comanda, pagamento nem comissão) -----
+// Uma linha por item. Importar de novo a mesma comanda substitui os itens dela (não duplica).
+const LC_CAMPOS = () => [["num", "Comanda (número)", ["comanda", "numerocomanda", "numerodacomanda", "ncomanda", "numero"], true], ["data", "Data", ["data", "datacomanda", "datadacomanda", "dia"]],
+  ["item", "Item (serviço ou produto)", ["item", "servico", "produto", "descricao", "servicoproduto"], true], ["cliente", "Cliente", ["cliente", "nomedocliente", "nomedacliente"]],
+  ["prof", "Profissional", ["profissional", "nomedoprofissional"]], ["valor", "Valor (R$)", ["valor", "valorr", "total", "preco", "valortotal"], true]];
+async function prepararComandasAnt({ regs }) {
+  const ix = indiceClientes(await todosClientesImp());
+  const profN = new Map(profissionais.map(p => [semAcento(p.name), p])), servN = new Map(servicos.map(s => [semAcento(s.name), s])), prodN = new Map(produtos.map(p => [semAcento(p.name), p]));
+  const itens = [];
+  for (const o of regs) {
+    const num = String(o.num || "").trim().replace(/\.0$/, ""), item = String(o.item || "").trim(), r = { linha: o._linha, nome: num ? `nº ${num}` : "" };
+    if (!num) { itens.push({ ...r, erro: "sem número da comanda" }); continue; }
+    if (!item) { itens.push({ ...r, erro: "sem item" }); continue; }
+    const d = dataImp(o.data); if (d === undefined) { itens.push({ ...r, erro: "data inválida" }); continue; }
+    const v = numImp(o.valor); if (!Number.isFinite(v)) { itens.push({ ...r, erro: "valor inválido" }); continue; }
+    const cn = String(o.cliente || "").trim(), pn = String(o.prof || "").trim();
+    itens.push({ ...r, num, d, item, v: Math.round(v * 100), cn, pn, cli: cn ? ix.porNome.get(semAcento(cn)) || null : null, prof: pn ? profN.get(semAcento(pn)) || null : null,
+      serv: servN.get(semAcento(item)) || null, prod: prodN.get(semAcento(item)) || null });
+  }
+  const ok = itens.filter(x => !x.erro), nums = [...new Set(ok.map(x => x.num))];
+  // comandas já importadas (serão substituídas) e cliente pelos agendamentos importados com o mesmo número de comanda
+  const ja = new Set(), cliAg = new Map();
+  for (let i = 0; i < nums.length; i += 150) {
+    const lote = nums.slice(i, i + 150);
+    const [a, b] = await Promise.all([
+      sb.from("legacy_comanda_items").select("number").eq("tenant_id", tenantId).in("number", lote),
+      sb.from("appointments").select("legacy_comanda_number, client_id").eq("tenant_id", tenantId).in("legacy_comanda_number", lote),
+    ]);
+    if (a.error) { if (/legacy_comanda_items|schema cache|does not exist/i.test(a.error.message || "")) throw new Error("rode antes no Supabase o SQL 20261210000200_comandas_importadas.sql"); throw a.error; }
+    for (const x of a.data) ja.add(x.number);
+    for (const x of b.error ? [] : b.data) if (x.client_id) cliAg.set(x.legacy_comanda_number, x.client_id);
+  }
+  for (const x of ok) {
+    if (!x.cli && cliAg.has(x.num)) x.cliId = cliAg.get(x.num); else x.cliId = x.cli?.id || null;
+    x.acao = ja.has(x.num) ? "atualizar" : "novo";
+    x.det = [x.d ? fmtDia(x.d) : "sem data", x.item + (x.serv ? " (serviço)" : x.prod ? " (produto)" : ""), x.pn && (x.pn + (x.prof ? "" : " (não cadastrado)")), reais(x.v),
+      x.cn ? (x.cliId ? `cliente ${x.cn}` : `cliente ${x.cn} (não achada no cadastro: fica só o nome)`) : x.cliId ? "cliente pelo agendamento importado" : "sem cliente"].filter(Boolean).join(" · ");
+  }
+  itens.sort((a, b) => a.linha - b.linha);
+  const total = ok.reduce((t, x) => t + x.v, 0), semCli = ok.filter(x => !x.cliId).length;
+  itens.resumo = `${nums.length} comanda(s), ${ok.length} item(ns), total ${reais(total)}.${ja.size ? ` ${ja.size} comanda(s) já importada(s) serão substituídas.` : ""}${semCli ? ` ${semCli} item(ns) sem cliente do cadastro (ficam com o nome da planilha).` : ""} Entram só como histórico: não mexem em caixa, faturamento, comissões nem dívidas.`;
+  return itens;
+}
+async function importarComandasAnt(ok) {
+  const nums = [...new Set(ok.map(x => x.num))];
+  for (let i = 0; i < nums.length; i += 150) { const { error } = await sb.from("legacy_comanda_items").delete().eq("tenant_id", tenantId).in("number", nums.slice(i, i + 150)); if (error) throw error; }
+  const rows = ok.map(x => ({ tenant_id: tenantId, number: x.num, comanda_date: x.d, item: x.item, service_id: x.serv?.id || null, product_id: x.serv ? null : x.prod?.id || null,
+    client_name: x.cn || null, client_id: x.cliId, professional_name: x.pn || null, professional_id: x.prof?.id || null, value_cents: x.v, imported_by: usuarioId }));
+  for (let i = 0; i < rows.length; i += 500) { const { error } = await sb.from("legacy_comanda_items").insert(rows.slice(i, i + 500)); if (error) throw error; }
+  aviso(`Importação concluída: ${nums.length} comanda(s) com ${rows.length} item(ns), total ${reais(rows.reduce((t, r) => t + r.value_cents, 0))}. Veja no Dashboard de cada cliente.`);
+}
+ligarImportacao("lc", LC_CAMPOS, prepararComandasAnt, importarComandasAnt);
+$("lcModelo").onclick = () => baixarModelo("comandas-modelo.xlsx", "Comandas", ["Comanda", "Data", "Item", "Cliente", "Profissional", "Valor"],
+  [["1534", "28/11/2026", "Escova", "Maria Silva", "Ana", 90], ["1534", "28/11/2026", "Shampoo reconstrutor", "Maria Silva", "Ana", 89.9], ["1535", "28/11/2026", "Corte feminino", "Joana Souza", "Beto", 180]],
+  ["Uma linha por item da comanda (serviço ou produto). Repita o número, a data e a cliente em cada item da mesma comanda.",
+   "Valor = valor cobrado no item, já com desconto (ex.: 89,90).",
+   "Cliente e profissional são procurados pelo nome no cadastro. Se a cliente não for achada, o sistema tenta pelo agendamento importado com o mesmo número de comanda; se ainda assim não achar, fica só o nome.",
+   "As comandas entram só como histórico: não criam comanda, pagamento, comissão nem dívida, e não mudam o caixa nem o Gerencial. Aparecem no Dashboard da cliente.",
+   "Importar de novo uma comanda já importada substitui os itens dela (não duplica)."]);
+
 $("prModelo").onclick = () => {
   const l = [...produtos].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map(p => {
     const md = medidaProd(p), abs = Number(p.stock_qty || 0), med = md?.qtd || null;
@@ -8092,11 +8160,23 @@ $("tSalvar").onclick = async () => {
 };
 let listaClientes = [];
 let clPacFim = {};
+let clSemLegado = false;
 async function carregarClientes() {
   await carregarCategorias();
+  // Lê em páginas de 1000 (a importação pode trazer mais clientes que o limite de uma consulta).
+  const todas = async (q) => { const l = []; for (let de = 0; ; de += 1000) { const r = await q().range(de, de + 999); if (r.error) return r; l.push(...r.data); if (r.data.length < 1000) return { data: l }; } };
+  const colsCli = ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id" : "id, full_name, phone_e164, referred_by_professional_id";
+  const lerCli = async () => {
+    if (ehAdmin() && !clSemLegado) {
+      const r = await todas(() => sb.from("clients").select(colsCli + ", legacy_last_visit, legacy_total_spent_cents, legacy_visits").eq("tenant_id", tenantId).order("full_name"));
+      if (!r.error) return r;
+      clSemLegado = true; // SQL da importação ainda não rodado: segue sem os dados do sistema anterior
+    }
+    return todas(() => sb.from("clients").select(colsCli).eq("tenant_id", tenantId).order("full_name"));
+  };
   const [c, s, pkc] = await Promise.all([
-    sb.from("clients").select(ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id" : "id, full_name, phone_e164, referred_by_professional_id").eq("tenant_id", tenantId).order("full_name").limit(1000),
-    sb.from("client_stats").select("*").eq("tenant_id", tenantId).limit(1000),
+    lerCli(),
+    todas(() => sb.from("client_stats").select("*").eq("tenant_id", tenantId).order("client_id")),
     sb.from("client_packages").select("client_id, name, expires_at, status, client_package_items(quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("status", "active").gte("expires_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(1000),
   ]);
   for (const r of [c, s]) if (r.error) return erro(r.error);
@@ -8134,10 +8214,12 @@ async function abrirDashCliente(cid) {
   ]);
   for (const r of [ag, pk, cr, pg, cm]) if (r.error) { $("cdbCorpo").innerHTML = `<p class="muted">Não deu para carregar: ${esc(r.error.message)}</p>`; return; }
   // histórico do sistema anterior e cancelamentos/remarcações (colunas do SQL 20261210000100; sem elas, só não aparecem)
-  const [lg, hs] = await Promise.all([
+  const [lg, hs, lc] = await Promise.all([
     sb.from("clients").select("legacy_last_visit, legacy_total_spent_cents, legacy_visits").eq("id", cid).maybeSingle(),
     sb.from("appointment_history").select("*").eq("tenant_id", tenantId).eq("client_id", cid).order("created_at", { ascending: false }).limit(100),
+    sb.from("legacy_comanda_items").select("number, comanda_date, item, professional_name, value_cents").eq("tenant_id", tenantId).eq("client_id", cid).order("comanda_date", { ascending: false }).limit(2000),
   ]);
+  const lcItens = lc.error ? [] : lc.data || [];
   const leg = lg.error ? null : lg.data, hist = hs.error ? [] : hs.data || [];
   if ($("clDash").classList.contains("hidden")) return;
   const itensPac = (pk.data || []).flatMap(p => (p.client_package_items || []).map(i => i.id));
@@ -8236,6 +8318,9 @@ async function abrirDashCliente(cid) {
       <div class="kpi"><b>${leg.legacy_last_visit ? fmtDia(leg.legacy_last_visit) : "—"}</b>Última visita</div>
       <div class="kpi"><b>${leg.legacy_total_spent_cents != null ? reais(leg.legacy_total_spent_cents) : "—"}</b>Valor total gasto</div>
       <div class="kpi"><b>${leg.legacy_visits ?? "—"}</b>Número de visitas</div></div>` : "";
+  const lcCmds = [...lcItens.reduce((m, i) => { const k = i.number; if (!m.has(k)) m.set(k, { num: k, dia: i.comanda_date, itens: [] }); m.get(k).itens.push(i); return m; }, new Map()).values()];
+  const secLc = lcCmds.length ? `<h3 class="cdb-h">Comandas do sistema anterior <span class="muted">(${lcCmds.length} · ${reais(lcItens.reduce((t, i) => t + Number(i.value_cents), 0))})</span></h3>
+      <div class="tabela-wrap" style="max-height:320px;overflow:auto"><table class="cdb-tab cdb-hist"><thead><tr><th>Comanda</th><th>Data</th><th>Itens</th><th class="n">Total</th></tr></thead><tbody>${lcCmds.map(c => `<tr><td>nº ${esc(c.num)}</td><td>${c.dia ? fmtDia(c.dia) : ""}</td><td>${c.itens.map(i => `${esc(i.item)}${i.professional_name ? ` <span class="muted">(${esc(i.professional_name)})</span>` : ""} ${reais(i.value_cents)}`).join("<br>")}</td><td class="n"><b>${reais(c.itens.reduce((t, i) => t + Number(i.value_cents), 0))}</b></td></tr>`).join("")}</tbody></table></div>` : "";
   const quandoH = (t) => new Date(t).toLocaleString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
   const histCanc = hist.filter(h => ["cancelado", "remarcado"].includes(h.event));
   const porQuem = (ev, q) => histCanc.filter(h => h.event === ev && h.by_party === q).length;
@@ -8244,7 +8329,7 @@ async function abrirDashCliente(cid) {
         const o = h.old_period ? lerFaixa(h.old_period).ini : null, n = h.new_period ? lerFaixa(h.new_period).ini : null;
         return `<tr><td>${quandoH(h.created_at)}</td><td><b>${EVENTO_HIST[h.event]}</b></td><td>${o ? quandoH(o) : ""}${h.event === "remarcado" && n ? " → " + quandoH(n) : ""}</td><td>${QUEM_PEDIU[h.by_party] || '<span class="muted">não informado</span>'}</td><td>${h.reason ? esc(h.reason) : ""}</td><td class="muted">${esc(h.actor_name || "")}</td></tr>`; }).join("")}</tbody></table></div>`
       : '<p class="muted">Nenhum cancelamento ou remarcação registrado.</p>');
-  $("cdbCorpo").innerHTML = kpis + tabInd + secLeg + secHist
+  $("cdbCorpo").innerHTML = kpis + tabInd + secLeg + secLc + secHist
     + `<h3 class="cdb-h">Pacotes abertos <span class="muted">(${pacAb.length})</span></h3>` + tabPac(pacAb, "Nenhum pacote aberto.")
     + `<h4 class="cdb-h2">Pacotes anteriores <span class="muted">(${pacAnt.length})</span></h4>` + tabPac(pacAnt, "Nenhum pacote anterior.")
     + `<h3 class="cdb-h">Créditos antecipados</h3>` + resumoCred
@@ -8312,10 +8397,18 @@ function desenharClientes() {
       || '<tr><td colspan="2" class="muted">Nenhum cliente encontrado.</td></tr>';
     return;
   }
+  // Dados do sistema anterior (importação de clientes) aparecem em linha menor, marcados "antes".
+  const ant = (v) => `<br><span class="muted" style="font-size:12px" title="Sistema anterior (importado)">antes: ${v}</span>`;
+  const ultVisita = (st, c) => {
+    const nova = st.last_visit ? new Date(st.last_visit).toLocaleDateString("en-CA", { timeZone: TZ }) : null, velha = c.legacy_last_visit || null;
+    if (nova && (!velha || nova >= velha)) return fmtDia(nova);
+    if (velha) return `${fmtDia(velha)}<br><span class="muted" style="font-size:12px">sistema anterior</span>`;
+    return "—";
+  };
   $("clLista").innerHTML = lista.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
     return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
-      <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
-      <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${st.last_visit ? quando(st.last_visit) : "—"}</td>
+      <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}${c.legacy_visits != null ? ant(c.legacy_visits) : ""}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
+      <td>${reais(st.spent_12m_cents ?? 0)}${c.legacy_total_spent_cents != null ? ant(reais(c.legacy_total_spent_cents)) : ""}</td><td class="muted">${ultVisita(st, c)}</td>
       <td><button class="ghost" data-cle="${c.id}">Editar</button></td></tr>`; }).join("")
     || '<tr><td colspan="9" class="muted">Nenhum cliente encontrado.</td></tr>';
   $("clLista").querySelectorAll("[data-cle]").forEach(b => b.onclick = () => abrirCliente(b.dataset.cle));
