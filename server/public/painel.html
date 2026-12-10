@@ -879,6 +879,27 @@
   .cad-acoes { margin:0 !important; gap:6px; justify-content:flex-end; flex-wrap:nowrap; }
   button.ghost.danger-lnk { color:var(--danger); border-color:#e3b8b4; }
   button.ghost.danger-lnk:hover { background:#fdf1f0; }
+  /* Arte do combo */
+  .ar-grid { display:grid; grid-template-columns:minmax(320px,1fr) minmax(320px,460px); gap:12px; align-items:start; }
+  @media (max-width:900px) { .ar-grid { grid-template-columns:1fr; } }
+  .ar-prev { position:sticky; top:12px; }
+  .ar-canvas { margin-top:10px; background:repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/16px 16px; border-radius:8px; padding:8px; display:flex; justify-content:center; }
+  .ar-canvas canvas { width:100%; max-height:70vh; object-fit:contain; border-radius:4px; box-shadow:0 4px 18px #0002; }
+  .ar-lista { max-height:240px; overflow:auto; border:1px solid var(--line); border-radius:8px; margin-top:6px; }
+  .ar-lista label { display:flex; gap:8px; align-items:center; margin:0; padding:6px 10px; border-bottom:1px solid #f0ebe4; color:inherit; font-weight:400; cursor:pointer; font-size:13px; }
+  .ar-lista label span { flex:1; } .ar-lista label small { color:var(--muted); }
+  .ar-lista .ar-cat { padding:5px 10px; background:#faf6f1; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .ar-sel { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .ar-sel span { background:var(--tint); color:var(--brand); border-radius:999px; padding:3px 10px; font-size:12.5px; font-weight:600; }
+  .ar-seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; flex-wrap:wrap; }
+  .ar-seg button { background:#fff; color:var(--ink, #2f3a33); border:0; border-radius:0; padding:6px 12px; font-weight:600; }
+  .ar-seg button.on { background:var(--brand); color:#fff; }
+  .ar-linha { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .ar-chk { display:flex !important; gap:6px; align-items:center; font-weight:400 !important; color:inherit !important; margin-top:8px !important; }
+  .ar-chk input { width:auto; min-height:0; }
+  .ar-kiara { display:flex; gap:8px; margin-top:10px; } .ar-kiara input { flex:1; }
+  .ar-kiara button { background:#7d6a2e; white-space:nowrap; }
+  .ar-kresp { margin-top:8px; background:#faf6f1; border-left:3px solid #7d6a2e; border-radius:6px; padding:8px 12px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -914,6 +935,9 @@
     <div class="grp" data-grp="ia"><button type="button" class="grp-bt">Perfil de IA<span class="badge hidden" id="cBadgeGrp"></span></button><div class="grp-menu">
       <button data-tab="perfil">Perfil da IA</button>
       <button data-tab="conversas">Conversas<span class="badge hidden" id="cBadge"></span></button>
+    </div></div>
+    <div class="grp" data-grp="divulgacao"><button type="button" class="grp-bt">Divulgação</button><div class="grp-menu">
+      <button data-tab="arte">Arte do combo</button>
     </div></div>
     <div class="grp" data-grp="ajuda"><button type="button" class="grp-bt">Ajuda</button><div class="grp-menu">
       <button data-tab="mapa">Mapa do sistema</button>
@@ -1491,6 +1515,73 @@
       </div>
     </div>
 
+    <!-- Divulgação: arte do combo (administrador) -->
+    <div id="tab-arte" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0">Arte do combo</h2>
+        <p class="muted" style="font-size:12.5px;margin:0">Escolha os serviços, o preço do combo e baixe a arte em PNG para o feed, o story ou o status do WhatsApp. Ou peça para a Kiara montar o combo e escrever o texto.</p>
+        <div class="ar-kiara">
+          <input type="text" id="arKPergunta" maxlength="300" placeholder="Ex.: monta um combo de pé e mão para dezembro" aria-label="Pedido para a Kiara montar o combo">
+          <button id="arKBtn">✦ Pedir à Kiara</button>
+        </div>
+        <div id="arKResp" class="ar-kresp hidden" aria-live="polite"></div>
+      </div>
+      <div class="ar-grid">
+        <div>
+          <div class="card">
+            <b class="ge-tit">1. Serviços do combo</b>
+            <input type="search" id="arBusca" placeholder="Buscar serviço" aria-label="Buscar serviço" style="margin-top:8px">
+            <div id="arLista" class="ar-lista"></div>
+            <div id="arSel" class="ar-sel"></div>
+          </div>
+          <div class="card">
+            <b class="ge-tit">2. Preço</b>
+            <div class="row" style="margin-top:4px">
+              <div><label for="arSoma">Soma avulsa</label><input id="arSoma" readonly tabindex="-1"></div>
+              <div><label for="arPreco">Preço do combo (R$)</label><input id="arPreco" inputmode="decimal" placeholder="0,00"></div>
+              <div><label for="arPct">Desconto (%)</label><input id="arPct" inputmode="decimal" placeholder="15"></div>
+            </div>
+            <label class="ar-chk"><input type="checkbox" id="arMostrarDe" checked> Mostrar "de R$ … por R$ …" e a economia</label>
+            <label class="ar-chk"><input type="checkbox" id="arMostrarItens"> Mostrar o preço de cada serviço</label>
+            <p class="muted" id="arAvisoPreco" style="font-size:12px;margin:6px 0 0"></p>
+          </div>
+          <div class="card">
+            <b class="ge-tit">3. Textos da arte</b>
+            <div class="row" style="margin-top:4px">
+              <div><label for="arChamada">Chamada (em cima)</label><input id="arChamada" maxlength="40" placeholder="Especial de dezembro"></div>
+              <div><label for="arTitulo">Título</label><input id="arTitulo" maxlength="40" placeholder="Combo Pé e Mão"></div>
+              <div><label for="arValidade">Validade</label><input id="arValidade" maxlength="40" placeholder="Válido até 31/12"></div>
+              <div><label for="arRodape">Rodapé</label><input id="arRodape" maxlength="70" placeholder="Agende pelo WhatsApp (41) 98852-9630"></div>
+            </div>
+          </div>
+          <div class="card">
+            <b class="ge-tit">4. Visual</b>
+            <label>Estilo</label>
+            <div class="ar-seg" id="arEstilo"><button data-v="terra" class="on">Terracota</button><button data-v="creme">Creme</button><button data-v="verde">Verde</button></div>
+            <label for="arFoto">Foto (opcional, do salão ou de um trabalho)</label>
+            <div class="ar-linha"><input type="file" id="arFoto" accept="image/*"><button class="ghost hidden" id="arFotoTirar">Tirar foto</button></div>
+            <div class="ar-seg hidden" id="arFotoModo" style="margin-top:6px"><button data-v="topo" class="on">Foto no topo</button><button data-v="fundo">Foto de fundo</button></div>
+            <label for="arLogo">Logo (opcional, PNG de fundo transparente fica melhor)</label>
+            <div class="ar-linha"><input type="file" id="arLogo" accept="image/png,image/jpeg,image/webp"><button class="ghost hidden" id="arLogoTirar">Remover logo</button></div>
+            <p class="muted" style="font-size:12px;margin:4px 0 0">Sem logo, a arte usa o nome do salão escrito. O logo fica salvo para as próximas artes; a foto não é guardada.</p>
+          </div>
+          <div class="card">
+            <b class="ge-tit">5. Texto para postar</b>
+            <textarea id="arLegenda" rows="7" maxlength="1200" style="margin-top:8px" aria-label="Texto para postar junto da arte"></textarea>
+            <div class="actions" style="margin-top:6px"><button class="ghost" id="arLegCopiar">Copiar texto</button><button class="ghost" id="arLegRefazer" title="Volta ao texto montado com os dados do combo">Refazer texto</button></div>
+          </div>
+        </div>
+        <div class="ar-prev">
+          <div class="card">
+            <div class="ar-seg" id="arFormato"><button data-v="post" class="on">Feed quadrado</button><button data-v="feed">Feed retrato</button><button data-v="story">Story / Status</button></div>
+            <div class="ar-canvas"><canvas id="arCanvas" width="1080" height="1080" aria-label="Prévia da arte do combo"></canvas></div>
+            <div class="actions" style="margin-top:8px"><button id="arBaixar">Baixar PNG</button><button class="ghost" id="arBaixarTodos">Baixar os 3 formatos</button></div>
+            <p class="muted" style="font-size:12px;margin:6px 0 0">Feed quadrado 1080×1080, feed retrato 1080×1350, story e status do WhatsApp 1080×1920.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Ajuda: manual -->
     <div id="tab-manual" class="hidden">
       <div class="card">
@@ -1786,6 +1877,15 @@
 <li><b>4. Profissional x Serviço</b>: clique em <b>Criar linhas dos serviços escolhidos</b> e depois em <b>Calcular quantidades para a meta</b>. O sistema distribui pelas horas livres de cada profissional.</li>
 <li>Confira a barra de cada profissional (vermelha passa de 100% das horas livres) e a comparação com o que já está agendado.</li>
 <li>Clique em <b>Salvar estudo</b>. Use <b>Ver DRE</b> para o resumo e <b>Gerar planilha (xlsx)</b> para levar ao Excel.</li>
+</ol></div>
+<p><b>Arte do combo</b> (Divulgação › Arte do combo, administrador): monta a imagem de divulgação de um combo de serviços com as cores do salão, pronta para o feed (quadrado ou retrato), o story e o status do WhatsApp. O preço avulso vem do cadastro de Serviços.</p>
+<div class="mn-passo"><b>Como criar a arte de um combo</b>
+<ol>
+<li>Marque de 2 a 6 serviços. A <b>soma avulsa</b> aparece sozinha.</li>
+<li>Digite o <b>preço do combo</b> ou o <b>% de desconto</b> (um calcula o outro).</li>
+<li>Escreva chamada, título, validade e rodapé (contato). Escolha o estilo e, se quiser, uma foto real do salão (no topo ou de fundo) e o logo.</li>
+<li>Escolha o formato e clique em <b>Baixar PNG</b> (ou <b>Baixar os 3 formatos</b>). Use <b>Copiar texto</b> para a legenda.</li>
+<li>Atalho: escreva o pedido em <b>Pedir à Kiara</b> (ex.: "combo de pé e mão para dezembro"). Ela escolhe os serviços pelo catálogo e pelas vendas, sugere o preço, escreve o texto e preenche a tela. Confira antes de baixar.</li>
 </ol></div>
 </details>
 
@@ -2634,7 +2734,7 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") document
 function marcarGrupo() {
   if (typeof tituloPagina === "function") tituloPagina();
   document.querySelectorAll(".grp").forEach(g => {
-    const on = g.querySelector("button[data-tab].on"), bt = g.querySelector(".grp-bt"), nome = { agenda: "Agenda", financas: "Finanças", servicos: "Serviços", ia: "Perfil de IA", ajuda: "Ajuda" }[g.dataset.grp];
+    const on = g.querySelector("button[data-tab].on"), bt = g.querySelector(".grp-bt"), nome = { agenda: "Agenda", financas: "Finanças", servicos: "Serviços", ia: "Perfil de IA", divulgacao: "Divulgação", ajuda: "Ajuda" }[g.dataset.grp];
     g.classList.toggle("on", !!on);
     const badge = bt.querySelector(".badge");
     bt.textContent = ""; bt.append(nome);
@@ -2674,6 +2774,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "creditos") carregarCreditos();
   if (b.dataset.tab === "mapa") desenharMapa();
   if (b.dataset.tab === "alertas") carregarAlertas(true);
+  if (b.dataset.tab === "arte") arIniciar();
 });
 
 // ---------- Ajuda: mapa do sistema e manual ----------
@@ -2702,6 +2803,7 @@ const MAPA = {
       ["gerencial", "Gerencial", "Indicadores, rankings, ocupação, comparação com o período anterior."],
       ["metas", "Metas", "Meta mensal por profissional (soma = salão), aceite do profissional, realizado x agendado; Kiara responde."],
       ["projecao", "Projeções", "Meta de resultado e quantidade de atendimentos necessária."],
+      ["arte", "Arte do combo", "Imagem de divulgação de combos (feed, story, status) com os preços do cadastro; a Kiara sugere o combo e o texto."],
       ["pro", "Área do Profissional", "Celular do profissional: agenda, comissões e fluxo (/pro)."]] },
   ],
   e: [
@@ -2713,7 +2815,7 @@ const MAPA = {
     ["caixadia", "comandas", "caixa aberto recebe"], ["comandas", "caixadia", "receitas, pagamentos, dívidas"], ["comandas", "comissoes", "comissão no fechamento"],
     ["caixadia", "comissoes", "adiantamentos"], ["comandas", "caixa", "faturamento"], ["comandas", "gerencial", "vendas e atendimentos"],
     ["caixadia", "gerencial", "despesas e resultado"], ["agenda", "gerencial", "ocupação e faltas"], ["servicos", "projecao", "preços"],
-    ["profissionais", "projecao", "capacidade e comissão"], ["comissoes", "pro", "comissões"], ["agenda", "pro", "agenda do dia"], ["comandas", "metas", "realizado"], ["agenda", "metas", "a faturar"], ["metas", "pro", "meta e aceite"],
+    ["profissionais", "projecao", "capacidade e comissão"], ["comissoes", "pro", "comissões"], ["agenda", "pro", "agenda do dia"], ["comandas", "metas", "realizado"], ["agenda", "metas", "a faturar"], ["metas", "pro", "meta e aceite"], ["servicos", "arte", "preços do combo"], ["gerencial", "arte", "mais vendidos (Kiara)"],
   ],
 };
 let mpSel = null;
@@ -2784,7 +2886,7 @@ document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mn
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
   reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
@@ -7334,10 +7436,264 @@ async function abrirMetaProf(id) {
 let kgIniciada = false;
 $("kgBtn").onclick = () => {
   $("kgDrawer").classList.toggle("hidden");
-  if (!kgIniciada) { kgIniciada = true; Metas.chat($("kgChat"), (q, h) => apiGestao("/api/kiara/perguntar", { pergunta: q, historico: h }).then((r) => r.resposta),
-    ["Como está o mês?", "Como estão as metas da equipe?", "Serviços e produtos que mais venderam", "Quem está mais longe da meta e o que fazer?"]); }
+  if (!kgIniciada) { kgIniciada = true; Metas.chat($("kgChat"), (q, h) => apiGestao("/api/kiara/perguntar", { pergunta: q, historico: h }).then((r) => {
+      if (r.combo) { document.querySelector('.tabs button[data-tab="arte"]').click(); arAplicarCombo(r.combo); return r.resposta + "\n\n(Abri a tela Divulgação › Arte do combo já preenchida.)"; }
+      return r.resposta; }),
+    ["Como está o mês?", "Como estão as metas da equipe?", "Serviços e produtos que mais venderam", "Monte um combo para divulgar este mês"]); }
 };
 $("kgFechar").onclick = () => $("kgDrawer").classList.add("hidden");
+
+// ---------- Divulgação: arte do combo (administrador). Desenha no <canvas> e baixa PNG; a Kiara pode preencher. ----------
+const AR_FMT = { post: [1080, 1080, "feed-quadrado"], feed: [1080, 1350, "feed-retrato"], story: [1080, 1920, "story-status"] };
+const AR_EST = {
+  terra: { bg: ["#b4532f", "#8a3b1f"], tx: "#fbf4ec", sub: "#f3d9c8", acc: "#fbf4ec", accTx: "#8a3b1f", deco: "rgba(255,255,255,.08)", lin: "rgba(255,255,255,.35)" },
+  creme: { bg: ["#f6f1ea", "#efe5d8"], tx: "#2f3a33", sub: "#6b625b", acc: "#b4532f", accTx: "#fff", deco: "rgba(94,122,99,.12)", lin: "rgba(47,58,51,.25)" },
+  verde: { bg: ["#2f3a33", "#1f2823"], tx: "#f6f1ea", sub: "#c9d3c9", acc: "#b4532f", accTx: "#fff", deco: "rgba(94,122,99,.22)", lin: "rgba(246,241,234,.3)" },
+};
+const ar = { sel: [], fmt: "post", estilo: "terra", foto: null, fotoModo: "topo", logo: null, legManual: false, iniciada: false };
+const arServ = (id) => servicos.find(s => s.id === id);
+const arSoma = () => ar.sel.reduce((t, id) => t + (arServ(id)?.price_cents || 0), 0);
+const arPreco = () => { const c = paraCentavos($("arPreco").value); return Number.isFinite(c) && c > 0 ? c : 0; };
+async function arIniciar() {
+  if (!ar.iniciada) {
+    if (!Object.keys(settingsAtuais).length) { const r = await sb.from("tenants").select("settings").eq("id", tenantId).single(); if (!r.error) settingsAtuais = r.data.settings || {}; }
+    ar.iniciada = true;
+    const emp = settingsAtuais.empresa || {};
+    if (!$("arRodape").value) $("arRodape").value = emp.contato ? `Agende pelo WhatsApp ${emp.contato}` : "Agende pelo WhatsApp";
+    if (!$("arValidade").value) { const h = hojeLocal(), fim = new Date(Date.UTC(+h.slice(0, 4), +h.slice(5, 7), 0)); $("arValidade").value = `Válido até ${String(fim.getUTCDate()).padStart(2, "0")}/${h.slice(5, 7)}`; }
+    if (settingsAtuais.marca_logo) arCarregarImg(settingsAtuais.marca_logo).then(i => { ar.logo = i; $("arLogoTirar").classList.remove("hidden"); arDesenhar(); });
+  }
+  arListar(); arDesenhar();
+}
+function arListar() {
+  const b = $("arBusca").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const l = servicos.filter(s => s.active !== false && (!b || s.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(b)))
+    .sort((a, c) => (a.category || "~").localeCompare(c.category || "~") || a.name.localeCompare(c.name));
+  let cat = null, h = "";
+  for (const s of l) {
+    if ((s.category || "") !== cat) { cat = s.category || ""; h += `<div class="ar-cat">${esc(cat || "Sem categoria")}</div>`; }
+    h += `<label><input type="checkbox" data-arsv="${s.id}" ${ar.sel.includes(s.id) ? "checked" : ""}><span>${esc(s.name)}</span><small>${reais(s.price_cents)}</small></label>`;
+  }
+  $("arLista").innerHTML = h || '<p class="muted" style="padding:8px 10px;margin:0">Nenhum serviço encontrado.</p>';
+  $("arLista").querySelectorAll("[data-arsv]").forEach(c => c.onchange = () => {
+    const id = c.dataset.arsv;
+    if (c.checked && ar.sel.length >= 6) { c.checked = false; return aviso("No máximo 6 serviços por combo, para a arte ficar legível.", "err"); }
+    ar.sel = c.checked ? [...ar.sel, id] : ar.sel.filter(x => x !== id);
+    arPrecoPorPct(); arAtualizar();
+  });
+}
+function arPrecoPorPct() { // mantém o desconto escolhido quando muda a lista
+  const p = Number(String($("arPct").value).replace(",", "."));
+  if (p > 0 && p < 100 && ar.sel.length) $("arPreco").value = centsBr(Math.round(arSoma() * (1 - p / 100)));
+}
+function arAtualizar() {
+  const soma = arSoma(), pr = arPreco();
+  $("arSoma").value = soma ? reais(soma) : "";
+  $("arSel").innerHTML = ar.sel.map(id => `<span>${esc(arServ(id)?.name || "?")}</span>`).join("");
+  const varia = ar.sel.some(id => vinculos.some(v => v.service_id === id && v.price_cents != null && v.price_cents !== arServ(id)?.price_cents));
+  $("arAvisoPreco").textContent = !ar.sel.length ? "Marque os serviços para somar o preço avulso."
+    : pr && pr >= soma ? "O preço do combo está igual ou acima da soma avulsa: não há desconto para mostrar."
+    : (pr ? `Economia de ${reais(soma - pr)} (${Math.round((1 - pr / soma) * 100)}%).` : "") + (varia ? " A soma usa o preço do cadastro do serviço; alguns profissionais têm preço próprio." : "");
+  if (!ar.legManual) $("arLegenda").value = arLegendaAuto();
+  arDesenhar();
+}
+function arLegendaAuto() {
+  const soma = arSoma(), pr = arPreco(), nomes = ar.sel.map(id => arServ(id)?.name).filter(Boolean);
+  const t = $("arTitulo").value.trim() || "Combo especial", ch = $("arChamada").value.trim(), val = $("arValidade").value.trim(), rod = $("arRodape").value.trim();
+  return [`✨ ${t}${ch ? " · " + ch : ""}`, "",
+    nomes.length ? `Inclui: ${nomes.join(", ")}.` : "",
+    pr ? (pr < soma ? `De ${reais(soma)} por ${reais(pr)}. Você economiza ${reais(soma - pr)}.` : `Por ${reais(pr)}.`) : "",
+    val, "", rod ? rod + " 💬" : "Agende pelo WhatsApp 💬"].filter((x, i, a) => x || (a[i - 1] && i < a.length - 1)).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+function arCarregarImg(src) { return new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = src; }); }
+function arLerArquivo(f) { return new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = falha; r.readAsDataURL(f); }); }
+// quebra o texto em linhas que cabem na largura
+function arQuebrar(ctx, txt, larg) {
+  const out = []; let lin = "";
+  for (const p of String(txt).split(/\s+/).filter(Boolean)) {
+    const t = lin ? lin + " " + p : p;
+    if (ctx.measureText(t).width <= larg || !lin) lin = t; else { out.push(lin); lin = p; }
+  }
+  if (lin) out.push(lin); return out;
+}
+function arCobrir(ctx, img, x, y, w, h) { const k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+function arRet(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+const AR_SERIF = "Fraunces, Georgia, serif", AR_SANS = '"DM Sans", Arial, sans-serif';
+function arPintar(cv, fmt) {
+  const [W, H] = AR_FMT[fmt]; cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d"), E = { ...AR_EST[ar.estilo] }, s = W / 1080, pad = 84 * s;
+  const fundoFoto = ar.foto && ar.fotoModo === "fundo", fotoTopo = ar.foto && ar.fotoModo === "topo";
+  if (fundoFoto) Object.assign(E, { tx: "#fff", sub: "#f1e6dc", lin: "rgba(255,255,255,.4)" });
+  // fundo
+  const g = ctx.createLinearGradient(0, 0, W * .3, H); g.addColorStop(0, E.bg[0]); g.addColorStop(1, E.bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (fundoFoto) {
+    arCobrir(ctx, ar.foto, 0, 0, W, H);
+    const o = ctx.createLinearGradient(0, 0, 0, H); o.addColorStop(0, "rgba(20,16,14,.35)"); o.addColorStop(.45, "rgba(20,16,14,.55)"); o.addColorStop(1, "rgba(20,16,14,.85)"); ctx.fillStyle = o; ctx.fillRect(0, 0, W, H);
+  } else { // círculos decorativos
+    ctx.fillStyle = E.deco; ctx.beginPath(); ctx.arc(W * .95, H * (fotoTopo ? .62 : .08), 300 * s, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(W * .02, H * .97, 230 * s, 0, 7); ctx.fill();
+  }
+  let topo = pad;
+  if (fotoTopo) {
+    const fh = Math.round(H * (fmt === "post" ? .36 : fmt === "feed" ? .38 : .4));
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, fh - 60 * s); ctx.quadraticCurveTo(W / 2, fh + 50 * s, 0, fh - 60 * s); ctx.closePath(); ctx.clip();
+    arCobrir(ctx, ar.foto, 0, 0, W, fh + 60 * s); ctx.restore();
+    topo = fh + 40 * s;
+  }
+  // logo (em cima; com foto no topo vai para o rodapé)
+  const desenharLogo = (y, alt, alinhar) => {
+    if (ar.logo) { const k = Math.min(alt / ar.logo.height, (W * .42) / ar.logo.width), w = ar.logo.width * k, h = ar.logo.height * k; ctx.drawImage(ar.logo, alinhar === "c" ? (W - w) / 2 : pad, y, w, h); return h; }
+    ctx.fillStyle = E.tx; ctx.font = `600 ${alt * .62}px ${AR_SERIF}`; ctx.textBaseline = "top"; ctx.textAlign = alinhar === "c" ? "center" : "left";
+    ctx.fillText(salaoNome || "Terrasso", alinhar === "c" ? W / 2 : pad, y); ctx.textAlign = "left"; return alt * .62;
+  };
+  if (!fotoTopo) topo += desenharLogo(topo, 92 * s) + 30 * s;
+  else { // logo sobre a foto, numa etiqueta da cor do fundo
+    const alt = 60 * s; let w;
+    if (ar.logo) w = Math.min(alt / ar.logo.height, (W * .36) / ar.logo.width) * ar.logo.width; else { ctx.font = `600 ${alt * .62}px ${AR_SERIF}`; w = ctx.measureText(salaoNome || "Terrasso").width; }
+    arRet(ctx, pad - 24 * s, 56 * s, w + 48 * s, alt + 28 * s, 18 * s); ctx.fillStyle = E.bg[0]; ctx.fill();
+    desenharLogo(56 * s + 14 * s + (ar.logo ? 0 : alt * .1), alt);
+  }
+  // rodapé
+  const rod = $("arRodape").value.trim(), base = H - pad;
+  ctx.font = `600 ${30 * s}px ${AR_SANS}`;
+  let fimConteudo = base;
+  if (rod) { fimConteudo -= 42 * s; }
+  // conteúdo: mede com uma escala e diminui até caber
+  const soma = arSoma(), pr = arPreco(), comDe = $("arMostrarDe").checked && pr && pr < soma, itensPreco = $("arMostrarItens").checked;
+  const nomes = ar.sel.map(id => arServ(id)).filter(Boolean);
+  const ch = $("arChamada").value.trim(), tit = $("arTitulo").value.trim() || (nomes.length ? "Combo especial" : "Seu combo aqui"), val = $("arValidade").value.trim();
+  const largura = W - 2 * pad;
+  const blocos = (k) => {
+    const b = [], f = (n) => n * s * k;
+    if (ch) b.push({ h: f(44), d: (y) => { ctx.fillStyle = E.sub; ctx.font = `700 ${f(32)}px ${AR_SANS}`; ctx.letterSpacing = `${f(4)}px`; ctx.fillText(ch.toUpperCase(), pad, y); ctx.letterSpacing = "0px"; } });
+    ctx.font = `600 ${f(fmt === "story" ? 118 : 104)}px ${AR_SERIF}`;
+    const lt = arQuebrar(ctx, tit, largura).slice(0, 3), lh = f(fmt === "story" ? 124 : 110);
+    b.push({ h: lt.length * lh + f(8), d: (y) => { ctx.fillStyle = E.tx; ctx.font = `600 ${f(fmt === "story" ? 118 : 104)}px ${AR_SERIF}`; lt.forEach((l, i) => ctx.fillText(l, pad, y + i * lh)); } });
+    b.push({ h: f(34), d: (y) => { ctx.fillStyle = E.acc; ctx.fillRect(pad, y + f(10), f(120), f(6)); } });
+    if (nomes.length) {
+      const fs = nomes.length > 4 ? 36 : 40, lh2 = f(fs * 1.42);
+      ctx.font = `500 ${f(fs)}px ${AR_SANS}`;
+      const lin = nomes.flatMap(sv => arQuebrar(ctx, sv.name, largura - f(54) - (itensPreco ? f(220) : 0)).slice(0, 2).map((t, i) => ({ t, i, sv })));
+      b.push({ h: lin.length * lh2 + f(10), d: (y) => {
+        ctx.font = `500 ${f(fs)}px ${AR_SANS}`;
+        lin.forEach((l, j) => {
+          const yy = y + j * lh2;
+          if (l.i === 0) { ctx.fillStyle = E.acc; ctx.beginPath(); ctx.arc(pad + f(12), yy + f(fs * .55), f(9), 0, 7); ctx.fill(); }
+          ctx.fillStyle = E.tx; ctx.fillText(l.t, pad + f(44), yy);
+          if (itensPreco && l.i === 0) { ctx.fillStyle = E.sub; ctx.textAlign = "right"; ctx.fillText(reais(l.sv.price_cents), W - pad, yy); ctx.textAlign = "left"; }
+        });
+      } });
+    }
+    if (pr) {
+      b.push({ h: f(28), d: () => {} });
+      if (comDe) b.push({ h: f(52), d: (y) => { ctx.fillStyle = E.sub; ctx.font = `500 ${f(38)}px ${AR_SANS}`; const t = `de ${reais(soma)}`; ctx.fillText(t, pad, y); const w = ctx.measureText(t.slice(3)).width, x0 = pad + ctx.measureText("de ").width;
+        ctx.strokeStyle = E.sub; ctx.lineWidth = f(3); ctx.beginPath(); ctx.moveTo(x0, y + f(22)); ctx.lineTo(x0 + w, y + f(22)); ctx.stroke(); } });
+      const fp = fmt === "post" ? 104 : 120;
+      ctx.font = `600 ${f(fp)}px ${AR_SERIF}`; const t = reais(pr).replace(/\u00a0/g, " "), w = ctx.measureText(t).width;
+      ctx.font = `600 ${f(36)}px ${AR_SANS}`; const por = comDe ? "por " : "", wp = ctx.measureText(por).width;
+      ctx.font = `700 ${f(30)}px ${AR_SANS}`; const eco = `economize ${reais(soma - pr).replace(/\u00a0/g, " ")}`, we = ctx.measureText(eco).width;
+      const ecoAoLado = pad + wp + w + f(84) + we + f(36) <= W - pad;
+      b.push({ h: f(fp + 70) + (comDe && !ecoAoLado ? f(70) : 0), d: (y) => {
+        arRet(ctx, pad, y, wp + w + f(64), f(fp + 44), f(24)); ctx.fillStyle = E.acc; ctx.fill();
+        ctx.fillStyle = E.accTx; if (por) ctx.fillText(por, pad + f(30), y + f(fp * .48));
+        ctx.font = `600 ${f(fp)}px ${AR_SERIF}`; ctx.fillText(t, pad + f(32) + wp, y + f(16));
+        if (comDe) { ctx.font = `700 ${f(30)}px ${AR_SANS}`; const x = ecoAoLado ? pad + wp + w + f(84) : pad, yb = ecoAoLado ? y + f(fp * .3) : y + f(fp + 64);
+          arRet(ctx, x, yb, we + f(36), f(54), f(27)); ctx.strokeStyle = E.tx; ctx.lineWidth = f(2.5); ctx.stroke(); ctx.fillStyle = E.tx; ctx.fillText(eco, x + f(18), yb + f(11)); }
+      } });
+    }
+    if (val) b.push({ h: f(52), d: (y) => { ctx.fillStyle = E.sub; ctx.font = `500 ${f(32)}px ${AR_SANS}`; ctx.fillText(val, pad, y + f(10)); } });
+    return b;
+  };
+  ctx.textBaseline = "top";
+  let k = 1, bl = blocos(k), alt = bl.reduce((t, x) => t + x.h, 0);
+  while (alt > fimConteudo - topo && k > .55) { k -= .05; bl = blocos(k); alt = bl.reduce((t, x) => t + x.h, 0); }
+  while (k < 1.25) { const b2 = blocos(k + .05), a2 = b2.reduce((t, x) => t + x.h, 0); if (a2 > (fimConteudo - topo) * .8) break; k += .05; bl = b2; alt = a2; }
+  let y = topo + Math.max(0, (fimConteudo - topo - alt) * (fmt === "story" ? .45 : .5));
+  for (const x of bl) { x.d(y); y += x.h; }
+  // rodapé: linha + contato (+ logo quando a foto está no topo)
+  if (rod) {
+    ctx.textBaseline = "alphabetic"; ctx.fillStyle = E.tx; ctx.font = `600 ${30 * s}px ${AR_SANS}`;
+    const linhas = arQuebrar(ctx, rod, largura); ctx.fillText(linhas[0] + (linhas.length > 1 ? "…" : ""), pad, base);
+    ctx.strokeStyle = E.lin; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(pad, base - 52 * s); ctx.lineTo(W - pad, base - 52 * s); ctx.stroke();
+  }
+}
+let arPendente = false;
+function arDesenhar() {
+  if (arPendente || $("tab-arte").classList.contains("hidden")) return;
+  arPendente = true;
+  requestAnimationFrame(async () => {
+    arPendente = false;
+    try { await Promise.all([document.fonts.load(`600 100px Fraunces`), document.fonts.load(`500 40px "DM Sans"`), document.fonts.load(`700 40px "DM Sans"`)]); } catch {}
+    arPintar($("arCanvas"), ar.fmt);
+  });
+}
+function arNomeArquivo(fmt) { const t = ($("arTitulo").value.trim() || "combo").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); return `${t || "combo"}-${AR_FMT[fmt][2]}.png`; }
+function arBaixar(fmt) {
+  return new Promise((ok) => {
+    const cv = document.createElement("canvas"); arPintar(cv, fmt);
+    cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = arNomeArquivo(fmt); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ok(); }, "image/png");
+  });
+}
+function arValido() { if (!ar.sel.length) { aviso("Marque pelo menos um serviço.", "err"); return false; } if (!arPreco()) { aviso("Coloque o preço do combo.", "err"); return false; } return true; }
+$("arBaixar").onclick = async () => { if (!arValido()) return; await document.fonts.ready; arBaixar(ar.fmt); };
+$("arBaixarTodos").onclick = async () => { if (!arValido()) return; await document.fonts.ready; for (const f of Object.keys(AR_FMT)) { await arBaixar(f); await new Promise(r => setTimeout(r, 350)); } };
+$("arBusca").oninput = arListar;
+$("arPreco").oninput = () => { const p = arPreco(), s = arSoma(); $("arPct").value = p && s && p < s ? String(Math.round((1 - p / s) * 1000) / 10).replace(".", ",") : ""; arAtualizar(); };
+$("arPct").oninput = () => { arPrecoPorPct(); arAtualizar(); };
+for (const id of ["arChamada", "arTitulo", "arValidade", "arRodape", "arMostrarDe", "arMostrarItens"]) $(id).addEventListener("input", arAtualizar);
+$("arLegenda").oninput = () => { ar.legManual = true; };
+$("arLegRefazer").onclick = () => { ar.legManual = false; $("arLegenda").value = arLegendaAuto(); };
+$("arLegCopiar").onclick = async () => { try { await navigator.clipboard.writeText($("arLegenda").value); aviso("Texto copiado. Cole no Instagram ou no WhatsApp junto com a arte."); } catch { $("arLegenda").select(); aviso("Selecionei o texto: use Ctrl+C para copiar.", "err"); } };
+const arSeg = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v); arDesenhar(); });
+arSeg("arFormato", v => ar.fmt = v); arSeg("arEstilo", v => ar.estilo = v); arSeg("arFotoModo", v => ar.fotoModo = v);
+$("arFoto").onchange = async () => {
+  const f = $("arFoto").files[0]; if (!f) return;
+  try { ar.foto = await arCarregarImg(await arLerArquivo(f)); } catch { return aviso("Não consegui abrir essa imagem.", "err"); }
+  $("arFotoModo").classList.remove("hidden"); $("arFotoTirar").classList.remove("hidden"); arDesenhar();
+};
+$("arFotoTirar").onclick = () => { ar.foto = null; $("arFoto").value = ""; $("arFotoModo").classList.add("hidden"); $("arFotoTirar").classList.add("hidden"); arDesenhar(); };
+// logo: reduzido para no máximo 480 px e guardado em tenants.settings.marca_logo
+async function arSalvarLogo(dataUrl) {
+  const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+  if (atual.error) return erro(atual.error);
+  const novo = { ...(atual.data.settings || {}) }; if (dataUrl) novo.marca_logo = dataUrl; else delete novo.marca_logo;
+  const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
+  if (error) return erro(error);
+  if (!data.length) return aviso("Só o dono do salão pode salvar o logo. Ele vale só nesta arte por enquanto.", "err");
+  settingsAtuais = novo; aviso(dataUrl ? "Logo salvo para as próximas artes." : "Logo removido.");
+}
+$("arLogo").onchange = async () => {
+  const f = $("arLogo").files[0]; if (!f) return;
+  let img; try { img = await arCarregarImg(await arLerArquivo(f)); } catch { return aviso("Não consegui abrir essa imagem.", "err"); }
+  const k = Math.min(1, 480 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  const url = cv.toDataURL("image/png"); ar.logo = await arCarregarImg(url); $("arLogoTirar").classList.remove("hidden"); arDesenhar(); arSalvarLogo(url);
+};
+$("arLogoTirar").onclick = () => { ar.logo = null; $("arLogo").value = ""; $("arLogoTirar").classList.add("hidden"); arDesenhar(); arSalvarLogo(null); };
+// combo vindo da Kiara: preenche a tela
+function arAplicarCombo(c) {
+  if (!c) return;
+  ar.sel = (c.servico_ids || []).filter(id => arServ(id)).slice(0, 6);
+  $("arTitulo").value = c.titulo || ""; $("arChamada").value = c.chamada || ""; if (c.validade) $("arValidade").value = c.validade;
+  $("arPreco").value = c.preco_cents ? centsBr(c.preco_cents) : ""; $("arBusca").value = "";
+  const s = arSoma(); $("arPct").value = c.preco_cents && s > c.preco_cents ? String(Math.round((1 - c.preco_cents / s) * 1000) / 10).replace(".", ",") : "";
+  ar.legManual = !!c.legenda; $("arLegenda").value = c.legenda || arLegendaAuto();
+  arListar(); arAtualizar();
+}
+const arFmtResp = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+async function arPedirKiara(pedido) {
+  const r = await apiGestao("/api/kiara/perguntar", { pergunta: `Monte um combo para divulgar e preencha a arte (propor_combo). Pedido: ${pedido}`, historico: [] });
+  return r;
+}
+$("arKBtn").onclick = async () => {
+  const p = $("arKPergunta").value.trim() || "um combo com serviços que combinam e vendem bem";
+  const bt = $("arKBtn"); bt.disabled = true; bt.textContent = "Kiara montando…";
+  $("arKResp").classList.remove("hidden"); $("arKResp").textContent = "A Kiara está olhando o catálogo e as vendas…";
+  try { const r = await arPedirKiara(p); arAplicarCombo(r.combo); $("arKResp").innerHTML = arFmtResp(r.resposta || ""); }
+  catch (e) { $("arKResp").textContent = "Não consegui agora: " + (e.message || e); }
+  bt.disabled = false; bt.textContent = "✦ Pedir à Kiara";
+};
+$("arKPergunta").onkeydown = (e) => { if (e.key === "Enter") $("arKBtn").click(); };
 
 // ---------- Gerencial (só administrador): indicadores, rankings, ocupação e gráficos, com comparação ao período anterior ----------
 let ge = null;
