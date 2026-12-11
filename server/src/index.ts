@@ -11,6 +11,7 @@ import { staffReply, staffConversationAction, HttpError } from "./staff.js";
 import { startReminders } from "./reminders.js";
 import { startFeedback } from "./feedback.js";
 import { startPackages } from "./packages.js";
+import { startWelcome } from "./welcome.js";
 import { statusKiara } from "./alerts.js";
 import { metasApi, perguntarKiara } from "./gestao.js";
 
@@ -190,3 +191,4 @@ server.listen(config.port, () => console.log(`Terrasso.AI ouvindo na porta ${con
 startReminders();
 startFeedback();
 startPackages();
+startWelcome();
