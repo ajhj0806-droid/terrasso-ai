@@ -802,6 +802,9 @@
   .hist-pop .hp-tab { overflow:auto; min-height:0; flex:1; }
   .hist-pop #hpCorpo { display:flex; flex-direction:column; min-height:0; flex:1; }
   .hist-pop .hp-tab thead th { position:sticky; top:0; z-index:1; background:#f3ede6; }
+  .cl-filtros { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; font-size:13px; }
+  .cl-filtros label { display:flex; align-items:center; gap:6px; margin:0; font-weight:600; }
+  .cl-filtros select, .cl-filtros input { width:auto; height:32px; min-height:0; }
   .pager { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:13px; }
   .pager .pg-bts { display:flex; align-items:center; gap:4px; }
   .pager button { min-height:0; height:28px; padding:0 10px; }
@@ -1759,6 +1762,7 @@
 <li>Em Clientes, clique em <b>Classificação</b>.</li>
 <li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
 <li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, em todo o histórico da cliente (todos os anos). Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
+<li>Acima da lista há filtros por <b>Classificação</b> e por <b>Última visita</b> (no ano, no mês, no dia, antes de uma data ou sem visita). Eles combinam com a busca por nome ou celular.</li>
 <li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
 </ol></div>
 </details>
@@ -2369,6 +2373,15 @@
             <button id="clNovo">+ Novo cliente</button>
             <input id="clBusca" type="search" placeholder="Buscar por nome ou celular" style="max-width:260px">
           </span>
+        </div>
+        <div class="cl-filtros">
+          <label>Classificação <select id="clfCat"><option value="">Todas</option></select></label>
+          <label>Última visita <select id="clfUv"><option value="">Qualquer data</option><option value="ano">No ano</option><option value="mes">No mês</option><option value="dia">No dia</option><option value="antes">Antes de</option><option value="nunca">Sem visita</option></select></label>
+          <input id="clfAno" type="number" min="2000" max="2100" step="1" class="hidden" aria-label="Ano" style="width:90px">
+          <input id="clfMes" type="month" class="hidden" aria-label="Mês">
+          <input id="clfDia" type="date" class="hidden" aria-label="Dia">
+          <button type="button" class="ghost hidden" id="clfLimpar">Limpar filtros</button>
+          <span class="muted" id="clfConta"></span>
         </div>
         <table><thead id="clCab"></thead><tbody id="clLista"></tbody></table>
         <div class="pager" id="clPag"></div>
@@ -8696,7 +8709,7 @@ async function carregarClientes() {
   for (const x of s.data) clientStats[x.client_id] = x;
   clPacFim = {};
   for (const p of pkc.data || []) { const fi = pacoteFimInfo(p); if (fi && (!clPacFim[p.client_id] || fi.fim)) clPacFim[p.client_id] = { ...fi, nome: p.name }; }
-  listaClientes = c.data; desenharClientes();
+  listaClientes = c.data; prepararFiltrosClientes(); desenharClientes();
 }
 $("clBusca").oninput = desenharClientes;
 $("tAbrir").onclick = () => { $("tCard").classList.toggle("hidden"); };
@@ -8912,6 +8925,42 @@ function clienteBate(c, q) {
   const t = telLocal(c.phone_e164);
   return t.includes(qd) || sem9(t).includes(sem9(qd)) || t.includes(sem9(qd));
 }
+// ---------- Filtros da lista de clientes: classificação e data da última visita (ano, mês, dia, antes de, sem visita) ----------
+// Última visita = a mais recente entre o Terrasso, o histórico importado e a "Última visita" da importação de clientes.
+function ultimaVisitaDia(c) {
+  const st = clientStats[c.id] || {}, nova = st.last_visit ? new Date(st.last_visit).toLocaleDateString("en-CA", { timeZone: TZ }) : null, velha = c.legacy_last_visit || null;
+  return nova && (!velha || nova >= velha) ? nova : velha;
+}
+function clienteNoFiltro(c) {
+  const cat = $("clfCat").value;
+  if (cat && String(categoriaDe(clientStats[c.id]?.points)?.id || "") !== cat) return false;
+  const uv = $("clfUv").value; if (!uv) return true;
+  const d = ultimaVisitaDia(c);
+  if (uv === "nunca") return !d;
+  if (!d) return false;
+  if (uv === "ano") { const a = $("clfAno").value; return !a || d.slice(0, 4) === a; }
+  if (uv === "mes") { const m = $("clfMes").value; return !m || d.slice(0, 7) === m; }
+  if (uv === "dia") { const x = $("clfDia").value; return !x || d === x; }
+  if (uv === "antes") { const x = $("clfDia").value; return !x || d < x; }
+  return true;
+}
+function prepararFiltrosClientes() {
+  const sel = $("clfCat"), v = sel.value;
+  sel.innerHTML = '<option value="">Todas</option>' + [...categorias].sort((a, b) => b.min_points - a.min_points).map(c => `<option value="${c.id}">${esc(c.name)} (${c.min_points}+ pontos)</option>`).join("");
+  sel.value = categorias.some(c => String(c.id) === v) ? v : "";
+}
+$("clfUv").onchange = () => {
+  const uv = $("clfUv").value;
+  $("clfAno").classList.toggle("hidden", uv !== "ano"); $("clfMes").classList.toggle("hidden", uv !== "mes"); $("clfDia").classList.toggle("hidden", !["dia", "antes"].includes(uv));
+  const hoje = hojeLocal();
+  if (uv === "ano" && !$("clfAno").value) $("clfAno").value = hoje.slice(0, 4);
+  if (uv === "mes" && !$("clfMes").value) $("clfMes").value = hoje.slice(0, 7);
+  if (["dia", "antes"].includes(uv) && !$("clfDia").value) $("clfDia").value = hoje;
+  desenharClientes();
+};
+for (const id of ["clfCat", "clfAno", "clfMes", "clfDia"]) { $(id).onchange = desenharClientes; if (id !== "clfCat") $(id).oninput = desenharClientes; }
+$("clfLimpar").onclick = () => { $("clfCat").value = ""; $("clfUv").value = ""; $("clfUv").onchange(); };
+
 // ---------- Paginação das listas (Clientes, Produtos, Comandas) ----------
 // Desenha só uma página da lista; a barra fica no elemento #<chave>Pag. Volta para a página 1 quando a busca/filtro muda.
 const PAG = {};
@@ -8935,13 +8984,16 @@ function paginar(chave, lista, assinatura, redesenhar) {
 }
 function desenharClientes() {
   const q = $("clBusca").value.trim();
-  const lista = listaClientes.filter(c => clienteBate(c, q))
+  const lista = listaClientes.filter(c => clienteBate(c, q) && clienteNoFiltro(c))
     .sort((a, b) => (clientStats[b.id]?.points ?? 0) - (clientStats[a.id]?.points ?? 0));
   const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
   $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto total</th><th>Última visita</th><th></th></tr>"
     : "<tr><th>Cliente</th><th>Classificação</th><th></th></tr>";
-  const pagCl = paginar("cl", lista, q, desenharClientes);
+  const pagCl = paginar("cl", lista, [q, $("clfCat").value, $("clfUv").value, $("clfAno").value, $("clfMes").value, $("clfDia").value].join("|"), desenharClientes);
+  const filtrando = !!($("clfCat").value || $("clfUv").value);
+  $("clfLimpar").classList.toggle("hidden", !filtrando);
+  $("clfConta").textContent = filtrando || q ? `${lista.length.toLocaleString("pt-BR")} de ${listaClientes.length.toLocaleString("pt-BR")} cliente(s)` : "";
   if (!adm) {
     $("clLista").innerHTML = pagCl.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td><td><button class="ghost" data-clh="${c.id}">Histórico</button></td></tr>`).join("")
       || '<tr><td colspan="3" class="muted">Nenhum cliente encontrado.</td></tr>';
