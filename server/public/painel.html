@@ -1762,6 +1762,7 @@
 <li>Em Clientes, clique em <b>Classificação</b>.</li>
 <li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
 <li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, em todo o histórico da cliente (todos os anos). Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
+<li>A lista só aparece depois de clicar em <b>Buscar</b> (ou Enter na busca): escolha os filtros antes, ou deixe em branco para ver todas. Em <b>Produtos</b> é igual: filtros de nome/código, categoria, marca, estoque (para repor, sem estoque) e situação, depois Buscar.</li>
 <li>Acima da lista há filtros por <b>Classificação</b> e por <b>Última visita</b> (no ano, no mês, no dia, antes de uma data ou sem visita). Eles combinam com a busca por nome ou celular.</li>
 <li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
 </ol></div>
@@ -2371,7 +2372,7 @@
           <span class="actions" style="margin:0;align-items:center">
             <button class="ghost" id="tAbrir">Classificação</button>
             <button id="clNovo">+ Novo cliente</button>
-            <input id="clBusca" type="search" placeholder="Buscar por nome ou celular" style="max-width:260px">
+            <input id="clBusca" type="search" placeholder="Nome ou celular (Enter busca)" style="max-width:260px">
           </span>
         </div>
         <div class="cl-filtros">
@@ -2380,6 +2381,7 @@
           <input id="clfAno" type="number" min="2000" max="2100" step="1" class="hidden" aria-label="Ano" style="width:90px">
           <input id="clfMes" type="month" class="hidden" aria-label="Mês">
           <input id="clfDia" type="date" class="hidden" aria-label="Dia">
+          <button type="button" id="clBuscar">Buscar</button>
           <button type="button" class="ghost hidden" id="clfLimpar">Limpar filtros</button>
           <span class="muted" id="clfConta"></span>
         </div>
@@ -2418,6 +2420,16 @@
       </div>
 
       <div class="card">
+        <div class="cl-filtros">
+          <input id="prfTxt" type="search" placeholder="Nome, código, código de barras ou marca" style="min-width:260px">
+          <label>Categoria <select id="prfCat"><option value="">Todas</option></select></label>
+          <label>Marca <select id="prfMarca"><option value="">Todas</option></select></label>
+          <label>Estoque <select id="prfEst"><option value="">Todos</option><option value="repor">Para repor (no mínimo ou abaixo)</option><option value="zero">Sem estoque</option><option value="com">Com estoque</option></select></label>
+          <label>Situação <select id="prfAtivo"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="">Todos</option></select></label>
+          <button type="button" id="prBuscar">Buscar</button>
+          <button type="button" class="ghost hidden" id="prfLimpar">Limpar filtros</button>
+          <span class="muted" id="prfConta"></span>
+        </div>
         <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Conteúdo</th><th>Unidade</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
         <div class="pager" id="prPag"></div>
       </div>
@@ -8686,32 +8698,69 @@ $("tSalvar").onclick = async () => {
 };
 let listaClientes = [];
 let clPacFim = {};
-let clSemLegado = false;
-async function carregarClientes() {
-  await carregarCategorias();
+let clSemLegado = false, clBuscou = false, clSeq = 0;
+// A lista só carrega depois de clicar em Buscar (com os filtros escolhidos). Salvar, excluir ou importar refaz a última busca.
+// Classificação e última visita são filtradas no banco (view client_stats); nome/celular aqui (busca sem acento).
+async function carregarClientes(buscar) {
+  await carregarCategorias(); prepararFiltrosClientes();
+  if (buscar) clBuscou = true;
+  if (!clBuscou) { listaClientes = []; desenharClientes(); return; }
+  $("clBuscar").disabled = true; $("clLista").innerHTML = '<tr><td colspan="9" class="muted">Buscando…</td></tr>';
+  try { await buscarClientesBanco(); } finally { $("clBuscar").disabled = false; }
+}
+async function buscarClientesBanco() {
   // Lê em páginas de 1000 (a importação pode trazer mais clientes que o limite de uma consulta).
   const todas = async (q) => { const l = []; for (let de = 0; ; de += 1000) { const r = await q().range(de, de + 999); if (r.error) return r; l.push(...r.data); if (r.data.length < 1000) return { data: l }; } };
+  const emLotes = async (ids, q) => { const l = []; for (let i = 0; i < ids.length; i += 200) { const r = await q(ids.slice(i, i + 200)); if (r.error) return r; l.push(...r.data); } return { data: l }; };
   const colsCli = ehAdmin() ? "id, full_name, phone_e164, email, birth_date, notes, referred_by_professional_id, created_at, blocked_at" : "id, full_name, phone_e164, referred_by_professional_id";
-  const lerCli = async () => {
+  const lerCli = async (ids) => {
+    const base = (cols) => ids ? emLotes(ids, (l) => sb.from("clients").select(cols).eq("tenant_id", tenantId).in("id", l))
+      : todas(() => sb.from("clients").select(cols).eq("tenant_id", tenantId).order("full_name"));
     if (ehAdmin() && !clSemLegado) {
-      const r = await todas(() => sb.from("clients").select(colsCli + ", legacy_last_visit, legacy_total_spent_cents, legacy_visits").eq("tenant_id", tenantId).order("full_name"));
+      const r = await base(colsCli + ", legacy_last_visit, legacy_total_spent_cents, legacy_visits");
       if (!r.error) return r;
       clSemLegado = true; // SQL da importação ainda não rodado: segue sem os dados do sistema anterior
     }
-    return todas(() => sb.from("clients").select(colsCli).eq("tenant_id", tenantId).order("full_name"));
+    return base(colsCli);
   };
-  const [c, s, pkc] = await Promise.all([
-    lerCli(),
-    todas(() => sb.from("client_stats").select("*").eq("tenant_id", tenantId).order("client_id")),
-    sb.from("client_packages").select("client_id, name, expires_at, status, client_package_items(quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("status", "active").gte("expires_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(1000),
-  ]);
-  for (const r of [c, s]) if (r.error) return erro(r.error);
-  for (const x of s.data) clientStats[x.client_id] = x;
+  const q = $("clBusca").value.trim(), cat = $("clfCat").value, uv = $("clfUv").value;
+  let cli, stats;
+  if (cat || uv) {
+    const ord = [...categorias].sort((x, y) => x.min_points - y.min_points), i = ord.findIndex(c => String(c.id) === cat);
+    const inicio = (d) => localParaUtc(d, "00:00").toISOString();
+    let ate = null, de = null;
+    if (uv === "ano" && $("clfAno").value) { const y = Number($("clfAno").value); de = `${y}-01-01`; ate = `${y + 1}-01-01`; }
+    if (uv === "mes" && $("clfMes").value) { const [y, m] = $("clfMes").value.split("-").map(Number); de = `${y}-${String(m).padStart(2, "0")}-01`; ate = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`; }
+    if (uv === "dia" && $("clfDia").value) { de = $("clfDia").value; ate = somarDias(de, 1); }
+    if (uv === "antes" && $("clfDia").value) ate = $("clfDia").value;
+    stats = await todas(() => {
+      let x = sb.from("client_stats").select("*").eq("tenant_id", tenantId);
+      if (i >= 0) { if (i > 0) x = x.gte("points", ord[i].min_points); if (i < ord.length - 1) x = x.lt("points", ord[i + 1].min_points); }
+      if (uv === "nunca") x = x.is("last_visit", null);
+      if (de) x = x.gte("last_visit", inicio(de));
+      if (ate) x = x.lt("last_visit", inicio(ate));
+      return x.order("client_id");
+    });
+    if (stats.error) return erro(stats.error);
+    cli = await lerCli(stats.data.map(x => x.client_id));
+  } else {
+    cli = await lerCli(null);
+    if (cli.error) return erro(cli.error);
+    const ok = q ? cli.data.filter(c => clienteBate(c, q)) : cli.data;
+    stats = ok.length === cli.data.length ? await todas(() => sb.from("client_stats").select("*").eq("tenant_id", tenantId).order("client_id"))
+      : await emLotes(ok.map(c => c.id), (l) => sb.from("client_stats").select("*").eq("tenant_id", tenantId).in("client_id", l));
+  }
+  for (const r of [cli, stats]) if (r.error) return erro(r.error);
+  for (const x of stats.data) clientStats[x.client_id] = x;
+  const lista = (q ? cli.data.filter(c => clienteBate(c, q)) : cli.data);
+  const ids = lista.map(c => c.id);
+  const pkc = ids.length ? await emLotes(ids, (l) => sb.from("client_packages").select("client_id, name, expires_at, status, client_package_items(quantity_total, quantity_used)").eq("tenant_id", tenantId).eq("status", "active").in("client_id", l).gte("expires_at", new Date(Date.now() - 30 * 86400000).toISOString())) : { data: [] };
   clPacFim = {};
   for (const p of pkc.data || []) { const fi = pacoteFimInfo(p); if (fi && (!clPacFim[p.client_id] || fi.fim)) clPacFim[p.client_id] = { ...fi, nome: p.name }; }
-  listaClientes = c.data; prepararFiltrosClientes(); desenharClientes();
+  listaClientes = lista; clSeq++; desenharClientes();
 }
-$("clBusca").oninput = desenharClientes;
+$("clBuscar").onclick = () => carregarClientes(true);
+$("clBusca").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); carregarClientes(true); } };
 $("tAbrir").onclick = () => { $("tCard").classList.toggle("hidden"); };
 $("tFechar").onclick = () => $("tCard").classList.add("hidden");
 $("clNovo").onclick = () => abrirCliente(null);
@@ -8931,19 +8980,6 @@ function ultimaVisitaDia(c) {
   const st = clientStats[c.id] || {}, nova = st.last_visit ? new Date(st.last_visit).toLocaleDateString("en-CA", { timeZone: TZ }) : null, velha = c.legacy_last_visit || null;
   return nova && (!velha || nova >= velha) ? nova : velha;
 }
-function clienteNoFiltro(c) {
-  const cat = $("clfCat").value;
-  if (cat && String(categoriaDe(clientStats[c.id]?.points)?.id || "") !== cat) return false;
-  const uv = $("clfUv").value; if (!uv) return true;
-  const d = ultimaVisitaDia(c);
-  if (uv === "nunca") return !d;
-  if (!d) return false;
-  if (uv === "ano") { const a = $("clfAno").value; return !a || d.slice(0, 4) === a; }
-  if (uv === "mes") { const m = $("clfMes").value; return !m || d.slice(0, 7) === m; }
-  if (uv === "dia") { const x = $("clfDia").value; return !x || d === x; }
-  if (uv === "antes") { const x = $("clfDia").value; return !x || d < x; }
-  return true;
-}
 function prepararFiltrosClientes() {
   const sel = $("clfCat"), v = sel.value;
   sel.innerHTML = '<option value="">Todas</option>' + [...categorias].sort((a, b) => b.min_points - a.min_points).map(c => `<option value="${c.id}">${esc(c.name)} (${c.min_points}+ pontos)</option>`).join("");
@@ -8956,10 +8992,8 @@ $("clfUv").onchange = () => {
   if (uv === "ano" && !$("clfAno").value) $("clfAno").value = hoje.slice(0, 4);
   if (uv === "mes" && !$("clfMes").value) $("clfMes").value = hoje.slice(0, 7);
   if (["dia", "antes"].includes(uv) && !$("clfDia").value) $("clfDia").value = hoje;
-  desenharClientes();
 };
-for (const id of ["clfCat", "clfAno", "clfMes", "clfDia"]) { $(id).onchange = desenharClientes; if (id !== "clfCat") $(id).oninput = desenharClientes; }
-$("clfLimpar").onclick = () => { $("clfCat").value = ""; $("clfUv").value = ""; $("clfUv").onchange(); };
+$("clfLimpar").onclick = () => { $("clfCat").value = ""; $("clfUv").value = ""; $("clBusca").value = ""; $("clfUv").onchange(); $("clfLimpar").classList.add("hidden"); };
 
 // ---------- Paginação das listas (Clientes, Produtos, Comandas) ----------
 // Desenha só uma página da lista; a barra fica no elemento #<chave>Pag. Volta para a página 1 quando a busca/filtro muda.
@@ -8984,19 +9018,19 @@ function paginar(chave, lista, assinatura, redesenhar) {
 }
 function desenharClientes() {
   const q = $("clBusca").value.trim();
-  const lista = listaClientes.filter(c => clienteBate(c, q) && clienteNoFiltro(c))
+  const lista = [...listaClientes]
     .sort((a, b) => (clientStats[b.id]?.points ?? 0) - (clientStats[a.id]?.points ?? 0));
   const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
   $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto total</th><th>Última visita</th><th></th></tr>"
     : "<tr><th>Cliente</th><th>Classificação</th><th></th></tr>";
-  const pagCl = paginar("cl", lista, [q, $("clfCat").value, $("clfUv").value, $("clfAno").value, $("clfMes").value, $("clfDia").value].join("|"), desenharClientes);
-  const filtrando = !!($("clfCat").value || $("clfUv").value);
+  const pagCl = paginar("cl", lista, clSeq, desenharClientes);
+  const filtrando = !!($("clfCat").value || $("clfUv").value || q);
   $("clfLimpar").classList.toggle("hidden", !filtrando);
-  $("clfConta").textContent = filtrando || q ? `${lista.length.toLocaleString("pt-BR")} de ${listaClientes.length.toLocaleString("pt-BR")} cliente(s)` : "";
+  $("clfConta").textContent = clBuscou ? `${lista.length.toLocaleString("pt-BR")} cliente(s) encontrada(s)` : "";
   if (!adm) {
     $("clLista").innerHTML = pagCl.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td><td><button class="ghost" data-clh="${c.id}">Histórico</button></td></tr>`).join("")
-      || '<tr><td colspan="3" class="muted">Nenhum cliente encontrado.</td></tr>';
+      || `<tr><td colspan="3" class="muted">${clBuscou ? "Nenhum cliente encontrado." : "Escolha os filtros (ou deixe em branco para ver todas) e clique em Buscar."}</td></tr>`;
     $("clLista").querySelectorAll("[data-clh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.clh));
     return;
   }
@@ -9012,7 +9046,7 @@ function desenharClientes() {
       <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
       <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${ultVisita(st, c)}</td>
       <td><span class="actions cad-acoes"><button class="ghost" data-clh="${c.id}">Histórico</button><button class="ghost" data-cle="${c.id}">Editar</button><button class="ghost danger-lnk" data-clx="${c.id}">Excluir</button></span></td></tr>`; }).join("")
-    || '<tr><td colspan="9" class="muted">Nenhum cliente encontrado.</td></tr>';
+    || `<tr><td colspan="9" class="muted">${clBuscou ? "Nenhum cliente encontrado." : "Escolha os filtros (ou deixe em branco para ver todas) e clique em Buscar."}</td></tr>`;
   $("clLista").querySelectorAll("[data-cle]").forEach(b => b.onclick = () => abrirCliente(b.dataset.cle));
   $("clLista").querySelectorAll("[data-clx]").forEach(b => b.onclick = () => excluirCliente(b.dataset.clx));
   $("clLista").querySelectorAll("[data-clh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.clh));
@@ -9239,9 +9273,39 @@ $("catAdd").onclick = async () => {
 };
 
 // ---------- Produtos ----------
+// Filtros da lista de produtos: só aplicam ao clicar em Buscar (ou Enter). Até lá a lista não é desenhada.
+let prFiltro = null, prSeq = 0;
+function prepararFiltrosProdutos() {
+  const opc = (sel, vals) => { const v = sel.value; sel.innerHTML = '<option value="">Todas</option>' + vals.map(x => `<option>${esc(x)}</option>`).join(""); sel.value = vals.includes(v) ? v : ""; };
+  const uniq = (l) => [...new Map(l.filter(Boolean).map(x => [semAcento(x.trim()), x.trim()])).values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  opc($("prfCat"), uniq(produtos.map(p => p.category))); opc($("prfMarca"), uniq(produtos.map(p => p.brand)));
+}
+function produtoNoFiltro(p, f) {
+  if (f.ativo === "ativos" && p.active === false) return false;
+  if (f.ativo === "inativos" && p.active !== false) return false;
+  if (f.cat && semAcento(p.category || "") !== semAcento(f.cat)) return false;
+  if (f.marca && semAcento(p.brand || "") !== semAcento(f.marca)) return false;
+  const est = Number(p.stock_qty || 0);
+  if (f.est === "repor" && !(est <= Number(p.min_stock || 0))) return false;
+  if (f.est === "zero" && est > 0) return false;
+  if (f.est === "com" && est <= 0) return false;
+  if (f.txt) { const alvo = semAcento([p.name, p.internal_code, p.barcode, p.brand, p.product_line].filter(Boolean).join(" ")); if (!semAcento(f.txt).split(" ").filter(Boolean).every(w => alvo.includes(w))) return false; }
+  return true;
+}
+function buscarProdutos() {
+  prFiltro = { txt: $("prfTxt").value.trim(), cat: $("prfCat").value, marca: $("prfMarca").value, est: $("prfEst").value, ativo: $("prfAtivo").value };
+  prSeq++; desenharProdutos();
+}
+$("prBuscar").onclick = buscarProdutos;
+$("prfTxt").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); buscarProdutos(); } };
+$("prfLimpar").onclick = () => { $("prfTxt").value = ""; $("prfCat").value = ""; $("prfMarca").value = ""; $("prfEst").value = ""; $("prfAtivo").value = "ativos"; $("prfLimpar").classList.add("hidden"); };
 function desenharProdutos() {
-  const pagPr = paginar("pr", produtos, produtos.length, desenharProdutos);
-  $("prLista").innerHTML = produtos.length ? pagPr.map(p => `<tr>
+  prepararFiltrosProdutos();
+  const lista = prFiltro ? produtos.filter(p => produtoNoFiltro(p, prFiltro)) : [];
+  $("prfLimpar").classList.toggle("hidden", !prFiltro || !(prFiltro.txt || prFiltro.cat || prFiltro.marca || prFiltro.est || prFiltro.ativo !== "ativos"));
+  $("prfConta").textContent = prFiltro ? `${lista.length} de ${produtos.length} produto(s)` : "";
+  const pagPr = paginar("pr", lista, prSeq, desenharProdutos);
+  $("prLista").innerHTML = !prFiltro ? '<tr><td colspan="8" class="muted">Escolha os filtros (ou deixe em branco) e clique em Buscar.</td></tr>' : lista.length ? pagPr.map(p => `<tr>
       <td><b>${esc(p.name)}</b>${p.internal_code ? ` <span class="muted" style="font-size:12px">cód. ${esc(p.internal_code)}</span>` : ""}${p.brand ? ` <span class="pr-marca">${esc(p.brand)}</span>` : ""}${p.product_line ? ` <span class="muted" style="font-size:12px">${esc(p.product_line)}</span>` : ""}${p.category ? ` <span class="muted">· ${esc(p.category)}</span>` : ""}${p.active ? "" : ' <span class="pill off">inativo</span>'}${p.description ? `<div class="muted" style="font-size:12px;white-space:normal;max-width:420px">${esc(p.description)}</div>` : ""}</td>
       ${(() => { const m = medidaProd(p); return m ? `<td class="n">${fmtNum(m.qtd)}</td><td>${esc(m.un)}${p.sell_fractional ? '<br><span class="muted" style="font-size:12px">fracionado</span>' : ""}</td>` : '<td class="n"><span class="muted">—</span></td><td><span class="muted">—</span></td>'; })()}
       <td class="n">${reais(p.price_cents)}</td>
@@ -9249,7 +9313,7 @@ function desenharProdutos() {
       <td class="n">${p.cost_cents != null ? `${reais(p.price_cents - p.cost_cents)}<br><span class="muted" style="font-size:12px">${p.price_cents ? Math.round((p.price_cents - p.cost_cents) / p.price_cents * 100) : 0}%</span>` : '<span class="muted">—</span>'}</td>
       <td class="n">${Number(p.stock_qty) <= Number(p.min_stock) ? `<span class="m-deve">${fmtQ(p.stock_qty)}</span> <span class="pill off">repor</span>` : fmtQ(p.stock_qty)}</td>
       <td class="n"><span class="actions" style="margin:0;justify-content:flex-end"><button class="ghost" data-ent="${p.id}">+ Entrada</button><button class="ghost" data-edit-pr="${p.id}">Editar</button>${ehAdmin() ? `<button class="ghost danger-lnk" data-del-pr="${p.id}">Excluir</button>` : ""}</span></td></tr>`).join("")
-    : '<tr><td colspan="8" class="muted">Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão.</td></tr>';
+    : `<tr><td colspan="8" class="muted">${produtos.length ? "Nenhum produto com esses filtros." : "Nenhum produto ainda. Cadastre os produtos que vocês vendem no salão."}</td></tr>`;
   $("prLista").querySelectorAll("[data-edit-pr]").forEach(b => b.onclick = () => editarProduto(b.dataset.editPr));
   $("prLista").querySelectorAll("[data-del-pr]").forEach(b => b.onclick = () => excluirProduto(b.dataset.delPr));
   // sugestões de marca: as que já existem no cadastro (evita "Wella" e "wella" como marcas diferentes)
