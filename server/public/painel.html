@@ -2063,7 +2063,7 @@
 
 <details data-p="rec adm"><summary>16. Kiara (WhatsApp), Conversas e Perfil da IA <span class="mn-pap">recepção e administrador</span></summary>
 <p>A Kiara responde as clientes no WhatsApp, consulta horários livres e marca na Agenda. Ela segue o que estiver escrito em <b>Perfil da IA</b>. O botão no topo liga ou desliga a Kiara para todas as conversas.</p>
-<p>Também envia lembrete na véspera, pede avaliação depois do atendimento e oferece a renovação do pacote perto do fim, quando ligados.</p>
+<p>Também envia lembrete na véspera, dá boas-vindas quando a comanda é aberta (com os atendimentos do dia: horário, serviço e profissional), pede avaliação depois do atendimento e oferece a renovação do pacote perto do fim, quando ligados.</p>
 <div class="mn-passo"><b>Como atender uma conversa pela equipe</b>
 <ol>
 <li>Abra <b>Perfil de IA › Conversas</b>. O número vermelho no menu mostra quem está esperando resposta.</li>
@@ -2079,7 +2079,7 @@
 <li>Abra <b>Perfil de IA › Perfil da IA</b>.</li>
 <li>Preencha nome da assistente, jeito de falar, políticas do salão (atrasos, cancelamento, sinal), informações e perguntas frequentes e diferenciais.</li>
 <li>Em <b>Antecedência mínima</b>, diga com quantos minutos de antecedência a Kiara pode marcar (60 = às 16:20 ela só marca a partir das 17:20; 0 = encaixe imediato).</li>
-<li>Ligue ou desligue o lembrete e o pedido de avaliação e clique em <b>Salvar perfil</b>. Vale a partir da próxima mensagem.</li>
+<li>Ligue ou desligue o lembrete, as boas-vindas ao abrir a comanda e o pedido de avaliação e clique em <b>Salvar perfil</b>. Vale a partir da próxima mensagem. As boas-vindas saem cerca de 1 minuto depois de abrir a comanda, uma vez por cliente por dia, e não vão para cliente bloqueada ou que recusou mensagens.</li>
 </ol></div>
 </details>
 
@@ -2644,7 +2644,8 @@
         <p class="muted" style="font-size:12px;margin:4px 0 0">Se a Kiara parar (créditos da IA acabaram, chave recusada), o alerta aparece na faixa do painel e vai também para este WhatsApp. Pela regra da Meta, a mensagem só chega se esse número mandou alguma mensagem para o WhatsApp do salão nas últimas 24 horas. Problemas da própria Meta (pagamento, token, bloqueio) aparecem só no painel.</p>
         <label class="checks" style="margin-top:14px"><span><input type="checkbox" id="aLembrete"> Mandar lembrete no WhatsApp na véspera, com botões "Confirmar" e "Preciso remarcar"</span></label>
         <label class="checks" style="margin-top:10px"><span><input type="checkbox" id="aAval"> Pedir avaliação do atendimento no WhatsApp, 2 horas depois de concluído (Ótimo / Bom / Pode melhorar)</span></label>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">As duas mensagens só funcionam depois que os modelos forem aprovados pela Meta e houver forma de pagamento na conta do WhatsApp. Avaliação baixa vira alerta na aba Conversas.</p>
+        <label class="checks" style="margin-top:10px"><span><input type="checkbox" id="aBoasVindas"> Dar boas-vindas no WhatsApp quando a comanda for aberta, com os atendimentos da cliente no dia (horário, serviço e profissional). Uma vez por dia.</span></label>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">As mensagens só funcionam depois que os modelos forem aprovados pela Meta e houver forma de pagamento na conta do WhatsApp. Avaliação baixa vira alerta na aba Conversas.</p>
         <div class="actions"><button id="aSalvar">Salvar perfil</button></div>
       </div>
       <div class="card" id="empCard">
@@ -2873,7 +2874,7 @@ const MAPA = {
     ["equipe", "profissionais", "login"], ["servicos", "profissionais", "serviços e comissão"], ["horarios", "agenda", "horários livres"],
     ["profissionais", "agenda", "quem atende"], ["servicos", "agenda", "preço e duração"], ["clientes", "agenda", "cliente"],
     ["perfil", "conversas", "instruções"], ["conversas", "agenda", "marca horário"], ["conversas", "clientes", "cadastra cliente nova"],
-    ["agenda", "comandas", "abrir comanda"], ["pacotes", "comandas", "venda e sessões"], ["creditos", "comandas", "saldo de crédito"],
+    ["agenda", "comandas", "abrir comanda"], ["comandas", "conversas", "boas-vindas no WhatsApp"], ["pacotes", "comandas", "venda e sessões"], ["creditos", "comandas", "saldo de crédito"],
     ["produtos", "comandas", "venda e uso"], ["pacotes", "alertas", "pacote acabando"], ["conversas", "alertas", "quer renovar"], ["produtos", "alertas", "estoque baixo"], ["comandas", "produtos", "baixa de estoque"], ["creditos", "caixadia", "receita do depósito"],
     ["caixadia", "comandas", "caixa aberto recebe"], ["comandas", "caixadia", "receitas, pagamentos, dívidas"], ["comandas", "comissoes", "comissão no fechamento"],
     ["caixadia", "comissoes", "adiantamentos"], ["comandas", "caixa", "faturamento"], ["comandas", "gerencial", "vendas e atendimentos"],
@@ -4457,6 +4458,7 @@ async function carregarPerfil() {
   $("aAntec").value = settingsAtuais.antecedencia_min ?? 60;
   $("aAlerta").value = settingsAtuais.alerta_whatsapp || "";
   $("aAval").checked = settingsAtuais.avaliacao_pos === true;
+  $("aBoasVindas").checked = settingsAtuais.boas_vindas === true;
   const emp = settingsAtuais.empresa || {};
   for (const [id, k] of Object.entries(CAMPOS_EMP)) $(id).value = emp[k] || "";
 }
@@ -4485,6 +4487,7 @@ $("aSalvar").onclick = async () => {
     else if (d.length < 10 || d.length > 13) return aviso("WhatsApp para alertas: informe DDD e número, por exemplo 41 99999-9999.", "err");
     else novo.alerta_whatsapp = "+" + (d.length <= 11 ? "55" + d : d); }
   novo.avaliacao_pos = $("aAval").checked;
+  novo.boas_vindas = $("aBoasVindas").checked;
   const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
   if (error) return erro(error);
   if (!data.length) return aviso("Só o dono do salão pode alterar o perfil da IA.", "err");
