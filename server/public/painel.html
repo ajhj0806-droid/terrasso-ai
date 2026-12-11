@@ -2001,7 +2001,7 @@
 <li>Preencha nome, cor na agenda e <b>comissão padrão (%)</b>.</li>
 <li>Em <b>Serviços que faz</b>, escolha a categoria ou busque pelo nome e marque os serviços. Se um serviço tem comissão diferente, preencha o % dele.</li>
 <li>Em <b>Especialidade principal</b>, escolha uma categoria de serviço: é por ela que o profissional aparece agrupado no cabeçalho da agenda.</li>
-<li>Em <b>Atendimentos ao mesmo tempo</b>, diga quantas clientes diferentes ele atende em horários sobrepostos (ex.: 2 para quem faz uma escova durante a pausa da coloração). Vale para a agenda e para a Kiara. A mesma cliente nunca fica com dois horários sobrepostos com o mesmo profissional.</li>
+<li>Em <b>Atendimentos ao mesmo tempo</b>, diga quantas clientes diferentes ele atende em horários sobrepostos (ex.: 2 para quem faz uma escova durante a pausa da coloração). Vale para a agenda e para a Kiara. A mesma cliente pode ter vários serviços encaixados ao mesmo tempo com o mesmo profissional (ex.: velaterapia durante a escova): eles contam como um atendimento só nesse limite.</li>
 <li>Escolha o <b>Login do profissional</b> (a pessoa convidada em Equipe) e clique em <b>Salvar profissional</b>.</li>
 </ol></div>
 <div class="mn-passo"><b>Como montar os horários de trabalho</b>
@@ -4968,8 +4968,8 @@ const PROXIMOS = {
   no_show: [["scheduled", "Restaurar horário"]],
   cancelled: [["scheduled", "Restaurar horário"]],
 };
-// Profissional sem vaga no horário: o banco explica (limite de atendimentos ao mesmo tempo, ou a cliente já está com ele)
-const ocupado = (e, nome, padrao) => /ao mesmo tempo|já tem horário com este/.test(e?.message || "") ? `${nome ? nome + ": " : ""}${e.message}` : padrao;
+// Profissional sem vaga no horário: o banco explica (limite de clientes ao mesmo tempo; serviços encaixados da mesma cliente não contam)
+const ocupado = (e, nome, padrao) => /ao mesmo tempo/.test(e?.message || "") ? `${nome ? nome + ": " : ""}${e.message}` : padrao;
 // Popup do agendamento: data em destaque, resumo da cliente (comanda, dívida, crédito), serviços editáveis,
 // produtos e itens da comanda em linha, outros horários da cliente (clicáveis) e botões na ordem combinada
 let dLin = [], dSujo = false, dCtx = null;
