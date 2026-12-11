@@ -802,6 +802,11 @@
   .hist-pop .hp-tab { overflow:auto; min-height:0; flex:1; }
   .hist-pop #hpCorpo { display:flex; flex-direction:column; min-height:0; flex:1; }
   .hist-pop .hp-tab thead th { position:sticky; top:0; z-index:1; background:#f3ede6; }
+  .cad-pop.pop:not(.hidden) { width:min(1040px, calc(100vw - 32px)); z-index:70; }
+  body.lateral .cad-pop.pop:not(.hidden) { width:min(1040px, calc(100vw - 264px)); }
+  .cad-pop .cad-x { float:right; padding:2px 10px; min-height:0; height:28px; margin-left:8px; }
+  .cad-pop .cad-x-in { float:none; }
+  #calcPop.pop:not(.hidden) { z-index:75; }
   .cl-filtros { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; font-size:13px; }
   .cl-filtros label { display:flex; align-items:center; gap:6px; margin:0; font-weight:600; }
   .cl-filtros select, .cl-filtros input { width:auto; height:32px; min-height:0; }
@@ -1762,6 +1767,7 @@
 <li>Em Clientes, clique em <b>Classificação</b>.</li>
 <li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
 <li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, em todo o histórico da cliente (todos os anos). Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
+<li>Em todos os cadastros (Clientes, Produtos, Serviços, Profissionais) a tela abre na lista com os filtros. <b>+ Novo</b> e <b>Editar</b> abrem o formulário numa janela sobre a lista; feche no ✕, em <b>Fechar</b> ou com Esc. Ao salvar, a janela fecha sozinha.</li>
 <li>A lista só aparece depois de clicar em <b>Buscar</b> (ou Enter na busca): escolha os filtros antes, ou deixe em branco para ver todas. Em <b>Produtos</b> é igual: filtros de nome/código, categoria, marca, estoque (para repor, sem estoque) e situação, depois Buscar.</li>
 <li>Acima da lista há filtros por <b>Classificação</b> e por <b>Última visita</b> (no ano, no mês, no dia, antes de uma data ou sem visita). Eles combinam com a busca por nome ou celular.</li>
 <li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
@@ -2311,8 +2317,8 @@
 
     <!-- Clientes -->
     <div id="tab-clientes" class="hidden">
-      <div class="card hidden" id="clForm">
-        <h2 style="margin-top:0" id="clFormTit">Novo cliente</h2>
+      <div class="card hidden pop cad-pop" id="clForm" role="dialog">
+        <button type="button" class="ghost cad-x" data-cadx="clForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><h2 style="margin-top:0" id="clFormTit">Novo cliente</h2>
         <input type="hidden" id="clId">
         <div class="row">
           <div><label for="clNome">Nome</label><input id="clNome" placeholder="Nome e sobrenome"></div>
@@ -2392,8 +2398,8 @@
 
     <!-- Produtos -->
     <div id="tab-produtos" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0" id="fprTitulo">Novo produto</h2>
+      <div class="card hidden pop cad-pop" id="prForm" role="dialog">
+        <button type="button" class="ghost cad-x" data-cadx="prForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><h2 style="margin-top:0" id="fprTitulo">Novo produto</h2>
         <input type="hidden" id="prId">
         <div class="row">
           <div><label for="prNome">Nome</label><input id="prNome" placeholder="Ex.: Shampoo reconstrutor 300 ml"></div>
@@ -2415,6 +2421,7 @@
         <div class="actions">
           <button id="prSalvar">Salvar produto</button>
           <button class="ghost" id="prLimpar">Limpar</button>
+          <button class="ghost" type="button" data-cadx="prForm">Fechar</button>
           <button class="danger hidden" id="prExcluir">Excluir produto</button>
         </div>
       </div>
@@ -2427,6 +2434,7 @@
           <label>Estoque <select id="prfEst"><option value="">Todos</option><option value="repor">Para repor (no mínimo ou abaixo)</option><option value="zero">Sem estoque</option><option value="com">Com estoque</option></select></label>
           <label>Situação <select id="prfAtivo"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="">Todos</option></select></label>
           <button type="button" id="prBuscar">Buscar</button>
+          <button type="button" id="prNovo">+ Novo produto</button>
           <button type="button" class="ghost hidden" id="prfLimpar">Limpar filtros</button>
           <span class="muted" id="prfConta"></span>
         </div>
@@ -2437,8 +2445,8 @@
 
     <!-- Serviços -->
     <div id="tab-servicos" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0" id="fsTitulo">Novo serviço</h2>
+      <div class="card hidden pop cad-pop" id="sForm" role="dialog">
+        <button type="button" class="ghost cad-x" data-cadx="sForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><h2 style="margin-top:0" id="fsTitulo">Novo serviço</h2>
         <input type="hidden" id="sId">
         <div class="row">
           <div><label for="sNome">Nome</label><input id="sNome" placeholder="Ex.: Corte feminino"></div>
@@ -2458,6 +2466,7 @@
         <div class="actions">
           <button id="sSalvar">Salvar serviço</button>
           <button class="ghost" id="sLimpar">Limpar</button>
+          <button class="ghost" type="button" data-cadx="sForm">Fechar</button>
           <button class="ghost admin-only" id="sCalcBt">Calculadora de preço</button>
           <button class="danger hidden" id="sExcluirUm">Excluir serviço</button>
         </div>
@@ -2497,7 +2506,7 @@
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Ver serviços</b><button class="danger admin-only" id="sExcluir" disabled>Excluir marcados</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Ver serviços</b><span class="actions" style="margin:0"><button type="button" id="sNovo">+ Novo serviço</button><button class="danger admin-only" id="sExcluir" disabled>Excluir marcados</button></span></div>
         <div class="row" style="margin-top:4px">
           <div><label for="sfBusca">Buscar serviço</label><input id="sfBusca" type="search" placeholder="Digite parte do nome" autocomplete="off"></div>
           <div><label for="sfCat">Categoria</label><select id="sfCat"></select></div>
@@ -2509,10 +2518,10 @@
 
     <!-- Profissionais -->
     <div id="tab-profissionais" class="hidden">
-      <div class="card">
+      <div class="card hidden pop cad-pop" id="pForm" role="dialog">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <h2 style="margin:0" id="fpTitulo">Novo profissional</h2>
-          <span class="actions" style="margin:0"><button class="ghost hidden" id="pVoltarAg" type="button">← Voltar à agenda</button><button class="ghost" id="pListar">Ver lista de profissionais ↓</button></span>
+          <span class="actions" style="margin:0"><button class="ghost hidden" id="pVoltarAg" type="button">← Voltar à agenda</button><button class="ghost hidden" id="pListar">Ver lista de profissionais ↓</button><button type="button" class="ghost cad-x cad-x-in" data-cadx="pForm" title="Fechar (Esc)" aria-label="Fechar">✕</button></span>
         </div>
         <input type="hidden" id="pId">
         <div class="row">
@@ -2537,12 +2546,13 @@
         <div class="actions">
           <button id="pSalvar">Salvar profissional</button>
           <button class="ghost" id="pLimpar">Limpar</button>
+          <button class="ghost" type="button" data-cadx="pForm">Fechar</button>
           <button class="danger hidden" id="pExcluirUm">Excluir profissional</button>
         </div>
       </div>
 
       <div class="card" id="pListaCard">
-        <div style="display:flex;justify-content:space-between;align-items:center"><b>Profissionais cadastrados</b><button class="danger admin-only" id="pExcluir" disabled>Excluir marcados</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>Profissionais cadastrados</b><span class="actions" style="margin:0"><button type="button" id="pNovo">+ Novo profissional</button><button class="danger admin-only" id="pExcluir" disabled>Excluir marcados</button></span></div>
         <table><thead><tr><th style="width:28px"><input type="checkbox" id="pTodos" class="admin-only" title="Marcar todos" style="width:auto"></th><th>Profissional</th><th>Especialidade principal</th><th>Comissão</th><th>Serviços</th><th></th></tr></thead><tbody id="pLista"></tbody></table>
         <p class="muted admin-only" style="font-size:12px;margin:8px 0 0">Só é excluído o profissional sem histórico (sem agendamentos, comandas, avaliações, clientes indicados ou lançamentos no fluxo pessoal). Com histórico, desmarque "Ativo".</p>
       </div>
@@ -3076,7 +3086,7 @@ function editarServico(id) {
   $("sId").value = s.id; $("sNome").value = s.name; opcoesCategoria("sCat", s.category);
   $("sDur").value = s.duration_min; $("sPreco").value = (s.price_cents / 100).toFixed(2).replace(".", ",");
   $("sDesc").value = s.description || ""; $("sAtivo").checked = s.active;
-  $("fsTitulo").textContent = "Editar serviço"; $("sExcluirUm").classList.toggle("hidden", !ehAdmin()); desenharProfsDoServico(); window.scrollTo({ top: 0, behavior: "smooth" });
+  $("fsTitulo").textContent = "Editar serviço"; $("sExcluirUm").classList.toggle("hidden", !ehAdmin()); desenharProfsDoServico(); abrirCad("sForm");
 }
 $("sLimpar").onclick = limparServico;
 
@@ -3224,7 +3234,7 @@ $("sSalvar").onclick = async () => {
     if (r?.error) return erro(r.error);
   }
   sUltimoSalvo = id;
-  aviso("Serviço salvo."); await carregar(); limparServico();
+  aviso("Serviço salvo."); fecharCad("sForm"); await carregar(); limparServico();
 };
 
 // ---------- Profissionais ----------
@@ -3344,7 +3354,7 @@ function editarProfissional(id) {
   $("pFila").checked = p.in_turn_queue !== false; $("pExcluirUm").classList.toggle("hidden", !ehAdmin());
   $("pSimult").value = String(p.max_simultaneous ?? 1); pEspecSel = [especialidadeDe(p.id)].filter(x => x && x !== "Outros"); desenharEspecialidades();
   pMarcadosDe = null; $("pFiltroCat").value = ""; $("pBuscaServ").value = "";
-  $("fpTitulo").textContent = "Editar profissional"; desenharProfissionais(); window.scrollTo({ top: 0, behavior: "smooth" });
+  $("fpTitulo").textContent = "Editar profissional"; desenharProfissionais(); abrirCad("pForm");
 }
 $("pLimpar").onclick = limparProfissional;
 document.querySelector('.tabs button[data-tab="profissionais"]').addEventListener("click", () => { if (!$("pId").value) opcoesLogin(""); });
@@ -3378,7 +3388,7 @@ $("pSalvar").onclick = async () => {
     return antes !== (pComServ.has(s) ? pComServ.get(s) : null);
   });
   for (const s of mudouCom) { const { error } = await sb.from("professional_services").update({ commission_pct: pComServ.has(s) ? pComServ.get(s) : null }).eq("professional_id", id).eq("service_id", s); if (error) return erro(error); }
-  aviso("Profissional salvo."); $("pId").value = ""; await carregar(); limparProfissional();
+  aviso("Profissional salvo."); fecharCad("pForm"); $("pId").value = ""; await carregar(); limparProfissional();
 };
 
 // ---------- Importar planilha e excluir marcados (Serviços e Profissionais) ----------
@@ -3427,7 +3437,7 @@ async function excluirUm(tipo, id) {
   if (!mt && editP) $("pId").value = "";
   await carregar();
   if (mt) { if (editS) editarServico(id); if (editP) editarProfissional(id); }
-  else { if (editS) limparServico(); if (editP) limparProfissional(); }
+  else { if (editS) { limparServico(); fecharCad("sForm"); } if (editP) { limparProfissional(); fecharCad("pForm"); } }
 }
 $("sExcluirUm").onclick = () => excluirUm("servico", $("sId").value);
 $("pExcluirUm").onclick = () => excluirUm("profissional", $("pId").value);
@@ -4074,6 +4084,20 @@ $("aiModelo").onclick = () => baixarModelo("agendamentos-modelo.xlsx", "Agendame
    "Atendimentos pagos entram só como histórico: não criam comanda nem mexem no caixa. Data e número da comanda ficam guardados no agendamento.",
    "Importar o mesmo arquivo de novo não duplica: o agendamento já importado só tem situação e observação atualizadas.",
    "O histórico importado não passa pelo limite de atendimentos ao mesmo tempo. Horários passados não recebem lembrete nem pedido de avaliação."]);
+
+// ---------- Cadastros: edição em popup sobre a lista (Clientes, Produtos, Serviços, Profissionais) ----------
+// A tela abre sempre na lista com os filtros; "+ Novo" e "Editar" abrem o formulário em popup, que fecha no ✕, em Fechar ou com Esc.
+const CAD_FORMS = ["clForm", "prForm", "sForm", "pForm"];
+function abrirCad(id) { for (const f of CAD_FORMS) if (f !== id) $(f)?.classList.add("hidden"); $(id).classList.remove("hidden"); $(id).scrollTop = 0; }
+function fecharCad(id) { $(id)?.classList.add("hidden"); }
+document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-cadx]"); if (b) fecharCad(b.dataset.cadx); });
+window.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape" || document.querySelector(".mot-pop") || !$("calcPop")?.classList.contains("hidden")) return;
+  const aberto = CAD_FORMS.find(f => $(f) && !$(f).classList.contains("hidden")); if (aberto) fecharCad(aberto);
+});
+$("prNovo").onclick = () => { limparProduto(); abrirCad("prForm"); $("prNome").focus(); };
+$("sNovo").onclick = () => { limparServico(); abrirCad("sForm"); $("sNome").focus(); };
+$("pNovo").onclick = () => { limparProfissional(); abrirCad("pForm"); $("pNome").focus(); };
 
 // ---------- Horários ----------
 // Uma linha por dia (chave "Trabalha" + intervalos na mesma linha), aviso de alteração não salva,
@@ -8929,7 +8953,7 @@ function abrirCliente(id) {
   $("clExcluir").classList.toggle("hidden", !c);
   $("clDashBtn").classList.toggle("hidden", !c);
   $("clDash").classList.add("hidden"); $("clListaCard").classList.remove("hidden");
-  $("clForm").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); $("clNome").focus();
+  abrirCad("clForm"); $("clNome").focus();
 }
 $("clSalvar").onclick = async () => {
   const tel = normalizarTel($("clTel").value), id = $("clId").value;
@@ -9340,7 +9364,7 @@ function editarProduto(id) {
   // estoque aparece na edição; se mudar, o sistema grava um "ajuste" no histórico de estoque (fica rastreável)
   $("prEst").value = fmtQ(p.stock_qty); $("prEstLbl").textContent = "Estoque atual (mudar grava um ajuste)";
   $("prExcluir").classList.toggle("hidden", !ehAdmin());
-  $("fprTitulo").textContent = "Editar produto"; window.scrollTo({ top: 0, behavior: "smooth" });
+  $("fprTitulo").textContent = "Editar produto"; abrirCad("prForm");
 }
 $("prLimpar").onclick = limparProduto;
 $("prExcluir").onclick = () => excluirProduto($("prId").value);
@@ -9356,7 +9380,7 @@ async function excluirProduto(id) {
     const d = await sb.from("products").update({ active: false }).eq("id", id); if (d.error) return erro(d.error);
     aviso("Produto desativado."); if ($("prId").value === id) limparProduto(); return carregar();
   }
-  aviso("Produto excluído."); if ($("prId").value === id) limparProduto(); carregar();
+  aviso("Produto excluído."); if ($("prId").value === id) { limparProduto(); fecharCad("prForm"); } carregar();
 }
 $("prSalvar").onclick = async () => {
   const row = {
@@ -9391,7 +9415,7 @@ $("prSalvar").onclick = async () => {
     const { data, error } = await sb.from("products").insert({ ...row, stock_qty: est }).select("id").single(); if (error) return erroProduto(error);
     if (est) await sb.from("stock_movements").insert({ tenant_id: tenantId, product_id: data.id, qty_delta: est, reason: "estoque inicial", created_by: usuarioId });
   }
-  aviso("Produto salvo."); limparProduto(); carregar();
+  aviso("Produto salvo."); fecharCad("prForm"); limparProduto(); carregar();
 };
 function erroProduto(e) { if (e.code === "23505" && /internal_code/i.test(e.message || "")) return aviso("Já existe outro produto com esse código interno.", "err"); if (erroColunaNova(e)) return aviso(`Para gravar código, linha, local e custo médio, rode no Supabase o SQL ${SQL_IMP}.`, "err"); if (/brand/i.test(e.message || "")) return aviso("Para gravar a marca, rode no Supabase o SQL 20261201000500_horarios_periodo_produto_marca.sql.", "err"); if (/content|unit|sell_fractional/i.test(e.message || "")) return aviso("Para gravar conteúdo, unidade e venda fracionada, rode no Supabase o SQL 20261201000400_produto_unidade_fracionado.sql.", "err"); return erro(e); }
 async function entradaEstoque(id) {
