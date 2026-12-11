@@ -943,6 +943,9 @@
     <div class="grp" data-grp="divulgacao"><button type="button" class="grp-bt">Divulgação</button><div class="grp-menu">
       <button data-tab="arte">Arte do combo</button>
     </div></div>
+    <div class="grp" data-grp="implantacao"><button type="button" class="grp-bt">Implantação</button><div class="grp-menu">
+      <button data-tab="importacao">Importação</button>
+    </div></div>
     <div class="grp" data-grp="ajuda"><button type="button" class="grp-bt">Ajuda</button><div class="grp-menu">
       <button data-tab="mapa">Mapa do sistema</button>
       <button data-tab="manual">Manual</button>
@@ -1519,6 +1522,64 @@
       </div>
     </div>
 
+    <!-- Importação (administrador): usada na implantação de um novo salão -->
+    <div id="tab-importacao" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0">Importação</h2>
+        <p class="muted" style="font-size:13px;margin:0">Usada na implantação: traz os cadastros e o histórico do sistema anterior. Sugestão de ordem: 1) Serviços, 2) Profissionais, 3) Produtos, 4) Clientes, 5) Agendamentos, 6) Comandas (um arquivo por ano, se preferir). Importar de novo o mesmo arquivo não duplica.</p>
+      </div>
+      <div class="card admin-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span><b>Serviços</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="sModelo">Baixar modelo (com os serviços atuais)</button><button class="ghost" id="sImportar">Importar planilha</button></span>
+        </div>
+        <p class="muted" style="font-size:13px">Baixe o modelo, preencha e importe. Serviço com o mesmo nome é atualizado; os demais são criados. Campo em branco mantém o valor atual, e nenhum serviço é apagado pela importação.</p>
+        <input type="file" id="sArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="sPrevia"></div>
+      </div>
+      <div class="card admin-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span><b>Profissionais</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="pModelo">Baixar modelo (com os profissionais atuais)</button><button class="ghost" id="pImportar">Importar planilha</button></span>
+        </div>
+        <p class="muted" style="font-size:13px">Profissional com o mesmo nome é atualizado; os demais são criados. Os serviços da planilha são somados aos que o profissional já faz (nenhum é removido). Pode usar uma linha por serviço repetindo o nome, ou vários serviços na mesma célula separados por ponto e vírgula.</p>
+        <input type="file" id="pArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="pPrevia"></div>
+      </div>
+      <div class="card admin-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span><b>Produtos</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="prModelo">Baixar modelo (com os produtos atuais)</button><button class="ghost" id="prImportar">Importar planilha</button></span>
+        </div>
+        <p class="muted" style="font-size:13px">Colunas: Produto, Categoria, Custo, Valor venda, Custo Médio Ponderado, Medida, Qtd. Estoque, Qtd. Estoque Absoluto, Marca, Linha, Cód. Barras, Cód. Interno, Local de estoque, Custo Total e Preço Venda Total. Produto com o mesmo Cód. Interno é atualizado (sem código: código de barras, depois nome). Estoque em embalagens = Qtd. Estoque ÷ Medida. Nada é apagado.</p>
+        <input type="file" id="prArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="prPrevia"></div>
+      </div>
+      <div class="card admin-only" id="clImpCard">
+        <b>Clientes, agendamentos e comandas do sistema anterior</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span>
+        <div class="imp-linha">
+          <span><b>Clientes</b> <span class="muted" style="font-size:13px">Cliente, Celular, Última Visita, Valor total gasto, Número de Visitas</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="clModelo">Baixar modelo</button><button class="ghost" id="clImportar">Importar clientes</button></span>
+        </div>
+        <input type="file" id="clArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="clPrevia"></div>
+        <div class="imp-linha">
+          <span><b>Agendamentos</b> <span class="muted" style="font-size:13px">Data Cadastro Reserva, Data do Agendamento, Horário, Cliente, Celular, Profissional, Serviço, Status, Observação, Data Comanda, Número Comanda, Quem Cadastrou</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="aiModelo">Baixar modelo</button><button class="ghost" id="aiImportar">Importar agendamentos</button></span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:2px 0 0">Cliente, profissional e serviço que não existem são cadastrados. Importar o mesmo arquivo de novo não duplica. Atendimentos pagos entram como histórico (sem comanda e sem caixa).</p>
+        <input type="file" id="aiArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="aiPrevia"></div>
+        <div class="imp-linha">
+          <span><b>Comandas</b> <span class="muted" style="font-size:13px">Comanda, Data, Item, Cliente, Profissional, Valor</span></span>
+          <span class="actions" style="margin:0"><button class="ghost" id="lcModelo">Baixar modelo</button><button class="ghost" id="lcImportar">Importar comandas</button></span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:2px 0 0">Uma linha por item. Entram só como histórico (Dashboard da cliente): não mexem em caixa, faturamento, comissões nem dívidas. Reimportar a mesma comanda substitui os itens.</p>
+        <input type="file" id="lcArq" accept=".xlsx,.csv,.txt" class="hidden">
+        <div id="lcPrevia"></div>
+      </div>
+    </div>
+
     <!-- Divulgação: arte do combo (administrador) -->
     <div id="tab-arte" class="hidden">
       <div class="card">
@@ -1615,7 +1676,7 @@
 <p>Faça nesta ordem, porque cada passo usa o anterior:</p>
 <ol>
 <li><b>Categorias</b> (dentro de Serviços ou Produtos): ex.: Cabelo, Unhas, Estética.</li>
-<li><b>Serviços</b>: nome, categoria, duração e preço. Para muitos serviços, use <b>Importar planilha</b> (seção 14).</li>
+<li><b>Serviços</b>: nome, categoria, duração e preço. Para muitos serviços, use <b>Implantação › Importação</b> (seção 14).</li>
 <li><b>Profissionais</b>: nome, cor na agenda, comissão padrão e os serviços que cada um faz.</li>
 <li><b>Horários</b>: a escala de trabalho de cada profissional. Sem horário, a pessoa não aparece livre na agenda nem para a Kiara.</li>
 <li><b>Equipe</b>: convide recepção e profissionais (seção 1).</li>
@@ -1690,7 +1751,7 @@
 <ol>
 <li>Em Clientes, clique em <b>Classificação</b>.</li>
 <li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
-<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, nos últimos 12 meses. Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
+<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, em todo o histórico da cliente (todos os anos). Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
 <li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
 </ol></div>
 </details>
@@ -1958,7 +2019,7 @@
 <p>Serve para cadastrar muita coisa de uma vez, por exemplo ao trazer os dados de outro sistema.</p>
 <div class="mn-passo"><b>Como importar</b>
 <ol>
-<li>Em <b>Serviços</b>, <b>Profissionais</b> ou <b>Produtos</b>, clique em <b>Baixar modelo</b> (a planilha já vem com o que está cadastrado). Clientes e agendamentos ficam em <b>Agenda › Clientes</b>, no quadro <b>Importar do sistema anterior</b>.</li>
+<li>Abra <b>Implantação › Importação</b>: todas as importações ficam nessa tela (serviços, profissionais, produtos, clientes, agendamentos e comandas). Clique em <b>Baixar modelo</b> (serviços, profissionais e produtos já vêm com o que está cadastrado).</li>
 <li>Preencha no Excel ou no Google Planilhas, uma linha por serviço (ou por profissional), e salve em .xlsx ou .csv.</li>
 <li>Clique em <b>Importar planilha</b> e escolha o arquivo.</li>
 <li><b>Confira os campos</b>: para cada campo do sistema, escolha de qual coluna da planilha ele vem ("não importar" deixa como está).</li>
@@ -2041,7 +2102,7 @@
 <li><b>Caixa</b>: a "gaveta" do dia, aberta e fechada pelo administrador, com nome, responsável e valor inicial. Pode haver vários no mesmo dia.</li>
 <li><b>Cancelado</b>: horário desmarcado. Tira 1 ponto da classificação da cliente.</li>
 <li><b>Categoria</b>: grupo de serviços ou produtos (Cabelo, Unhas...). Organiza listas, filtros da agenda e a projeção.</li>
-<li><b>Classificação da cliente</b>: estrela automática por pontos nos últimos 12 meses (+1 visita, −1 cancelamento, −2 falta).</li>
+<li><b>Classificação da cliente</b>: estrela automática por pontos em todo o histórico (+1 visita, −1 cancelamento, −2 falta).</li>
 <li><b>Comanda</b>: a conta da cliente no dia, com serviços, produtos e pagamentos. Ao fechar, baixa o estoque e gera as comissões.</li>
 <li><b>Comissão</b>: a parte do valor do serviço que vai para o profissional, em %. Calculada sobre o valor menos a taxa do cartão. Produto não paga comissão.</li>
 <li><b>Comissão padrão</b>: o % do profissional para todos os serviços que não têm % próprio.</li>
@@ -2278,7 +2339,7 @@
           <h2 style="margin:0">Classificação de clientes</h2>
           <button class="ghost" id="tFechar">Fechar</button>
         </div>
-        <p class="muted" style="font-size:13px">A classificação é automática. Cada cliente soma pontos nos últimos 12 meses: <b>+1 por visita</b> (comanda fechada), <b>−1 por cancelamento</b> e <b>−2 por falta</b>. Ela fica na maior classificação cujo mínimo de pontos alcança.</p>
+        <p class="muted" style="font-size:13px">A classificação é automática. Cada cliente soma pontos em todo o histórico (Terrasso e sistema anterior, todos os anos): <b>+1 por visita</b> (comanda fechada), <b>−1 por cancelamento</b> e <b>−2 por falta</b>. Ela fica na maior classificação cujo mínimo de pontos alcança.</p>
         <table><thead><tr><th>Classificação</th><th>A partir de</th><th></th></tr></thead><tbody id="tLista"></tbody></table>
         <div id="tForm">
           <input type="hidden" id="tId">
@@ -2291,29 +2352,7 @@
         </div>
       </div>
 
-      <div class="card admin-only" id="clImpCard">
-        <b>Importar do sistema anterior</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span>
-        <div class="imp-linha">
-          <span><b>Clientes</b> <span class="muted" style="font-size:13px">Cliente, Celular, Última Visita, Valor total gasto, Número de Visitas</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="clModelo">Baixar modelo</button><button class="ghost" id="clImportar">Importar clientes</button></span>
-        </div>
-        <input type="file" id="clArq" accept=".xlsx,.csv,.txt" class="hidden">
-        <div id="clPrevia"></div>
-        <div class="imp-linha">
-          <span><b>Agendamentos</b> <span class="muted" style="font-size:13px">Data Cadastro Reserva, Data do Agendamento, Horário, Cliente, Celular, Profissional, Serviço, Status, Observação, Data Comanda, Número Comanda, Quem Cadastrou</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="aiModelo">Baixar modelo</button><button class="ghost" id="aiImportar">Importar agendamentos</button></span>
-        </div>
-        <p class="muted" style="font-size:12.5px;margin:2px 0 0">Cliente, profissional e serviço que não existem são cadastrados. Importar o mesmo arquivo de novo não duplica. Atendimentos pagos entram como histórico (sem comanda e sem caixa).</p>
-        <input type="file" id="aiArq" accept=".xlsx,.csv,.txt" class="hidden">
-        <div id="aiPrevia"></div>
-        <div class="imp-linha">
-          <span><b>Comandas</b> <span class="muted" style="font-size:13px">Comanda, Data, Item, Cliente, Profissional, Valor</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="lcModelo">Baixar modelo</button><button class="ghost" id="lcImportar">Importar comandas</button></span>
-        </div>
-        <p class="muted" style="font-size:12.5px;margin:2px 0 0">Uma linha por item. Entram só como histórico (Dashboard da cliente): não mexem em caixa, faturamento, comissões nem dívidas. Reimportar a mesma comanda substitui os itens.</p>
-        <input type="file" id="lcArq" accept=".xlsx,.csv,.txt" class="hidden">
-        <div id="lcPrevia"></div>
-      </div>
+
 
       <div class="card tabela-wrap" id="clListaCard">
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
@@ -2356,15 +2395,7 @@
           <button class="danger hidden" id="prExcluir">Excluir produto</button>
         </div>
       </div>
-      <div class="card admin-only">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span><b>Importar planilha de produtos</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="prModelo">Baixar modelo (com os produtos atuais)</button><button class="ghost" id="prImportar">Importar planilha</button></span>
-        </div>
-        <p class="muted" style="font-size:13px">Colunas: Produto, Categoria, Custo, Valor venda, Custo Médio Ponderado, Medida, Qtd. Estoque, Qtd. Estoque Absoluto, Marca, Linha, Cód. Barras, Cód. Interno, Local de estoque, Custo Total e Preço Venda Total. Produto com o mesmo Cód. Interno é atualizado (sem código: código de barras, depois nome). Estoque em embalagens = Qtd. Estoque ÷ Medida. Nada é apagado.</p>
-        <input type="file" id="prArq" accept=".xlsx,.csv,.txt" class="hidden">
-        <div id="prPrevia"></div>
-      </div>
+
       <div class="card">
         <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Conteúdo</th><th>Unidade</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
       </div>
@@ -2430,15 +2461,7 @@
           <button id="cGravar">Gravar serviço</button>
         </div>
       </div>
-      <div class="card admin-only">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span><b>Importar planilha</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="sModelo">Baixar modelo (com os serviços atuais)</button><button class="ghost" id="sImportar">Importar planilha</button></span>
-        </div>
-        <p class="muted" style="font-size:13px">Baixe o modelo, preencha e importe. Serviço com o mesmo nome é atualizado; os demais são criados. Campo em branco mantém o valor atual, e nenhum serviço é apagado pela importação.</p>
-        <input type="file" id="sArq" accept=".xlsx,.csv,.txt" class="hidden">
-        <div id="sPrevia"></div>
-      </div>
+
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Ver serviços</b><button class="danger admin-only" id="sExcluir" disabled>Excluir marcados</button></div>
         <div class="row" style="margin-top:4px">
@@ -2483,15 +2506,7 @@
           <button class="danger hidden" id="pExcluirUm">Excluir profissional</button>
         </div>
       </div>
-      <div class="card admin-only">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span><b>Importar planilha</b> <span class="muted" style="font-size:13px">.xlsx ou .csv</span></span>
-          <span class="actions" style="margin:0"><button class="ghost" id="pModelo">Baixar modelo (com os profissionais atuais)</button><button class="ghost" id="pImportar">Importar planilha</button></span>
-        </div>
-        <p class="muted" style="font-size:13px">Profissional com o mesmo nome é atualizado; os demais são criados. Os serviços da planilha são somados aos que o profissional já faz (nenhum é removido). Pode usar uma linha por serviço repetindo o nome, ou vários serviços na mesma célula separados por ponto e vírgula.</p>
-        <input type="file" id="pArq" accept=".xlsx,.csv,.txt" class="hidden">
-        <div id="pPrevia"></div>
-      </div>
+
       <div class="card" id="pListaCard">
         <div style="display:flex;justify-content:space-between;align-items:center"><b>Profissionais cadastrados</b><button class="danger admin-only" id="pExcluir" disabled>Excluir marcados</button></div>
         <table><thead><tr><th style="width:28px"><input type="checkbox" id="pTodos" class="admin-only" title="Marcar todos" style="width:auto"></th><th>Profissional</th><th>Especialidade principal</th><th>Comissão</th><th>Serviços</th><th></th></tr></thead><tbody id="pLista"></tbody></table>
@@ -2738,7 +2753,7 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") document
 function marcarGrupo() {
   if (typeof tituloPagina === "function") tituloPagina();
   document.querySelectorAll(".grp").forEach(g => {
-    const on = g.querySelector("button[data-tab].on"), bt = g.querySelector(".grp-bt"), nome = { agenda: "Agenda", financas: "Finanças", servicos: "Serviços", ia: "Perfil de IA", divulgacao: "Divulgação", ajuda: "Ajuda" }[g.dataset.grp];
+    const on = g.querySelector("button[data-tab].on"), bt = g.querySelector(".grp-bt"), nome = { agenda: "Agenda", financas: "Finanças", servicos: "Serviços", ia: "Perfil de IA", divulgacao: "Divulgação", implantacao: "Implantação", ajuda: "Ajuda" }[g.dataset.grp];
     g.classList.toggle("on", !!on);
     const badge = bt.querySelector(".badge");
     bt.textContent = ""; bt.append(nome);
@@ -2890,7 +2905,7 @@ document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mn
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
   reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
@@ -8888,7 +8903,7 @@ function desenharClientes() {
     .sort((a, b) => (clientStats[b.id]?.points ?? 0) - (clientStats[a.id]?.points ?? 0));
   const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
-  $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto 12 meses</th><th>Última visita</th><th></th></tr>"
+  $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto total</th><th>Última visita</th><th></th></tr>"
     : "<tr><th>Cliente</th><th>Classificação</th><th></th></tr>";
   if (!adm) {
     $("clLista").innerHTML = lista.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td><td><button class="ghost" data-clh="${c.id}">Histórico</button></td></tr>`).join("")
@@ -8896,7 +8911,7 @@ function desenharClientes() {
     $("clLista").querySelectorAll("[data-clh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.clh));
     return;
   }
-  // Visitas, gasto, pontos e última visita já somam o histórico importado (view client_stats, SQL 20261210000300).
+  // Visitas, gasto, pontos e última visita somam todos os anos, Terrasso + importado (view client_stats, SQL 20261211000100).
   const ultVisita = (st, c) => {
     const nova = st.last_visit ? new Date(st.last_visit).toLocaleDateString("en-CA", { timeZone: TZ }) : null, velha = c.legacy_last_visit || null;
     if (nova && (!velha || nova >= velha)) return fmtDia(nova);
