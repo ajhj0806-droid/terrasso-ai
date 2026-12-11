@@ -487,6 +487,10 @@
   #agKpis .kg.op { flex:4 1 300px; } #agKpis .kg.al { flex:2 1 150px; } #agKpis .kg.fin { flex:2.4 1 200px; }
   #agKpis .kg-t { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#5a5048; padding-left:2px; }
   #agKpis .kg-l { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; }
+  #agKpis .kg.fin { position:relative; }
+  #agKpis .kg-ibt { width:17px; height:17px; font-size:11px; line-height:15px; margin-left:4px; vertical-align:middle; text-transform:none; }
+  #agKpis .kg-ibt.on { background:#1d5f8a; color:#fff; }
+  #agKpis .kg-info { position:absolute; right:0; top:100%; z-index:20; width:340px; margin-top:4px; padding:10px 12px; background:#fff; border:1px solid #bcd6ea; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.15); font-size:12.5px; line-height:1.45; color:#333; text-transform:none; letter-spacing:0; font-weight:400; }
   #agKpis .kpi { color:#4a413b; font-size:11.5px; font-weight:500; border:1px solid transparent; }
   #agKpis .kpi.alerta { background:#fdecea; border-color:#f1b8b0; color:#8f1d14; } #agKpis .kpi.alerta b { color:#b3261e; }
   #agKpis .kpi.aviso { background:#fff3d6; border-color:#f0d08a; color:#7a5300; } #agKpis .kpi.aviso b { color:#8a5d00; }
@@ -793,6 +797,13 @@
   .mot-pop { position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; background:rgba(30,36,32,.45); }
   .mot-pop .card { width:min(460px, calc(100vw - 32px)); margin:0; box-shadow:0 12px 32px rgba(0,0,0,.3); }
   .mot-pop .mot-quem { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+  .hist-pop .card { width:min(980px, calc(100vw - 32px)); max-height:calc(100vh - 48px); display:flex; flex-direction:column; }
+  .hist-pop .hp-filtro { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; }
+  .hist-pop .hp-tab { overflow:auto; min-height:0; }
+  .hist-pop .hp-tab td.n, .hist-pop .hp-tab th.n { text-align:right; white-space:nowrap; }
+  .hist-pop tr.hp-ant td:first-child { border-left:3px solid var(--k-pac, #c9a227); }
+  .hist-pop tr.hp-cmd td:first-child { border-left:3px solid var(--k-serv, #b5532f); }
+  .hist-pop tr.hp-ag td:first-child { border-left:3px solid #9aa59c; }
   .mot-pop .mot-quem label { display:flex; gap:6px; align-items:center; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; margin:0; font-weight:400; min-height:0; }
   .mot-pop .mot-quem label:has(input:checked) { border-color:var(--brand); background:var(--tint); font-weight:600; }
   .mot-pop .mot-quem input { width:auto; min-height:0; margin:0; }
@@ -1679,7 +1690,8 @@
 <ol>
 <li>Em Clientes, clique em <b>Classificação</b>.</li>
 <li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
-<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, nos últimos 12 meses.</li>
+<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, nos últimos 12 meses. Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
+<li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
 </ol></div>
 </details>
 
@@ -3799,7 +3811,7 @@ const STATUS_IMP = { agendado: "scheduled", confirmado: "confirmed", aguardando:
   pago: "done", finalizado: "done", concluido: "done", atendido: "done", cancelado: "cancelled", faltou: "no_show", falta: "no_show", "nao compareceu": "no_show" };
 async function prepararAgendamentos({ regs }) {
   const ix = indiceClientes(await todosClientesImp());
-  const profN = new Map(profissionais.map(p => [semAcento(p.name), p])), servN = new Map(servicos.map(s => [semAcento(s.name), s]));
+  const profN = indiceProf(profissionais), servN = new Map(servicos.map(s => [semAcento(s.name), s]));
   const novosCli = new Map(), novosProf = new Map(), novosServ = new Map(), chaves = new Set(), itens = [];
   for (const o of regs) {
     const nome = String(o.cliente || "").trim(), r = { linha: o._linha, nome };
@@ -3818,7 +3830,7 @@ async function prepararAgendamentos({ regs }) {
       if (!tel) { err(telTxt ? `celular inválido (${telTxt}) e cliente não cadastrada` : "sem celular e cliente não cadastrada"); continue; }
       cliNovo = novosCli.get(tel) || { tel, nome }; novosCli.set(tel, cliNovo);
     }
-    const prof = profN.get(semAcento(pn)); if (!prof && !novosProf.has(semAcento(pn))) novosProf.set(semAcento(pn), { nome: pn, futuro: false });
+    const prof = profN.get(pn); if (!prof && !novosProf.has(semAcento(pn))) novosProf.set(semAcento(pn), { nome: pn, futuro: false });
     const serv = servN.get(semAcento(sn)); if (!serv && !novosServ.has(semAcento(sn))) novosServ.set(semAcento(sn), { nome: sn });
     const chave = semAcento(`${d}|${h}|${tel || nome}|${pn}|${sn}`);
     if (chaves.has(chave)) { err("agendamento repetido na planilha"); continue; }
@@ -3893,9 +3905,24 @@ ligarImportacao("ai", AI_CAMPOS, prepararAgendamentos, importarAgendamentos);
 const LC_CAMPOS = () => [["num", "Comanda (número)", ["comanda", "numerocomanda", "numerodacomanda", "ncomanda", "numero"], true], ["data", "Data", ["data", "datacomanda", "datadacomanda", "dia"]],
   ["item", "Item (serviço ou produto)", ["item", "servico", "produto", "descricao", "servicoproduto"], true], ["cliente", "Cliente", ["cliente", "nomedocliente", "nomedacliente"]],
   ["prof", "Profissional", ["profissional", "nomedoprofissional"]], ["valor", "Valor (R$)", ["valor", "valorr", "total", "preco", "valortotal"], true]];
+// Profissional pelo nome da planilha: nome igual; senão o cadastro cujas palavras começam as palavras do nome completo,
+// na mesma ordem ("Leo" = "Leonardo Sousa dos Santos", "Renata Catai" = "Renata Menezes Marques Catai").
+// Vence o cadastro com mais palavras; empate fica com o ativo; se ainda empatar, não liga a ninguém.
+function indiceProf(lista) {
+  const ex = new Map(lista.map(p => [semAcento(p.name), p])), cache = new Map();
+  const bate = (cad, pl) => { let j = 0; for (const w of cad) { while (j < pl.length && !pl[j].startsWith(w)) j++; if (j++ >= pl.length) return false; } return true; };
+  return { get(nome) {
+    const k = semAcento(nome); if (!k) return undefined; if (ex.has(k)) return ex.get(k); if (cache.has(k)) return cache.get(k);
+    const pl = k.split(" ");
+    const cands = lista.map(p => ({ p, w: semAcento(p.name).split(" ").filter(Boolean) })).filter(c => c.w.length && c.w[0].length >= 3 && pl[0].startsWith(c.w[0]) && bate(c.w, pl))
+      .sort((a, b) => b.w.length - a.w.length || (b.p.active !== false) - (a.p.active !== false));
+    const [a, b] = cands, r = a && !(b && b.w.length === a.w.length && (b.p.active !== false) === (a.p.active !== false)) ? a.p : undefined;
+    cache.set(k, r); return r;
+  } };
+}
 async function prepararComandasAnt({ regs }) {
   const ix = indiceClientes(await todosClientesImp());
-  const profN = new Map(profissionais.map(p => [semAcento(p.name), p])), servN = new Map(servicos.map(s => [semAcento(s.name), s])), prodN = new Map(produtos.map(p => [semAcento(p.name), p]));
+  const profN = indiceProf(profissionais), servN = new Map(servicos.map(s => [semAcento(s.name), s])), prodN = new Map(produtos.map(p => [semAcento(p.name), p]));
   const itens = [];
   for (const o of regs) {
     const num = String(o.num || "").trim().replace(/\.0$/, ""), item = String(o.item || "").trim(), r = { linha: o._linha, nome: num ? `nº ${num}` : "" };
@@ -3904,7 +3931,7 @@ async function prepararComandasAnt({ regs }) {
     const d = dataImp(o.data); if (d === undefined) { itens.push({ ...r, erro: "data inválida" }); continue; }
     const v = numImp(o.valor); if (!Number.isFinite(v)) { itens.push({ ...r, erro: "valor inválido" }); continue; }
     const cn = String(o.cliente || "").trim(), pn = String(o.prof || "").trim();
-    itens.push({ ...r, num, d, item, v: Math.round(v * 100), cn, pn, cli: cn ? ix.porNome.get(semAcento(cn)) || null : null, prof: pn ? profN.get(semAcento(pn)) || null : null,
+    itens.push({ ...r, num, d, item, v: Math.round(v * 100), cn, pn, cli: cn ? ix.porNome.get(semAcento(cn)) || null : null, prof: pn ? profN.get(pn) || null : null,
       serv: servN.get(semAcento(item)) || null, prod: prodN.get(semAcento(item)) || null });
   }
   const ok = itens.filter(x => !x.erro), nums = [...new Set(ok.map(x => x.num))];
@@ -4487,7 +4514,9 @@ function desenharKpis() {
       ["Concluídos", n("done")],
     ])
     + grupo("al", "Alertas", [["Atrasados", nAtr, nAtr ? "aviso" : ""], ["Faltas", nFal, nFal ? "alerta" : ""]])
-    + (ehAdmin() ? grupo("fin", "Financeiro", [["Previsto", soma(vivos.filter(a => a.status !== "no_show"))], ["Realizado", soma(vivos.filter(a => a.status === "done"))]]) : "");
+    + (ehAdmin() ? grupo("fin", `Financeiro <button type="button" class="info-bt kg-ibt" id="agFinInfo" title="Como é calculado">i</button>`, [["Previsto", soma(vivos.filter(a => a.status !== "no_show"))], ["Realizado", soma(vivos.filter(a => a.status === "done"))]])
+      .replace(/<\/div>$/, `<div class="kg-info hidden" id="agFinTxt"><b>Previsto</b>: soma do valor de todos os agendamentos do dia, menos os cancelados e as faltas.<br><b>Realizado</b>: soma do valor só dos agendamentos marcados como Serviço concluído.<br>Nos dois, o valor é o preço do serviço no agendamento: não entram desconto, produtos nem o que foi pago na comanda.</div></div>`) : "");
+  const ib = $("agFinInfo"); if (ib) ib.onclick = (ev) => { ev.stopPropagation(); const t = $("agFinTxt"); t.classList.toggle("hidden"); ib.classList.toggle("on", !t.classList.contains("hidden")); };
 }
 
 function escalaDo(profId, wd) { return agenda.escalas.filter(s => s.professional_id === profId && s.weekday === wd && escalaVale(s, agenda.data)).map(s => [hm(s.start_time), hm(s.end_time)]); }
@@ -4915,7 +4944,7 @@ function desenharTopoAg(a) {
   if (!dCtx) { el.innerHTML = '<span class="muted">…</span>'; return; }
   const cmd = dCtx.cmd, hoje = agenda.data === hojeLocal(), num = cmd?.number ? "nº " + cmd.number : "sem nº";
   const pode = !["cancelled", "no_show"].includes(a.status);
-  let h = "";
+  let h = a.client_id ? `<button type="button" class="d-mini ghost" id="dHist" title="Comandas e agendamentos sem comanda da cliente">Histórico</button> ` : "";
   if (cmd) {
     h += `<span class="d-tcmd">Comanda ${num}${cmd.status === "closed" ? ' <span class="pill">fechada</span>' : cmd.status === "cancelled" ? ' <span class="pill">cancelada</span>' : ""} `
       + (cmdEditavel(cmd) ? `<button type="button" class="d-mini" id="dComanda">Editar</button>` : `<button type="button" class="d-mini ghost" id="dComanda">Visualizar</button>`)
@@ -4928,6 +4957,7 @@ function desenharTopoAg(a) {
   if (precisa && Array.isArray(dCtx.caixas) && !dCtx.caixas.length)
     h += `<span class="d-tcx">Não tem caixa aberto no dia${ehAdmin() ? ` <button type="button" class="d-mini" id="dAbrirCaixa">Abrir</button>` : ' <span class="muted">(peça ao administrador)</span>'}</span>`;
   el.innerHTML = h;
+  const hb = $("dHist"); if (hb) hb.onclick = () => abrirHistoricoCliente(a.client_id, a.clients?.full_name);
 }
 // Botões: Salvar (destacado), Serviço concluído, Cancelado, Voltar para agendado, Cancelar comanda, Fechar (a comanda fica no topo)
 function desenharAcoesAg(a, editavel) {
@@ -5585,7 +5615,9 @@ function editarAgendamento(a) {
   novoHorario(a.professional_id, hhmm(minutoNoDia(a.ini, agenda.ini)), a.service_id);
   editando = a; agSel = null;
   const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : ehAdmin() ? tel : "•••• " + tel.slice(-4);
-  $("nTitulo").innerHTML = `Agendamento <span class="muted" style="font-weight:400;font-size:15px">· ${esc(a.clients?.full_name || "Cliente")}${telTxt ? " · " + esc(telTxt) : ""}</span> ${estrela(a.client_id)}`;
+  $("nTitulo").innerHTML = `Agendamento <span class="muted" style="font-weight:400;font-size:15px">· ${esc(a.clients?.full_name || "Cliente")}${telTxt ? " · " + esc(telTxt) : ""}</span> ${estrela(a.client_id)}`
+    + (a.client_id ? ` <button type="button" class="d-mini ghost" id="nHistCli" style="font-family:inherit;font-size:12px;vertical-align:middle" title="Comandas e agendamentos sem comanda da cliente">Histórico da cliente</button>` : "");
+  if ($("nHistCli")) $("nHistCli").onclick = () => abrirHistoricoCliente(a.client_id, a.clients?.full_name);
   $("nSalvar").textContent = "Salvar";
   $("nClienteBox").classList.add("hidden");
   $("nClienteInfo").textContent = "";
@@ -8841,28 +8873,100 @@ function desenharClientes() {
   const pacTag = (c) => { const f = clPacFim[c.id]; return f ? `<br><span class="pill pa-fim ${f.fim ? "urg" : ""}" title="${esc(f.nome)} ${esc(f.texto)}">${f.fim ? "pacote terminado" : "pacote perto do fim"}</span>` : ""; };
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
   $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto 12 meses</th><th>Última visita</th><th></th></tr>"
-    : "<tr><th>Cliente</th><th>Classificação</th></tr>";
+    : "<tr><th>Cliente</th><th>Classificação</th><th></th></tr>";
   if (!adm) {
-    $("clLista").innerHTML = lista.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td></tr>`).join("")
-      || '<tr><td colspan="2" class="muted">Nenhum cliente encontrado.</td></tr>';
+    $("clLista").innerHTML = lista.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td><td><button class="ghost" data-clh="${c.id}">Histórico</button></td></tr>`).join("")
+      || '<tr><td colspan="3" class="muted">Nenhum cliente encontrado.</td></tr>';
+    $("clLista").querySelectorAll("[data-clh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.clh));
     return;
   }
-  // Dados do sistema anterior (importação de clientes) aparecem em linha menor, marcados "antes".
-  const ant = (v) => `<br><span class="muted" style="font-size:12px" title="Sistema anterior (importado)">antes: ${v}</span>`;
+  // Visitas, gasto, pontos e última visita já somam o histórico importado (view client_stats, SQL 20261210000300).
   const ultVisita = (st, c) => {
     const nova = st.last_visit ? new Date(st.last_visit).toLocaleDateString("en-CA", { timeZone: TZ }) : null, velha = c.legacy_last_visit || null;
     if (nova && (!velha || nova >= velha)) return fmtDia(nova);
-    if (velha) return `${fmtDia(velha)}<br><span class="muted" style="font-size:12px">sistema anterior</span>`;
+    if (velha) return fmtDia(velha);
     return "—";
   };
   $("clLista").innerHTML = lista.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
     return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
-      <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}${c.legacy_visits != null ? ant(c.legacy_visits) : ""}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
-      <td>${reais(st.spent_12m_cents ?? 0)}${c.legacy_total_spent_cents != null ? ant(reais(c.legacy_total_spent_cents)) : ""}</td><td class="muted">${ultVisita(st, c)}</td>
-      <td><span class="actions cad-acoes"><button class="ghost" data-cle="${c.id}">Editar</button><button class="ghost danger-lnk" data-clx="${c.id}">Excluir</button></span></td></tr>`; }).join("")
+      <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
+      <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${ultVisita(st, c)}</td>
+      <td><span class="actions cad-acoes"><button class="ghost" data-clh="${c.id}">Histórico</button><button class="ghost" data-cle="${c.id}">Editar</button><button class="ghost danger-lnk" data-clx="${c.id}">Excluir</button></span></td></tr>`; }).join("")
     || '<tr><td colspan="9" class="muted">Nenhum cliente encontrado.</td></tr>';
   $("clLista").querySelectorAll("[data-cle]").forEach(b => b.onclick = () => abrirCliente(b.dataset.cle));
   $("clLista").querySelectorAll("[data-clx]").forEach(b => b.onclick = () => excluirCliente(b.dataset.clx));
+  $("clLista").querySelectorAll("[data-clh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.clh));
+}
+
+// ---------- Histórico da cliente (lista de clientes e popup da agenda) ----------
+// Comandas do Terrasso + comandas importadas do sistema anterior + agendamentos que não viraram comanda
+// (futuros, cancelados, faltas, atendimentos importados sem comanda), do mais recente para o mais antigo.
+async function abrirHistoricoCliente(cid, nome) {
+  if (!cid) return;
+  nome = nome || listaClientes.find(x => x.id === cid)?.full_name || "Cliente";
+  document.getElementById("histPop")?.remove();
+  const el = document.createElement("div"); el.className = "mot-pop hist-pop"; el.id = "histPop";
+  el.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="actions" style="margin-top:0;justify-content:space-between;align-items:center">
+    <b>Histórico · ${esc(nome)}</b><button class="ghost" id="hpFechar" title="Fechar (Esc)" style="padding:2px 10px;min-height:0;height:28px">✕</button></div>
+    <div id="hpCorpo"><p class="muted">Carregando…</p></div></div>`;
+  document.body.appendChild(el);
+  const fim = () => { window.removeEventListener("keydown", tecla, true); el.remove(); };
+  const tecla = (ev) => { if (ev.key === "Escape") { ev.stopImmediatePropagation(); ev.preventDefault(); fim(); } };
+  window.addEventListener("keydown", tecla, true);
+  el.querySelector("#hpFechar").onclick = fim;
+  el.onclick = (ev) => { if (ev.target === el) fim(); };
+  const [cm, lc, ag] = await Promise.all([
+    sb.from("comandas").select("id, number, status, opened_at, closed_at, comanda_items(description, quantity, unit_price_cents, discount_cents, appointment_id, professional_id)").eq("tenant_id", tenantId).eq("client_id", cid).order("opened_at", { ascending: false }).limit(1000),
+    sb.from("legacy_comanda_items").select("number, comanda_date, item, professional_name, value_cents").eq("tenant_id", tenantId).eq("client_id", cid).limit(5000),
+    sb.from("appointments").select("id, period, status, service_id, professional_id, price_cents, discount_cents, source, legacy_comanda_number, cancel_by, cancel_reason").eq("tenant_id", tenantId).eq("client_id", cid).limit(3000),
+  ]);
+  if (!el.isConnected) return;
+  if (cm.error) { el.querySelector("#hpCorpo").innerHTML = `<p class="err">${esc(cm.error.message)}</p>`; return; }
+  const nomeProf = (id) => profissionais.find(p => p.id === id)?.name || "";
+  const nomeServ = (id) => servicos.find(x => x.id === id)?.name || "Serviço";
+  const diaDe = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: TZ });
+  const linhas = [], comCmd = new Set();
+  for (const k of cm.data) {
+    const its = k.comanda_items || [], tot = its.reduce((t, i) => t + Math.round(i.quantity * i.unit_price_cents) - (i.discount_cents || 0), 0);
+    if (k.status !== "cancelled") for (const i of its) if (i.appointment_id) comCmd.add(i.appointment_id);
+    linhas.push({ dia: diaDe(k.closed_at || k.opened_at), ord: new Date(k.closed_at || k.opened_at).toISOString(), tipo: "cmd", titulo: `Comanda nº ${k.number ?? "—"}`,
+      det: its.map(i => i.description).filter(Boolean).join(", ") || "sem itens", prof: [...new Set(its.map(i => nomeProf(i.professional_id)).filter(Boolean))].join(", "),
+      sit: { open: "Aberta", closed: "Fechada", cancelled: "Cancelada" }[k.status] || k.status, valor: k.status === "cancelled" ? null : tot });
+  }
+  const numsAnt = new Set(), porNum = new Map();
+  for (const i of lc.error ? [] : lc.data) { numsAnt.add(i.number); const g = porNum.get(i.number) || { its: [] }; g.its.push(i); porNum.set(i.number, g); }
+  for (const [n, g] of porNum) {
+    const d = g.its.map(i => i.comanda_date).filter(Boolean).sort().pop() || "";
+    linhas.push({ dia: d, ord: d ? d + "T15:00:00.000Z" : "", tipo: "ant", titulo: `Comanda nº ${n}`, det: g.its.map(i => i.item).join(", "),
+      prof: [...new Set(g.its.map(i => i.professional_name).filter(Boolean))].join(", "), sit: "Sistema anterior", valor: g.its.reduce((t, i) => t + (i.value_cents || 0), 0) });
+  }
+  for (const a of ag.error ? [] : ag.data) {
+    if (comCmd.has(a.id) || (a.legacy_comanda_number && numsAnt.has(a.legacy_comanda_number))) continue;
+    const ini = a.period ? lerFaixa(a.period).ini : null;
+    if (!ini || isNaN(ini)) continue;
+    let sit = STATUS[a.status] || a.status;
+    if (a.status === "cancelled" && (a.cancel_by || a.cancel_reason)) sit += ` (${[a.cancel_by && textoQuemPediu(a.cancel_by), a.cancel_reason].filter(Boolean).join(": ")})`;
+    if (a.source === "import") sit += " · importado";
+    linhas.push({ dia: diaDe(ini), ord: new Date(ini).toISOString(), tipo: "ag",
+      titulo: `Agendamento ${new Date(ini).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })}`,
+      det: nomeServ(a.service_id), prof: nomeProf(a.professional_id), sit, valor: ["cancelled", "no_show"].includes(a.status) ? null : (a.price_cents || 0) - (a.discount_cents || 0) });
+  }
+  linhas.sort((a, b) => (a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0));
+  const nCmd = linhas.filter(l => l.tipo !== "ag").length, nAg = linhas.length - nCmd;
+  const gasto = linhas.filter(l => l.tipo !== "ag" && l.valor != null && l.sit !== "Aberta").reduce((t, l) => t + l.valor, 0);
+  let filtro = "tudo";
+  const TIPO = { cmd: "Comanda", ant: "Comanda (sistema anterior)", ag: "Agendamento sem comanda" };
+  const desenhar = () => {
+    const l = linhas.filter(x => filtro === "tudo" || (filtro === "cmd" ? x.tipo !== "ag" : x.tipo === "ag"));
+    el.querySelector("#hpCorpo").innerHTML = `<p class="muted" style="margin:6px 0">${nCmd} comanda(s), total ${reais(gasto)} · ${nAg} agendamento(s) sem comanda</p>
+      <div class="hp-filtro">${[["tudo", "Tudo"], ["cmd", "Comandas"], ["ag", "Agendamentos sem comanda"]].map(([k, t]) => `<button type="button" class="${k === filtro ? "" : "ghost"}" data-hpf="${k}">${t}</button>`).join("")}</div>
+      <div class="hp-tab"><table><thead><tr><th>Data</th><th>O quê</th><th>Itens / serviço</th><th>Profissional</th><th>Situação</th><th class="n">Valor</th></tr></thead><tbody>
+      ${l.map(x => `<tr class="hp-${x.tipo}"><td>${x.dia ? fmtDia(x.dia) : "—"}</td><td><b>${esc(x.titulo)}</b><br><span class="muted" style="font-size:12px">${TIPO[x.tipo]}</span></td>
+        <td>${esc(x.det)}</td><td>${esc(x.prof)}</td><td>${esc(x.sit)}</td><td class="n">${x.valor == null ? "—" : reais(x.valor)}</td></tr>`).join("")
+        || '<tr><td colspan="6" class="muted">Nada por aqui.</td></tr>'}</tbody></table></div>`;
+    el.querySelectorAll("[data-hpf]").forEach(b => b.onclick = () => { filtro = b.dataset.hpf; desenhar(); });
+  };
+  desenhar();
 }
 
 
