@@ -799,7 +799,13 @@
   .mot-pop .mot-quem { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
   .hist-pop .card { width:min(980px, calc(100vw - 32px)); max-height:calc(100vh - 48px); display:flex; flex-direction:column; }
   .hist-pop .hp-filtro { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; }
-  .hist-pop .hp-tab { overflow:auto; min-height:0; }
+  .hist-pop .hp-tab { overflow:auto; min-height:0; flex:1; }
+  .hist-pop #hpCorpo { display:flex; flex-direction:column; min-height:0; flex:1; }
+  .hist-pop .hp-tab thead th { position:sticky; top:0; z-index:1; background:#f3ede6; }
+  .pager { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:13px; }
+  .pager .pg-bts { display:flex; align-items:center; gap:4px; }
+  .pager button { min-height:0; height:28px; padding:0 10px; }
+  .pager select { width:auto; height:28px; min-height:0; padding:0 6px; }
   .hist-pop .hp-tab td.n, .hist-pop .hp-tab th.n { text-align:right; white-space:nowrap; }
   .hist-pop tr.hp-ant td:first-child { border-left:3px solid var(--k-pac, #c9a227); }
   .hist-pop tr.hp-cmd td:first-child { border-left:3px solid var(--k-serv, #b5532f); }
@@ -1251,6 +1257,7 @@
           <div><label for="kfCaixa">Caixa</label><select id="kfCaixa"><option value="">Todos</option><option value="-">Sem caixa</option></select></div>
         </div>
         <table><thead><tr><th>Nº</th><th>Cliente</th><th>Aberta</th><th>Caixa</th><th>Situação</th><th>Total</th><th>Falta</th><th></th></tr></thead><tbody id="kLista"></tbody><tfoot id="kSoma"></tfoot></table>
+        <div class="pager" id="kPag"></div>
         <div id="kAlerta" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fdecea;color:#8a1f17;font-size:13px"></div>
         <p class="muted" style="font-size:13px;margin-bottom:0">Clique numa linha para abrir a comanda. A comanda nasce na <b>Agenda</b>: clique no agendamento e, no topo do popup, em <b>Abrir</b> (sem comanda) ou <b>Editar</b> (comanda de hoje), e o sistema já mostra a comanda daquela cliente.</p>
       </div>
@@ -2364,6 +2371,7 @@
           </span>
         </div>
         <table><thead id="clCab"></thead><tbody id="clLista"></tbody></table>
+        <div class="pager" id="clPag"></div>
       </div>
     </div>
 
@@ -2398,6 +2406,7 @@
 
       <div class="card">
         <table class="num-tab"><thead><tr><th>Produto</th><th class="n">Conteúdo</th><th>Unidade</th><th class="n">Preço</th><th class="n">Custo</th><th class="n">Margem</th><th class="n">Estoque</th><th></th></tr></thead><tbody id="prLista"></tbody></table>
+        <div class="pager" id="prPag"></div>
       </div>
     </div>
 
@@ -6092,6 +6101,7 @@ async function desenharFila() {
 // Lista de comandas com filtros (situação, período, cliente, serviço), total e o que falta
 let kCxNomes = {};
 $("kfCaixa").onchange = () => listarComandas();
+let desenharListaK = () => {}; // redesenha a página atual da lista de comandas (paginação)
 async function listarComandas() {
   const num = parseInt($("kfNum").value.replace(/\D/g, ""), 10);
   const st = num ? "all" : $("kfStatus").value, de = num ? "" : $("kfDe").value, ate = num ? "" : $("kfAte").value;
@@ -6104,7 +6114,7 @@ async function listarComandas() {
   else if (st !== "all") q = q.eq("status", st);
   if (de) q = q.gte("opened_at", localParaUtc(de, "00:00").toISOString());
   if (ate) q = q.lt("opened_at", localParaUtc(somarDias(ate, 1), "00:00").toISOString());
-  const { data, error } = await q.order("opened_at", { ascending: abertas }).limit(300);
+  const { data, error } = await q.order("opened_at", { ascending: abertas }).limit(2000);
   if (error) return erro(error);
   // nomes dos caixas (para a coluna e o filtro)
   { const ids = [...new Set(data.map(c => c.cash_register_id).filter(Boolean))].filter(id => !kCxNomes[id]);
@@ -6128,9 +6138,12 @@ async function listarComandas() {
     && (st !== "pagas" || pago(c) >= tot(c))
     && (st !== "divida" || pago(c) < tot(c))
     && (!fcx || (fcx === "-" ? !c.cash_register_id : c.cash_register_id === fcx)));
+  desenharListaK = () => {
   const SITK = { open: "aberta", closed: "fechada", cancelled: "cancelada" };
   const profsDe = (c) => [...new Set(c.comanda_items.map(i => profissionais.find(p => p.id === i.professional_id)?.name).filter(Boolean))].join(", ");
-  $("kLista").innerHTML = comandas.length ? comandas.map(c => `<tr class="k-linha" data-krow="${c.id}">
+  const kSig = [comandas.length, comandas[0]?.id, comandas[comandas.length - 1]?.id].join("|");
+  const pagK = paginar("k", comandas, kSig, () => desenharListaK());
+  $("kLista").innerHTML = comandas.length ? pagK.map(c => `<tr class="k-linha" data-krow="${c.id}">
       <td><b>${c.number ? "#" + c.number : ""}</b></td>
       <td><b>${esc(c.clients?.full_name || "Cliente")}</b><br><span class="muted">${esc(telVisivel(c.clients?.phone_e164))}${profsDe(c) ? " · " + esc(profsDe(c)) : ""}</span></td>
       <td class="muted">${quando(c.opened_at)}${c.status === "open" && diaDe(c.opened_at) < hoje ? ' <span class="pill off">dia anterior</span>' : ""}</td>
@@ -6142,6 +6155,8 @@ async function listarComandas() {
     : `<tr><td colspan="8" class="muted">${num ? `Nenhuma comanda com o número ${num}.` : "Nenhuma comanda com esses filtros. A comanda é aberta pela Agenda."}</td></tr>`;
   $("kSoma").innerHTML = comandas.length ? `<tr><td></td><td><b>${comandas.length} comanda(s)</b></td><td></td><td></td><td></td><td><b>${reais(comandas.reduce((t, c) => t + (c.status === "cancelled" ? 0 : tot(c)), 0))}</b></td><td><b>${reais(comandas.reduce((t, c) => t + falta(c), 0))}</b></td><td></td></tr>` : "";
   $("kLista").querySelectorAll("[data-krow]").forEach(tr => tr.onclick = () => { comandaAberta = tr.dataset.krow; kOrigem = "comandas"; abrirComanda(); });
+  };
+  desenharListaK();
 }
 for (const id of ["kfStatus", "kfDe", "kfAte"]) $(id).onchange = listarComandas;
 { let t; $("kfNum").oninput = () => { clearTimeout(t); t = setTimeout(listarComandas, 300); }; }
@@ -8897,6 +8912,27 @@ function clienteBate(c, q) {
   const t = telLocal(c.phone_e164);
   return t.includes(qd) || sem9(t).includes(sem9(qd)) || t.includes(sem9(qd));
 }
+// ---------- Paginação das listas (Clientes, Produtos, Comandas) ----------
+// Desenha só uma página da lista; a barra fica no elemento #<chave>Pag. Volta para a página 1 quando a busca/filtro muda.
+const PAG = {};
+function paginar(chave, lista, assinatura, redesenhar) {
+  let n = 50; try { n = Number(localStorage.getItem("pag." + chave)) || 50; } catch {}
+  const st = PAG[chave] || (PAG[chave] = { p: 1, n, sig: null });
+  if (st.sig !== assinatura) { st.p = 1; st.sig = assinatura; }
+  const paginas = Math.max(1, Math.ceil(lista.length / st.n)); if (st.p > paginas) st.p = paginas;
+  const ini = (st.p - 1) * st.n, fatia = lista.slice(ini, ini + st.n), el = $(chave + "Pag");
+  if (el) {
+    const fmt = (x) => x.toLocaleString("pt-BR");
+    el.innerHTML = lista.length <= 25 ? "" : `<span class="muted">Mostrando ${fmt(ini + 1)}–${fmt(ini + fatia.length)} de ${fmt(lista.length)}</span>
+      <span class="pg-bts"><button type="button" class="ghost" data-pg="1" ${st.p === 1 ? "disabled" : ""} title="Primeira página">«</button><button type="button" class="ghost" data-pg="${st.p - 1}" ${st.p === 1 ? "disabled" : ""} title="Página anterior">‹</button>
+      <span>Página ${st.p} de ${paginas}</span>
+      <button type="button" class="ghost" data-pg="${st.p + 1}" ${st.p === paginas ? "disabled" : ""} title="Próxima página">›</button><button type="button" class="ghost" data-pg="${paginas}" ${st.p === paginas ? "disabled" : ""} title="Última página">»</button></span>
+      <label class="muted" style="display:flex;align-items:center;gap:6px;margin:0">por página <select data-pgn>${[25, 50, 100, 200].map(v => `<option ${v === st.n ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+    el.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { st.p = Number(b.dataset.pg); redesenhar(); el.closest(".card")?.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    const sel = el.querySelector("[data-pgn]"); if (sel) sel.onchange = () => { st.n = Number(sel.value); st.p = 1; try { localStorage.setItem("pag." + chave, sel.value); } catch {} redesenhar(); };
+  }
+  return fatia;
+}
 function desenharClientes() {
   const q = $("clBusca").value.trim();
   const lista = listaClientes.filter(c => clienteBate(c, q))
@@ -8905,8 +8941,9 @@ function desenharClientes() {
   const adm = ehAdmin(), trazida = (c) => { const p = profissionais.find(x => x.id === c.referred_by_professional_id); return p ? `<br><span class="muted" style="font-size:12px">trazida por ${esc(p.name)}</span>` : ""; };
   $("clCab").innerHTML = adm ? "<tr><th>Cliente</th><th>Classificação</th><th>Pontos</th><th>Visitas</th><th>Cancel.</th><th>Faltas</th><th>Gasto total</th><th>Última visita</th><th></th></tr>"
     : "<tr><th>Cliente</th><th>Classificação</th><th></th></tr>";
+  const pagCl = paginar("cl", lista, q, desenharClientes);
   if (!adm) {
-    $("clLista").innerHTML = lista.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td><td><button class="ghost" data-clh="${c.id}">Histórico</button></td></tr>`).join("")
+    $("clLista").innerHTML = pagCl.map(c => `<tr><td><b>${esc(c.full_name || "Sem nome")}</b>${trazida(c)}${pacTag(c)}</td><td>${estrela(c.id)} ${esc(categoriaDe(clientStats[c.id]?.points)?.name || "")}</td><td><button class="ghost" data-clh="${c.id}">Histórico</button></td></tr>`).join("")
       || '<tr><td colspan="3" class="muted">Nenhum cliente encontrado.</td></tr>';
     $("clLista").querySelectorAll("[data-clh]").forEach(b => b.onclick = () => abrirHistoricoCliente(b.dataset.clh));
     return;
@@ -8918,7 +8955,7 @@ function desenharClientes() {
     if (velha) return fmtDia(velha);
     return "—";
   };
-  $("clLista").innerHTML = lista.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
+  $("clLista").innerHTML = pagCl.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
     return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
       <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
       <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${ultVisita(st, c)}</td>
@@ -9151,7 +9188,8 @@ $("catAdd").onclick = async () => {
 
 // ---------- Produtos ----------
 function desenharProdutos() {
-  $("prLista").innerHTML = produtos.length ? produtos.map(p => `<tr>
+  const pagPr = paginar("pr", produtos, produtos.length, desenharProdutos);
+  $("prLista").innerHTML = produtos.length ? pagPr.map(p => `<tr>
       <td><b>${esc(p.name)}</b>${p.internal_code ? ` <span class="muted" style="font-size:12px">cód. ${esc(p.internal_code)}</span>` : ""}${p.brand ? ` <span class="pr-marca">${esc(p.brand)}</span>` : ""}${p.product_line ? ` <span class="muted" style="font-size:12px">${esc(p.product_line)}</span>` : ""}${p.category ? ` <span class="muted">· ${esc(p.category)}</span>` : ""}${p.active ? "" : ' <span class="pill off">inativo</span>'}${p.description ? `<div class="muted" style="font-size:12px;white-space:normal;max-width:420px">${esc(p.description)}</div>` : ""}</td>
       ${(() => { const m = medidaProd(p); return m ? `<td class="n">${fmtNum(m.qtd)}</td><td>${esc(m.un)}${p.sell_fractional ? '<br><span class="muted" style="font-size:12px">fracionado</span>' : ""}</td>` : '<td class="n"><span class="muted">—</span></td><td><span class="muted">—</span></td>'; })()}
       <td class="n">${reais(p.price_cents)}</td>
