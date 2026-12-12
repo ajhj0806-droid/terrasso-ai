@@ -826,6 +826,11 @@
   .cdb-hist td { font-size:12.5px; vertical-align:top; }
   .imp-linha { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid var(--line); }
   #agNovo .n-outros { background:#E8F0FB; border:1px solid #BCD0EC; border-left:4px solid #3E6FB0; border-radius:10px; padding:6px 10px 8px; margin-top:10px; }
+  #agNovo .n-extras { margin-top:8px; } #agNovo .n-extras table { width:100%; border-collapse:collapse; }
+  #agNovo .n-extras th { text-align:left; font-size:12px; font-weight:600; color:var(--muted); padding:2px 4px; }
+  #agNovo .n-extras td { padding:2px 4px; vertical-align:middle; } #agNovo .n-extras select, #agNovo .n-extras input { margin:0; }
+  #agNovo .n-extras .n-rm { min-height:0; height:30px; padding:0 10px; }
+  #agNovo #nAddServ { min-height:0; height:30px; padding:2px 12px; font-size:13px; margin-top:6px; }
   #agNovo .n-outros h4 { margin:2px 0 4px; font-size:13px; color:#24406B; }
   #agNovo .n-outros table { width:100%; } #agNovo .n-outros td { padding:3px 6px; font-size:13px; border-bottom:1px solid #CFDDF0; white-space:nowrap; }
   #agNovo .n-outros tr { cursor:pointer; } #agNovo .n-outros tr:hover td { background:#D6E4F7; } #agNovo .n-outros td.n { text-align:right; color:var(--muted); }
@@ -1041,6 +1046,8 @@
           <div class="n-ed hidden"><label for="nSit">Situação</label><select id="nSit"><option value="scheduled">Agendado</option><option value="confirmed">Confirmado</option><option value="in_service">Atendendo</option><option value="done">Concluído</option><option value="no_show">Faltou</option></select></div>
         </div>
         <p class="muted" id="nFila" style="font-size:13px;margin:6px 0 0"></p>
+        <div id="nExtras" class="n-extras hidden"></div>
+        <button type="button" class="ghost" id="nAddServ" title="Marcar outro serviço para a mesma cliente no mesmo dia, com o mesmo ou outro profissional">+ Adicionar serviço</button>
         <label for="nObs">Observação (opcional)</label>
         <input id="nObs" placeholder="Ex.: prefere água sem gás">
         <label class="n-ed hidden" id="nUsoBox" style="display:flex;gap:6px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="nUso" style="width:auto"> Usar pacote ou crédito da cliente neste agendamento <span class="muted" id="nUsoInfo"></span></label>
@@ -1724,6 +1731,7 @@
 <li>Clique num espaço livre da grade (ou em <b>+ Novo agendamento</b>).</li>
 <li>Digite o nome ou o celular da cliente e escolha na lista. Cliente nova: escreva o nome e o WhatsApp, e ela é cadastrada na hora.</li>
 <li>Escolha o serviço (digite para filtrar) e o profissional, ou <b>Profissional da vez</b> para a fila escolher. A fila aparece depois que o serviço é escolhido, só com quem faz o serviço.</li>
+<li>Mais de um serviço para a mesma cliente (ex.: manicure com uma profissional e pedicure com outra)? Clique em <b>+ Adicionar serviço</b>: cada linha tem serviço, profissional (ou da vez), hora e preço. A hora já vem logo depois do serviço anterior; mude se forem ao mesmo tempo. Serviços da mesma cliente podem ficar encaixados com o mesmo profissional.</li>
 <li>Confira data, hora e preço (o preço vem do serviço e do profissional) e clique em <b>Marcar horário</b>.</li>
 </ol></div>
 <div class="mn-passo"><b>Como remarcar, mudar a situação ou cancelar</b>
@@ -5670,12 +5678,51 @@ $("nServ").onchange = () => {
   nPrecoManual = false;
   preencherProfs($("nProf").value); sugerirPreco();
 };
+// Mais serviços no mesmo agendamento: cada linha com serviço, profissional (ou da vez), hora e preço
+let nExt = [];
+const fimDaLinha = (servId, profId, hora) => hora ? hhmm(hm(hora) + duracaoDe(servId, profId === "vez" ? null : profId)) : "";
+function opcoesProfs(servId, sel) {
+  const fazem = new Set(vinculos.filter(v => v.service_id === servId).map(v => v.professional_id));
+  const lista = profissionais.filter(p => p.active && (!fazem.size || fazem.has(p.id)));
+  return `<option value="vez">Profissional da vez (fila)</option>` + lista.map(p => `<option value="${p.id}"${p.id === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+}
+function desenharExtras() {
+  const box = $("nExtras");
+  box.classList.toggle("hidden", !nExt.length);
+  if (!nExt.length) { box.innerHTML = ""; return; }
+  const ativos = servicos.filter(s => s.active);
+  box.innerHTML = `<table><thead><tr><th>Serviço</th><th>Profissional</th><th>Hora</th><th>Preço (R$)</th><th></th></tr></thead><tbody>${nExt.map((l, i) => `<tr>
+    <td><select data-xserv="${i}"><option value="">Escolha o serviço</option>${ativos.map(s => `<option value="${s.id}"${s.id === l.serv ? " selected" : ""}>${esc(s.name)} · ${duracaoDe(s.id, l.prof === "vez" ? null : l.prof)} min</option>`).join("")}</select></td>
+    <td><select data-xprof="${i}">${opcoesProfs(l.serv, l.prof)}</select></td>
+    <td><input type="time" step="300" data-xhora="${i}" value="${l.hora || ""}" style="width:110px"></td>
+    <td><input inputmode="decimal" data-xpreco="${i}" value="${l.serv ? centsBr(l.preco) : ""}" style="width:100px"></td>
+    <td><button type="button" class="ghost n-rm" data-xrm="${i}" title="Tirar este serviço">✕</button></td></tr>`).join("")}</tbody></table>`;
+  box.querySelectorAll("[data-xserv]").forEach(el => el.onchange = () => { const l = nExt[el.dataset.xserv]; l.serv = el.value;
+    const fazem = vinculos.filter(v => v.service_id === l.serv).map(v => v.professional_id);
+    if (l.prof !== "vez" && fazem.length && !fazem.includes(l.prof)) l.prof = "vez";
+    l.precoManual = false; l.preco = precoDe(l.serv, l.prof === "vez" ? null : l.prof); desenharExtras(); });
+  box.querySelectorAll("[data-xprof]").forEach(el => el.onchange = () => { const l = nExt[el.dataset.xprof]; l.prof = el.value;
+    if (!l.precoManual && l.serv) l.preco = precoDe(l.serv, l.prof === "vez" ? null : l.prof); desenharExtras(); });
+  box.querySelectorAll("[data-xhora]").forEach(el => el.onchange = () => { nExt[el.dataset.xhora].hora = el.value; });
+  box.querySelectorAll("[data-xpreco]").forEach(el => el.oninput = () => { const l = nExt[el.dataset.xpreco]; l.preco = paraCentavos(el.value); l.precoManual = true; });
+  box.querySelectorAll("[data-xrm]").forEach(el => el.onclick = () => { nExt.splice(Number(el.dataset.xrm), 1); desenharExtras(); });
+}
+$("nAddServ").onclick = () => {
+  // começa logo depois do serviço anterior, com o mesmo profissional (dá para trocar)
+  const ant = nExt[nExt.length - 1];
+  const prof = ant ? ant.prof : ($("nProf").value || "vez");
+  const hora = ant ? (ant.serv ? fimDaLinha(ant.serv, ant.prof, ant.hora) : ant.hora) : ($("nServ").value ? fimDaLinha($("nServ").value, $("nProf").value, $("nHora").value) : $("nHora").value);
+  nExt.push({ serv: "", prof, hora, preco: 0, precoManual: false });
+  desenharExtras();
+  const sels = $("nExtras").querySelectorAll("[data-xserv]"); sels[sels.length - 1]?.focus();
+};
 function novoHorario(profId, hora, servId) {
   agSel = null; $("agDetalhe").classList.add("hidden"); $("agBloq").classList.add("hidden");
   remarcando = null; editando = null; $("nTitulo").textContent = "Agendamento"; $("nSalvar").textContent = "Marcar horário";
   document.querySelectorAll("#agNovo .n-ed").forEach(x => x.classList.add("hidden"));
   for (const id of ["nTopo", "nOutros", "nHist", "nCancelarAg"]) $(id).classList.add("hidden");
   $("nDesc").value = "";
+  nExt = []; desenharExtras(); $("nAddServ").classList.remove("hidden");
   $("nClienteBox").classList.remove("hidden"); $("nClienteInfo").textContent = "";
   nBusca.limpar(); clienteAchado = null; $("nServBusca").value = "";
   const ativos = servicos.filter(s => s.active);
@@ -5692,7 +5739,7 @@ function novoHorario(profId, hora, servId) {
 }
 function remarcar(a) {
   novoHorario(a.professional_id, hhmm(minutoNoDia(a.ini, agenda.ini)));
-  remarcando = a;
+  remarcando = a; $("nAddServ").classList.add("hidden");
   $("nTitulo").textContent = "Remarcar horário de " + (a.clients?.full_name || "cliente");
   $("nSalvar").textContent = "Salvar novo horário";
   $("nClienteBox").classList.add("hidden");
@@ -5705,7 +5752,7 @@ function remarcar(a) {
 // ---------- Editar agendamento (substitui o popup antigo para recepção e administrador) ----------
 function editarAgendamento(a) {
   novoHorario(a.professional_id, hhmm(minutoNoDia(a.ini, agenda.ini)), a.service_id);
-  editando = a; agSel = null;
+  editando = a; agSel = null; $("nAddServ").classList.add("hidden");
   const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : ehAdmin() ? tel : "•••• " + tel.slice(-4);
   $("nTitulo").innerHTML = `Agendamento <span class="muted" style="font-weight:400;font-size:15px">· ${esc(a.clients?.full_name || "Cliente")}${telTxt ? " · " + esc(telTxt) : ""}</span> ${estrela(a.client_id)}`
     + (a.client_id ? ` <button type="button" class="d-mini ghost" id="nHistCli" style="font-family:inherit;font-size:12px;vertical-align:middle" title="Comandas e agendamentos sem comanda da cliente">Histórico da cliente</button>` : "");
@@ -5830,6 +5877,13 @@ $("nSalvar").onclick = async () => {
   if (!s || !profId) return aviso("Escolha o serviço e o profissional.", "err");
   if (!data || !hora) return aviso("Escolha a data e a hora.", "err");
   if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 120,00.", "err");
+  const extras = remarcando ? [] : nExt;
+  for (const [i, l] of extras.entries()) {
+    const sv = servicos.find(x => x.id === l.serv);
+    if (!sv) return aviso(`Escolha o serviço da linha ${i + 2} (ou tire a linha no ✕).`, "err");
+    if (!l.hora) return aviso(`Escolha a hora de ${sv.name}.`, "err");
+    if (!(l.preco >= 0)) return aviso(`Confira o preço de ${sv.name}, por exemplo 120,00.`, "err");
+  }
   // duração do profissional escolhido (na fila da vez, a busca usa a duração padrão e depois ajusta para quem foi escolhido)
   const ini = localParaUtc(data, hora); let dur = duracaoDe(s.id, vez ? null : profId), fim = new Date(ini.getTime() + dur * 60000);
   const minIni = hm(hora); let minFim = minIni + dur;
@@ -5873,8 +5927,34 @@ $("nSalvar").onclick = async () => {
       notes: $("nObs").value.trim() || null, created_by: usuarioId,
     });
     if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
+    const feitos = [`${s.name} com ${prof?.name}${vez ? " (da vez)" : ""} às ${hora}`];
+    // serviços adicionados: mesma cliente e mesmo dia, cada um com seu profissional
+    for (const l of extras) {
+      const sv = servicos.find(x => x.id === l.serv), xIni = localParaUtc(data, l.hora);
+      let xProf = l.prof, xVez = xProf === "vez", xDur = duracaoDe(sv.id, xVez ? null : xProf), xFim = new Date(xIni.getTime() + xDur * 60000), xPreco = l.preco;
+      const parou = (msg) => { aviso(`Marcado: ${feitos.join("; ")}. ${msg} Os demais serviços não foram marcados.`, "err"); $("agNovo").classList.add("hidden"); carregarAgenda(); };
+      if (xVez) {
+        const r = await sb.rpc("take_turn_slot", { p_tenant: tenantId, p_service: sv.id, p_ini: xIni.toISOString(), p_fim: xFim.toISOString() });
+        if (r.error || !r.data) return parou(`Nenhum profissional da fila está livre às ${l.hora} para ${sv.name}.`);
+        xProf = r.data; xDur = duracaoDe(sv.id, xProf); xFim = new Date(xIni.getTime() + xDur * 60000);
+        if (!l.precoManual) xPreco = precoDe(sv.id, xProf);
+      }
+      const xp = profissionais.find(p => p.id === xProf);
+      const xDentro = agenda.escalas.filter(x => x.professional_id === xProf && x.weekday === diaSemana(data) && escalaVale(x, data))
+        .some(x => hm(l.hora) >= hm(x.start_time) && hm(l.hora) + xDur <= hm(x.end_time));
+      if (!xDentro && !confirm(`${l.hora} fica fora do horário de trabalho de ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return parou(`${sv.name} não foi marcado.`);
+      if (data === agenda.data && bloqueado(xProf, xIni, xFim) && !confirm(`Esse horário está bloqueado para ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return parou(`${sv.name} não foi marcado.`);
+      const xr = await sb.from("appointments").insert({
+        tenant_id: tenantId, client_id: clientId, professional_id: xProf, service_id: sv.id,
+        period: faixa(xIni, xFim), price_cents: xPreco, source: "reception", by_turn: xVez,
+        notes: $("nObs").value.trim() || null, created_by: usuarioId,
+      });
+      if (xr.error) return parou(`${sv.name} com ${xp?.name}: ${xr.error.code === "23P01" ? ocupado(xr.error, xp?.name, `${xp?.name} já tem atendimento às ${l.hora}.`) : xr.error.message}`);
+      feitos.push(`${sv.name} com ${xp?.name}${xVez ? " (da vez)" : ""} às ${l.hora}`);
+    }
+    nExt = []; desenharExtras();
     const cxHoje = await caixasAbertosHoje();
-    aviso(`Horário marcado: ${s.name} com ${prof?.name}${vez ? " (profissional da vez)" : ""}, ${data.split("-").reverse().join("/")} às ${hora}.`
+    aviso((feitos.length > 1 ? `${feitos.length} horários marcados em ${data.split("-").reverse().join("/")}: ${feitos.join("; ")}.` : `Horário marcado: ${s.name} com ${prof?.name}${vez ? " (profissional da vez)" : ""}, ${data.split("-").reverse().join("/")} às ${hora}.`)
       + (Array.isArray(cxHoje) && !cxHoje.length ? " Atenção: o caixa de hoje não foi aberto." : ""), Array.isArray(cxHoje) && !cxHoje.length ? "err" : undefined);
     nBusca.limpar(); $("nObs").value = "";
     $("nClienteInfo").textContent = ""; clienteAchado = null;
