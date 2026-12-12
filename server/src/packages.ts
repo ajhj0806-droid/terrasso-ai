@@ -14,7 +14,7 @@ export const SESSOES_AVISO = 1;   // 1 sessão restante = perto do fim
 const failed = new Set<string>();
 
 type Pkg = { id: string; client_id: string; name: string; expires_at: string; renewal_sent_at: string | null;
-  clients: { full_name: string | null; phone_e164: string; blocked_at: string | null } | null;
+  clients: { full_name: string | null; phone_e164: string | null; blocked_at: string | null } | null;
   client_package_items: { quantity_total: number; quantity_used: number }[] };
 
 /** Situação do pacote: null se ainda não está perto do fim. Mesma regra do painel. */
@@ -61,7 +61,7 @@ async function packagesTenant(t: { id: string; timezone: string; settings: any }
       link_tab: "pacotes",
     }, { onConflict: "tenant_id,kind,ref_key", ignoreDuplicates: true });
 
-    if (!num || p.renewal_sent_at || failed.has(p.id) || !p.clients || p.clients.blocked_at) continue;
+    if (!num || p.renewal_sent_at || failed.has(p.id) || !p.clients || p.clients.blocked_at || !p.clients.phone_e164) continue;
     const { data: consent } = await db.from("consents").select("granted")
       .eq("tenant_id", t.id).eq("client_id", p.client_id).eq("purpose", "marketing")
       .order("recorded_at", { ascending: false }).limit(1).maybeSingle();
