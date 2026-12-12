@@ -16,7 +16,13 @@ import { statusKiara } from "./alerts.js";
 import { metasApi, perguntarKiara } from "./gestao.js";
 
 // Painel do gestor: página estática; os dados vêm da Supabase com login e RLS
-const painelHtml = readFileSync(new URL("../public/painel.html", import.meta.url), "utf8");
+// Versão mostrada no rodapé do painel: data/hora em que este deploy subiu + commit (o Render informa RENDER_GIT_COMMIT)
+const VERSAO = (() => {
+  const d = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
+  const c = (process.env.RENDER_GIT_COMMIT || "").slice(0, 7);
+  return `${d.replace(",", "")}${c ? " · " + c : ""}`;
+})();
+const painelHtml = readFileSync(new URL("../public/painel.html", import.meta.url), "utf8").replaceAll("__VERSAO__", VERSAO);
 const supabaseUmd = readFileSync(new URL("../node_modules/@supabase/supabase-js/dist/umd/supabase.js", import.meta.url));
 
 // Portal K.IA.RA (entrada, monitor e música): arquivos estáticos carregados uma vez na memória
