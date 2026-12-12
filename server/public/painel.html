@@ -926,6 +926,51 @@
   /* versão do sistema: canto inferior direito, discreta, não atrapalha cliques */
   #versao { position:fixed; right:8px; bottom:4px; z-index:5; font-size:10.5px; color:#8a8178; opacity:.7; pointer-events:none; user-select:none; }
   @media print { #versao { display:none; } }
+
+  /* ---- tema Petróleo (2026-12-12): 3ª cor só para ação principal, links, menu ativo e campos-chave ---- */
+  :root { --acc:#1F5F66; --acc-hover:#174a50; --acc-tint:#E3EEEF; }
+  a { color:var(--acc); }
+  button { background:var(--acc); }
+  button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc) { box-shadow:0 1px 3px rgba(31,95,102,.25); }
+  button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):hover { filter:none; background:var(--acc-hover); }
+  .lnk { color:var(--acc) !important; }
+  input:focus, select:focus, textarea:focus { outline:2px solid #b9d3d6; border-color:var(--acc); }
+  .mcal-grid button.sel { background:var(--acc) !important; }
+  .mcal-grid button.hoje { color:var(--acc) !important; box-shadow:inset 0 0 0 1px var(--acc) !important; }
+  .k-secnav button.on { color:var(--acc); }
+  .grp-menu button.on { color:var(--acc); }
+  body.lateral .grp-menu button.on { background:var(--acc) !important; }
+  .grp.on .grp-bt, .seg button.on.cor { background:var(--acc); }
+  #agCompacto.on { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .mcal-grid button.sel.hoje, .mcal-grid button.sel { color:#fff !important; }
+  /* comanda: Fechar comanda à direita, fixo no rodapé; cancelar à esquerda; Remover discreto */
+  #kAcoes { position:sticky; bottom:0; z-index:6; flex-direction:row-reverse; justify-content:flex-start; align-items:center; background:#fff; border-top:1px solid var(--line); margin:14px -14px -12px; padding:10px 14px; border-radius:0 0 14px 14px; }
+  #kAcoes > #kFechar { order:-1; } #kAcoes > .danger { order:9; } #kAcoes > #kCancelar { margin-right:auto; }
+  .k-itens button.k-rm { color:var(--muted); border-color:var(--line); }
+  .k-itens button.k-rm:hover { color:var(--danger); border-color:#e3b8b4; background:#fff; }
+  .kadd #iAdd { background:#fff; color:var(--kc); border:1.5px solid var(--kc); box-shadow:none; }
+  .kadd #iAdd:hover { background:var(--kb); }
+  /* topo branco, baixo, com linha fina petróleo */
+  header { min-height:48px; padding:4px 20px; border-bottom:2px solid var(--acc); }
+  header h1 { font-size:20px; }
+  /* campos importantes: no máximo 1 a 3 por tela */
+  input.campo-chave, select.campo-chave { background:var(--acc-tint); border:2px solid var(--acc); font-size:15px; font-weight:600; color:var(--ink); }
+  .k-topo .kt-dest { background:var(--acc-tint); border:2px solid var(--acc); }
+  .k-topo .kt-dest b { color:var(--acc); font-size:18px; }
+  /* popups: um botão principal, sempre no canto inferior direito; Cancelar/Fechar à esquerda dele; Excluir isolado à esquerda */
+  .pop > .actions:last-child { position:sticky; bottom:-12px; z-index:4; margin:14px -14px -12px; padding:10px 14px; background:#fbf8f4; border-top:1px solid var(--line); border-radius:0 0 18px 18px; flex-direction:row-reverse; justify-content:flex-start; align-items:center; }
+  .pop > .actions:last-child > button:not(.ghost):not(.danger) { order:-1; }
+  .pop > .actions:last-child > button.danger { order:9; margin-right:auto; }
+  .pop > .actions:last-child > button:not(.ghost):not(.danger) ~ button:not(.ghost):not(.danger) { background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:none; }
+  /* formulários de cadastro em 2 colunas */
+  .cad-pop.pop:not(.hidden), body.lateral .cad-pop.pop:not(.hidden) { width:min(760px, calc(100vw - 32px)); }
+  @media (min-width:901px) { body.lateral .cad-pop.pop:not(.hidden) { width:min(760px, calc(100vw - 264px)); } }
+  .cad-pop .row, #agNovo > .row, #agNovo #nClienteBox > .row { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  /* comentários da comanda atrás do "i" */
+  #kDet p.ksec-h:not([style]), #kCxInfo { display:none; }
+  #kDet.ajuda-on p.ksec-h:not([style]) { display:block; } #kDet.ajuda-on #kCxInfo { display:inline; }
+  .k-secnav .info-bt { margin-left:auto; align-self:center; width:24px; height:24px; min-height:0; padding:0; border-radius:50%; background:#dce7de; color:#2e5a3a; border:1px solid #c3d6c7; font:italic 700 13px Georgia, serif; justify-content:center; }
+  .k-secnav .info-bt.on, .k-secnav .info-bt:hover { background:var(--sage); color:#fff; }
 </style>
 </head>
 <body>
@@ -1014,7 +1059,7 @@
       <div class="card">
         <div class="ag-top">
           <button class="ghost" id="agAntes" aria-label="Dia anterior">‹</button>
-          <input type="date" id="agData">
+          <input type="date" id="agData" class="campo-chave">
           <button class="ghost" id="agDepois" aria-label="Próximo dia">›</button>
           <button class="ghost" id="agHoje">Hoje</button>
           <b id="agDiaNome" style="flex:1"></b>
@@ -1035,7 +1080,7 @@
         <div class="sem-caixa hidden" id="nSemCaixa" role="status"></div>
         <div id="nClienteBox">
           <div class="row">
-            <div style="position:relative"><label for="nNome">Cliente (digite nome ou celular)</label><input id="nNome" placeholder="Nome e sobrenome" autocomplete="off"><div id="nSug" class="sug hidden"></div></div>
+            <div style="position:relative"><label for="nNome">Cliente (digite nome ou celular)</label><input id="nNome" class="campo-chave" placeholder="Nome e sobrenome" autocomplete="off"><div id="nSug" class="sug hidden"></div></div>
             <div><label for="nTel">WhatsApp da cliente</label><input id="nTel" inputmode="tel" placeholder="41 99999-9999"></div>
           </div>
         </div>
@@ -1293,6 +1338,7 @@
         <div id="kCxBox" class="hidden" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="kCaixa" style="margin:0"><b>Caixa desta comanda</b></label><select id="kCaixa" style="width:auto;min-width:200px"></select><span class="muted" id="kCxInfo" style="font-size:12.5px"></span></div>
         <!-- uma seção por vez -->
         <nav id="kSecNav" class="k-secnav" aria-label="Seções da comanda">
+          <button type="button" class="info-bt" id="kAjudaBt" title="Explicações desta tela" aria-label="Mostrar explicações" style="order:99">i</button>
           <button type="button" data-ksec="serv">Serviços<span class="kb" id="kbServ"></span></button>
           <button type="button" data-ksec="prod">Produtos<span class="kb" id="kbProd"></span></button>
           <button type="button" data-ksec="ag">Agendamentos<span class="kb" id="kbAg"></span></button>
@@ -2335,8 +2381,8 @@
         <button type="button" class="ghost cad-x" data-cadx="clForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><h2 style="margin-top:0" id="clFormTit">Novo cliente</h2>
         <input type="hidden" id="clId">
         <div class="row">
-          <div><label for="clNome">Nome</label><input id="clNome" placeholder="Nome e sobrenome"></div>
-          <div><label for="clTel">WhatsApp</label><input id="clTel" inputmode="tel" placeholder="41 99999-9999"></div>
+          <div><label for="clNome">Nome *</label><input id="clNome" class="campo-chave" placeholder="Nome e sobrenome"></div>
+          <div><label for="clTel">WhatsApp *</label><input id="clTel" class="campo-chave" inputmode="tel" placeholder="41 99999-9999"></div>
           <div><label for="clEmail">E-mail (opcional)</label><input id="clEmail" type="email"></div>
           <div><label for="clNasc">Aniversário (opcional)</label><input id="clNasc" type="date"></div>
           <div><label for="clTrazida">Trazida por (profissional)</label><select id="clTrazida"></select></div>
@@ -2351,9 +2397,9 @@
         <p class="muted hidden" id="clInfo" style="font-size:12.5px;margin:6px 0 0"></p>
         <div class="actions">
           <button id="clSalvar">Salvar cliente</button>
+          <button class="ghost hidden" id="clDashBtn" title="Pacotes, créditos, valores pagos e agendamentos da cliente">Dashboard</button>
           <button class="ghost" id="clCancelar">Fechar</button>
           <button class="danger hidden" id="clExcluir">Excluir cliente</button>
-          <button class="hidden" id="clDashBtn" style="margin-left:auto" title="Pacotes, créditos, valores pagos e agendamentos da cliente">Dashboard</button>
         </div>
       </div>
 
@@ -2401,7 +2447,7 @@
           <input id="clfAno" type="number" min="2000" max="2100" step="1" class="hidden" aria-label="Ano" style="width:90px">
           <input id="clfMes" type="month" class="hidden" aria-label="Mês">
           <input id="clfDia" type="date" class="hidden" aria-label="Dia">
-          <button type="button" id="clBuscar">Buscar</button>
+          <button type="button" class="ghost" id="clBuscar">Buscar</button>
           <button type="button" class="ghost hidden" id="clfLimpar">Limpar filtros</button>
           <span class="muted" id="clfConta"></span>
         </div>
@@ -2447,7 +2493,7 @@
           <label>Marca <select id="prfMarca"><option value="">Todas</option></select></label>
           <label>Estoque <select id="prfEst"><option value="">Todos</option><option value="repor">Para repor (no mínimo ou abaixo)</option><option value="zero">Sem estoque</option><option value="com">Com estoque</option></select></label>
           <label>Situação <select id="prfAtivo"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="">Todos</option></select></label>
-          <button type="button" id="prBuscar">Buscar</button>
+          <button type="button" class="ghost" id="prBuscar">Buscar</button>
           <button type="button" id="prNovo">+ Novo produto</button>
           <button type="button" class="ghost hidden" id="prfLimpar">Limpar filtros</button>
           <span class="muted" id="prfConta"></span>
@@ -2712,7 +2758,7 @@ let salaoNome = "", meuNome = "", kiaraLigada = true, equipe = [], cats = [], me
 
 // Textos de ajuda longos ficam escondidos atrás de um ícone "i"
 for (const p of document.querySelectorAll("main p.muted")) {
-  if (p.textContent.trim().length <= 140) continue;
+  if (p.textContent.trim().length <= 80) continue;
   const box = document.createElement("div"); box.className = "ajuda-box";
   if (p.classList.contains("admin-only")) { p.classList.remove("admin-only"); box.classList.add("admin-only"); }
   const bt = document.createElement("button"); bt.type = "button"; bt.className = "info-bt"; bt.textContent = "i"; bt.title = "Como funciona";
@@ -6525,6 +6571,7 @@ function mostrarSecK(s) {
   $("kAcoes").classList.toggle("hidden", !kComanda || kComanda.status !== "open" || !["serv", "prod", "pag"].includes(s));
 }
 document.querySelectorAll("#kSecNav [data-ksec]").forEach(b => b.onclick = () => mostrarSecK(b.dataset.ksec));
+$("kAjudaBt").onclick = () => { const on = $("kDet").classList.toggle("ajuda-on"); $("kAjudaBt").classList.toggle("on", on); };
 
 async function abrirComanda() {
   await carregarMeuCaixa();
@@ -6650,16 +6697,16 @@ async function abrirComanda() {
   const SITC = { open: ["aberta", "off"], closed: [total > pago ? "fechada com dívida" : "fechada", total > pago ? "off" : ""], cancelled: ["cancelada", ""] };
   const cxNome = cxAbertos.find(x => x.id === c.cash_register_id)?.name || (typeof kCxNomes !== "undefined" && kCxNomes[c.cash_register_id]?.name) || "";
   $("kTopo").innerHTML = `<div class="kt"><span>Nº</span><b>${c.number ? "#" + c.number : "—"}</b></div>
-    <div class="kt kt-cli"><span>Cliente</span><b>${esc(c.clients?.full_name || "Cliente")}</b>${telVisivel(c.clients?.phone_e164) ? `<small>${esc(telBonito(c.clients.phone_e164))}</small>` : ""}</div>
+    <div class="kt kt-cli kt-dest"><span>Cliente</span><b>${esc(c.clients?.full_name || "Cliente")}</b>${telVisivel(c.clients?.phone_e164) ? `<small>${esc(telBonito(c.clients.phone_e164))}</small>` : ""}</div>
     <div class="kt"><span>Aberta em</span><b>${c.opened_at ? dataBr(c.opened_at) : "—"}</b><small>${c.opened_at ? new Date(c.opened_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }) : ""}${c.closed_at ? " · fechada " + dataBr(c.closed_at) : ""}</small></div>
     <div class="kt"><span>Situação</span><b><span class="pill ${SITC[c.status]?.[1] || ""}">${SITC[c.status]?.[0] || c.status}</span></b>${cxNome ? `<small>${esc(cxNome)}</small>` : ""}</div>
     <div class="kt"><span>Total</span><b>${reais(total)}</b><small>${kItens.length} item(ns)</small></div>
     <div class="kt"><span>Pago</span><b>${reais(pago)}</b></div>
-    <div class="kt ${total > pago ? "kt-al" : "kt-ok"}"><span>${pago > total ? "Troco" : "Falta"}</span><b>${reais(Math.abs(total - pago))}</b></div>
+    <div class="kt ${total > pago ? "kt-dest" : "kt-ok"}"><span>${pago > total ? "Troco" : "Falta"}</span><b>${reais(Math.abs(total - pago))}</b></div>
     <div class="kt kt-al hidden" id="kTopoDiv"><span>Dívida anterior</span><b></b></div>`;
   const nServ = kItens.filter(x => ["serv", "pac", "cred", "outro"].includes(tipoItem(x))).length, nProd = kItens.filter(x => ["prod", "uso"].includes(tipoItem(x))).length;
   kb("kbServ", nServ ? String(nServ) : ""); kb("kbProd", nProd ? String(nProd) : "");
-  kb("kbPag", total > pago ? reais(total - pago) : kItens.length ? "pago" : "", total > pago);
+  kb("kbPag", total > pago ? reais(total - pago) : kItens.length ? "pago" : "");
   mostrarSecK(kSec);
   desenharClienteComanda(c);
   $("kPags").querySelectorAll("[data-rmp]").forEach(b => b.onclick = async () => {
