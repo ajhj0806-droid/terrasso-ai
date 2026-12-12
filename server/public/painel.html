@@ -923,9 +923,13 @@
   .ar-kiara { display:flex; gap:8px; margin-top:10px; } .ar-kiara input { flex:1; }
   .ar-kiara button { background:#7d6a2e; white-space:nowrap; }
   .ar-kresp { margin-top:8px; background:#faf6f1; border-left:3px solid #7d6a2e; border-radius:6px; padding:8px 12px; font-size:13px; }
+  /* versão do sistema: canto inferior direito, discreta, não atrapalha cliques */
+  #versao { position:fixed; right:8px; bottom:4px; z-index:5; font-size:10.5px; color:#8a8178; opacity:.7; pointer-events:none; user-select:none; }
+  @media print { #versao { display:none; } }
 </style>
 </head>
 <body>
+<div id="versao" title="Versão do sistema">versão __VERSAO__</div>
 
 <header>
   <button type="button" class="ghost hidden" id="btnMenu" aria-label="Mostrar ou ocultar o menu lateral" title="Mostrar ou ocultar o menu lateral">☰</button>
