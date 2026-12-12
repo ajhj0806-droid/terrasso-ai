@@ -1032,7 +1032,7 @@
         <div id="nClienteBox">
           <div class="row">
             <div style="position:relative"><label for="nNome">Cliente (digite nome ou celular)</label><input id="nNome" placeholder="Nome e sobrenome" autocomplete="off"><div id="nSug" class="sug hidden"></div></div>
-            <div><label for="nTel">WhatsApp da cliente</label><input id="nTel" inputmode="tel" placeholder="41 99999-9999"></div>
+            <div><label for="nTel">WhatsApp da cliente</label><input id="nTel" inputmode="tel" placeholder="41 99999-9999 (opcional)"></div>
           </div>
         </div>
         <p class="muted" id="nClienteInfo" style="font-size:13px;margin:6px 0 0"></p>
@@ -1731,6 +1731,8 @@
 <li>Clique num espaço livre da grade (ou em <b>+ Novo agendamento</b>).</li>
 <li>Digite o nome ou o celular da cliente e escolha na lista. Cliente nova: escreva o nome e o WhatsApp, e ela é cadastrada na hora.</li>
 <li>Escolha o serviço (digite para filtrar) e o profissional, ou <b>Profissional da vez</b> para a fila escolher. A fila aparece depois que o serviço é escolhido, só com quem faz o serviço.</li>
+<li><b>Cliente nova</b>: digite o nome; se ela não estiver na lista, é cadastrada ao marcar. O WhatsApp é opcional: sem ele, a cliente fica no cadastro só com o nome e a Kiara não manda lembrete nem pesquisa.</li>
+<li><b>Horário sobreposto</b>: se o profissional já tiver atendimento nesse período, o sistema mostra quem está lá e pergunta se é para marcar encaixado. Vale também ao remarcar, arrastar ou editar.</li>
 <li>Mais de um serviço para a mesma cliente (ex.: manicure com uma profissional e pedicure com outra)? Clique em <b>+ Adicionar serviço</b>: cada linha tem serviço, profissional (ou da vez), hora e preço. A hora já vem logo depois do serviço anterior; mude se forem ao mesmo tempo. Serviços da mesma cliente podem ficar encaixados com o mesmo profissional.</li>
 <li>Confira data, hora e preço (o preço vem do serviço e do profissional) e clique em <b>Marcar horário</b>.</li>
 </ol></div>
@@ -4529,6 +4531,21 @@ function lerFaixa(r) {
   return { ini: fix(m[1]), fim: fix(m[2]) };
 }
 function faixa(ini, fim) { return `[${ini.toISOString()},${fim.toISOString()})`; }
+// Horário sobreposto: o profissional já tem atendimento nesse período? Pergunta antes de marcar encaixado.
+// ignorar = ids que não contam (o próprio agendamento que está sendo mudado). Se a consulta falhar, não trava.
+const horaTZ = (d) => new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
+async function confirmarSobreposto(profId, ini, fim, ignorar = [], rotulo = "") {
+  if (!profId) return true;
+  const r = await sb.from("appointments").select("id, period, clients(full_name), services(name)").eq("tenant_id", tenantId).eq("professional_id", profId)
+    .not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(ini, fim));
+  if (r.error) return true;
+  const l = (r.data || []).filter(x => !ignorar.includes(x.id)).map(x => ({ ...x, ...lerFaixa(x.period) })).sort((a, b) => a.ini - b.ini);
+  if (!l.length) return true;
+  const nome = profissionais.find(p => p.id === profId)?.name || "O profissional";
+  return confirm(`Horário sobreposto: ${nome} já tem atendimento entre ${horaTZ(ini)} e ${horaTZ(fim)}:\n`
+    + l.map(x => `• ${horaTZ(x.ini)}–${horaTZ(x.fim)} ${x.clients?.full_name || "Cliente"} · ${x.services?.name || ""}`).join("\n")
+    + `\n\nMarcar ${rotulo ? rotulo + " " : ""}encaixado mesmo assim?`);
+}
 // minutos desde a meia-noite do dia exibido (pode ser negativo ou passar de 1440)
 function minutoNoDia(instante, inicioDia) { return Math.round((instante - inicioDia) / 60000); }
 
@@ -4917,6 +4934,7 @@ async function moverHorario(id, profId, data, hora) {
   const fazem = vinculos.filter(v => v.service_id === a.service_id).map(v => v.professional_id);
   const aviso1 = fazem.length && !fazem.includes(profId) ? `\n\nAtenção: ${prof?.name} não está cadastrada para ${a.services?.name}.` : "";
   const aviso2 = data === agenda.data && bloqueado(profId, ini, fim) ? `\n\nAtenção: esse horário está bloqueado para ${prof?.name}.` : "";
+  if (!(await confirmarSobreposto(profId, ini, fim, [a.id], a.services?.name || ""))) return;
   const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}.${aviso1}${aviso2}`);
   if (!mot) return;
   const { error } = await atualizarAg(id, { professional_id: profId, period: faixa(ini, fim), reminder_sent_at: null, ...mot, updated_at: new Date().toISOString() });
@@ -5482,6 +5500,9 @@ async function salvarAgendamentoPopup(a, silencioso) {
         prof = r.data; vez = true;
       }
       const nomeP = profissionais.find(p => p.id === prof)?.name || "";
+      const orig = l.id ? agenda.ags.find(x => x.id === l.id) : null;
+      if ((!orig || orig.professional_id !== prof || orig.ini.getTime() !== ini.getTime() || orig.fim.getTime() !== fim.getTime())
+          && !(await confirmarSobreposto(prof, ini, fim, [l.id].filter(Boolean), sv.name))) return false;
       if (l.id) {
         const up = { service_id: sv.id, professional_id: prof, period: faixa(ini, fim), price_cents: l.preco, notes: obs, updated_at: agora };
         if (vez) up.by_turn = true; else if (prof !== a.professional_id) up.by_turn = false;
@@ -5633,6 +5654,7 @@ function normalizarTel(t) {
 }
 // o WhatsApp às vezes entrega celular brasileiro sem o 9 depois do DDD
 function variantesTel(e164) {
+  if (!e164) return [];
   const v = [e164], d = e164.slice(1);
   if (d.startsWith("55") && d.length === 13 && d[4] === "9") v.push("+" + d.slice(0, 4) + d.slice(5));
   if (d.startsWith("55") && d.length === 12) v.push("+" + d.slice(0, 4) + "9" + d.slice(4));
@@ -5830,6 +5852,7 @@ async function salvarEdicaoAg(a) {
   }
   const prof = profissionais.find(p => p.id === profId);
   if (st === "no_show" && a.status !== "no_show" && !confirm("Marcar que a cliente faltou?")) return;
+  if ((ini.getTime() !== a.ini.getTime() || fim.getTime() !== a.fim.getTime() || profId !== a.professional_id) && !(await confirmarSobreposto(profId, ini, fim, [a.id], s.name))) return;
   const up = { service_id: s.id, professional_id: profId, period: faixa(ini, fim), price_cents: preco, discount_cents: desc, notes: $("nObs").value.trim() || null, updated_at: new Date().toISOString() };
   if (a.status !== "cancelled" && st !== (a.status === "checked_in" ? "in_service" : a.status)) up.status = st;
   if ("use_balance" in a && $("nUso").checked !== (a.use_balance !== false)) up.use_balance = $("nUso").checked;
@@ -5872,8 +5895,11 @@ $("nSalvar").onclick = async () => {
   const tel = normalizarTel($("nTel").value), nome = $("nNome").value.trim();
   const s = servicos.find(x => x.id === $("nServ").value); let profId = $("nProf").value; const vez = profId === "vez";
   const data = $("nData").value, hora = $("nHora").value; let preco = paraCentavos($("nPreco").value);
-  if (!tel && !remarcando && !clienteAchado) return aviso("Escolha a cliente na lista pelo nome, ou informe o WhatsApp com DDD, por exemplo 41 99999-9999.", "err");
-  if (!nome && !clienteAchado && !remarcando) return aviso("Informe o nome da cliente.", "err");
+  if (!remarcando && !clienteAchado) {
+    // cliente que não está no cadastro é cadastrada ao marcar; o WhatsApp é opcional
+    if (!nome) return aviso("Informe o nome da cliente (ou escolha na lista).", "err");
+    if ($("nTel").value.trim() && !tel) return aviso("Confira o WhatsApp com DDD, por exemplo 41 99999-9999, ou deixe em branco para cadastrar só com o nome.", "err");
+  }
   if (!s || !profId) return aviso("Escolha o serviço e o profissional.", "err");
   if (!data || !hora) return aviso("Escolha a data e a hora.", "err");
   if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 120,00.", "err");
@@ -5903,6 +5929,7 @@ $("nSalvar").onclick = async () => {
   const prof = profissionais.find(p => p.id === profId);
   if (!dentro && !confirm(`${hora} fica fora do horário de trabalho de ${prof?.name}. Marcar mesmo assim?`)) return;
   if (data === agenda.data && bloqueado(profId, ini, fim) && !confirm(`Esse horário está bloqueado para ${prof?.name}. Marcar mesmo assim?`)) return;
+  if (!(await confirmarSobreposto(profId, ini, fim, remarcando ? [remarcando.id] : [], s.name))) return;
   $("nSalvar").disabled = true;
   try {
     if (remarcando) {
@@ -5944,6 +5971,7 @@ $("nSalvar").onclick = async () => {
         .some(x => hm(l.hora) >= hm(x.start_time) && hm(l.hora) + xDur <= hm(x.end_time));
       if (!xDentro && !confirm(`${l.hora} fica fora do horário de trabalho de ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return parou(`${sv.name} não foi marcado.`);
       if (data === agenda.data && bloqueado(xProf, xIni, xFim) && !confirm(`Esse horário está bloqueado para ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return parou(`${sv.name} não foi marcado.`);
+      if (!(await confirmarSobreposto(xProf, xIni, xFim, [], sv.name))) return parou(`${sv.name} não foi marcado.`);
       const xr = await sb.from("appointments").insert({
         tenant_id: tenantId, client_id: clientId, professional_id: xProf, service_id: sv.id,
         period: faixa(xIni, xFim), price_cents: xPreco, source: "reception", by_turn: xVez,
@@ -5966,6 +5994,17 @@ $("nSalvar").onclick = async () => {
 
 // ---------- Cliente (busca pelo WhatsApp, cria se for nova) ----------
 async function acharOuCriarCliente(tel, nome) {
+  if (!tel) {
+    // sem WhatsApp: cadastra só com o nome (antes, procura alguém com exatamente o mesmo nome)
+    if (!nome) throw new Error("informe o nome da cliente");
+    const r = await sb.from("clients").select("id, full_name, phone_e164").eq("tenant_id", tenantId).ilike("full_name", nome.replace(/[%_]/g, " ")).limit(5);
+    if (r.error) throw r.error;
+    const mesmo = (r.data || []).find(c => semAcento(c.full_name || "") === semAcento(nome));
+    if (mesmo && confirm(`${mesmo.full_name} já está no cadastro${mesmo.phone_e164 ? ` (WhatsApp com final ${String(mesmo.phone_e164).slice(-4)})` : " (sem WhatsApp)"}. Usar esse cadastro?\n\nOK = usar esse cadastro. Cancelar = cadastrar outra cliente com o mesmo nome.`)) return mesmo.id;
+    const n = await sb.from("clients").insert({ tenant_id: tenantId, full_name: nome, phone_e164: null }).select("id").single();
+    if (n.error) throw n.error;
+    return n.data.id;
+  }
   const r = await sb.from("clients").select("id, full_name, phone_e164").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).limit(1);
   if (r.error) throw r.error;
   const c = r.data[0];
@@ -7016,7 +7055,7 @@ function ligarBuscaCliente(nomeId, sugId, telId, onPick) {
       if (error || $(nomeId).value.trim() !== t) return;
       st.lista = data || [];
       $(sugId).innerHTML = st.lista.length ? st.lista.map((c, i) => `<button type="button" data-csug="${i}"><span>${esc(c.full_name || "Sem nome")}</span><span class="muted">${esc(telDaLista(c.phone_e164))}</span></button>`).join("")
-        : '<div class="muted" style="padding:8px 10px;font-size:13px">Nenhuma cliente com esse nome. Informe o celular para cadastrar.</div>';
+        : '<div class="muted" style="padding:8px 10px;font-size:13px">Nenhuma cliente com esse nome: ela será cadastrada. Informe o celular se tiver (sem ele a Kiara não manda lembrete).</div>';
       $(sugId).classList.remove("hidden");
       $(sugId).querySelectorAll("[data-csug]").forEach(b => b.onmousedown = (ev) => { ev.preventDefault(); escolher(st.lista[Number(b.dataset.csug)]); });
     }, 250);
@@ -7027,9 +7066,10 @@ function ligarBuscaCliente(nomeId, sugId, telId, onPick) {
     escolher,
     async id() {
       if (st.cliente) return st.cliente.id;
-      const tel = normalizarTel($(telId).value);
-      if (!tel) throw new Error("escolha a cliente na lista pelo nome, ou informe o celular com DDD para cadastrar");
-      return acharOuCriarCliente(tel, $(nomeId).value.trim());
+      const tel = normalizarTel($(telId).value), nome = $(nomeId).value.trim();
+      if ($(telId).value.trim() && !tel) throw new Error("confira o celular com DDD, por exemplo 41 99999-9999, ou deixe em branco para cadastrar só com o nome");
+      if (!tel && !nome) throw new Error("escolha a cliente na lista pelo nome, ou informe o nome para cadastrar");
+      return acharOuCriarCliente(tel, nome);
     },
     limpar() { st.cliente = null; $(nomeId).value = ""; $(telId).value = ""; $(telId).readOnly = false; },
   };
@@ -9022,7 +9062,7 @@ async function abrirDashCliente(cid) {
 function abrirCliente(id) {
   const c = id ? listaClientes.find(x => x.id === id) : null;
   $("clId").value = c?.id || ""; $("clNome").value = c?.full_name || "";
-  $("clTel").value = c ? c.phone_e164.replace(/^\+55/, "") : ""; $("clEmail").value = c?.email || "";
+  $("clTel").value = c?.phone_e164 ? c.phone_e164.replace(/^\+55/, "") : ""; $("clEmail").value = c?.email || "";
   $("clNasc").value = c?.birth_date || ""; $("clObs").value = c?.notes || "";
   $("clTrazida").innerHTML = '<option value="">Ninguém (veio sozinha)</option>' + profissionais.filter(p => p.active || p.id === c?.referred_by_professional_id).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("clTrazida").value = c?.referred_by_professional_id || "";
@@ -9051,8 +9091,8 @@ $("clSalvar").onclick = async () => {
     if (row.legacy_visits !== null && !(row.legacy_visits >= 0)) return aviso("Confira o número de visitas do sistema anterior.", "err");
   }
   if (!row.full_name) return aviso("Informe o nome do cliente.", "err");
-  if (!tel) return aviso("Informe o WhatsApp com DDD, por exemplo 41 99999-9999.", "err");
-  const dup = await sb.from("clients").select("id, full_name").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).neq("id", id || "00000000-0000-0000-0000-000000000000").limit(1);
+  if ($("clTel").value.trim() && !tel) return aviso("Confira o WhatsApp com DDD, por exemplo 41 99999-9999, ou deixe em branco.", "err");
+  const dup = tel ? await sb.from("clients").select("id, full_name").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).neq("id", id || "00000000-0000-0000-0000-000000000000").limit(1) : { data: [] };
   if (dup.error) return erro(dup.error);
   if (dup.data.length) return aviso(`Esse WhatsApp já está cadastrado para ${dup.data[0].full_name || "outro cliente"}.`, "err");
   const { error } = id ? await sb.from("clients").update(row).eq("id", id) : await sb.from("clients").insert(row);
@@ -9149,7 +9189,7 @@ function desenharClientes() {
     return "—";
   };
   $("clLista").innerHTML = pagCl.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
-    return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
+    return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164 || "sem WhatsApp")}</span>${trazida(c)}${pacTag(c)}</td>
       <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
       <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${ultVisita(st, c)}</td>
       <td><span class="actions cad-acoes"><button class="ghost" data-clh="${c.id}">Histórico</button><button class="ghost" data-cle="${c.id}">Editar</button><button class="ghost danger-lnk" data-clx="${c.id}">Excluir</button></span></td></tr>`; }).join("")

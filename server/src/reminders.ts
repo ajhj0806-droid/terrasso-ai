@@ -50,6 +50,7 @@ async function remindTenant(t: { id: string; name: string; timezone: string }) {
 
   for (const a of (aps ?? []) as any[]) {
     if (failedToday.get(a.id) === now.date || a.clients?.blocked_at) continue;
+    if (!a.clients?.phone_e164) continue; // cliente sem WhatsApp: não há para onde mandar
     const start = parseRange(a.period).start;
     if (start < from || start >= to) continue;
 

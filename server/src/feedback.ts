@@ -38,6 +38,7 @@ async function feedbackTenant(t: { id: string; timezone: string }) {
   const sentTo = new Set<string>();
   for (const a of (aps ?? []) as any[]) {
     if (failed.has(a.id) || sentTo.has(a.client_id) || a.clients?.blocked_at) continue; // uma pesquisa por cliente por vez
+    if (!a.clients?.phone_e164) { await db.from("appointments").update({ feedback_sent_at: new Date().toISOString() }).eq("id", a.id); continue; } // sem WhatsApp
     const fim = parseRange(a.period).end, h = (Date.now() - fim.getTime()) / 3600_000;
     if (h < WAIT_H) continue;
     if (h > MAX_H) { await db.from("appointments").update({ feedback_sent_at: new Date().toISOString() }).eq("id", a.id); continue; } // passou da hora: não manda
