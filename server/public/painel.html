@@ -985,6 +985,10 @@
 #agTip { position: fixed; z-index: 3000; pointer-events: none; max-width: 300px; background: #1f2a2e; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 6px 22px rgba(0,0,0,.25); }
 #agTip b { color: #fff; } #agTip .tp-l { display: flex; gap: 6px; } #agTip .tp-l span:first-child { color: #b9c6c9; min-width: 78px; }
 #agTip .tp-obs { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.18); color: #f3e6c8; white-space: pre-wrap; }
+.n-out-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+.n-out-bar .chk { margin: 0; }
+#nOutros td.n-ck { width: 26px; }
+#nOutros tr.n-rep td { background: #fbf1ea; }
 </style>
 </head>
 <body>
@@ -1867,6 +1871,7 @@
 <p><b>Profissional da vez</b>: a fila escolhe quem faz o serviço, está livre no horário e atendeu há mais tempo. Quando a cliente escolhe a profissional, a fila não anda.</p>
 <p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, o <b>topo do popup</b> mostra a comanda da cliente naquele dia: <b>Comanda nº 999 [Editar]</b> (hoje), <b>Comanda nº 999 [Visualizar]</b> (outro dia ou fechada) ou <b>Não tem comanda aberta [Abrir]</b> (abrir só no dia de hoje). Ao lado, se não há caixa aberto hoje, aparece o aviso <b>Não tem caixa aberto no dia [Abrir]</b> (o administrador abre ali; a recepção pede ao administrador). Agendamento futuro não mostra <b>Serviço concluído</b>, <b>Atendendo</b> nem <b>Faltou</b>. Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Para alterar ou receber uma comanda de dia anterior, use <b>Reabrir</b> (no topo do popup): ela volta a ficar aberta, entra no caixa de hoje e ganha a observação automática "Reaberta em … por … para receber no caixa de hoje".</p>
 <p><b>Legenda do agendamento</b>: passe o mouse sobre um horário para ver data e hora, cliente, profissional, serviço, situação e observação, sem abrir.</p>
+<p><b>Excluir vários agendamentos</b>: ao abrir um agendamento, a lista "Outros agendamentos da cliente neste dia" tem caixinhas de marcar, <b>Marcar todos</b> e <b>Marcar repetidos deste</b> (mesmo serviço, profissional e horário). Clique em <b>Excluir marcados</b>: os horários saem da agenda de vez (não contam como cancelamento). Se o serviço estava numa comanda aberta, sai da comanda junto; em comanda fechada, reabra a comanda antes. Use para limpar horários lançados em duplicidade.</p>
 <p><b>Bloquear um horário pela agenda</b>: clique num horário livre do profissional e, no quadro do agendamento, clique em <b>Bloquear horário</b>. Já vem com o profissional, o dia e das X às X+1h; ajuste o fim, escreva o motivo (almoço, consulta...) e clique em Bloquear. Horário bloqueado não aceita agendamento (nem pela recepção, nem pela Kiara). Para liberar, clique na faixa cinza do bloqueio.</p>
 </details>
 
@@ -1962,6 +1967,7 @@
 <p><b>Cancelar comanda</b>: use quando foi aberta por engano. Comandas de dias anteriores que ficaram abertas são fechadas sozinhas: pagas, vazias (canceladas) ou como dívida.</p>
 <p><b>Filtros</b>: situação, datas, cliente, serviço, profissional e caixa. A lista mostra o número da comanda, o caixa, o total e o que falta.</p>
 <p><b>Marcar vários itens</b>: na lista de itens, marque a caixinha de cada um (ou a do título "Item" para marcar todos da seção) e use <b>Excluir marcados</b>. Serviço agendado que sai da comanda tem o horário cancelado na agenda (pede quem pediu e o motivo, uma vez só). O botão <b>Remover</b> de cada item faz o mesmo.</p>
+<p><b>Qtd de serviço</b>: cada unidade de serviço entra na comanda e vira um horário na agenda. Por isso a Qtd de serviço vai até 5 e, acima de 1, o sistema pergunta antes de lançar (evita digitar o valor no campo Qtd e criar dezenas de horários).</p>
 <p><b>Trocar serviço ou agendamento</b>: no serviço agendado, o botão <b>Trocar</b> muda o serviço, o profissional, o dia, a hora, a duração, o preço e a observação, na agenda e na comanda ao mesmo tempo. Mudar o dia tira o serviço desta comanda (a comanda é do dia).</p>
 <p><b>Cadastro da cliente</b>: o botão <b>Cadastro</b>, no quadro da cliente no alto da comanda, abre o cadastro dela; Salvar ou "← Voltar à comanda" volta para a mesma comanda.</p>
 </details>
@@ -5947,6 +5953,7 @@ function remarcar(a) {
 }
 // ---------- Editar agendamento (substitui o popup antigo para recepção e administrador) ----------
 function editarAgendamento(a) {
+  if (editando?.id !== a.id) nOutSel = new Set();
   novoHorario(a.professional_id, hhmm(minutoNoDia(a.ini, agenda.ini)), a.service_id);
   editando = a; agSel = null; $("nBloquear").classList.add("hidden");
   $("nAddServ").classList.toggle("hidden", ["cancelled", "no_show"].includes(a.status));
@@ -5976,12 +5983,60 @@ function editarAgendamento(a) {
   $("nUsoInfo").textContent = a.client_package_item_id ? "(reservada 1 sessão do pacote)" : Number(a.credit_cents) > 0 ? `(reservado ${reais(a.credit_cents)} do crédito)` : a.use_balance === false ? "(cobrado avulso)" : "(sem pacote ou crédito para este serviço)";
   desenharOutrosDoDia(a); carregarComandaDaEdicao(a); desenharHistoricoAg(a);
 }
-// Outros agendamentos da cliente no mesmo dia (clicar abre aquele para editar)
+// Outros agendamentos da cliente no mesmo dia (clicar abre aquele para editar).
+// Caixas de marcar + "Marcar repetidos" + "Excluir marcados": limpa horários lançados em duplicidade de uma vez.
+let nOutSel = new Set();
+const mesmoHorarioAg = (x, a) => x.service_id === a.service_id && x.professional_id === a.professional_id && x.ini.getTime() === a.ini.getTime() && x.fim.getTime() === a.fim.getTime();
 function desenharOutrosDoDia(a) {
   const l = agenda.ags.filter(x => x.client_id === a.client_id && x.id !== a.id && x.status !== "cancelled").sort((x, y) => x.ini - y.ini);
+  nOutSel = new Set([...nOutSel].filter(id => l.some(x => x.id === id)));
+  const rep = l.filter(x => mesmoHorarioAg(x, a)).length;
   const box = $("nOutros"); box.classList.remove("hidden");
-  box.innerHTML = `<h4>Outros agendamentos da cliente neste dia</h4>` + (l.length ? `<table><tbody>${l.map(x => `<tr data-nout="${x.id}" title="Abrir este agendamento"><td>${hhmm(minutoNoDia(x.ini, agenda.ini))} às ${hhmm(minutoNoDia(x.fim, agenda.ini))}</td><td><b>${esc(x.services?.name || servicos.find(s => s.id === x.service_id)?.name || "")}</b></td><td>${esc(profissionais.find(p => p.id === x.professional_id)?.name || "")}</td><td>${esc(STATUS[x.status] || x.status)}</td><td class="n">${reais(x.price_cents)}</td><td class="n">›</td></tr>`).join("")}</tbody></table>` : '<p class="muted" style="margin:0;font-size:13px">Nenhum outro agendamento neste dia.</p>');
-  box.querySelectorAll("[data-nout]").forEach(tr => tr.onclick = () => { const x = agenda.ags.find(y => y.id === tr.dataset.nout); if (x) editarAgendamento(x); });
+  box.innerHTML = `<h4>Outros agendamentos da cliente neste dia${l.length ? ` <span class="muted" style="font-weight:400">(${l.length})</span>` : ""}</h4>`
+    + (l.length ? `<div class="n-out-bar"><label class="chk"><input type="checkbox" id="nOutTodos" ${nOutSel.size === l.length ? "checked" : ""}> Marcar todos</label>`
+      + (rep ? `<button type="button" class="ghost d-mini" id="nOutRep" title="Marca os que têm o mesmo serviço, profissional e horário deste agendamento">Marcar repetidos deste (${rep})</button>` : "")
+      + `<button type="button" class="danger d-mini" id="nOutExc" ${nOutSel.size ? "" : "disabled"}>Excluir marcados${nOutSel.size ? ` (${nOutSel.size})` : ""}</button></div>`
+      + `<table><tbody>${l.map(x => `<tr data-nout="${x.id}" title="Abrir este agendamento"${mesmoHorarioAg(x, a) ? ' class="n-rep"' : ""}><td class="n-ck"><input type="checkbox" data-nsel="${x.id}" ${nOutSel.has(x.id) ? "checked" : ""} aria-label="Marcar"></td><td>${hhmm(minutoNoDia(x.ini, agenda.ini))} às ${hhmm(minutoNoDia(x.fim, agenda.ini))}</td><td><b>${esc(x.services?.name || servicos.find(s => s.id === x.service_id)?.name || "")}</b>${mesmoHorarioAg(x, a) ? ' <span class="pill">repetido</span>' : ""}</td><td>${esc(profissionais.find(p => p.id === x.professional_id)?.name || "")}</td><td>${esc(STATUS[x.status] || x.status)}</td><td class="n">${reais(x.price_cents)}</td><td class="n">›</td></tr>`).join("")}</tbody></table>`
+      : '<p class="muted" style="margin:0;font-size:13px">Nenhum outro agendamento neste dia.</p>');
+  box.querySelectorAll("[data-nout]").forEach(tr => tr.onclick = (ev) => { if (ev.target.closest(".n-ck")) return; const x = agenda.ags.find(y => y.id === tr.dataset.nout); if (x) { nOutSel = new Set(); editarAgendamento(x); } });
+  box.querySelectorAll("[data-nsel]").forEach(c => c.onchange = () => { c.checked ? nOutSel.add(c.dataset.nsel) : nOutSel.delete(c.dataset.nsel); desenharOutrosDoDia(a); });
+  if ($("nOutTodos")) $("nOutTodos").onchange = () => { nOutSel = $("nOutTodos").checked ? new Set(l.map(x => x.id)) : new Set(); desenharOutrosDoDia(a); };
+  if ($("nOutRep")) $("nOutRep").onclick = () => { nOutSel = new Set(l.filter(x => mesmoHorarioAg(x, a)).map(x => x.id)); desenharOutrosDoDia(a); };
+  if ($("nOutExc")) $("nOutExc").onclick = async () => {
+    if (!nOutSel.size) return;
+    const r = await excluirAgendamentos([...nOutSel]);
+    if (r == null) return;
+    nOutSel = new Set();
+    await carregarAgenda();
+    const at = agenda.ags.find(x => x.id === a.id);
+    if (at && editando?.id === a.id) { editando = at; desenharOutrosDoDia(at); }
+  };
+}
+// Exclui agendamentos (some da agenda e dos números; não fica como cancelamento).
+// Serviço que já está numa comanda aberta sai da comanda junto; se a comanda já fechou, o agendamento fica (reabra a comanda antes).
+async function excluirAgendamentos(ids) {
+  const ags = ids.map(id => agenda.ags.find(x => x.id === id)).filter(Boolean);
+  if (!ags.length) return null;
+  if (!confirm(`Excluir ${ags.length} agendamento(s)? Eles saem da agenda de vez (não ficam como cancelados). Use para horários lançados em duplicidade.`)) return null;
+  const it = await sb.from("comanda_items").select("id, appointment_id, comandas(status, number)").in("appointment_id", ags.map(x => x.id));
+  if (it.error) { erro(it.error); return null; }
+  const fechados = new Set((it.data || []).filter(x => x.comandas?.status === "closed").map(x => x.appointment_id));
+  const abertos = (it.data || []).filter(x => x.comandas?.status === "open" && !fechados.has(x.appointment_id));
+  if (abertos.length) {
+    const d = await sb.from("comanda_items").delete().in("id", abertos.map(x => x.id));
+    if (d.error) { aviso("Não deu para tirar os serviços da comanda: " + d.error.message, "err"); return null; }
+  }
+  const apagar = ags.filter(x => !fechados.has(x.id)).map(x => x.id);
+  let n = 0;
+  for (let i = 0; i < apagar.length; i += 100) {
+    const lote = apagar.slice(i, i + 100);
+    const d = await sb.from("appointments").delete().in("id", lote);
+    if (d.error) { aviso(`Excluí ${n} de ${apagar.length}. Erro: ${d.error.message}`, "err"); return n; }
+    n += lote.length;
+  }
+  aviso(`${n} agendamento(s) excluído(s).` + (abertos.length ? ` ${abertos.length} serviço(s) saíram da comanda aberta.` : "")
+    + (fechados.size ? ` ${fechados.size} não foram excluídos porque estão em comanda fechada: reabra a comanda antes.` : ""), fechados.size ? "err" : undefined);
+  return n;
 }
 // Comanda no topo: a deste agendamento (senão a aberta da cliente no dia) com Editar, ou Abrir comanda
 async function carregarComandaDaEdicao(a) {
@@ -7021,6 +7076,7 @@ ligarBuscaItens("iBusca", "iSug", () => $("iTipo").value, ({ serv, prod, prof })
   if (serv) { $("iItem").value = serv.id; $("iItem").onchange(); if (prof) { $("iProf").value = prof; $("iPreco").value = centsBr(precoDe(serv.id, prof)); calcItem(); } $("iBusca").value = serv.name; }
   if (prod) { $("iItem").value = prod.id; $("iItem").onchange(); $("iBusca").value = prod.name; $("iQtd").focus(); }
 });
+const QTD_MAX_SERV = 5;
 $("iAdd").onclick = async () => {
   const tipo = $("iTipo").value, id = $("iItem").value, ehServ = tipo === "servico";
   const x = (ehServ ? servicos : produtos).find(y => y.id === id);
@@ -7032,6 +7088,9 @@ $("iAdd").onclick = async () => {
   if (kComanda && diaLocal(kComanda.opened_at) < hojeLocal() && !reabertaHoje(kComanda)) return aviso("Esta comanda é de outro dia e não recebe novos itens. Feche-a (com dívida, se faltar pagamento) ou reabra a comanda para receber no caixa de hoje.", "err");
   if (!(dig > 0) || !(qtd > 0)) return aviso(tipo === "uso" ? (medidaProd(x) ? `Informe quanto foi usado em ${medidaProd(x).un} (ex.: ${fmtNum(medidaProd(x).qtd / 5)}).` : "Informe a fração usada (ex.: 0,25 = um quarto do produto).") : "Informe a quantidade (pode usar vírgula, ex.: 0,5).", "err");
   if (ehServ && !Number.isInteger(qtd)) return aviso("Serviço vai em quantidade inteira.", "err");
+  // cada unidade de serviço vira um item E um horário na agenda: número alto (ex.: o preço digitado na Qtd) criava dezenas de agendamentos repetidos
+  if (ehServ && qtd > QTD_MAX_SERV) return aviso(`Serviço vai no máximo ${QTD_MAX_SERV} por vez na Qtd (cada um vira um horário na agenda). Confira se não digitou o valor no campo Qtd.`, "err");
+  if (ehServ && qtd > 1 && !confirm(`Lançar ${x.name} ${qtd} vezes? Cada um entra na comanda e na agenda.`)) return;
   if (tipo === "produto" && !vendaFracionadaOk(x, qtd)) return aviso(`${x.name} não é vendido fracionado: use quantidade inteira (ou marque "Pode ser vendido fracionado" no cadastro do produto).`, "err");
   if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 89,90.", "err");
   if (!(desc >= 0) || desc > Math.round(qtd * preco)) return aviso("O desconto não pode passar do valor do item.", "err");
@@ -7042,9 +7101,10 @@ $("iAdd").onclick = async () => {
     if (ehServ) {
       const pac = $("iUsarPac").checked && !$("iUsarPacBox").classList.contains("hidden") ? pacoteDoServico(kPacItens, x.id) : null;
       let msg = "";
+      const profSel = $("iProf").value, sitSel = $("iSit").value, cmdSel = comandaAberta; // lidos uma vez: mudar a tela no meio não muda o lançamento
       for (let n = 0; n < qtd; n++) {
         const p = n === 0 ? pac : null;
-        const r = await lancarServico({ comanda: comandaAberta, clientId: kComanda?.client_id, serv: x, prof: $("iProf").value, preco, desc: n === 0 ? desc : 0, pacItem: p, brinde, situacao: $("iSit").value });
+        const r = await lancarServico({ comanda: cmdSel, clientId: kComanda?.client_id, serv: x, prof: profSel, preco, desc: n === 0 ? desc : 0, pacItem: p, brinde, situacao: sitSel });
         msg = textoLancado(r, x) + (p ? ` Usou 1 sessão do pacote ${p.pacote.name}.` : "");
       }
       aviso(msg);
