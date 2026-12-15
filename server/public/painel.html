@@ -971,10 +971,25 @@
   #kDet.ajuda-on p.ksec-h:not([style]) { display:block; } #kDet.ajuda-on #kCxInfo { display:inline; }
   .k-secnav .info-bt { margin-left:auto; align-self:center; width:24px; height:24px; min-height:0; padding:0; border-radius:50%; background:#dce7de; color:#2e5a3a; border:1px solid #c3d6c7; font:italic 700 13px Georgia, serif; justify-content:center; }
   .k-secnav .info-bt.on, .k-secnav .info-bt:hover { background:var(--sage); color:#fff; }
+
+/* Legenda (tooltip) do agendamento ao passar o mouse */
+.cl-saldos { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--line, #ddd); border-radius: 8px; }
+.cl-saldo-h { margin: 0 0 4px; font-size: 13px; }
+.k-selbar { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 13px; }
+.k-selall { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 600; }
+.k-selall input, .k-sel { width: auto !important; min-height: 0 !important; margin: 0 6px 0 0; vertical-align: middle; }
+.k-edag { margin-left: 6px; min-height: 0; height: 22px; padding: 0 8px; font-size: 12px; vertical-align: middle; }
+.kt-cad { margin-left: 6px; min-height: 0; height: 20px; padding: 0 7px; font-size: 11.5px; vertical-align: middle; }
+.sem-cel { display: flex; gap: 6px; align-items: center; font-weight: 400; font-size: 12.5px; margin: 4px 0 0; color: var(--muted, #667); }
+.sem-cel input { width: auto; min-height: 0; margin: 0; }
+#agTip { position: fixed; z-index: 3000; pointer-events: none; max-width: 300px; background: #1f2a2e; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 6px 22px rgba(0,0,0,.25); }
+#agTip b { color: #fff; } #agTip .tp-l { display: flex; gap: 6px; } #agTip .tp-l span:first-child { color: #b9c6c9; min-width: 78px; }
+#agTip .tp-obs { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.18); color: #f3e6c8; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <div id="versao" title="Versão do sistema">versão __VERSAO__</div>
+<div id="agTip" class="hidden" role="tooltip"></div>
 
 <header>
   <button type="button" class="ghost hidden" id="btnMenu" aria-label="Mostrar ou ocultar o menu lateral" title="Mostrar ou ocultar o menu lateral">☰</button>
@@ -997,6 +1012,7 @@
       <button data-tab="projecao">Projeções</button>
       <button data-tab="creditos">Créditos</button>
       <button data-tab="comissoes">Comissões</button>
+      <button data-tab="formaspag">Formas de pagamento</button>
     </div></div>
     <div class="grp" data-grp="servicos"><button type="button" class="grp-bt">Serviços</button><div class="grp-menu">
       <button data-tab="profissionais">Profissionais</button>
@@ -1076,12 +1092,12 @@
       </div>
 
       <div class="card hidden pop" id="agNovo" role="dialog">
-        <div class="n-cab"><h2 style="margin:0" id="nTitulo">Agendamento</h2><div id="nTopo" class="n-topo hidden"></div></div>
+        <div class="n-cab"><h2 style="margin:0" id="nTitulo">Agendamento</h2><div id="nTopo" class="n-topo hidden"></div><button type="button" class="ghost hidden" id="nBloquear" title="Em vez de agendar, bloqueia a agenda deste profissional por um período (sem cliente). Nesse intervalo não dá para agendar.">Bloquear horário</button></div>
         <div class="sem-caixa hidden" id="nSemCaixa" role="status"></div>
         <div id="nClienteBox">
           <div class="row">
             <div style="position:relative"><label for="nNome">Cliente (digite nome ou celular)</label><input id="nNome" class="campo-chave" placeholder="Nome e sobrenome" autocomplete="off"><div id="nSug" class="sug hidden"></div></div>
-            <div><label for="nTel">WhatsApp da cliente</label><input id="nTel" inputmode="tel" placeholder="41 99999-9999"></div>
+            <div><label for="nTel">WhatsApp da cliente</label><input id="nTel" inputmode="tel" placeholder="41 99999-9999"><label class="sem-cel" title="Cadastra a cliente com um número provisório e grava a observação &quot;Cliente sem celular&quot;. Depois, edite o cadastro com o celular certo."><input type="checkbox" id="nSemCel"> Cliente sem celular (por enquanto)</label></div>
           </div>
         </div>
         <p class="muted" id="nClienteInfo" style="font-size:13px;margin:6px 0 0"></p>
@@ -1112,7 +1128,7 @@
 
       <div class="card hidden pop" id="agBloq" role="dialog">
         <h2 style="margin-top:0">Bloquear horário</h2>
-        <p class="muted" style="font-size:13px;margin-top:0">Para folga, férias, curso ou compromisso. A Kiara não oferece horários bloqueados.</p>
+        <p class="muted" style="font-size:13px;margin-top:0">Para folga, férias, curso, almoço ou compromisso (sem cliente). Nesse intervalo a agenda não aceita agendamentos e a Kiara não oferece o horário. Dica: clique num horário livre da agenda e use "Bloquear horário" para já vir com o profissional e a hora.</p>
         <div class="row">
           <div><label for="bProf">Profissional</label><select id="bProf"></select></div>
           <div><label for="bMotivo">Motivo</label><input id="bMotivo" list="bMotivos" placeholder="Folga"><datalist id="bMotivos"><option>Folga</option><option>Férias</option><option>Curso</option><option>Consulta médica</option><option>Almoço</option></datalist></div>
@@ -1249,6 +1265,37 @@
     </div>
 
     <!-- Créditos antecipados -->
+    <div id="tab-formaspag" class="hidden">
+      <div class="card hidden pop cad-pop" id="fpForm" role="dialog">
+        <button type="button" class="ghost cad-x" data-cadx="fpForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><h2 style="margin-top:0" id="fpTit">Nova forma de pagamento</h2>
+        <input type="hidden" id="fpId">
+        <div class="row">
+          <div><label for="fpNome">Identificação *</label><input id="fpNome" class="campo-chave" placeholder="Ex.: Stone crédito Visa, Pix Itaú"></div>
+          <div><label for="fpTipo">Tipo *</label><select id="fpTipo"><option value="debit">Cartão de débito</option><option value="credit">Cartão de crédito</option><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="voucher">Vale-presente</option><option value="other">Outro</option></select></div>
+          <div><label for="fpBandeira">Bandeira</label><input id="fpBandeira" list="fpBandeiras" placeholder="Ex.: Visa"><datalist id="fpBandeiras"><option>Visa</option><option>Mastercard</option><option>Elo</option><option>American Express</option><option>Hipercard</option><option>Todas</option></datalist></div>
+          <div><label for="fpMaq">Maquininha ou banco</label><input id="fpMaq" placeholder="Ex.: Stone, PagBank, Itaú"></div>
+          <div><label for="fpDias" title="Em quantos dias o dinheiro cai na conta: 0 = na hora, 1 = no dia seguinte, 30 = em 30 dias">Recebimento (dias após o pagamento)</label><input id="fpDias" type="number" min="0" step="1" value="0"></div>
+          <div><label for="fpTaxa">Taxa de desconto (%)</label><input id="fpTaxa" inputmode="decimal" placeholder="Ex.: 1,99"></div>
+          <div class="fp-cred"><label for="fpTaxaParc">Taxa parcelado (%)</label><input id="fpTaxaParc" inputmode="decimal" placeholder="Ex.: 3,49"></div>
+          <div class="fp-cred"><label for="fpParc">Parcelas até</label><input id="fpParc" type="number" min="1" max="24" step="1" value="1"></div>
+        </div>
+        <label for="fpObs">Observação</label><input id="fpObs" placeholder="Opcional">
+        <label class="checks"><span><input type="checkbox" id="fpAtiva" checked> Ativa (aparece na comanda)</span></label>
+        <p class="muted" style="font-size:12.5px;margin:6px 0 0">A taxa é gravada em cada pagamento e descontada no fechamento da comanda. A parte da taxa que cabe ao serviço é dividida entre profissional e salão na mesma proporção da comissão.</p>
+        <div class="actions">
+          <button id="fpSalvar">Salvar</button>
+          <button class="ghost" type="button" data-cadx="fpForm">Fechar</button>
+          <button class="danger hidden" id="fpExcluir">Excluir</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">Formas de pagamento</h2><button id="fpNova">+ Nova forma de pagamento</button></div>
+        <p class="muted" style="font-size:13px">Cadastre cada maquininha, bandeira, Pix e dinheiro com a taxa e o prazo de recebimento. Na comanda, a recepção escolhe a forma pelo nome; a taxa e a data prevista de recebimento ficam gravadas no pagamento. Sem nenhuma forma cadastrada, a comanda continua com as formas padrão e as taxas de Comissões › Taxas do cartão.</p>
+        <div class="m-alerta hidden" id="fpSemTabela">Para usar este cadastro, rode no Supabase a atualização <b>20261215000100_formas_pagamento_bloqueio_divida.sql</b>.</div>
+        <table class="num-tab"><thead><tr><th>Identificação</th><th>Tipo</th><th>Bandeira</th><th>Maquininha/banco</th><th class="n">Recebe em</th><th class="n">Taxa</th><th class="n">Parcelado</th><th>Situação</th><th></th></tr></thead><tbody id="fpLista"></tbody></table>
+      </div>
+    </div>
+
     <div id="tab-creditos" class="hidden">
       <div class="card">
         <h2 style="margin-top:0">Receber crédito antecipado</h2>
@@ -1326,6 +1373,21 @@
         <p class="muted" style="font-size:13px;margin-bottom:0">Clique numa linha para abrir a comanda. A comanda nasce na <b>Agenda</b>: clique no agendamento e, no topo do popup, em <b>Abrir</b> (sem comanda) ou <b>Editar</b> (comanda de hoje), e o sistema já mostra a comanda daquela cliente.</p>
       </div>
 
+      <div class="card hidden pop" id="kEdAg" role="dialog">
+        <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">Trocar serviço / agendamento</h2><button type="button" class="ghost" id="keFechar" title="Fechar (Esc)">✕</button></div>
+        <p class="muted" id="keInfo" style="font-size:13px;margin:0 0 6px"></p>
+        <div class="row">
+          <div><label for="keServ">Serviço</label><select id="keServ"></select></div>
+          <div><label for="keProf">Profissional</label><select id="keProf"></select></div>
+          <div><label for="keData">Data</label><input id="keData" type="date"></div>
+          <div><label for="keHora">Início</label><input id="keHora" type="time" step="300"></div>
+          <div><label for="keDur">Duração (min)</label><input id="keDur" type="number" min="5" step="5"></div>
+          <div><label for="kePreco">Preço (R$)</label><input id="kePreco" inputmode="decimal"></div>
+        </div>
+        <label for="keObs">Observação do agendamento</label><input id="keObs">
+        <p class="muted" style="font-size:12.5px;margin:6px 0 0">Muda o agendamento na agenda e o item nesta comanda. Se mudar o dia, o serviço sai desta comanda (a comanda é do dia).</p>
+        <div class="actions"><button id="keSalvar">Salvar</button><button class="ghost" type="button" id="keFechar2">Fechar</button></div>
+      </div>
       <div class="card hidden" id="kDet">
         <div class="actions k-det-top" style="margin-top:0;justify-content:space-between;align-items:center">
           <span class="actions" style="margin:0;align-items:center;gap:10px"><button class="ghost" id="kVoltar">← Voltar à agenda</button><button class="ghost hidden" type="button" id="kVoltarAg">← Voltar à agenda</button><b id="kTitulo"></b><button class="ghost hidden" id="kReabrir" title="Reabre a comanda de dia anterior para alterar e receber no caixa de hoje">↺ Reabrir comanda</button></span>
@@ -1351,7 +1413,8 @@
         </nav>
         <section class="ksec" id="kSecItens">
           <p class="ksec-h" id="kSecItensH"></p>
-          <div class="k-itens-wrap"><table class="k-itens"><thead><tr><th>Item</th><th>Profissional</th><th>Situação</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead><tbody id="kItens"></tbody></table></div>
+          <div class="k-selbar hidden" id="kSelBar"><span id="kSelN"></span><button type="button" class="danger" id="kExcluirSel">Excluir marcados</button><button type="button" class="ghost" id="kDesmarcar">Desmarcar</button></div>
+          <div class="k-itens-wrap"><table class="k-itens"><thead><tr><th><label class="k-selall" title="Marcar todos os itens desta seção"><input type="checkbox" id="kSelTodos"> Item</label></th><th>Profissional</th><th>Situação</th><th>Qtd</th><th>Preço</th><th>Desconto</th><th class="n">Total</th><th></th></tr></thead><tbody id="kItens"></tbody></table></div>
         <div id="kAddItem" class="kadd t-servico">
           <div class="kadd-top">
             <b class="kadd-tit">Incluir na comanda</b>
@@ -1803,6 +1866,8 @@
 </ol></div>
 <p><b>Profissional da vez</b>: a fila escolhe quem faz o serviço, está livre no horário e atendeu há mais tempo. Quando a cliente escolhe a profissional, a fila não anda.</p>
 <p><b>Comanda por dia</b>: a comanda é da cliente no dia do agendamento. Ao clicar num agendamento, o <b>topo do popup</b> mostra a comanda da cliente naquele dia: <b>Comanda nº 999 [Editar]</b> (hoje), <b>Comanda nº 999 [Visualizar]</b> (outro dia ou fechada) ou <b>Não tem comanda aberta [Abrir]</b> (abrir só no dia de hoje). Ao lado, se não há caixa aberto hoje, aparece o aviso <b>Não tem caixa aberto no dia [Abrir]</b> (o administrador abre ali; a recepção pede ao administrador). Agendamento futuro não mostra <b>Serviço concluído</b>, <b>Atendendo</b> nem <b>Faltou</b>. Comandas de dias anteriores só podem ser visualizadas; só a comanda de hoje recebe serviços, produtos e cancelamentos. Para alterar ou receber uma comanda de dia anterior, use <b>Reabrir</b> (no topo do popup): ela volta a ficar aberta, entra no caixa de hoje e ganha a observação automática "Reaberta em … por … para receber no caixa de hoje".</p>
+<p><b>Legenda do agendamento</b>: passe o mouse sobre um horário para ver data e hora, cliente, profissional, serviço, situação e observação, sem abrir.</p>
+<p><b>Bloquear um horário pela agenda</b>: clique num horário livre do profissional e, no quadro do agendamento, clique em <b>Bloquear horário</b>. Já vem com o profissional, o dia e das X às X+1h; ajuste o fim, escreva o motivo (almoço, consulta...) e clique em Bloquear. Horário bloqueado não aceita agendamento (nem pela recepção, nem pela Kiara). Para liberar, clique na faixa cinza do bloqueio.</p>
 </details>
 
 <details data-p="rec adm"><summary>5. Clientes <span class="mn-pap">recepção e administrador</span></summary>
@@ -1832,6 +1897,8 @@
 <li>Acima da lista há filtros por <b>Classificação</b> e por <b>Última visita</b> (no ano, no mês, no dia, antes de uma data ou sem visita). Eles combinam com a busca por nome ou celular.</li>
 <li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
 </ol></div>
+<p><b>Cliente sem celular</b>: marque "Cliente sem celular (por enquanto)". O sistema grava um número provisório (começa com 55 00, que não existe), a observação "Cliente sem celular" no cadastro e no agendamento, e a Kiara não manda mensagem para ele. Quando tiver o celular, edite o cadastro e digite o número certo.</p>
+<p><b>Crédito e dívida no cadastro</b> (administrador): no cadastro da cliente, "Adicionar crédito" soma ao saldo de crédito antecipado (ajuste, sem entrar no faturamento) e "Adicionar dívida" lança uma dívida que aparece em vermelho na próxima comanda, com Receber (também não entra no faturamento; o que for recebido entra no caixa como dívida antiga recebida). Use para trazer saldos do sistema anterior.</p>
 </details>
 
 <details data-p="rec adm"><summary>6. Comandas <span class="mn-pap">recepção e administrador</span></summary>
@@ -1894,6 +1961,9 @@
 <p><b>Cancelar dia da cliente</b> (na tela da comanda): cancela a comanda do dia e todos os serviços e agendamentos da cliente naquele dia, de uma vez. Pacote e crédito voltam para o saldo. Se já houver pagamento em dinheiro, cartão ou Pix, remova o pagamento antes; se a comanda do dia já foi fechada, reabra antes.</p>
 <p><b>Cancelar comanda</b>: use quando foi aberta por engano. Comandas de dias anteriores que ficaram abertas são fechadas sozinhas: pagas, vazias (canceladas) ou como dívida.</p>
 <p><b>Filtros</b>: situação, datas, cliente, serviço, profissional e caixa. A lista mostra o número da comanda, o caixa, o total e o que falta.</p>
+<p><b>Marcar vários itens</b>: na lista de itens, marque a caixinha de cada um (ou a do título "Item" para marcar todos da seção) e use <b>Excluir marcados</b>. Serviço agendado que sai da comanda tem o horário cancelado na agenda (pede quem pediu e o motivo, uma vez só). O botão <b>Remover</b> de cada item faz o mesmo.</p>
+<p><b>Trocar serviço ou agendamento</b>: no serviço agendado, o botão <b>Trocar</b> muda o serviço, o profissional, o dia, a hora, a duração, o preço e a observação, na agenda e na comanda ao mesmo tempo. Mudar o dia tira o serviço desta comanda (a comanda é do dia).</p>
+<p><b>Cadastro da cliente</b>: o botão <b>Cadastro</b>, no quadro da cliente no alto da comanda, abre o cadastro dela; Salvar ou "← Voltar à comanda" volta para a mesma comanda.</p>
 </details>
 
 <details data-p="adm"><summary>7. Caixa (só administrador) <span class="mn-pap">administrador</span></summary>
@@ -2005,6 +2075,8 @@
 <p>Se o adiantamento de alguém passa da comissão, a linha mostra "deve R$ X" em vermelho e isso não abate o que os outros têm a receber. O link "marcar paga" em cada atendimento serve para casos avulsos.</p>
 <p>Atendimentos lançados antes de existir o % no cadastro aparecem com "—" e R$ 0,00; o aviso amarelo permite aplicar o % atual do profissional.</p>
 <p><b>Avaliações das clientes</b>: no fim da tela aparecem as notas que as clientes deram pela Kiara depois do atendimento.</p>
+<p><b>Taxa dividida pela comissão</b>: como a comissão é calculada sobre o valor menos a taxa, a taxa fica dividida entre profissional e salão na mesma proporção da comissão. Comissão de 70% = o profissional arca com 70% da taxa e o salão com 30%. Na comanda e em Comissões, passe o mouse sobre "taxa" para ver a divisão.</p>
+<p><b>Formas de pagamento</b> (Finanças › Formas de pagamento, só administrador): cadastre cada maquininha, bandeira, Pix e dinheiro com identificação, tipo, bandeira, prazo de recebimento (D+N), taxa (%) e, no crédito, taxa do parcelado e número máximo de parcelas. Na comanda, a forma aparece pelo nome; a taxa e a data prevista de recebimento ficam gravadas no pagamento e valem no fechamento. Sem forma cadastrada para um tipo, vale a taxa geral acima.</p>
 </details>
 
 <details data-p="adm"><summary>11. Gerencial, Faturamento e Projeções <span class="mn-pap">administrador</span></summary>
@@ -2343,7 +2415,7 @@
       </div>
       <div class="card pop hidden cd-pop m-taxas-pop" id="txPop">
         <div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">Taxas do cartão</h2><button class="ghost" type="button" data-fechapop="txPop">Fechar</button></div>
-        <p class="muted" style="font-size:13px">Ao fechar a comanda, a taxa da maquininha é dividida entre os itens pelo valor de cada um. A comissão do serviço é calculada sobre o valor do item menos essa parte da taxa. Produtos não pagam comissão.</p>
+        <p class="muted" style="font-size:13px">Ao fechar a comanda, a taxa da maquininha é dividida entre os itens pelo valor de cada um. A comissão do serviço é calculada sobre o valor do item menos essa parte da taxa, ou seja, a taxa fica dividida entre profissional e salão na mesma proporção da comissão (comissão de 70%: 70% da taxa é do profissional e 30% do salão). Estas taxas valem quando o pagamento não usa uma forma cadastrada em Finanças › Formas de pagamento. Produtos não pagam comissão.</p>
         <div class="row">
           <div><label for="txDeb">Débito (%)</label><input id="txDeb" inputmode="decimal" placeholder="Ex.: 1,5"></div>
           <div><label for="txCred">Crédito à vista (%)</label><input id="txCred" inputmode="decimal" placeholder="Ex.: 3,2"></div>
@@ -2378,11 +2450,11 @@
     <!-- Clientes -->
     <div id="tab-clientes" class="hidden">
       <div class="card hidden pop cad-pop" id="clForm" role="dialog">
-        <button type="button" class="ghost cad-x" data-cadx="clForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><h2 style="margin-top:0" id="clFormTit">Novo cliente</h2>
+        <button type="button" class="ghost cad-x" data-cadx="clForm" title="Fechar (Esc)" aria-label="Fechar">✕</button><button type="button" class="ghost hidden" id="clVoltarCmd" style="margin-bottom:6px">← Voltar à comanda</button><h2 style="margin-top:0" id="clFormTit">Novo cliente</h2>
         <input type="hidden" id="clId">
         <div class="row">
           <div><label for="clNome">Nome *</label><input id="clNome" class="campo-chave" placeholder="Nome e sobrenome"></div>
-          <div><label for="clTel">WhatsApp *</label><input id="clTel" class="campo-chave" inputmode="tel" placeholder="41 99999-9999"></div>
+          <div><label for="clTel">WhatsApp *</label><input id="clTel" class="campo-chave" inputmode="tel" placeholder="41 99999-9999"><label class="sem-cel" title="Grava um número provisório e a observação &quot;Cliente sem celular&quot;. Quando tiver o celular, é só digitar aqui e salvar."><input type="checkbox" id="clSemCel"> Cliente sem celular (por enquanto)</label></div>
           <div><label for="clEmail">E-mail (opcional)</label><input id="clEmail" type="email"></div>
           <div><label for="clNasc">Aniversário (opcional)</label><input id="clNasc" type="date"></div>
           <div><label for="clTrazida">Trazida por (profissional)</label><select id="clTrazida"></select></div>
@@ -2393,6 +2465,14 @@
           <div><label for="clLegUlt">Última visita (sistema anterior)</label><input id="clLegUlt" type="date"></div>
           <div><label for="clLegGasto">Valor total gasto (sistema anterior, R$)</label><input id="clLegGasto" inputmode="decimal" placeholder="0,00"></div>
           <div><label for="clLegVis">Número de visitas (sistema anterior)</label><input id="clLegVis" type="number" min="0" step="1"></div>
+        </div>
+        <div class="cl-saldos hidden" id="clSaldoBox">
+          <p class="cl-saldo-h"><b>Crédito e dívida da cliente</b> <span class="muted" id="clSaldoAtual"></span></p>
+          <div class="row">
+            <div><label for="clCredAdd" title="Soma ao saldo de crédito antecipado da cliente (ajuste do administrador; não entra no faturamento). Use para trazer o saldo do sistema anterior ou corrigir.">Adicionar crédito (R$)</label><input id="clCredAdd" inputmode="decimal" placeholder="0,00"></div>
+            <div><label for="clDivAdd" title="Lança uma dívida da cliente (comanda fechada sem pagamento &quot;Dívida anterior&quot;). Aparece em vermelho na próxima comanda, com Receber. Não entra no faturamento.">Adicionar dívida (R$)</label><input id="clDivAdd" inputmode="decimal" placeholder="0,00"></div>
+            <div><label for="clSaldoMot">Motivo</label><input id="clSaldoMot" placeholder="Ex.: saldo do sistema anterior"></div>
+          </div>
         </div>
         <p class="muted hidden" id="clInfo" style="font-size:12.5px;margin:6px 0 0"></p>
         <div class="actions">
@@ -2896,6 +2976,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "comissoes") carregarComissoes();
   if (b.dataset.tab === "pacotes") carregarPacotes();
   if (b.dataset.tab === "creditos") carregarCreditos();
+  if (b.dataset.tab === "formaspag") desenharFormasPag(true);
   if (b.dataset.tab === "mapa") desenharMapa();
   if (b.dataset.tab === "alertas") carregarAlertas(true);
   if (b.dataset.tab === "arte") arIniciar();
@@ -2922,6 +3003,7 @@ const MAPA = {
     { t: "Financeiro", n: [
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
       ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional; termo de acerto com a NF do profissional."],
+      ["formaspag", "Formas de pagamento", "Maquininhas, bandeiras, Pix e dinheiro com taxa e prazo de recebimento; a taxa fica gravada no pagamento."],
       ["caixa", "Faturamento", "Relatório de faturamento por período."]] },
     { t: "Gestão", n: [
       ["gerencial", "Gerencial", "Indicadores, rankings, ocupação, comparação com o período anterior."],
@@ -2931,6 +3013,7 @@ const MAPA = {
       ["pro", "Área do Profissional", "Celular do profissional: agenda, comissões e fluxo (/pro)."]] },
   ],
   e: [
+    ["formaspag", "comandas", "forma, taxa e prazo"], ["formaspag", "comissoes", "taxa do cartão"],
     ["equipe", "profissionais", "login"], ["servicos", "profissionais", "serviços e comissão"], ["horarios", "agenda", "horários livres"],
     ["profissionais", "agenda", "quem atende"], ["servicos", "agenda", "preço e duração"], ["clientes", "agenda", "cliente"],
     ["perfil", "conversas", "instruções"], ["conversas", "agenda", "marca horário"], ["conversas", "clientes", "cadastra cliente nova"],
@@ -3010,7 +3093,7 @@ document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mn
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["formaspag","importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
   reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
@@ -3018,7 +3101,12 @@ const ABAS_POR_FUNCAO = {
 const ehAdmin = () => ["owner", "manager"].includes(meuPapel);
 const ehProf = () => meuPapel === "professional";
 const meusProfs = () => profissionais.filter(p => p.user_id === usuarioId).map(p => p.id);
-const telVisivel = (t) => ehAdmin() ? (t || "") : "";
+// Cliente sem celular: recebe um número provisório +5500... (DDD 00 não existe; a Kiara e os lembretes não mandam nada para ele)
+const semCel = (t) => /^\+?5500/.test(t || "");
+const celProvisorio = () => "+5500" + String(Math.floor(Math.random() * 1e9)).padStart(9, "0");
+const OBS_SEM_CEL = "Cliente sem celular";
+const comObsSemCel = (obs) => !obs ? OBS_SEM_CEL : obs.toLowerCase().includes(OBS_SEM_CEL.toLowerCase()) ? obs : `${OBS_SEM_CEL}. ${obs}`;
+const telVisivel = (t) => semCel(t) ? "sem celular" : ehAdmin() ? (t || "") : "";
 const podeVer = (t) => !ABAS_POR_FUNCAO[meuPapel] || ABAS_POR_FUNCAO[meuPapel].includes(t);
 function aplicarPermissoes() {
   document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.classList.toggle("hidden", !podeVer(b.dataset.tab)));
@@ -4148,7 +4236,7 @@ $("aiModelo").onclick = () => baixarModelo("agendamentos-modelo.xlsx", "Agendame
 
 // ---------- Cadastros: edição em popup sobre a lista (Clientes, Produtos, Serviços, Profissionais) ----------
 // A tela abre sempre na lista com os filtros; "+ Novo" e "Editar" abrem o formulário em popup, que fecha no ✕, em Fechar ou com Esc.
-const CAD_FORMS = ["clForm", "prForm", "sForm", "pForm"];
+const CAD_FORMS = ["clForm", "prForm", "sForm", "pForm", "fpForm"];
 function abrirCad(id) { for (const f of CAD_FORMS) if (f !== id) $(f)?.classList.add("hidden"); $(id).classList.remove("hidden"); $(id).scrollTop = 0; }
 function fecharCad(id) { $(id)?.classList.add("hidden"); }
 document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-cadx]"); if (b) fecharCad(b.dataset.cadx); });
@@ -4392,7 +4480,7 @@ async function abrirConversa(id) {
   if (error) return erro(error);
   const pausada = c.ai_paused || c.assigned_user_id;
   $("cDetalhe").classList.remove("hidden");
-  $("cTitulo").textContent = (c.clients?.full_name || "Sem nome") + (ehAdmin() ? " · " + (c.clients?.phone_e164 || "") : "");
+  $("cTitulo").textContent = (c.clients?.full_name || "Sem nome") + (ehAdmin() ? " · " + telBonito(c.clients?.phone_e164 || "") : "");
   $("cDevolver").classList.toggle("hidden", !pausada);
   $("cAssumir").classList.toggle("hidden", c.assigned_user_id === usuarioId);
   $("cResolver").classList.toggle("hidden", pausada || !c.handoff_reason);
@@ -4946,7 +5034,8 @@ function desenharGrade() {
     const alvo = mins.length ? Math.min(...mins) : temAgora ? agoraMin : null;
     if (alvo != null) { const w = $("agWrap"); w.style.scrollBehavior = "auto"; w.scrollTop = Math.max(0, top(alvo) - (mins.length ? 8 : 120)); w.style.scrollBehavior = ""; }
   }
-  $("agGrade").querySelectorAll("[data-ag]").forEach(el => el.onclick = () => abrirAgendamento(el.dataset.ag));
+  $("agGrade").querySelectorAll("[data-ag]").forEach(el => el.onclick = () => { $("agTip").classList.add("hidden"); abrirAgendamento(el.dataset.ag); });
+  ligarTipAgenda($("agGrade"));
   $("agGrade").querySelectorAll("[data-feito]").forEach(el => el.onclick = (ev) => { ev.stopPropagation(); comandaDoAgendamento(agenda.ags.find(x => x.id === el.dataset.feito)); });
   $("agGrade").querySelectorAll("[data-prox]").forEach(el => el.onclick = (ev) => { ev.stopPropagation(); const a = agenda.ags.find(x => x.id === el.dataset.prox); mudarStatus(a, PROXIMO_CLIQUE[a.status]); });
   $("agGrade").querySelectorAll("[data-canc]").forEach(el => el.onclick = (ev) => { ev.stopPropagation(); mudarStatus(agenda.ags.find(x => x.id === el.dataset.canc), "cancelled"); });
@@ -4974,6 +5063,29 @@ function desenharGrade() {
   requestAnimationFrame(setasAgenda);
 }
 
+// ---------- Legenda (tooltip) do agendamento: data e hora, cliente, profissional, serviço, situação e observação ----------
+const SIT_TIP = { scheduled: "Agendado", confirmed: "Confirmado", checked_in: "Atendendo", in_service: "Atendendo", done: "Concluído", no_show: "Faltou", cancelled: "Cancelado" };
+function textoTipAg(a) {
+  const p = profissionais.find(x => x.id === a.professional_id), sv = a.services?.name || servicos.find(x => x.id === a.service_id)?.name || "";
+  const l = (k, v) => v ? `<div class="tp-l"><span>${k}</span><b>${esc(v)}</b></div>` : "";
+  return l("Data", `${fmtDia(agenda.data)} · ${hhmm(minutoNoDia(a.ini, agenda.ini))} às ${hhmm(minutoNoDia(a.fim, agenda.ini))}`)
+    + l("Cliente", a.clients?.full_name || "Cliente") + l("Profissional", p?.name || "") + l("Serviço", sv)
+    + l("Situação", SIT_TIP[a.status] || a.status)
+    + (a.notes ? `<div class="tp-obs">Obs.: ${esc(a.notes)}</div>` : "");
+}
+function ligarTipAgenda(raiz) {
+  const tip = $("agTip");
+  const pos = (ev) => { const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 16;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 12;
+    tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px"; };
+  raiz.querySelectorAll("[data-ag]").forEach(el => {
+    el.removeAttribute("title");
+    el.onmouseenter = (ev) => { const a = agenda.ags.find(x => x.id === el.dataset.ag); if (!a) return; tip.innerHTML = textoTipAg(a); tip.classList.remove("hidden"); pos(ev); };
+    el.onmousemove = pos;
+    el.onmouseleave = () => tip.classList.add("hidden");
+  });
+}
+
 // ---------- Remarcar ----------
 function bloqueado(profId, ini, fim) { return agenda.bloqueios.some(b => b.professional_id === profId && b.ini < fim && b.fim > ini); }
 async function moverHorario(id, profId, data, hora) {
@@ -4983,7 +5095,8 @@ async function moverHorario(id, profId, data, hora) {
   if (ini.getTime() === a.ini.getTime() && profId === a.professional_id) return;
   const fazem = vinculos.filter(v => v.service_id === a.service_id).map(v => v.professional_id);
   const aviso1 = fazem.length && !fazem.includes(profId) ? `\n\nAtenção: ${prof?.name} não está cadastrada para ${a.services?.name}.` : "";
-  const aviso2 = data === agenda.data && bloqueado(profId, ini, fim) ? `\n\nAtenção: esse horário está bloqueado para ${prof?.name}.` : "";
+  if (data === agenda.data && bloqueado(profId, ini, fim)) return aviso(`Esse horário está bloqueado na agenda de ${prof?.name}. Escolha outro horário ou remova o bloqueio.`, "err");
+  const aviso2 = "";
   if (!(await confirmarSobreposto(profId, ini, fim, [a.id], a.services?.name || ""))) return;
   const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}.${aviso1}${aviso2}`);
   if (!mot) return;
@@ -5060,7 +5173,7 @@ function abrirAgendamento(id) {
   const p = profissionais.find(x => x.id === a.professional_id);
   const ini = minutoNoDia(a.ini, agenda.ini), fim = minutoNoDia(a.fim, agenda.ini);
   const cat = categoriaDe(clientStats[a.client_id]?.points);
-  const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : ehAdmin() ? tel : ehProf() ? "" : "•••• " + tel.slice(-4);
+  const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : semCel(tel) ? "sem celular" : ehAdmin() ? tel : ehProf() ? "" : "•••• " + tel.slice(-4);
   $("dTitulo").innerHTML = `${esc(a.clients?.full_name || "Cliente")}${telTxt ? ` <span class="muted" style="font-weight:400;font-size:13px">${esc(telTxt)}</span>` : ""} ${estrela(a.client_id)} <span class="muted" style="font-weight:400;font-size:13px">${esc(cat?.name || "")}</span> ${seloStatus(a)}`;
   const dataTxt = `${DIAS[diaSemana(agenda.data)]}, ${fmtDia(agenda.data)}${agenda.data === hojeLocal() ? " · hoje" : ""}`;
   const editavel = !ehProf() && ["scheduled", "confirmed", "checked_in", "in_service"].includes(a.status) && agCmd[a.id] !== "closed";
@@ -5796,7 +5909,7 @@ function novoHorario(profId, hora, servId) {
   $("nDesc").value = "";
   nExt = []; desenharExtras(); $("nAddServ").classList.remove("hidden");
   $("nClienteBox").classList.remove("hidden"); $("nClienteInfo").textContent = "";
-  nBusca.limpar(); clienteAchado = null; $("nServBusca").value = "";
+  nBusca.limpar(); clienteAchado = null; $("nServBusca").value = ""; $("nSemCel").checked = false;
   const ativos = servicos.filter(s => s.active);
   if (!ativos.length) return aviso("Cadastre os serviços primeiro, na aba Serviços.", "err");
   $("nServ").innerHTML = '<option value="">Escolha o serviço</option>' + ativos.map(s => `<option value="${s.id}">${esc(s.name)} · ${s.duration_min} min</option>`).join("");
@@ -5807,11 +5920,22 @@ function novoHorario(profId, hora, servId) {
   $("nHora").value = hora || "";
   $("agNovo").classList.remove("hidden");
   avisoSemCaixa("nSemCaixa");
+  $("nBloquear").classList.toggle("hidden", !profId || !hora);
+  $("nBloquear").onclick = () => bloquearDaAgenda(profId, $("nData").value || agenda.data, hora);
   $("nNome").focus(); desenharGrade();
+}
+// Bloqueio direto pela agenda: clicou num horário livre > "Bloquear horário" > já vem com o profissional, o dia e das X às X+1h
+function bloquearDaAgenda(profId, data, hora) {
+  $("agNovo").classList.add("hidden"); editando = null; remarcando = null;
+  $("agBloqBtn").onclick();
+  $("bProf").value = profId || ""; $("bDe").value = $("bAte").value = data || agenda.data;
+  $("bDia").checked = false; $("bHoras").classList.remove("hidden");
+  if (hora) { $("bHIni").value = hora; $("bHFim").value = hhmm(Math.min(hm(hora) + 60, 24 * 60 - 5)); }
+  $("bMotivo").value = ""; $("bMotivo").placeholder = "Ex.: Almoço, Consulta médica"; $("bMotivo").focus();
 }
 function remarcar(a) {
   novoHorario(a.professional_id, hhmm(minutoNoDia(a.ini, agenda.ini)));
-  remarcando = a; $("nAddServ").classList.add("hidden");
+  remarcando = a; $("nAddServ").classList.add("hidden"); $("nBloquear").classList.add("hidden");
   $("nTitulo").textContent = "Remarcar horário de " + (a.clients?.full_name || "cliente");
   $("nSalvar").textContent = "Salvar novo horário";
   $("nClienteBox").classList.add("hidden");
@@ -5824,9 +5948,9 @@ function remarcar(a) {
 // ---------- Editar agendamento (substitui o popup antigo para recepção e administrador) ----------
 function editarAgendamento(a) {
   novoHorario(a.professional_id, hhmm(minutoNoDia(a.ini, agenda.ini)), a.service_id);
-  editando = a; agSel = null;
+  editando = a; agSel = null; $("nBloquear").classList.add("hidden");
   $("nAddServ").classList.toggle("hidden", ["cancelled", "no_show"].includes(a.status));
-  const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : ehAdmin() ? tel : "•••• " + tel.slice(-4);
+  const tel = a.clients?.phone_e164 || "", telTxt = !tel ? "" : semCel(tel) ? "sem celular" : ehAdmin() ? tel : "•••• " + tel.slice(-4);
   $("nTitulo").innerHTML = `Agendamento <span class="muted" style="font-weight:400;font-size:15px">· ${esc(a.clients?.full_name || "Cliente")}${telTxt ? " · " + esc(telTxt) : ""}</span> ${estrela(a.client_id)}`
     + (a.client_id ? ` <button type="button" class="d-mini ghost" id="nHistCli" style="font-family:inherit;font-size:12px;vertical-align:middle" title="Comandas e agendamentos sem comanda da cliente">Histórico da cliente</button>` : "");
   if ($("nHistCli")) $("nHistCli").onclick = () => abrirHistoricoCliente(a.client_id, a.clients?.full_name);
@@ -5971,7 +6095,7 @@ async function marcarExtras(clientId, data, extras, feitos) {
     const xDentro = agenda.escalas.filter(x => x.professional_id === xProf && x.weekday === diaSemana(data) && escalaVale(x, data))
       .some(x => hm(l.hora) >= hm(x.start_time) && hm(l.hora) + xDur <= hm(x.end_time));
     if (!xDentro && !confirm(`${l.hora} fica fora do horário de trabalho de ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return void parou(`${sv.name} não foi marcado.`);
-    if (data === agenda.data && bloqueado(xProf, xIni, xFim) && !confirm(`Esse horário está bloqueado para ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return void parou(`${sv.name} não foi marcado.`);
+    if (data === agenda.data && bloqueado(xProf, xIni, xFim)) return void parou(`${l.hora} está bloqueado na agenda de ${xp?.name} (${sv.name}).`);
     if (!(await confirmarSobreposto(xProf, xIni, xFim, [], sv.name))) return void parou(`${sv.name} não foi marcado.`);
     const xr = await sb.from("appointments").insert({
       tenant_id: tenantId, client_id: clientId, professional_id: xProf, service_id: sv.id,
@@ -5993,8 +6117,11 @@ $("nSalvar").onclick = async () => {
   if (!remarcando && !clienteAchado) {
     // cliente que não está no cadastro é cadastrada ao marcar, com nome e WhatsApp
     if (!nome) return aviso("Informe o nome da cliente (ou escolha na lista).", "err");
-    if (!tel) return aviso("Cliente nova: informe o WhatsApp com DDD, por exemplo 41 99999-9999, para cadastrar.", "err");
+    if (!tel && !$("nSemCel").checked) return aviso("Cliente nova: informe o WhatsApp com DDD, por exemplo 41 99999-9999, ou marque \"Cliente sem celular\".", "err");
   }
+  // cliente sem celular (nova ou já cadastrada assim): o agendamento leva a observação "Cliente sem celular"
+  const semCelAg = !remarcando && (clienteAchado ? semCel(clienteAchado.phone_e164) : !tel && $("nSemCel").checked);
+  if (semCelAg) $("nObs").value = comObsSemCel($("nObs").value.trim());
   if (!s || !profId) return aviso("Escolha o serviço e o profissional.", "err");
   if (!data || !hora) return aviso("Escolha a data e a hora.", "err");
   if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 120,00.", "err");
@@ -6006,7 +6133,7 @@ $("nSalvar").onclick = async () => {
   let clientId = null;
   if (vez) {
     // da vez: a cliente primeiro (para a fila só andar se o horário for mesmo marcado), depois a fila escolhe o profissional
-    if (!remarcando) { try { clientId = clienteAchado ? clienteAchado.id : await acharOuCriarCliente(tel, nome); } catch (e) { return erro(e); } }
+    if (!remarcando) { try { clientId = clienteAchado ? clienteAchado.id : await acharOuCriarCliente(tel, nome, !tel && $("nSemCel").checked); } catch (e) { return erro(e); } }
     const r = await sb.rpc("take_turn_slot", { p_tenant: tenantId, p_service: s.id, p_ini: ini.toISOString(), p_fim: fim.toISOString() });
     if (r.error) return erro(r.error);
     if (!r.data) return aviso("Nenhum profissional da fila está livre nesse horário para esse serviço. Escolha outro horário ou um profissional.", "err");
@@ -6018,7 +6145,7 @@ $("nSalvar").onclick = async () => {
     .some(x => minIni >= hm(x.start_time) && minFim <= hm(x.end_time));
   const prof = profissionais.find(p => p.id === profId);
   if (!dentro && !confirm(`${hora} fica fora do horário de trabalho de ${prof?.name}. Marcar mesmo assim?`)) return;
-  if (data === agenda.data && bloqueado(profId, ini, fim) && !confirm(`Esse horário está bloqueado para ${prof?.name}. Marcar mesmo assim?`)) return;
+  if (data === agenda.data && bloqueado(profId, ini, fim)) return aviso(`Esse horário está bloqueado na agenda de ${prof?.name}. Escolha outro horário ou remova o bloqueio (clique na faixa cinza).`, "err");
   if (!(await confirmarSobreposto(profId, ini, fim, remarcando ? [remarcando.id] : [], s.name))) return;
   $("nSalvar").disabled = true;
   try {
@@ -6037,7 +6164,7 @@ $("nSalvar").onclick = async () => {
       if (data !== agenda.data) $("agData").value = data;
       return carregarAgenda();
     }
-    if (!clientId) { try { clientId = clienteAchado ? clienteAchado.id : await acharOuCriarCliente(tel, nome); } catch (e) { return erro(e); } }
+    if (!clientId) { try { clientId = clienteAchado ? clienteAchado.id : await acharOuCriarCliente(tel, nome, !tel && $("nSemCel").checked); } catch (e) { return erro(e); } }
     const { error } = await sb.from("appointments").insert({
       tenant_id: tenantId, client_id: clientId, professional_id: profId, service_id: s.id,
       period: faixa(ini, fim), price_cents: preco, source: "reception", by_turn: vez,
@@ -6059,7 +6186,8 @@ $("nSalvar").onclick = async () => {
 };
 
 // ---------- Cliente (busca pelo WhatsApp, cria se for nova) ----------
-async function acharOuCriarCliente(tel, nome) {
+async function acharOuCriarCliente(tel, nome, semCelular) {
+  if (!tel && semCelular) return criarClienteSemCel(nome);
   if (!tel) throw new Error("informe o WhatsApp com DDD da cliente nova");
   const r = await sb.from("clients").select("id, full_name, phone_e164").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).limit(1);
   if (r.error) throw r.error;
@@ -6071,10 +6199,22 @@ async function acharOuCriarCliente(tel, nome) {
   return n.data.id;
 }
 
+// Cliente sem celular: número provisório único (+5500...) e observação "Cliente sem celular" no cadastro
+async function criarClienteSemCel(nome, extra) {
+  if (!nome) throw new Error("informe o nome da cliente nova");
+  for (let i = 0; i < 4; i++) {
+    const n = await sb.from("clients").insert({ tenant_id: tenantId, full_name: nome, phone_e164: celProvisorio(), ...(extra || {}), notes: comObsSemCel(extra?.notes || "") }).select("id").single();
+    if (!n.error) return n.data.id;
+    if (n.error.code !== "23505") throw n.error;
+  }
+  throw new Error("não consegui gerar o número provisório; tente de novo");
+}
+
 // ---------- Caixa e comandas ----------
 const METODOS = { pix: "Pix", cash: "Dinheiro", debit: "Débito", credit: "Crédito", prepaid: "Crédito antecipado (saldo)", voucher: "Vale-presente", package: "Pacote", other: "Outro" };
 const podeDesconto = () => ["owner", "manager"].includes(meuPapel);
 let comandas = [], comandaAberta = null, kItens = [], kPags = [], kComanda = null, kPacItens = [], kSaldo = 0;
+let kSelecionados = new Set(), kSelDe = null; // itens marcados na comanda aberta (para excluir vários de uma vez)
 const totalItem = (i) => Math.round(i.quantity * i.unit_price_cents) - i.discount_cents;
 // Na tela, a sessão de pacote aparece com desconto igual ao preço (total zero) e o pagamento "pacote" não entra no Pago:
 // a cliente pagou o pacote quando o comprou. No banco continua igual (valor da sessão = base da comissão).
@@ -6108,8 +6248,16 @@ const fmtQ = (n) => Number(n || 0).toLocaleString("pt-BR", { maximumFractionDigi
 const dataBr = (t) => t ? new Date(t).toLocaleDateString("pt-BR") : "";
 
 $("gMetodo").innerHTML = Object.entries(METODOS).filter(([k]) => k !== "package").map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+// Formas cadastradas em Finanças › Formas de pagamento entram no select (mantém a escolha atual se ainda existir)
+function preencherGMetodo() {
+  const atual = $("gMetodo").value; $("gMetodo").innerHTML = opcoesFormaPag(false);
+  if ([...$("gMetodo").options].some(o => o.value === atual)) $("gMetodo").value = atual;
+  $("gMetodo").onchange();
+}
 $("gMetodo").onchange = () => {
-  $("gParcBox").classList.toggle("hidden", $("gMetodo").value !== "credit");
+  const lf = lerFormaPag($("gMetodo").value, 1), cred = lf.method === "credit", max = lf.forma ? lf.forma.max_installments || 1 : 3;
+  $("gParcBox").classList.toggle("hidden", !cred || max < 2);
+  if (cred && $("gParc").options.length !== max) { const v = $("gParc").value; $("gParc").innerHTML = Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join(""); if (Number(v) <= max) $("gParc").value = v; }
   if ($("gMetodo").value === "prepaid") {
     const falta = paraCentavos($("gValor").value) || 0;
     if (kSaldo <= 0) aviso("Esta cliente não tem saldo de crédito antecipado.", "err");
@@ -6574,7 +6722,7 @@ document.querySelectorAll("#kSecNav [data-ksec]").forEach(b => b.onclick = () =>
 $("kAjudaBt").onclick = () => { const on = $("kDet").classList.toggle("ajuda-on"); $("kAjudaBt").classList.toggle("on", on); };
 
 async function abrirComanda() {
-  await carregarMeuCaixa();
+  await Promise.all([carregarMeuCaixa(), carregarFormasPag()]); preencherGMetodo();
   const { data: c, error } = await sb.from("comandas").select("*, clients(full_name, phone_e164)").eq("id", comandaAberta).single();
   if (error) return erro(error);
   kComanda = c;
@@ -6626,6 +6774,8 @@ async function abrirComanda() {
   $("kReabrir").onclick = async () => { if (await reabrirComanda(c)) carregarComandas(); };
   $("kNotas").classList.toggle("hidden", !c.notes); $("kNotas").innerHTML = c.notes ? "" + esc(c.notes).replace(/\n/g, "<br>") : "";
   if (kSecDe !== comandaAberta) { kSec = "serv"; kSecDe = comandaAberta; }
+  if (kSelDe !== comandaAberta) { kSelecionados.clear(); kSelDe = comandaAberta; }
+  for (const id of [...kSelecionados]) if (!kItens.some(x => x.id === id)) kSelecionados.delete(id);
   const SIT = { scheduled: "scheduled", confirmed: "scheduled", checked_in: "in_service", in_service: "in_service", done: "done", cancelled: "cancelled", no_show: "cancelled" };
   const SIT_TXT = { scheduled: "Agendado", in_service: "Atendendo", done: "Concluído", cancelled: "Cancelado" };
   const mini = 'style="width:auto;min-height:0;height:28px;padding:2px 6px;font-size:12.5px"';
@@ -6637,7 +6787,7 @@ async function abrirComanda() {
   // cada item numa linha só: etiqueta + nome | profissional | situação | qtd | preço | desconto | total | remover
   const linhaItem = (x) => { const editavel = aberta && !x.client_package_item_id && !x.sold_package_id;
     return `<tr class="kit k-${tipoItem(x)}">
-      <td class="k-nome"><span class="ktag">${GRUPO_ITEM[tipoItem(x)].tag}</span><b>${esc(tipoItem(x) === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}</b>${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.sold_package_id ? ' <span class="pill">venda de pacote</span>' : ""}${x.card_fee_cents ? ` <span class="muted" title="taxa do cartão">· taxa ${reais(x.card_fee_cents)}</span>` : ""}</td>
+      <td class="k-nome">${aberta ? `<input type="checkbox" class="k-sel" data-ksel="${x.id}" ${kSelecionados.has(x.id) ? "checked" : ""} aria-label="Marcar item">` : ""}<span class="ktag">${GRUPO_ITEM[tipoItem(x)].tag}</span><b>${esc(tipoItem(x) === "uso" ? x.description.replace(/^Usado: /, "") : x.description)}</b>${x.is_gift ? ' <span class="pill">cortesia</span>' : ""}${x.sold_package_id ? ' <span class="pill">venda de pacote</span>' : ""}${aberta && x.appointment_id && x.service_id ? `<button type="button" class="ghost k-edag" data-kedag="${x.id}" title="Trocar o serviço, o profissional, o dia, a hora ou o preço deste agendamento">Trocar</button>` : ""}${x.card_fee_cents ? ` <span class="muted" title="${esc(textoTaxaRateada(x))}">· taxa ${reais(x.card_fee_cents)}</span>` : ""}</td>
       <td>${profHtml(x)}</td>
       <td>${x.sold_package_id ? '<span class="k-fonte pac">Pacote</span>' : ehVendaCred(x) ? '<span class="k-fonte cred">Créditos</span>' : sitHtml(x)}</td>
       <td>${x.sold_package_id ? celSaldoPac(kPacInfo[x.sold_package_id]) : ehVendaCred(x) ? '<span class="muted">—</span>' : ehSessaoPac(x) ? fmtQ(x.quantity) : celQtd(x, editavel, "eq")}</td>
@@ -6661,10 +6811,18 @@ async function abrirComanda() {
       return `<tr class="kgrp k-${g}"><td colspan="8"><span class="kgrp-nm">${GRUPO_ITEM[g].nome}</span> <span class="kgrp-n">${its.length} ${its.length === 1 ? "item" : "itens"}</span><span class="kgrp-tot">${reais(its.reduce((t, x) => t + totalTela(x), 0))}</span></td></tr>` + its.map(linhaItem).join("");
     }).join("") + (kSec === "serv" ? linhasSaldoInfo() : "")
     : `<tr><td colspan="8" class="muted">${kSec === "prod" ? "Nenhum produto nesta comanda." : "Nenhum serviço nesta comanda."}</td></tr>`;
-  $("kItens").querySelectorAll("[data-rmi]").forEach(b => b.onclick = async () => {
-    if (!confirm("Remover este item da comanda?")) return;
-    const { error } = await sb.from("comanda_items").delete().eq("id", b.dataset.rmi); if (error) return aviso(error.message, "err"); carregarComandas();
-  });
+  // marcar itens (um a um ou todos da seção) e excluir os marcados de uma vez
+  const visiveisSel = () => [...$("kItens").querySelectorAll("[data-ksel]")].map(c => c.dataset.ksel);
+  const atualizarSel = () => { const vis = visiveisSel(), n = vis.filter(id => kSelecionados.has(id)).length;
+    $("kSelBar").classList.toggle("hidden", !n); $("kSelN").textContent = `${n} ${n === 1 ? "item marcado" : "itens marcados"}`;
+    $("kSelTodos").checked = !!vis.length && n === vis.length; $("kSelTodos").indeterminate = n > 0 && n < vis.length; $("kSelTodos").disabled = !vis.length; };
+  $("kItens").querySelectorAll("[data-ksel]").forEach(c => c.onchange = () => { c.checked ? kSelecionados.add(c.dataset.ksel) : kSelecionados.delete(c.dataset.ksel); atualizarSel(); });
+  $("kSelTodos").onchange = () => { for (const id of visiveisSel()) $("kSelTodos").checked ? kSelecionados.add(id) : kSelecionados.delete(id); $("kItens").querySelectorAll("[data-ksel]").forEach(c => c.checked = kSelecionados.has(c.dataset.ksel)); atualizarSel(); };
+  $("kDesmarcar").onclick = () => { kSelecionados.clear(); kRenderItens(); };
+  $("kExcluirSel").onclick = () => excluirItensMarcados(visiveisSel().filter(id => kSelecionados.has(id)));
+  atualizarSel();
+  $("kItens").querySelectorAll("[data-kedag]").forEach(b => b.onclick = () => abrirTrocaAgendamento(kItens.find(i => i.id === b.dataset.kedag)));
+  $("kItens").querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => excluirItensMarcados([b.dataset.rmi]));
   $("kItens").querySelectorAll("[data-ksit]").forEach(sel => sel.onchange = async () => {
     const x = kItens.find(i => i.id === sel.dataset.ksit), v = sel.value;
     if (v === "cancelled") {
@@ -6680,7 +6838,7 @@ async function abrirComanda() {
     aviso(`Situação: ${SIT_TXT[v]}.`); carregarComandas();
   });
   };
-  $("kPags").innerHTML = kPags.filter(pagTela).map(g => `<tr><td>${METODOS[g.method] || g.method}${g.installments > 1 ? ` em ${g.installments}x` : ""}${g.comanda_item_id ? ' <span class="muted">(deste serviço)</span>' : ""}</td><td class="muted">${quando(g.paid_at)}</td><td>${reais(g.amount_cents)}</td>
+  $("kPags").innerHTML = kPags.filter(pagTela).map(g => `<tr><td>${esc(nomeFormaPag(g))}${g.fee_pct != null && Number(g.fee_pct) ? ` <span class="muted" style="font-size:12px">taxa ${pctTxt(g.fee_pct)}</span>` : ""}${g.installments > 1 ? ` em ${g.installments}x` : ""}${g.comanda_item_id ? ' <span class="muted">(deste serviço)</span>' : ""}</td><td class="muted">${quando(g.paid_at)}</td><td>${reais(g.amount_cents)}</td>
       <td>${aberta && !g.comanda_item_id ? `<button class="danger" data-rmp="${g.id}">Remover</button>` : ""}</td></tr>`).join("") || '<tr><td class="muted">Nenhum pagamento ainda.</td></tr>';
   const total = kItens.reduce((t, x) => t + totalTela(x), 0), pago = pagoTela(kPags), vPac = vendaPacTela(kItens);
   const descontos = kItens.reduce((t, x) => t + descTela(x), 0);
@@ -6697,7 +6855,7 @@ async function abrirComanda() {
   const SITC = { open: ["aberta", "off"], closed: [total > pago ? "fechada com dívida" : "fechada", total > pago ? "off" : ""], cancelled: ["cancelada", ""] };
   const cxNome = cxAbertos.find(x => x.id === c.cash_register_id)?.name || (typeof kCxNomes !== "undefined" && kCxNomes[c.cash_register_id]?.name) || "";
   $("kTopo").innerHTML = `<div class="kt"><span>Nº</span><b>${c.number ? "#" + c.number : "—"}</b></div>
-    <div class="kt kt-cli kt-dest"><span>Cliente</span><b>${esc(c.clients?.full_name || "Cliente")}</b>${telVisivel(c.clients?.phone_e164) ? `<small>${esc(telBonito(c.clients.phone_e164))}</small>` : ""}</div>
+    <div class="kt kt-cli kt-dest"><span>Cliente${podeVer("clientes") ? ` <button type="button" class="d-mini kt-cad" id="kCadCli" title="Abrir o cadastro da cliente (dados, crédito e dívida)">Cadastro</button>` : ""}</span><b>${esc(c.clients?.full_name || "Cliente")}</b>${telVisivel(c.clients?.phone_e164) ? `<small>${esc(telBonito(c.clients.phone_e164))}</small>` : ""}</div>
     <div class="kt"><span>Aberta em</span><b>${c.opened_at ? dataBr(c.opened_at) : "—"}</b><small>${c.opened_at ? new Date(c.opened_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }) : ""}${c.closed_at ? " · fechada " + dataBr(c.closed_at) : ""}</small></div>
     <div class="kt"><span>Situação</span><b><span class="pill ${SITC[c.status]?.[1] || ""}">${SITC[c.status]?.[0] || c.status}</span></b>${cxNome ? `<small>${esc(cxNome)}</small>` : ""}</div>
     <div class="kt"><span>Total</span><b>${reais(total)}</b><small>${kItens.length} item(ns)</small></div>
@@ -6708,6 +6866,7 @@ async function abrirComanda() {
   kb("kbServ", nServ ? String(nServ) : ""); kb("kbProd", nProd ? String(nProd) : "");
   kb("kbPag", total > pago ? reais(total - pago) : kItens.length ? "pago" : "");
   mostrarSecK(kSec);
+  if ($("kCadCli")) $("kCadCli").onclick = abrirCadastroDaComanda;
   desenharClienteComanda(c);
   $("kPags").querySelectorAll("[data-rmp]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este pagamento?")) return;
@@ -6904,17 +7063,17 @@ $("iAdd").onclick = async () => {
   finally { $("iAdd").disabled = false; }
 };
 $("gAdd").onclick = async () => {
-  const valor = paraCentavos($("gValor").value), metodo = $("gMetodo").value;
+  const valor = paraCentavos($("gValor").value), parc = parseInt($("gParc").value, 10) || 1, lf = lerFormaPag($("gMetodo").value, parc), metodo = lf.method;
   if (!(valor > 0)) return aviso("Informe o valor recebido, por exemplo 120,00.", "err");
   if (metodo === "prepaid" && valor > kSaldo) return aviso(`O saldo de crédito da cliente é ${reais(kSaldo)}.`, "err");
   if (cxTemTabela && !caixaEscolhido()) return aviso("Não há caixa aberto para receber. O administrador abre o caixa em Finanças › Caixa › Abrir caixa.", "err");
   const { error } = await sb.from("payments").insert({
     tenant_id: tenantId, comanda_id: comandaAberta, method: metodo, amount_cents: valor,
-    installments: metodo === "credit" ? parseInt($("gParc").value, 10) : 1, received_by: usuarioId, ...comCaixa(),
+    installments: metodo === "credit" ? parc : 1, received_by: usuarioId, ...comCaixa(), ...lf.extra,
   });
   if (error) return aviso(error.message, "err");
   const cxUsado = caixaEscolhido();
-  aviso(`Pagamento em ${METODOS[metodo]} registrado${cxUsado ? " em " + cxUsado.name : ""}.` + (cxTemTabela && !cxUsado ? " Atenção: não há caixa aberto hoje, então este recebimento ficou sem caixa." : ""), cxTemTabela && !cxUsado ? "err" : undefined); $("gMetodo").value = "pix"; $("gMetodo").onchange(); carregarComandas();
+  aviso(`Pagamento em ${lf.forma ? lf.forma.name : METODOS[metodo]} registrado${cxUsado ? " em " + cxUsado.name : ""}.${lf.forma?.receive_days ? ` Previsto na conta em ${fmtDia(lf.extra.expected_receipt_date)}.` : ""}` + (cxTemTabela && !cxUsado ? " Atenção: não há caixa aberto hoje, então este recebimento ficou sem caixa." : ""), cxTemTabela && !cxUsado ? "err" : undefined); $("gMetodo").selectedIndex = 0; $("gMetodo").onchange(); carregarComandas();
 };
 // Salva as alterações dos itens (quantidade, preço, desconto, profissional) sem fechar a comanda
 async function salvarItensComanda(silencioso) {
@@ -7093,8 +7252,8 @@ $("agComandasBtn").onclick = () => document.querySelector('.tabs button[data-tab
 $("kAtualizar").onclick = carregarComandas;
 $("kNovaBtn").onclick = () => { $("kNova").classList.toggle("hidden"); if (!$("kNova").classList.contains("hidden")) $("kNome").focus(); };
 // Nova comanda: procura a cliente pelo nome e mostra o celular; escolhida, o celular é preenchido.
-const telBonito = (e) => { const d = String(e || "").replace(/^\+55/, "").replace(/\D/g, ""); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : (e || ""); };
-const telDaLista = (e) => ehAdmin() ? telBonito(e) : (e ? "•••• " + String(e).slice(-4) : "");
+const telBonito = (e) => { if (semCel(e)) return "sem celular"; const d = String(e || "").replace(/^\+55/, "").replace(/\D/g, ""); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : (e || ""); };
+const telDaLista = (e) => semCel(e) ? "sem celular" : ehAdmin() ? telBonito(e) : (e ? "•••• " + String(e).slice(-4) : "");
 // Busca de cliente pelo nome (reaproveitada em comanda, pacotes e créditos). Retorna { atual(), limpar() }.
 function ligarBuscaCliente(nomeId, sugId, telId, onPick) {
   const st = { cliente: null, timer: null, lista: [] };
@@ -7171,6 +7330,161 @@ $("kCriar").onclick = async () => {
     $("kNova").classList.add("hidden");
     await carregar(); carregarComandas();
   } finally { $("kCriar").disabled = false; }
+};
+
+// ---------- Finanças › Formas de pagamento (payment_options) ----------
+const TIPO_FORMA = { debit: "Cartão de débito", credit: "Cartão de crédito", pix: "Pix", cash: "Dinheiro", voucher: "Vale-presente", other: "Outro" };
+let formasPag = [], formasPagOk = null;
+async function carregarFormasPag(forcar) {
+  if (formasPagOk !== null && !forcar) return formasPag;
+  const r = await sb.from("payment_options").select("*").eq("tenant_id", tenantId).order("name");
+  formasPagOk = !r.error; formasPag = r.error ? [] : r.data;
+  return formasPag;
+}
+const pctTxt = (v) => v == null || v === "" ? "—" : Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 3 }) + "%";
+async function desenharFormasPag(forcar) {
+  await carregarFormasPag(forcar);
+  $("fpSemTabela").classList.toggle("hidden", formasPagOk !== false);
+  $("fpNova").disabled = formasPagOk === false;
+  $("fpLista").innerHTML = formasPag.length ? formasPag.map(f => `<tr data-fped="${f.id}" style="cursor:pointer" title="Editar">
+      <td><b>${esc(f.name)}</b>${f.notes ? `<br><span class="muted" style="font-size:12px">${esc(f.notes)}</span>` : ""}</td><td>${TIPO_FORMA[f.kind] || f.kind}</td><td>${esc(f.brand || "—")}</td><td>${esc(f.provider || "—")}</td>
+      <td class="n">${f.receive_days ? "D+" + f.receive_days : "na hora"}</td><td class="n">${pctTxt(f.fee_pct)}</td><td class="n">${f.kind === "credit" && f.max_installments > 1 ? `${pctTxt(f.fee_parc_pct ?? f.fee_pct)} até ${f.max_installments}x` : "—"}</td>
+      <td>${f.active ? '<span class="pill">ativa</span>' : '<span class="pill off">inativa</span>'}</td><td class="n">›</td></tr>`).join("")
+    : '<tr><td colspan="9" class="muted">Nenhuma forma cadastrada. A comanda usa as formas padrão (Pix, Dinheiro, Débito, Crédito...).</td></tr>';
+  $("fpLista").querySelectorAll("[data-fped]").forEach(tr => tr.onclick = () => abrirFormaPag(tr.dataset.fped));
+}
+function abrirFormaPag(id) {
+  const f = id ? formasPag.find(x => x.id === id) : null, n = (v) => v == null ? "" : String(v).replace(".", ",");
+  $("fpId").value = f?.id || ""; $("fpTit").textContent = f ? "Editar forma de pagamento" : "Nova forma de pagamento";
+  $("fpNome").value = f?.name || ""; $("fpTipo").value = f?.kind || "credit"; $("fpBandeira").value = f?.brand || ""; $("fpMaq").value = f?.provider || "";
+  $("fpDias").value = f?.receive_days ?? 0; $("fpTaxa").value = n(f?.fee_pct); $("fpTaxaParc").value = n(f?.fee_parc_pct); $("fpParc").value = f?.max_installments || 1;
+  $("fpObs").value = f?.notes || ""; $("fpAtiva").checked = f ? f.active : true;
+  $("fpExcluir").classList.toggle("hidden", !f); $("fpTipo").onchange();
+  abrirCad("fpForm"); $("fpNome").focus();
+}
+$("fpTipo").onchange = () => document.querySelectorAll("#fpForm .fp-cred").forEach(x => x.classList.toggle("hidden", $("fpTipo").value !== "credit"));
+$("fpNova").onclick = () => abrirFormaPag(null);
+$("fpSalvar").onclick = async () => {
+  const id = $("fpId").value, credito = $("fpTipo").value === "credit";
+  const taxa = pctBr($("fpTaxa").value), taxaP = credito ? pctBr($("fpTaxaParc").value) : null;
+  const row = { tenant_id: tenantId, name: $("fpNome").value.trim(), kind: $("fpTipo").value, brand: $("fpBandeira").value.trim() || null, provider: $("fpMaq").value.trim() || null,
+    receive_days: parseInt($("fpDias").value || "0", 10), fee_pct: taxa ?? 0, fee_parc_pct: taxaP, max_installments: credito ? parseInt($("fpParc").value || "1", 10) : 1,
+    notes: $("fpObs").value.trim() || null, active: $("fpAtiva").checked };
+  if (!row.name) return aviso("Informe a identificação, por exemplo Stone crédito Visa.", "err");
+  if (Number.isNaN(taxa) || Number.isNaN(taxaP)) return aviso("Confira as taxas, por exemplo 3,2.", "err");
+  if (!(row.receive_days >= 0)) return aviso("Confira o prazo de recebimento (dias).", "err");
+  if (!(row.max_installments >= 1 && row.max_installments <= 24)) return aviso("Parcelas: de 1 a 24.", "err");
+  const { error } = id ? await sb.from("payment_options").update(row).eq("id", id) : await sb.from("payment_options").insert(row);
+  if (error) return erro(error);
+  aviso("Forma de pagamento salva."); fecharCad("fpForm"); desenharFormasPag(true);
+};
+$("fpExcluir").onclick = async () => {
+  const f = formasPag.find(x => x.id === $("fpId").value); if (!f) return;
+  if (!confirm(`Excluir "${f.name}"? Os pagamentos já registrados com ela continuam, com a taxa que foi gravada. Se preferir, desmarque "Ativa" para só esconder da comanda.`)) return;
+  const { error } = await sb.from("payment_options").delete().eq("id", f.id);
+  if (error) return erro(error);
+  aviso("Forma de pagamento excluída."); fecharCad("fpForm"); desenharFormasPag(true);
+};
+// Opções do select "Forma" na comanda: as formas cadastradas (ativas) e, para os tipos sem forma cadastrada, a forma padrão
+function opcoesFormaPag(semPrepaid) {
+  const ativas = formasPag.filter(f => f.active), tipos = new Set(ativas.map(f => f.kind));
+  const pad = Object.entries(METODOS).filter(([k]) => k !== "package" && !(semPrepaid && k === "prepaid") && !tipos.has(k));
+  return ativas.map(f => `<option value="o:${f.id}">${esc(f.name)}${f.brand && !f.name.toLowerCase().includes(f.brand.toLowerCase()) ? " · " + esc(f.brand) : ""}</option>`).join("")
+    + pad.map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+}
+// Lê o valor do select: método do banco, forma cadastrada, taxa (%) e data prevista de recebimento
+function lerFormaPag(v, parcelas) {
+  if (!String(v).startsWith("o:")) return { method: v, extra: {} };
+  const f = formasPag.find(x => x.id === v.slice(2)); if (!f) return { method: "other", extra: {} };
+  const fee = f.kind === "credit" && parcelas > 1 && f.fee_parc_pct != null ? Number(f.fee_parc_pct) : Number(f.fee_pct || 0);
+  return { method: f.kind, forma: f, extra: { payment_option_id: f.id, fee_pct: fee, expected_receipt_date: somarDias(hojeLocal(), f.receive_days || 0) } };
+}
+const nomeFormaPag = (g) => (g.payment_option_id && formasPag.find(f => f.id === g.payment_option_id)?.name) || METODOS[g.method] || g.method;
+
+// ---------- Comanda: excluir os itens marcados (e o botão Remover de cada item) ----------
+// Serviço agendado que sai da comanda tem o horário cancelado na agenda (pede o motivo uma vez); senão ele voltaria
+// sozinho para a comanda aberta do dia.
+async function excluirItensMarcados(ids) {
+  if (!ids.length) return;
+  const its = kItens.filter(x => ids.includes(x.id));
+  const ags = its.filter(x => x.appointment_id && !["cancelled", "no_show"].includes(x.appointments?.status));
+  const lista = its.map(x => x.description).join(", ");
+  let mot = null;
+  if (ags.length) {
+    mot = await pedirMotivo("cancelar", `${its.length === 1 ? "Sai da comanda" : `Saem da comanda ${its.length} itens`}: ${lista}. ${ags.length === 1 ? "O horário agendado fica cancelado" : `Os ${ags.length} horários agendados ficam cancelados`} na agenda.`);
+    if (!mot) return;
+  } else if (!confirm(its.length === 1 ? `Remover "${lista}" da comanda?` : `Excluir ${its.length} itens da comanda?\n\n${its.map(x => "• " + x.description).join("\n")}`)) return;
+  $("kExcluirSel").disabled = true;
+  try {
+    for (const x of ags) { const a = await atualizarAg(x.appointment_id, { status: "cancelled", ...mot, updated_at: new Date().toISOString() }); if (a.error) return erro(a.error); }
+    const { error } = await sb.from("comanda_items").delete().in("id", its.map(x => x.id));
+    if (error) return aviso(error.message, "err");
+    for (const x of its) kSelecionados.delete(x.id);
+    aviso(`${its.length === 1 ? "Item retirado" : its.length + " itens retirados"} da comanda.` + (ags.length ? ` ${ags.length === 1 ? "Horário cancelado" : ags.length + " horários cancelados"} na agenda.` : ""));
+    carregarComandas();
+  } finally { $("kExcluirSel").disabled = false; }
+}
+// ---------- Comanda: trocar o serviço e os dados do agendamento (serviço, profissional, dia, hora, duração, preço) ----------
+let keItem = null, keAg = null;
+async function abrirTrocaAgendamento(x) {
+  if (!x?.appointment_id) return;
+  const r = await sb.from("appointments").select("*, clients(full_name)").eq("id", x.appointment_id).single();
+  if (r.error) return erro(r.error);
+  keItem = x; keAg = { ...r.data, ...lerFaixa(r.data.period) };
+  const ativos = servicos.filter(s => s.active || s.id === keAg.service_id);
+  $("keServ").innerHTML = ativos.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  $("keServ").value = keAg.service_id;
+  const profs = () => { const sv = $("keServ").value, l = profsDoServico(sv); return l.length ? l : profissionais.filter(p => p.active); };
+  const encherProfs = (sel) => { const l = profs(); const extra = profissionais.filter(p => p.id === sel && !l.some(q => q.id === p.id));
+    $("keProf").innerHTML = l.concat(extra).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(""); if (sel && [...$("keProf").options].some(o => o.value === sel)) $("keProf").value = sel; };
+  encherProfs(keAg.professional_id);
+  $("keData").value = diaLocal(keAg.ini); $("keHora").value = horaTZ(keAg.ini);
+  $("keDur").value = Math.round((keAg.fim - keAg.ini) / 60000);
+  $("kePreco").value = centsBr(keAg.price_cents); $("keObs").value = keAg.notes || "";
+  const pac = !!x.client_package_item_id; $("kePreco").disabled = pac; $("keServ").disabled = pac; $("keServ").title = pac ? "Sessão de pacote: o serviço é o do pacote" : ""; $("kePreco").title = pac ? "Sessão de pacote: o valor vem do pacote" : "";
+  $("keInfo").textContent = `${keAg.clients?.full_name || "Cliente"} · ${x.description}${pac ? " · sessão de pacote" : ""}`;
+  // trocou o serviço ou o profissional: sugere duração e preço do novo
+  $("keServ").onchange = () => { encherProfs($("keProf").value); $("keProf").onchange(); };
+  $("keProf").onchange = () => { $("keDur").value = duracaoDe($("keServ").value, $("keProf").value); if (!pac) $("kePreco").value = centsBr(precoDe($("keServ").value, $("keProf").value)); };
+  $("kEdAg").classList.remove("hidden"); $("keServ").focus();
+}
+const fecharTroca = () => { $("kEdAg").classList.add("hidden"); keItem = keAg = null; };
+$("keFechar").onclick = $("keFechar2").onclick = fecharTroca;
+$("keSalvar").onclick = async () => {
+  const x = keItem, a = keAg; if (!x || !a) return;
+  const sv = servicos.find(s => s.id === $("keServ").value), profId = $("keProf").value, prof = profissionais.find(p => p.id === profId);
+  const data = $("keData").value, hora = $("keHora").value, dur = parseInt($("keDur").value, 10), pac = !!x.client_package_item_id;
+  const preco = pac ? x.unit_price_cents : paraCentavos($("kePreco").value);
+  if (!sv || !profId) return aviso("Escolha o serviço e o profissional.", "err");
+  if (!data || !hora) return aviso("Escolha o dia e a hora.", "err");
+  if (!(dur >= 5)) return aviso("Confira a duração (em minutos).", "err");
+  if (!(preco >= 0)) return aviso("Confira o preço, por exemplo 120,00.", "err");
+  if (!pac && x.discount_cents > preco) return aviso(`O desconto deste item (${reais(x.discount_cents)}) é maior que o novo preço. Ajuste o desconto antes.`, "err");
+  const ini = localParaUtc(data, hora), fim = new Date(ini.getTime() + dur * 60000);
+  const mudouHora = ini.getTime() !== a.ini.getTime() || fim.getTime() !== a.fim.getTime() || profId !== a.professional_id;
+  const outroDia = kComanda?.opened_at && data !== diaLocal(kComanda.opened_at);
+  if (mudouHora && !(await confirmarSobreposto(profId, ini, fim, [a.id], sv.name))) return;
+  if (outroDia && !confirm(`O agendamento vai para ${fmtDia(data)} e sai desta comanda (a comanda é do dia ${dataBr(kComanda.opened_at)}). Continuar?`)) return;
+  const up = { service_id: sv.id, professional_id: profId, period: faixa(ini, fim), price_cents: preco, notes: $("keObs").value.trim() || null, updated_at: new Date().toISOString() };
+  if (profId !== a.professional_id) up.by_turn = false;
+  if (ini.getTime() !== a.ini.getTime()) up.reminder_sent_at = null;
+  if (ini.getTime() !== a.ini.getTime() || profId !== a.professional_id) {
+    const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${fmtDia(data)} às ${hora} com ${prof?.name || ""}.`);
+    if (!mot) return; Object.assign(up, mot);
+  }
+  $("keSalvar").disabled = true;
+  try {
+    const { error } = await atualizarAg(a.id, up);
+    if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
+    if (outroDia) { const d = await sb.from("comanda_items").delete().eq("id", x.id); if (d.error) return aviso(d.error.message, "err"); }
+    else {
+      const itUp = { service_id: sv.id, professional_id: profId, description: sv.name + (x.is_gift ? " (cortesia)" : "") };
+      if (!pac) Object.assign(itUp, { unit_price_cents: preco, ...(x.is_gift ? { discount_cents: preco } : {}) });
+      const u = await sb.from("comanda_items").update(itUp).eq("id", x.id); if (u.error) return aviso(u.error.message, "err");
+    }
+    aviso(outroDia ? `Agendamento passado para ${fmtDia(data)} às ${hora} e retirado desta comanda.` : `Trocado: ${sv.name} com ${prof?.name || ""}, ${fmtDia(data)} às ${hora}.`);
+    fecharTroca(); carregarComandas();
+  } finally { $("keSalvar").disabled = false; }
 };
 
 // ---------- Taxas do cartão (settings.taxas_cartao, em %) ----------
@@ -7538,12 +7852,23 @@ $("cdTipo").onchange = () => {
   $("cdDesc").placeholder = { expense: "Ex.: manutenção do secador", cleaning: "Ex.: diarista", advance: "Ex.: vale", withdrawal: "Ex.: depósito no banco" }[t];
 };
 
+// Dívida lançada no cadastro da cliente (comanda fechada "Dívida anterior"): não é faturamento do dia em que foi lançada
+const DESC_DIV_CAD = "Dívida anterior (cadastro)";
+const ehDivCad = (c) => /^D[ií]vida informada no cadastro/.test(c?.notes || "") || (c?.comanda_items || []).some(i => i.description === DESC_DIV_CAD);
+// Taxa do cartão dividida entre profissional e salão na mesma proporção da comissão (70% de comissão = 70% da taxa)
+function textoTaxaRateada(i) {
+  const f = i.card_fee_cents || 0, pct = i.commission_pct != null ? Number(i.commission_pct) : null;
+  if (!f) return "";
+  if (pct == null) return `Taxa do cartão deste item: ${reais(f)}.`;
+  const pr = Math.round(f * pct / 100);
+  return `Taxa do cartão deste item: ${reais(f)}. Dividida como a comissão (${pct.toLocaleString("pt-BR")}%): profissional ${reais(pr)}, salão ${reais(f - pr)}.`;
+}
 // Calcula receitas, despesas e retiradas de um período (usado no caixa e no saldo anterior)
 async function cdCalcular(de, ate, settings, caixa) {
   const taxas = settings.taxas_cartao || {};
   const ini = localParaUtc(de, "00:00"), fim = localParaUtc(somarDias(ate, 1), "00:00");
   const [k, ag, ce, dv] = await Promise.all([
-    sb.from("comandas").select("*, clients(full_name), comanda_items(id, description, quantity, unit_price_cents, discount_cents, commission_cents, service_id, product_id, product_use, client_package_item_id, sold_package_id, is_gift, professional_id), payments(method, amount_cents, installments, comanda_item_id)")
+    sb.from("comandas").select("*, clients(full_name), comanda_items(id, description, quantity, unit_price_cents, discount_cents, commission_cents, service_id, product_id, product_use, client_package_item_id, sold_package_id, is_gift, professional_id), payments(method, amount_cents, installments, comanda_item_id, paid_at, fee_pct)")
       .eq("tenant_id", tenantId).eq("status", "closed").gte("closed_at", ini.toISOString()).lt("closed_at", fim.toISOString()).order("closed_at"),
     sb.from("appointments").select("id, period, status, price_cents, client_id, professional_id, service_id, clients(full_name), services(name)")
       .eq("tenant_id", tenantId).in("status", ["scheduled", "confirmed", "checked_in", "in_service"]).overlaps("period", faixa(ini, fim)),
@@ -7557,6 +7882,13 @@ async function cdCalcular(de, ate, settings, caixa) {
   const L = {}; const add = (ch, v, d) => { const x = L[ch] || (L[ch] = { v: 0, det: [] }); x.v += v; if (d) x.det.push({ ...d, v }); };
   const nomeProf = (id) => profissionais.find(p => p.id === id)?.name || "";
   const custoProd = (id) => produtos.find(p => p.id === id)?.cost_cents || 0;
+  // dívida do cadastro: só o que foi recebido dela no período entra (como dívida antiga recebida), nunca no faturamento
+  for (const c of k.data.filter(ehDivCad)) for (const g of c.payments || []) {
+    if (!g.paid_at || new Date(g.paid_at) < ini || new Date(g.paid_at) >= fim) continue;
+    const d = { quem: `${c.clients?.full_name || "Cliente"} · dívida do cadastro`, quando: g.paid_at, comanda: c.id };
+    add("m_" + g.method, g.amount_cents, d); add("divRec", g.amount_cents, d);
+  }
+  k.data = k.data.filter(c => !ehDivCad(c));
   for (const c of k.data) {
     const cli = c.clients?.full_name || "Cliente", base = { quem: cli, quando: c.closed_at, comanda: c.id };
     const porCat = {};
@@ -7575,7 +7907,7 @@ async function cdCalcular(de, ate, settings, caixa) {
       add("m_" + g.method, g.amount_cents, base);
       if (g.method === "prepaid") add("prepUso", g.amount_cents, base);
       if (g.method === "debit" || g.method === "credit") {
-        const pct = Number(taxas[g.method === "credit" && g.installments > 1 ? "credit_parc" : g.method] || 0);
+        const pct = g.fee_pct != null ? Number(g.fee_pct) : Number(taxas[g.method === "credit" && g.installments > 1 ? "credit_parc" : g.method] || 0);
         const fee = Math.round(g.amount_cents * pct / 100);
         if (fee) add("taxa", fee, { ...base, quem: `${cli} · ${METODOS[g.method]}${g.installments > 1 ? ` ${g.installments}x` : ""} ${String(pct).replace(".", ",")}%` });
       }
@@ -8229,16 +8561,16 @@ async function desenharDividas(c) {
   if ($("kTopoDiv")) { $("kTopoDiv").classList.remove("hidden"); $("kTopoDiv").querySelector("b").textContent = reais(total); }
   box.innerHTML = `<b>DÍVIDA da cliente: ${reais(total)}</b> em ${div.length} comanda(s) anterior(es).`
     + div.map(k => `<div class="kdiv-l">Comanda ${k.number ? "nº " + k.number + " " : ""}de ${dataBr(k.opened_at)}: falta <b>${reais(k.falta)}</b>`
-      + (c.status === "open" ? ` <select data-dvm="${k.id}" style="width:auto;min-height:26px;padding:2px 6px">${Object.entries(METODOS).filter(([m]) => !["package", "prepaid"].includes(m)).map(([m, t]) => `<option value="${m}">${t}</option>`).join("")}</select> <input data-dvv="${k.id}" value="${(k.falta / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" style="width:90px;min-height:26px"> <button data-dvr="${k.id}" style="min-height:26px;padding:2px 8px">Receber</button>` : "") + `</div>`).join("");
+      + (c.status === "open" ? ` <select data-dvm="${k.id}" style="width:auto;min-height:26px;padding:2px 6px">${opcoesFormaPag(true)}</select> <input data-dvv="${k.id}" value="${(k.falta / 100).toFixed(2).replace(".", ",")}" inputmode="decimal" style="width:90px;min-height:26px"> <button data-dvr="${k.id}" style="min-height:26px;padding:2px 8px">Receber</button>` : "") + `</div>`).join("");
   box.querySelectorAll("[data-dvr]").forEach(b => b.onclick = async () => {
-    const id = b.dataset.dvr, k = div.find(x => x.id === id), v = paraCentavos(box.querySelector(`[data-dvv="${id}"]`).value), m = box.querySelector(`[data-dvm="${id}"]`).value;
+    const id = b.dataset.dvr, k = div.find(x => x.id === id), v = paraCentavos(box.querySelector(`[data-dvv="${id}"]`).value), lfd = lerFormaPag(box.querySelector(`[data-dvm="${id}"]`).value, 1), m = lfd.method;
     if (!(v > 0) || v > k.falta) return aviso(`Informe um valor entre 0,01 e ${reais(k.falta)}.`, "err");
     const cx = cxAbertos.find(x => x.id === (kComanda?.cash_register_id || $("kCaixa").value)) || caixaEscolhido();
     b.disabled = true;
-    const { error } = await sb.from("payments").insert({ tenant_id: tenantId, comanda_id: id, method: m, amount_cents: v, installments: 1, received_by: usuarioId, ...(cx ? { cash_register_id: cx.id } : {}) });
+    const { error } = await sb.from("payments").insert({ tenant_id: tenantId, comanda_id: id, method: m, amount_cents: v, installments: 1, received_by: usuarioId, ...(cx ? { cash_register_id: cx.id } : {}), ...lfd.extra });
     b.disabled = false;
     if (error) return aviso(error.message, "err");
-    aviso(`Dívida: recebido ${reais(v)} em ${METODOS[m]}${cx ? " no " + cx.name : ""}.`); desenharDividas(c);
+    aviso(`Dívida: recebido ${reais(v)} em ${lfd.forma ? lfd.forma.name : METODOS[m]}${cx ? " no " + cx.name : ""}.`); desenharDividas(c);
   });
 }
 async function desenharCaixaComanda(c, aberta) {
@@ -8536,7 +8868,7 @@ async function carregarCaixa() {
   if (error) return erro(error);
   let total = 0, servs = 0, prods = 0, desc = 0, nComandas = 0, jaFat = 0, jaCred = 0;
   relatorio = [];
-  for (const c of fechadas) {
+  for (const c of fechadas.filter(c => !ehDivCad(c))) {
     const forma = formaDe(c.payments);
     const itens = c.comanda_items.filter(i => (!fProf || i.professional_id === fProf)
       && (!fServ || (fServ.startsWith("s:") ? i.service_id === fServ.slice(2) : i.product_id === fServ.slice(2))));
@@ -8665,7 +8997,7 @@ async function carregarComissoes() {
   });
   $("mPorProf").querySelectorAll("[data-mtermo]").forEach(b => b.onclick = () => abrirAcerto(porProf.find(y => y.id === b.dataset.mtermo), (ad.data || []).filter(a => a.professional_id === b.dataset.mtermo)));
   $("mItens").innerHTML = comissoes.map(i => `<tr><td class="muted">${quando(i.data)}</td><td>${esc(i.cliente)}</td><td>${esc(i.description)}${Number(i.quantity) !== 1 ? ` (${fmtQ(i.quantity)}x)` : ""}</td>
-      <td>${esc(i.prof)}</td><td class="n">${reais(i.valor)}${i.card_fee_cents ? `<br><span class="muted" style="font-size:12px">taxa cartão − ${reais(i.card_fee_cents)}</span>` : ""}${i.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}</td><td class="n">${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : '<span class="m-deve" title="Sem % de comissão">—</span>'}</td><td class="n"><b>${reais(i.commission_cents || 0)}</b></td>
+      <td>${esc(i.prof)}</td><td class="n">${reais(i.valor)}${i.card_fee_cents ? `<br><span class="muted" style="font-size:12px" title="${esc(textoTaxaRateada(i))}">taxa cartão ${reais(i.card_fee_cents)}${i.commission_pct != null ? `: prof. ${reais(Math.round(i.card_fee_cents * Number(i.commission_pct) / 100))} · salão ${reais(i.card_fee_cents - Math.round(i.card_fee_cents * Number(i.commission_pct) / 100))}` : ""}</span>` : ""}${i.client_package_item_id ? ' <span class="pill">pacote</span>' : ""}</td><td class="n">${i.commission_pct != null ? Number(i.commission_pct).toLocaleString("pt-BR") + "%" : '<span class="m-deve" title="Sem % de comissão">—</span>'}</td><td class="n"><b>${reais(i.commission_cents || 0)}</b></td>
       <td>${!i.commission_cents ? "" : i.commission_paid_at ? `<span class="pill">Paga ${new Date(i.commission_paid_at).toLocaleDateString("pt-BR")}</span>${admin ? ` <button class="lnk" data-mpago="${i.id}" data-v="0" title="Desfazer pagamento">desfazer</button>` : ""}`
         : admin ? `<button class="lnk" data-mpago="${i.id}" data-v="1">marcar paga</button>` : '<span class="muted">A receber</span>'}</td></tr>`).join("")
     || '<tr><td colspan="8" class="muted">Nenhum atendimento em comanda fechada no período.</td></tr>';
@@ -8968,6 +9300,25 @@ $("tAbrir").onclick = () => { $("tCard").classList.toggle("hidden"); };
 $("tFechar").onclick = () => $("tCard").classList.add("hidden");
 $("clNovo").onclick = () => abrirCliente(null);
 $("clCancelar").onclick = () => $("clForm").classList.add("hidden");
+// Comanda › "Cadastro": abre o cadastro da cliente da comanda; "← Voltar à comanda" (ou Salvar) volta para a mesma comanda
+let clVoltarCmd = null;
+async function abrirCadastroDaComanda() {
+  if (!kComanda?.client_id) return;
+  const r = await sb.from("clients").select("*").eq("id", kComanda.client_id).single();
+  if (r.error) return erro(r.error);
+  const volta = { id: kComanda.id, origem: kOrigem, daAgenda: kDaAgenda };
+  irParaAba("clientes");
+  abrirCliente(r.data.id, r.data);
+  clVoltarCmd = volta; $("clVoltarCmd").classList.remove("hidden");
+}
+function voltarDoCadastroParaComanda() {
+  const v = clVoltarCmd; clVoltarCmd = null; $("clVoltarCmd").classList.add("hidden"); $("clForm").classList.add("hidden");
+  if (!v) return;
+  comandaAberta = v.id; manterComanda = true;
+  document.querySelector('.tabs button[data-tab="comandas"]').click();
+  kOrigem = v.origem; kDaAgenda = v.daAgenda; if (typeof modoComanda === "function" && comandaAberta) modoComanda();
+}
+$("clVoltarCmd").onclick = voltarDoCadastroParaComanda;
 // ---------- Dashboard da cliente ----------
 // Pacotes (abertos e anteriores), créditos antecipados (abertos e anteriores) e indicadores de uso do salão.
 $("clDashBtn").onclick = () => { const id = $("clId").value; if (id) abrirDashCliente(id); };
@@ -9115,10 +9466,16 @@ async function abrirDashCliente(cid) {
     + `<h4 class="cdb-h2">Créditos anteriores <span class="muted">(${crAnt.length})</span></h4>` + tabCred(crAnt, "Nenhum crédito anterior.")
     + `<p class="muted" style="font-size:12.5px;margin-bottom:0">Valor pago = dinheiro recebido nas comandas da cliente (Pix, cartão, dinheiro…), incluindo a compra de pacotes e de créditos; a sessão de pacote e o uso do crédito não contam de novo. Saldo do pacote = sessões compradas − usadas (as reservadas na agenda aparecem embaixo). No crédito, os usos gastam primeiro o crédito que vence antes.</p>`;
 }
-function abrirCliente(id) {
-  const c = id ? listaClientes.find(x => x.id === id) : null;
+let clAtual = null;
+function abrirCliente(id, obj) {
+  const c = obj || (id ? listaClientes.find(x => x.id === id) : null); clAtual = c;
+  if (!obj) { $("clVoltarCmd").classList.add("hidden"); clVoltarCmd = null; }
   $("clId").value = c?.id || ""; $("clNome").value = c?.full_name || "";
-  $("clTel").value = c?.phone_e164 ? c.phone_e164.replace(/^\+55/, "") : ""; $("clEmail").value = c?.email || "";
+  $("clTel").value = c?.phone_e164 && !semCel(c.phone_e164) ? c.phone_e164.replace(/^\+55/, "") : ""; $("clEmail").value = c?.email || "";
+  $("clSemCel").checked = !!c && semCel(c.phone_e164);
+  $("clCredAdd").value = $("clDivAdd").value = $("clSaldoMot").value = "";
+  $("clSaldoBox").classList.toggle("hidden", !ehAdmin()); $("clSaldoAtual").textContent = "";
+  if (c && ehAdmin()) saldosDoCadastro(c.id);
   $("clNasc").value = c?.birth_date || ""; $("clObs").value = c?.notes || "";
   $("clTrazida").innerHTML = '<option value="">Ninguém (veio sozinha)</option>' + profissionais.filter(p => p.active || p.id === c?.referred_by_professional_id).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("clTrazida").value = c?.referred_by_professional_id || "";
@@ -9134,8 +9491,25 @@ function abrirCliente(id) {
   $("clDash").classList.add("hidden"); $("clListaCard").classList.remove("hidden");
   abrirCad("clForm"); $("clNome").focus();
 }
+// Crédito (saldo) e dívida atuais da cliente, mostrados no cadastro
+async function saldosDoCadastro(cid) {
+  const [cr, dv] = await Promise.all([
+    sb.from("client_credits").select("amount_cents").eq("tenant_id", tenantId).eq("client_id", cid),
+    sb.from("comandas").select("comanda_items(quantity, unit_price_cents, discount_cents), payments(amount_cents)").eq("tenant_id", tenantId).eq("client_id", cid).eq("status", "closed"),
+  ]);
+  if ($("clId").value !== cid) return;
+  const saldo = (cr.data || []).reduce((t, m) => t + m.amount_cents, 0);
+  const div = (dv.data || []).reduce((t, k) => t + Math.max((k.comanda_items || []).reduce((a, i) => a + totalItem(i), 0) - (k.payments || []).reduce((a, g) => a + g.amount_cents, 0), 0), 0);
+  $("clSaldoAtual").textContent = `· hoje: crédito ${reais(Math.max(saldo, 0))} · dívida ${reais(div)}`;
+}
 $("clSalvar").onclick = async () => {
-  const tel = normalizarTel($("clTel").value), id = $("clId").value;
+  const id = $("clId").value, atualCli = id ? (clAtual?.id === id ? clAtual : listaClientes.find(x => x.id === id)) : null;
+  let tel = normalizarTel($("clTel").value);
+  // sem celular: mantém o número provisório que já tinha, ou gera um novo; grava a observação "Cliente sem celular"
+  const semCelular = !tel && $("clSemCel").checked;
+  if (semCelular) { tel = atualCli && semCel(atualCli.phone_e164) ? atualCli.phone_e164 : celProvisorio(); $("clObs").value = comObsSemCel($("clObs").value.trim()); }
+  const credAdd = $("clCredAdd").value.trim() ? paraCentavos($("clCredAdd").value) : 0, divAdd = $("clDivAdd").value.trim() ? paraCentavos($("clDivAdd").value) : 0;
+  if (!(credAdd >= 0) || !(divAdd >= 0)) return aviso("Confira os valores de crédito e dívida, por exemplo 150,00.", "err");
   const row = { tenant_id: tenantId, full_name: $("clNome").value.trim(), phone_e164: tel, email: $("clEmail").value.trim() || null,
     birth_date: $("clNasc").value || null, notes: $("clObs").value.trim() || null, referred_by_professional_id: $("clTrazida").value || null };
   if (!$("clLegBox").classList.contains("hidden")) {
@@ -9147,13 +9521,26 @@ $("clSalvar").onclick = async () => {
     if (row.legacy_visits !== null && !(row.legacy_visits >= 0)) return aviso("Confira o número de visitas do sistema anterior.", "err");
   }
   if (!row.full_name) return aviso("Informe o nome do cliente.", "err");
-  if (!tel) return aviso("Informe o WhatsApp com DDD, por exemplo 41 99999-9999.", "err");
-  const dup = tel ? await sb.from("clients").select("id, full_name").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).neq("id", id || "00000000-0000-0000-0000-000000000000").limit(1) : { data: [] };
+  if (!tel) return aviso("Informe o WhatsApp com DDD, por exemplo 41 99999-9999, ou marque \"Cliente sem celular\".", "err");
+  const dup = tel && !semCel(tel) ? await sb.from("clients").select("id, full_name").eq("tenant_id", tenantId).in("phone_e164", variantesTel(tel)).neq("id", id || "00000000-0000-0000-0000-000000000000").limit(1) : { data: [] };
   if (dup.error) return erro(dup.error);
   if (dup.data.length) return aviso(`Esse WhatsApp já está cadastrado para ${dup.data[0].full_name || "outro cliente"}.`, "err");
-  const { error } = id ? await sb.from("clients").update(row).eq("id", id) : await sb.from("clients").insert(row);
-  if (error) return erro(error);
-  aviso("Cliente salvo."); $("clForm").classList.add("hidden"); carregarClientes();
+  const { data: salvo, error } = id ? await sb.from("clients").update(row).eq("id", id).select("id").single() : await sb.from("clients").insert(row).select("id").single();
+  if (error) return error.code === "23505" && semCelular ? aviso("Não consegui gerar o número provisório; clique em Salvar de novo.", "err") : erro(error);
+  const cid = salvo?.id || id, mot = $("clSaldoMot").value.trim(), feitos = [];
+  if (credAdd > 0) {
+    const r = await sb.rpc("adjust_credit", { p_client: cid, p_amount: credAdd, p_kind: "adjust", p_notes: "Crédito informado no cadastro da cliente" + (mot ? ": " + mot : "") });
+    if (r.error) return aviso("Cliente salvo, mas o crédito não foi lançado: " + r.error.message, "err");
+    feitos.push(`crédito de ${reais(credAdd)}`);
+  }
+  if (divAdd > 0) {
+    const r = await sb.rpc("register_client_debt", { p_client: cid, p_amount: divAdd, p_notes: mot || null });
+    if (r.error) return aviso(/register_client_debt|function|could not find/i.test(r.error.message) ? "Cliente salvo, mas para lançar dívida rode no Supabase o SQL 20261215000100_formas_pagamento_bloqueio_divida.sql." : "Cliente salvo, mas a dívida não foi lançada: " + r.error.message, "err");
+    feitos.push(`dívida de ${reais(divAdd)}`);
+  }
+  aviso("Cliente salvo." + (feitos.length ? ` Lançado: ${feitos.join(" e ")}.` : "") + (semCelular ? " Cadastrada sem celular (número provisório)." : ""));
+  $("clForm").classList.add("hidden"); carregarClientes();
+  if (clVoltarCmd) voltarDoCadastroParaComanda();
 };
 $("clExcluir").onclick = () => excluirCliente($("clId").value);
 async function excluirCliente(id) {
@@ -9245,7 +9632,7 @@ function desenharClientes() {
     return "—";
   };
   $("clLista").innerHTML = pagCl.map(c => { const st = clientStats[c.id] || {}, cat = categoriaDe(st.points);
-    return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(c.phone_e164 || "sem WhatsApp")}</span>${trazida(c)}${pacTag(c)}</td>
+    return `<tr><td><b>${esc(c.full_name || "Sem nome")}</b><br><span class="muted">${esc(!c.phone_e164 ? "sem WhatsApp" : semCel(c.phone_e164) ? "sem celular" : c.phone_e164)}</span>${trazida(c)}${pacTag(c)}</td>
       <td>${estrela(c.id)} ${esc(cat?.name || "")}</td><td>${st.points ?? 0}</td><td>${st.visits_12m ?? 0}</td><td>${st.cancels_12m ?? 0}</td><td>${st.no_shows_12m ?? 0}</td>
       <td>${reais(st.spent_12m_cents ?? 0)}</td><td class="muted">${ultVisita(st, c)}</td>
       <td><span class="actions cad-acoes"><button class="ghost" data-clh="${c.id}">Histórico</button><button class="ghost" data-cle="${c.id}">Editar</button><button class="ghost danger-lnk" data-clx="${c.id}">Excluir</button></span></td></tr>`; }).join("")
