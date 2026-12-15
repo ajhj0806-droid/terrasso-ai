@@ -39,8 +39,14 @@ export async function setWhatsAppBlock(phoneNumberId: string, toE164: string, bl
   }
 }
 
+/** Cliente cadastrada sem celular recebe um número provisório +5500... (DDD 00 não existe): nada é enviado para ele. */
+export function isPlaceholderPhone(e164: string | null | undefined): boolean {
+  return /^\+?5500/.test(e164 || "");
+}
+
 /** Envia texto livre. Só funciona dentro da janela de 24h após a última mensagem do cliente. */
 export async function sendText(phoneNumberId: string, toE164: string, text: string): Promise<string | null> {
+  if (isPlaceholderPhone(toE164)) return null;
   const json = await graph(`${phoneNumberId}/messages`, {
     messaging_product: "whatsapp",
     recipient_type: "individual",
@@ -56,6 +62,7 @@ export async function sendTemplate(
   phoneNumberId: string, toE164: string, name: string, language: string,
   bodyParams: string[], buttonPayloads: string[] = [],
 ): Promise<string | null> {
+  if (isPlaceholderPhone(toE164)) return null;
   const components: any[] = [{ type: "body", parameters: bodyParams.map((text) => ({ type: "text", text })) }];
   buttonPayloads.forEach((payload, index) => components.push({
     type: "button", sub_type: "quick_reply", index: String(index), parameters: [{ type: "payload", payload }],
