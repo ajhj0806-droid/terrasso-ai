@@ -989,6 +989,64 @@
 .n-out-bar .chk { margin: 0; }
 #nOutros td.n-ck { width: 26px; }
 #nOutros tr.n-rep td { background: #fbf1ea; }
+  /* ===== Fluxo de caixa (12 meses): fonte pequena, realizado x agendado x projeção ===== */
+  .fx-ver { display:inline-flex; align-items:center; gap:6px; margin-left:6px; }
+  .fx-chip { display:inline-flex; align-items:center; gap:5px; margin:0; padding:3px 10px; border:1px solid var(--line); border-radius:999px; font-size:12px; font-weight:600; background:#fff; cursor:pointer; min-height:0; }
+  .fx-chip input { margin:0; min-height:0; width:auto; }
+  .fx-chip.a { background:#eef3ec; color:#4a6650; } .fx-chip.p { background:#f7f0e3; color:#8a6420; }
+  .fx-kpis { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px; margin-top:10px; }
+  @media (max-width:1000px) { .fx-kpis { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+  .fx-kpis .ge-k b { font-size:16px; }
+  .fx-kpis .ge-k small { font-size:10.5px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fx-card { padding:10px 10px 12px; }
+  .fx-leg { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:11px; margin:0 0 8px; }
+  .fx-l { display:inline-flex; align-items:center; gap:5px; font-weight:600; }
+  .fx-l::before { content:""; width:18px; height:10px; border-radius:3px; border:1px solid var(--line); background:#fff; }
+  .fx-l.a::before { background:#eef3ec; border:1px dashed #9db3a1; }
+  .fx-l.p::before { background:repeating-linear-gradient(135deg, #f7f0e3 0 3px, #fffaf1 3px 6px); border-color:#e2cfa6; }
+  .fx-l.aj::before { background:#fff; border:1px solid #c9a24a; box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 3px #c9a24a; }
+  .fx-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+  .fx-tab { width:100%; border-collapse:separate; border-spacing:0; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  .fx-tab th, .fx-tab td { padding:3px 7px; white-space:nowrap; border-bottom:1px solid #f0e9e1; text-align:right; }
+  .fx-tab th:first-child, .fx-tab td:first-child { text-align:left; position:sticky; left:0; background:#fff; z-index:2; min-width:230px; max-width:280px; overflow:hidden; text-overflow:ellipsis; border-right:1px solid var(--line); }
+  .fx-tab thead th { position:sticky; top:0; background:#fbf8f4; font-size:11px; z-index:3; padding:5px 7px 4px; }
+  .fx-tab thead th:first-child { z-index:4; background:#fbf8f4; }
+  .fx-tab thead th small { display:block; font-size:9.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .fx-tab thead th.atual { background:var(--tint); color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }
+  .fx-tab td.atual { background:#fdf7f3; }
+  .fx-tab td.fx-tot, .fx-tab th.fx-tot { border-left:1px solid var(--line); font-weight:700; background:#fbf8f4; }
+  .fx-tab tr.fx-g td { background:var(--bg); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding-top:7px; }
+  .fx-tab tr.fx-g td:first-child { background:var(--bg); }
+  .fx-tab tr.fx-sub td { font-weight:700; border-top:1px solid #e4d9cc; }
+  .fx-tab tr.fx-res td { font-weight:700; font-size:12.5px; background:var(--tint); }
+  .fx-tab tr.fx-res td:first-child { background:var(--tint); color:var(--brand); }
+  .fx-tab tr.fx-info td { color:var(--muted); font-style:italic; font-size:10.5px; }
+  .fx-tab tr.fx-lin-a td:first-child { color:#4a6650; }
+  .fx-tab tr.fx-lin-p td:first-child { color:#8a6420; }
+  .fx-tab td.c-a { background:#eef3ec; color:#4a6650; font-style:italic; }
+  .fx-tab td.c-p { background:repeating-linear-gradient(135deg, #f7f0e3 0 3px, #fffaf1 3px 6px); color:#8a6420; font-style:italic; }
+  .fx-tab td.c-m { background:linear-gradient(90deg, #fff 0 40%, #eef3ec 100%); }
+  .fx-tab td.c-aj { box-shadow:inset 0 0 0 1px #c9a24a; }
+  .fx-tab td.neg { color:var(--danger); }
+  .fx-tab td.z { color:#c9bfb4; }
+  .fx-tab td.ed { cursor:text; } .fx-tab td.ed:hover { outline:1px solid #c9a24a; outline-offset:-1px; }
+  .fx-tab td.dt { cursor:pointer; } .fx-tab td.dt:hover { text-decoration:underline; }
+  .fx-tab td input.fx-in { width:84px; min-height:0; padding:1px 4px; font-size:11.5px; text-align:right; }
+  .fx-tab td .fx-i { display:inline-block; width:14px; height:14px; line-height:14px; text-align:center; border-radius:50%; font-size:9.5px; font-style:normal; background:var(--bg); color:var(--muted); margin-left:4px; cursor:help; }
+  .fx-graf { display:flex; align-items:flex-end; gap:4px; height:110px; margin:0 0 10px; padding:0 4px 0 230px; }
+  @media (max-width:700px) { .fx-graf { padding-left:4px; } }
+  .fx-gm { flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:26px; }
+  .fx-gb { display:flex; align-items:flex-end; gap:2px; height:82px; width:100%; justify-content:center; }
+  .fx-gb i { display:block; width:38%; max-width:16px; border-radius:3px 3px 0 0; min-height:1px; }
+  .fx-gb i.rec { background:var(--brand); } .fx-gb i.desp { background:#c8b9a8; }
+  .fx-gm.fut .fx-gb i { opacity:.45; }
+  .fx-gv { font-size:9.5px; font-weight:700; white-space:nowrap; } .fx-gv.neg { color:var(--danger); } .fx-gv.pos { color:var(--ok); }
+  .fx-gl { font-size:9.5px; color:var(--muted); }
+  .fx-det { margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:12px; max-height:320px; overflow:auto; }
+  .fx-det table { width:100%; font-size:11.5px; } .fx-det td { padding:2px 6px; } .fx-det td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .fx-prem summary { cursor:pointer; list-style:none; } .fx-prem summary::-webkit-details-marker { display:none; }
+  .fx-prem-g { display:grid; grid-template-columns:repeat(3, minmax(0, 260px)); gap:10px; margin-top:10px; align-items:end; }
+  @media (max-width:800px) { .fx-prem-g { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -1012,6 +1070,7 @@
       <button data-tab="gerencial">Gerencial</button>
       <button data-tab="metas">Metas</button>
       <button data-tab="caixadia">Caixa</button>
+      <button data-tab="fluxo">Fluxo de caixa</button>
       <button data-tab="caixa">Faturamento</button>
       <button data-tab="projecao">Projeções</button>
       <button data-tab="creditos">Créditos</button>
@@ -1514,6 +1573,43 @@
       <div class="card"><b>Agenda do período</b><table class="ge-tab"><thead><tr><th>Situação</th><th class="n">Quantidade</th><th class="n">%</th><th class="n">Valor</th></tr></thead><tbody id="geAg"></tbody></table>
         <p class="muted" style="font-size:12px;margin-bottom:0">Faturamento, despesas e resultado usam a mesma conta do Caixa (comandas fechadas no período, comissões, custos, taxas de cartão, lançamentos e despesas da sede). Ocupação = minutos com atendimento ÷ minutos de trabalho na escala (menos bloqueios). Os rankings vêm das comandas fechadas no período. Sessão de pacote entra com o valor proporcional (preço do pacote ÷ soma dos preços avulsos × preço avulso do serviço); no ranking de clientes conta o que a cliente consumiu, sem a compra do pacote ou do crédito, para não contar duas vezes.</p>
       </div>
+    </div>
+
+    <div id="tab-fluxo" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0" class="ge-h">Fluxo de caixa</h2>
+        <div class="ag-top" style="flex-wrap:wrap;gap:8px">
+          <button class="ghost" id="fxAntes" aria-label="Voltar um mês" title="Voltar um mês">‹</button>
+          <b id="fxTitulo" style="min-width:150px;text-align:center"></b>
+          <button class="ghost" id="fxDepois" aria-label="Avançar um mês" title="Avançar um mês">›</button>
+          <button class="ghost ge-per" id="fxHoje" title="Volta para a janela padrão: 3 meses antes do atual e 8 depois">Mês atual</button>
+          <span class="fx-ver" role="group" aria-label="O que mostrar">
+            <span class="muted" style="font-size:12px">Mostrar:</span>
+            <label class="fx-chip r"><input type="checkbox" data-fxver="r"> Realizado</label>
+            <label class="fx-chip a"><input type="checkbox" data-fxver="a"> Agendado</label>
+            <label class="fx-chip p"><input type="checkbox" data-fxver="p"> Projeção</label>
+          </span>
+          <span style="flex:1"></span>
+          <button class="ghost" id="fxXlsx">Baixar planilha (xlsx)</button>
+        </div>
+        <div id="fxKpis" class="fx-kpis"></div>
+      </div>
+      <div class="card fx-card">
+        <div class="fx-leg"><span class="fx-l r">realizado</span><span class="fx-l a">agendado, ainda não realizado</span><span class="fx-l p">projeção</span><span class="fx-l aj">ajuste seu</span><span class="muted">Clique num valor projetado (mês atual em diante) para ajustar. Clique num valor realizado para ver o detalhe.</span></div>
+        <div class="fx-graf" id="fxGraf"></div>
+        <div class="fx-wrap"><table class="fx-tab"><thead id="fxCab"></thead><tbody id="fxCorpo"></tbody></table></div>
+        <div id="fxDet" class="fx-det hidden"></div>
+      </div>
+      <details class="card fx-prem" id="fxPrem">
+        <summary><b class="ge-tit fin">Premissas da projeção</b> <span class="muted" id="fxPremRes"></span></summary>
+        <div class="fx-prem-g">
+          <label>Base: média dos últimos
+            <select id="fxBase"><option value="3">3 meses fechados</option><option value="6">6 meses fechados</option><option value="12">12 meses fechados</option></select></label>
+          <label>Crescimento por mês (%)<input id="fxCresc" inputmode="decimal" placeholder="0"></label>
+          <div style="display:flex;gap:8px;align-items:end"><button id="fxSalvarPrem">Salvar premissas</button><button class="ghost" id="fxLimparAj">Apagar ajustes manuais</button></div>
+        </div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0" id="fxPremTxt"></p>
+      </details>
     </div>
 
     <div id="tab-metas" class="hidden">
@@ -2085,10 +2181,11 @@
 <p><b>Formas de pagamento</b> (Finanças › Formas de pagamento, só administrador): cadastre cada maquininha, bandeira, Pix e dinheiro com identificação, tipo, bandeira, prazo de recebimento (D+N), taxa (%) e, no crédito, taxa do parcelado e número máximo de parcelas. Na comanda, a forma aparece pelo nome; a taxa e a data prevista de recebimento ficam gravadas no pagamento e valem no fechamento. Sem forma cadastrada para um tipo, vale a taxa geral acima.</p>
 </details>
 
-<details data-p="adm"><summary>11. Gerencial, Faturamento e Projeções <span class="mn-pap">administrador</span></summary>
+<details data-p="adm"><summary>11. Gerencial, Fluxo de caixa, Faturamento e Projeções <span class="mn-pap">administrador</span></summary>
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, vales, limpeza, outras despesas, sede e despesas planejadas. Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -2972,6 +3069,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "caixa") carregarCaixa();
   if (b.dataset.tab === "caixadia") carregarCaixaDia();
   if (b.dataset.tab === "gerencial") carregarGerencial();
+  if (b.dataset.tab === "fluxo") carregarFluxo(true);
   if (b.dataset.tab === "metas") carregarMetasAdm();
   if (b.dataset.tab === "clientes") carregarClientes();
   if (b.dataset.tab === "produtos") desenharProdutos();
@@ -3010,7 +3108,8 @@ const MAPA = {
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
       ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional; termo de acerto com a NF do profissional."],
       ["formaspag", "Formas de pagamento", "Maquininhas, bandeiras, Pix e dinheiro com taxa e prazo de recebimento; a taxa fica gravada no pagamento."],
-      ["caixa", "Faturamento", "Relatório de faturamento por período."]] },
+      ["caixa", "Faturamento", "Relatório de faturamento por período."],
+      ["fluxo", "Fluxo de caixa", "12 meses de receitas e despesas: realizado, agendado e projeção (ajustável), com saldo em dinheiro."]] },
     { t: "Gestão", n: [
       ["gerencial", "Gerencial", "Indicadores, rankings, ocupação, comparação com o período anterior."],
       ["metas", "Metas", "Meta mensal por profissional (soma = salão), aceite do profissional, realizado x agendado; Kiara responde."],
@@ -3028,7 +3127,7 @@ const MAPA = {
     ["caixadia", "comandas", "caixa aberto recebe"], ["comandas", "caixadia", "receitas, pagamentos, dívidas"], ["comandas", "comissoes", "comissão no fechamento"],
     ["caixadia", "comissoes", "adiantamentos"], ["comandas", "caixa", "faturamento"], ["comandas", "gerencial", "vendas e atendimentos"],
     ["caixadia", "gerencial", "despesas e resultado"], ["agenda", "gerencial", "ocupação e faltas"], ["servicos", "projecao", "preços"],
-    ["profissionais", "projecao", "capacidade e comissão"], ["comissoes", "pro", "comissões"], ["agenda", "pro", "agenda do dia"], ["comandas", "metas", "realizado"], ["agenda", "metas", "a faturar"], ["metas", "pro", "meta e aceite"], ["servicos", "arte", "preços do combo"], ["gerencial", "arte", "mais vendidos (Kiara)"],
+    ["profissionais", "projecao", "capacidade e comissão"], ["comissoes", "pro", "comissões"], ["agenda", "pro", "agenda do dia"], ["comandas", "metas", "realizado"], ["agenda", "metas", "a faturar"], ["metas", "pro", "meta e aceite"], ["servicos", "arte", "preços do combo"], ["gerencial", "arte", "mais vendidos (Kiara)"], ["caixadia", "fluxo", "realizado do mês"], ["agenda", "fluxo", "agendado a receber"], ["comissoes", "fluxo", "comissões"],
   ],
 };
 let mpSel = null;
@@ -3099,7 +3198,7 @@ document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mn
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["formaspag","importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["fluxo","formaspag","importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
   reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
@@ -7996,6 +8095,300 @@ async function cdCalcular(de, ate, settings, caixa) {
 
 const sedeDe = (settings) => Array.isArray(settings.caixa_sede) ? settings.caixa_sede
   : (settings.projecao?.prem?.estrutura ?? settings.projecao?.estrutura) ? [{ nome: "Estrutura (valor da Projeção, confira)", mensal_cents: Math.round(Number(settings.projecao.prem?.estrutura ?? settings.projecao.estrutura) * 100) }] : [];
+
+// ---------- Fluxo de caixa (só administrador): 12 meses, realizado x agendado x projeção ----------
+// Realizado = mesma conta do Caixa (cdCalcular) mês a mês. Agendado = agendamentos do mês atual em diante que ainda não estão
+// numa comanda fechada. Projeção = média dos últimos meses fechados (com movimento) × crescimento, menos o que já foi realizado
+// ou agendado no mês; o administrador pode ajustar qualquer valor projetado (tenants.settings.fluxo_caixa.ajustes).
+let fxIni = null, fxCfg = null, fxD = null, fxCache = {};
+let fxVer = (() => { try { return { r: true, a: true, p: true, ...JSON.parse(localStorage.getItem("painel.fluxoVer") || "{}") }; } catch { return { r: true, a: true, p: true }; } })();
+const FX_MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const fxNome = (ym) => `${FX_MES[Number(ym.slice(5, 7)) - 1]}/${ym.slice(2, 4)}`;
+const fxNomeLongo = (ym) => `${["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"][Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
+const fxFim = (ym) => `${ym}-${String(diasNoMes(ym + "-01")).padStart(2, "0")}`;
+const fxMesDe = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso)).slice(0, 7);
+// linhas do fluxo: s = sinal no total; proj = como projetar (média, razão sobre outra linha, fixo); ed = pode ajustar
+const FX_LINHAS = [
+  { g: "Receitas" },
+  { k: "serv", t: "Serviços realizados", s: 1, sec: "rec", dica: "Serviços das comandas fechadas no mês (valor cobrado, já com desconto)." },
+  { k: "ag", t: "Serviços agendados (ainda não realizados)", s: 1, sec: "rec", lin: "a", dica: "Agendamentos do mês atual em diante (agendado, confirmado, chegou, atendendo ou concluído sem comanda fechada). Valor do agendamento menos o desconto." },
+  { k: "servProj", t: "Serviços projetados", s: 1, sec: "rec", lin: "p", ed: true, dica: "Média de serviços dos meses-base × crescimento, menos o que já foi realizado e agendado no mês." },
+  { k: "prod", t: "Produtos vendidos", s: 1, sec: "rec", ed: true },
+  { k: "prodUso", t: "Produtos usados nos serviços (cobrados)", s: 1, sec: "rec", ed: true },
+  { k: "pacVenda", t: "Pacotes vendidos", s: 1, sec: "rec", ed: true, dica: "Venda do pacote entra inteira no mês da venda; as sessões usadas depois não somam de novo." },
+  { k: "cred", t: "Créditos vendidos (antecipados)", s: 1, sec: "rec", ed: true, dica: "Crédito antecipado entra no mês do depósito; o uso depois é descontado na linha (−) abaixo." },
+  { k: "outros", t: "Outras receitas", s: 1, sec: "rec", ed: true },
+  { k: "recPlan", t: "Receitas planejadas", s: 1, sec: "rec", ed: true, plan: true, dica: "Linha livre para você lançar receitas previstas (clique na célula do mês)." },
+  { k: "prepUso", t: "(−) Serviços pagos com crédito já vendido", s: -1, sec: "rec", ed: true, dica: "Já contado quando o crédito foi vendido; sai aqui para não somar duas vezes." },
+  { tot: "rec", t: "Total de receitas" },
+  { info: "pacUso", t: "Sessões de pacote usadas (já faturadas na venda)" },
+  { info: "cortesia", t: "Cortesias (valor de tabela, não soma)" },
+  { g: "Despesas" },
+  { k: "comissao", t: "Comissões", s: -1, sec: "desp", ed: true, dica: "Realizado: comissões das comandas fechadas. Agendado: % de comissão do profissional no serviço. Projeção: mesma proporção dos meses-base sobre os serviços projetados." },
+  { k: "custoProd", t: "Custo dos produtos vendidos", s: -1, sec: "desp", ed: true },
+  { k: "custoUso", t: "Custo dos produtos usados", s: -1, sec: "desp", ed: true },
+  { k: "taxa", t: "Taxas de cartão", s: -1, sec: "desp", ed: true, dica: "Agendado e projeção: mesma proporção das taxas sobre as receitas nos meses-base." },
+  { k: "ce_advance", t: "Vales e adiantamentos a profissionais", s: -1, sec: "desp", ed: true },
+  { k: "ce_cleaning", t: "Limpeza", s: -1, sec: "desp", ed: true },
+  { k: "ce_expense", t: "Outras despesas do caixa", s: -1, sec: "desp", ed: true },
+  { k: "sede", t: "Despesas fixas da sede", s: -1, sec: "desp", ed: true, dica: "Valor mensal cadastrado em Caixa › Despesas da sede. Nos meses futuros aparece como compromisso (agendado)." },
+  { k: "despPlan", t: "Despesas planejadas", s: -1, sec: "desp", ed: true, plan: true, dica: "Linha livre para investimentos, reformas, 13º etc. (clique na célula do mês)." },
+  { tot: "desp", t: "Total de despesas" },
+  { tot: "res", t: "Resultado do mês" },
+  { g: "Dinheiro" },
+  { k: "divida", t: "(−) Fiado: dívidas que ficaram em aberto", s: -1, sec: "din", ed: true, dica: "Comandas fechadas com valor a receber: faturou, mas o dinheiro não entrou." },
+  { k: "divRec", t: "(+) Dívidas de meses anteriores recebidas", s: 1, sec: "din", ed: true },
+  { k: "ce_withdrawal", t: "(−) Retiradas", s: -1, sec: "din", ed: true },
+  { tot: "saldo", t: "Saldo do mês em dinheiro" },
+  { tot: "acum", t: "Saldo acumulado na janela" },
+];
+const FX_MEDIA = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_advance", "ce_cleaning", "ce_expense", "ce_withdrawal"];
+const FX_CRESCE = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros", "prepUso"];
+
+$("fxAntes").onclick = () => { fxIni = maSomarMes(fxIni, -1); carregarFluxo(); };
+$("fxDepois").onclick = () => { fxIni = maSomarMes(fxIni, 1); carregarFluxo(); };
+$("fxHoje").onclick = () => { fxIni = null; carregarFluxo(); };
+document.querySelectorAll("[data-fxver]").forEach(c => {
+  c.checked = !!fxVer[c.dataset.fxver];
+  c.onchange = () => { fxVer[c.dataset.fxver] = c.checked; localStorage.setItem("painel.fluxoVer", JSON.stringify(fxVer)); if (fxD) desenharFluxo(); };
+});
+
+async function fxAgendados(de, ate) {
+  // agendamentos ainda não realizados (sem comanda fechada), em páginas de 1000
+  const ini = localParaUtc(de, "00:00"), fim = localParaUtc(somarDias(ate, 1), "00:00"), out = [];
+  for (let i = 0; ; i += 1000) {
+    const r = await sb.from("appointments").select("id, period, status, price_cents, discount_cents, professional_id, service_id, clients(full_name)")
+      .eq("tenant_id", tenantId).in("status", ["scheduled", "confirmed", "checked_in", "in_service", "done"]).overlaps("period", faixa(ini, fim)).order("period").range(i, i + 999);
+    if (r.error) { erro(r.error); return null; }
+    out.push(...r.data); if (r.data.length < 1000) break;
+  }
+  const fechados = new Set();
+  for (let i = 0; i < out.length; i += 150) {
+    const ids = out.slice(i, i + 150).map(a => a.id);
+    const r = await sb.from("comanda_items").select("appointment_id, comandas(status)").eq("tenant_id", tenantId).in("appointment_id", ids);
+    if (r.error) { erro(r.error); return null; }
+    for (const x of r.data) if (x.comandas?.status === "closed") fechados.add(x.appointment_id);
+  }
+  return out.filter(a => !fechados.has(a.id)).map(a => {
+    const f = lerFaixa(a.period), v = Math.max(0, (a.price_cents || 0) - (a.discount_cents || 0));
+    const vin = vinculos.find(x => x.professional_id === a.professional_id && x.service_id === a.service_id);
+    const pct = Number(vin?.commission_pct ?? profissionais.find(p => p.id === a.professional_id)?.commission_pct ?? 0);
+    return { mes: fxMesDe(f.ini.toISOString()), quando: f.ini.toISOString(), v, com: Math.round(v * pct / 100),
+      quem: `${a.clients?.full_name || "Cliente"} · ${servicos.find(s => s.id === a.service_id)?.name || ""} · ${profissionais.find(p => p.id === a.professional_id)?.name || ""}` };
+  });
+}
+
+async function carregarFluxo(forcar) {
+  if (!tenantId || !ehAdmin()) return;
+  if (forcar) fxCache = {};
+  const hoje = hojeLocal(), atual = hoje.slice(0, 7);
+  if (!fxIni) fxIni = maSomarMes(atual, -3);
+  const meses = [...Array(12)].map((_, i) => maSomarMes(fxIni, i)), ult = meses[11];
+  $("fxTitulo").textContent = `${fxNome(meses[0])} a ${fxNome(ult)}`;
+  $("fxHoje").classList.toggle("on", fxIni === maSomarMes(atual, -3));
+  $("fxCorpo").innerHTML = '<tr><td colspan="14" class="muted">Calculando…</td></tr>';
+  const st = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+  if (st.error) return erro(st.error);
+  const settings = st.data?.settings || {}; cdSede = sedeDe(settings);
+  fxCfg = { base: 3, cresc: 0, ajustes: {}, ...(settings.fluxo_caixa || {}) };
+  const nb = Number(fxCfg.base) || 3, base = [...Array(nb)].map((_, i) => maSomarMes(atual, i - nb));
+  const precisa = [...new Set([...meses.filter(m => m <= atual), ...base])];
+  // meses passados ficam guardados enquanto a tela está aberta; o mês atual é sempre recalculado
+  const calc = await Promise.all(precisa.map(m => (m < atual && fxCache[m]) ? fxCache[m] : cdCalcular(m + "-01", fxFim(m), settings)));
+  if (calc.some(c => !c)) return;
+  const R = {}; precisa.forEach((m, i) => { R[m] = calc[i]; if (m < atual) fxCache[m] = calc[i]; });
+  const ag = ult >= atual ? await fxAgendados((meses[0] > atual ? meses[0] : atual) + "-01", fxFim(ult)) : [];
+  if (!ag) return;
+  // base da projeção: só meses-base com movimento (o sistema pode ter começado há pouco)
+  const bm = base.filter(m => R[m] && R[m].rec > 0), B = {}, soma = (k) => bm.reduce((t, m) => t + R[m].val(k), 0);
+  for (const k of FX_MEDIA) B[k] = bm.length ? soma(k) / bm.length : 0;
+  const recBase = bm.reduce((t, m) => t + R[m].rec, 0);
+  const raz = { com: soma("serv") ? soma("comissao") / soma("serv") : 0, cp: soma("prod") ? soma("custoProd") / soma("prod") : 0,
+    cu: soma("prodUso") ? soma("custoUso") / soma("prodUso") : 0, tx: recBase ? soma("taxa") / recBase : 0 };
+  const sedeMes = cdSede.reduce((t, x) => t + (x.mensal_cents || 0), 0);
+  fxD = { meses, atual, hoje, R, ag, B, bm, raz, sedeMes, settings };
+  desenharFluxo();
+}
+
+// componentes {r, a, p} de cada linha num mês, já com os ajustes do administrador
+function fxMesValores(m) {
+  const { R, ag, B, raz, sedeMes, atual } = fxD, c = R[m], V = {}, aj = fxCfg.ajustes?.[m] || {};
+  const n = m >= atual ? (Number(m.slice(0, 4)) - Number(atual.slice(0, 4))) * 12 + Number(m.slice(5, 7)) - Number(atual.slice(5, 7)) : 0;
+  const f = Math.pow(1 + (Number(fxCfg.cresc) || 0) / 100, n), fut = m >= atual;
+  for (const L of FX_LINHAS) if (L.k) V[L.k] = { r: c && m <= atual ? c.val(L.k) : 0, a: 0, p: 0, aj: false };
+  V.ag.r = 0; V.servProj.r = 0; V.recPlan.r = 0; V.despPlan.r = 0;
+  const agM = ag.filter(x => x.mes === m);
+  V.ag.a = agM.reduce((t, x) => t + x.v, 0); V.ag.det = agM;
+  V.comissao.a = agM.reduce((t, x) => t + x.com, 0);
+  if (fut) {
+    const alvo = (k) => (B[k] || 0) * (FX_CRESCE.includes(k) ? f : 1);
+    // serviços: projeção completa o que falta depois do realizado e (se estiver à vista) do agendado
+    V.servProj.p = Math.max(0, alvo("serv") - V.serv.r - (fxVer.a ? V.ag.a : 0));
+    for (const k of ["prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_advance", "ce_cleaning", "ce_expense", "ce_withdrawal"]) V[k].p = Math.max(0, alvo(k) - V[k].r);
+    if (m > atual) V.sede.a = sedeMes;
+  }
+  for (const [k, v] of Object.entries(aj)) if (V[k] && fut) { V[k].p = v; V[k].aj = true; if (k === "sede") V.sede.a = 0; }
+  if (fut) {
+    // custos ligados a outras linhas acompanham a projeção delas (a menos que tenham ajuste próprio)
+    if (!aj.comissao) V.comissao.p = raz.com * V.servProj.p;
+    if (!aj.custoProd) V.custoProd.p = raz.cp * V.prod.p;
+    if (!aj.custoUso) V.custoUso.p = raz.cu * V.prodUso.p;
+    const recP = ["servProj", "prod", "prodUso", "pacVenda", "cred", "outros", "recPlan"].reduce((t, k) => t + V[k].p, 0) - V.prepUso.p;
+    if (!aj.taxa) { V.taxa.a = raz.tx * V.ag.a; V.taxa.p = raz.tx * Math.max(0, recP); }
+  }
+  for (const k in V) { V[k].a = Math.round(V[k].a); V[k].p = Math.round(V[k].p); }
+  V._info = { pacUso: c && m <= atual ? c.val("pacUso") : 0, cortesia: c && m <= atual ? c.val("cortesia") : 0 };
+  return V;
+}
+const fxSoma = (x) => (fxVer.r ? x.r : 0) + (fxVer.a ? x.a : 0) + (fxVer.p ? x.p : 0);
+const fxNum = (c) => { if (!c) return "–"; const v = Math.round(c / 100); return (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("pt-BR"); };
+
+function fxTotais(V) {
+  const T = { rec: 0, desp: 0, din: 0 };
+  for (const L of FX_LINHAS) if (L.k) T[L.sec] += L.s * fxSoma(V[L.k]);
+  T.desp = -T.desp; T.res = T.rec - T.desp; T.saldo = T.res + T.din;
+  return T;
+}
+
+function desenharFluxo() {
+  const { meses, atual } = fxD, VS = meses.map(fxMesValores), TS = VS.map(fxTotais);
+  let ac = 0; TS.forEach(t => { ac += t.saldo; t.acum = ac; });
+  fxD.VS = VS; fxD.TS = TS;
+  const tag = (m) => m < atual ? "realizado" : m === atual ? "mês atual" : "futuro";
+  $("fxCab").innerHTML = `<tr><th>${esc(fxNomeLongo(meses[0]))} a ${esc(fxNomeLongo(meses[11]))}</th>${meses.map(m => `<th class="${m === atual ? "atual" : ""}">${fxNome(m)}<small>${tag(m)}</small></th>`).join("")}<th class="fx-tot">Total 12 meses</th></tr>`;
+  const linhas = [];
+  for (const L of FX_LINHAS) {
+    if (L.g) { linhas.push(`<tr class="fx-g"><td>${L.g}</td><td colspan="13"></td></tr>`); continue; }
+    if (L.info) {
+      const vs = VS.map(V => fxVer.r ? V._info[L.info] : 0); if (!vs.some(Boolean)) continue;
+      linhas.push(`<tr class="fx-info"><td title="Informativo, não entra nos totais">${L.t}</td>${vs.map((v, i) => `<td class="${meses[i] === atual ? "atual" : ""}">${v ? fxNum(v) : ""}</td>`).join("")}<td class="fx-tot">${fxNum(vs.reduce((a, b) => a + b, 0))}</td></tr>`);
+      continue;
+    }
+    if (L.tot) {
+      const vs = TS.map(t => t[L.tot]), tot = L.tot === "acum" ? vs[11] : vs.reduce((a, b) => a + b, 0);
+      const cls = L.tot === "res" ? "fx-res" : "fx-sub";
+      // só realizado: o acumulado não se repete nos meses futuros
+      const vazio = (i) => L.tot === "acum" && meses[i] > atual && !fxVer.a && !fxVer.p;
+      linhas.push(`<tr class="${cls}"><td>${L.t}</td>${vs.map((v, i) => `<td class="${meses[i] === atual ? "atual" : ""}${v < 0 && !vazio(i) ? " neg" : ""}">${vazio(i) ? "–" : fxNum(v)}</td>`).join("")}<td class="fx-tot${tot < 0 ? " neg" : ""}">${fxNum(tot)}</td></tr>`);
+      continue;
+    }
+    // linhas só de agendado ou só de projeção somem quando esse tipo está escondido
+    if ((L.lin === "a" && !fxVer.a) || ((L.lin === "p" || L.plan) && !fxVer.p)) continue;
+    let tot = 0;
+    const cel = VS.map((V, i) => {
+      const x = V[L.k], m = meses[i], v = fxSoma(x); tot += v;
+      const partes = [["r", x.r], ["a", x.a], ["p", x.p]].filter(([t, q]) => q && fxVer[t]);
+      const cls = [m === atual ? "atual" : ""];
+      if (partes.length === 1 && partes[0][0] !== "r") cls.push("c-" + partes[0][0]);
+      else if (partes.length > 1) cls.push("c-m");
+      if (x.aj && fxVer.p) cls.push("c-aj");
+      if (!v) cls.push("z");
+      const podeEd = L.ed && fxVer.p && m >= atual, podeDet = x.r && fxVer.r && m <= atual && fxD.R[m]?.L[L.k]?.det?.length;
+      if (podeEd) cls.push("ed"); else if (podeDet || (L.k === "ag" && x.a)) cls.push("dt");
+      const tit = [L.t + " · " + fxNomeLongo(m), x.r ? `Realizado: ${reais(x.r)}` : "", x.a ? `Agendado: ${reais(x.a)}` : "", x.p ? `Projeção${x.aj ? " (ajuste seu)" : ""}: ${reais(x.p)}` : "", podeEd ? "Clique para ajustar a projeção" : ""].filter(Boolean).join("\n");
+      return `<td class="${cls.join(" ")}" data-fxm="${m}" data-fxk="${L.k}" title="${esc(tit)}">${fxNum(v)}</td>`;
+    }).join("");
+    const rc = L.lin === "a" ? "fx-lin-a" : (L.lin === "p" || L.plan) ? "fx-lin-p" : "";
+    linhas.push(`<tr class="${rc}"><td>${L.t}${L.dica ? `<span class="fx-i" title="${esc(L.dica)}">i</span>` : ""}</td>${cel}<td class="fx-tot${tot < 0 ? " neg" : ""}">${fxNum(tot)}</td></tr>`);
+  }
+  $("fxCorpo").innerHTML = linhas.join("");
+  $("fxCorpo").querySelectorAll("td.ed").forEach(td => td.onclick = () => fxEditar(td));
+  $("fxCorpo").querySelectorAll("td.dt").forEach(td => td.onclick = () => fxDetalhe(td.dataset.fxm, td.dataset.fxk));
+  // gráfico: receitas x despesas por mês, resultado em cima
+  const mx = Math.max(1, ...TS.map(t => Math.max(t.rec, t.desp)));
+  $("fxGraf").innerHTML = meses.map((m, i) => { const t = TS[i];
+    return `<div class="fx-gm${m > atual ? " fut" : ""}" title="${esc(fxNomeLongo(m))}\nReceitas: ${reais(t.rec)}\nDespesas: ${reais(t.desp)}\nResultado: ${reais(t.res)}">
+      <span class="fx-gv ${t.res < 0 ? "neg" : t.res > 0 ? "pos" : ""}">${t.rec || t.desp ? fxNum(t.res) : ""}</span>
+      <div class="fx-gb"><i class="rec" style="height:${Math.round(Math.max(0, t.rec) / mx * 100)}%"></i><i class="desp" style="height:${Math.round(t.desp / mx * 100)}%"></i></div>
+      <span class="fx-gl">${fxNome(m)}</span></div>`; }).join("");
+  // indicadores dos 12 meses
+  const S = (k) => TS.reduce((t, x) => t + x[k], 0), rec = S("rec"), desp = S("desp"), res = rec - desp;
+  const agTot = VS.reduce((t, V) => t + V.ag.a, 0), fiado = VS.reduce((t, V) => t + V.divida.r, 0);
+  const kp = (t, v, sub, cls = "") => `<div class="ge-k ${cls}"><span class="ge-t">${t}</span><b>${v}</b><small>${sub}</small></div>`;
+  $("fxKpis").innerHTML = kp("Receitas", reais(rec), "12 meses, conforme o que está marcado") + kp("Despesas", reais(desp), "comissões, custos, taxas, sede…")
+    + kp("Resultado", `<span style="color:${res < 0 ? "var(--danger)" : "inherit"}">${reais(res)}</span>`, rec ? `margem ${(res / rec * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—", "dest")
+    + kp("Saldo em dinheiro", reais(TS[11].acum), "acumulado na janela (depois de fiado e retiradas)")
+    + kp("Agendado a receber", reais(agTot), "serviços marcados ainda não realizados", "op")
+    + kp("Fiado no período", reais(fiado), "dívidas de clientes em aberto nas comandas", "op");
+  const b = fxD.bm, cr = Number(fxCfg.cresc) || 0;
+  $("fxBase").value = String(fxCfg.base || 3); $("fxCresc").value = cr ? String(cr).replace(".", ",") : "";
+  $("fxPremRes").textContent = b.length ? `· média de ${b.length} ${b.length > 1 ? "meses" : "mês"} (${b.map(fxNome).join(", ")})${cr ? `, ${String(cr).replace(".", ",")}% ao mês` : ""}` : "· ainda não há mês fechado com movimento para usar de base";
+  $("fxPremTxt").innerHTML = `Projeção de cada linha = média dos meses-base com movimento × (1 + crescimento) por mês a partir do atual, menos o que já foi realizado no mês. Em <b>Serviços projetados</b> também sai o que já está agendado. Comissões, custo dos produtos e taxas de cartão seguem a mesma proporção dos meses-base (hoje: comissão ${(fxD.raz.com * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% dos serviços, taxas ${(fxD.raz.tx * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das receitas). Despesas da sede vêm de Caixa › Despesas da sede (${reais(fxD.sedeMes)}/mês). Ajustes manuais ficam guardados por mês e valem até você apagar.`;
+}
+
+function fxEditar(td) {
+  if (td.querySelector("input")) return;
+  const m = td.dataset.fxm, k = td.dataset.fxk, x = fxD.VS[fxD.meses.indexOf(m)][k];
+  const inp = document.createElement("input"); inp.className = "fx-in"; inp.inputMode = "decimal";
+  inp.value = x.p ? (x.p / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : ""; inp.placeholder = "vazio = automático";
+  td.textContent = ""; td.append(inp); inp.focus(); inp.select();
+  let feito = false;
+  const fim = async (salvar) => {
+    if (feito) return; feito = true;
+    if (!salvar) return desenharFluxo();
+    const txt = inp.value.trim(), aj = { ...(fxCfg.ajustes || {}) }, mes = { ...(aj[m] || {}) };
+    if (txt === "") delete mes[k]; else { const c = paraCentavos(txt); if (!Number.isFinite(c) || c < 0) { aviso("Valor inválido.", "err"); return desenharFluxo(); } mes[k] = c; }
+    if (Object.keys(mes).length) aj[m] = mes; else delete aj[m];
+    await fxSalvarCfg({ ...fxCfg, ajustes: aj }, txt === "" ? "Ajuste apagado: o valor volta a ser calculado." : "Ajuste salvo.");
+  };
+  inp.onkeydown = (e) => { if (e.key === "Enter") fim(true); if (e.key === "Escape") fim(false); };
+  inp.onblur = () => fim(true);
+}
+async function fxSalvarCfg(novoCfg, msg) {
+  const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+  if (atual.error) return erro(atual.error);
+  const novo = { ...(atual.data.settings || {}), fluxo_caixa: { base: novoCfg.base, cresc: novoCfg.cresc, ajustes: novoCfg.ajustes || {} } };
+  const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
+  if (error) return erro(error);
+  if (!data.length) return aviso("Só o dono do salão pode salvar as premissas e ajustes do fluxo.", "err");
+  fxCfg = novo.fluxo_caixa; if (typeof settingsAtuais !== "undefined") settingsAtuais = novo;
+  if (msg) aviso(msg);
+  carregarFluxo();
+}
+$("fxSalvarPrem").onclick = () => {
+  const cr = $("fxCresc").value.trim() === "" ? 0 : Number($("fxCresc").value.replace(",", "."));
+  if (!Number.isFinite(cr) || cr < -50 || cr > 50) return aviso("Crescimento deve ficar entre −50% e 50% ao mês.", "err");
+  fxCache = {}; fxSalvarCfg({ ...fxCfg, base: Number($("fxBase").value), cresc: cr }, "Premissas salvas.");
+};
+$("fxLimparAj").onclick = () => {
+  const n = Object.values(fxCfg?.ajustes || {}).reduce((t, x) => t + Object.keys(x).length, 0);
+  if (!n) return aviso("Não há ajustes manuais.");
+  if (!confirm(`Apagar ${n} ajuste(s) manual(is)? Os valores voltam a ser calculados pela média.`)) return;
+  fxSalvarCfg({ ...fxCfg, ajustes: {} }, "Ajustes apagados.");
+};
+function fxDetalhe(m, k) {
+  const L = FX_LINHAS.find(x => x.k === k), det = k === "ag" ? fxD.VS[fxD.meses.indexOf(m)].ag.det : (fxD.R[m]?.L[k]?.det || []);
+  if (!det?.length) return;
+  const lst = [...det].sort((a, b) => String(a.quando || a.dia || "").localeCompare(String(b.quando || b.dia || "")));
+  $("fxDet").classList.remove("hidden");
+  $("fxDet").innerHTML = `<div class="ag-top"><b style="flex:1">${esc(L.t)} · ${esc(fxNomeLongo(m))} · ${reais(det.reduce((t, x) => t + x.v, 0))}</b><button class="ghost" id="fxDetFechar" style="padding:2px 10px;min-height:0">Fechar</button></div>
+    <table><tbody>${lst.slice(0, 400).map(x => `<tr><td>${x.quando ? new Date(x.quando).toLocaleDateString("pt-BR", { timeZone: TZ }) : x.dia ? fmtDia(x.dia) : ""}</td><td>${esc(x.quem || "")}</td><td class="n">${reais(x.v)}</td></tr>`).join("")}</tbody></table>
+    ${lst.length > 400 ? `<p class="muted">Mostrando 400 de ${lst.length}.</p>` : ""}`;
+  $("fxDetFechar").onclick = () => $("fxDet").classList.add("hidden");
+  $("fxDet").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("fxXlsx").onclick = async () => {
+  if (!fxD?.VS) return;
+  try { await carregarExcelJS(); } catch (e) { return erro(e); }
+  const { meses, VS, TS } = fxD, wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Fluxo de caixa"), r = (v) => Math.round(v) / 100;
+  const ver = ["r", "a", "p"].filter(t => fxVer[t]).map(t => ({ r: "realizado", a: "agendado", p: "projeção" })[t]).join(" + ");
+  ws.addRow([`Fluxo de caixa · ${fxNomeLongo(meses[0])} a ${fxNomeLongo(meses[11])} · ${ver}`]); ws.getRow(1).font = { bold: true, size: 13 };
+  const cab = ws.addRow(["Linha", ...meses.map(fxNome), "Total"]);
+  cab.eachCell(c => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFB4532F" } }; });
+  for (const L of FX_LINHAS) {
+    if (L.g) { const g = ws.addRow([L.g.toUpperCase()]); g.font = { bold: true, color: { argb: "FF7A6E63" } }; continue; }
+    if (L.info) continue;
+    if ((L.lin === "a" && !fxVer.a) || ((L.lin === "p" || L.plan) && !fxVer.p)) continue;
+    const vs = L.tot ? TS.map(t => t[L.tot]) : VS.map(V => fxSoma(V[L.k]));
+    const row = ws.addRow([L.t, ...vs.map(r), r(L.tot === "acum" ? vs[11] : vs.reduce((a, b) => a + b, 0))]);
+    if (L.tot) row.font = { bold: true };
+    if (!L.tot) VS.forEach((V, i) => { const x = V[L.k], so = (x.a && fxVer.a) || (x.p && fxVer.p); if (so && !(x.r && fxVer.r)) row.getCell(i + 2).font = { italic: true, color: { argb: x.p && fxVer.p ? "FF8A6420" : "FF4A6650" } }; });
+  }
+  ws.getColumn(1).width = 46; for (let i = 2; i <= 14; i++) { ws.getColumn(i).width = 12; ws.getColumn(i).numFmt = '#,##0.00;[Red]-#,##0.00'; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = `fluxo-de-caixa-${meses[0]}-a-${meses[11]}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
 
 // ---------- Metas (só administrador): meta mensal por profissional, soma do salão, acompanhamento ----------
 // Os números vêm do servidor (/api/metas), a mesma conta da Área do Profissional e da Kiara.
