@@ -2185,7 +2185,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, vales, limpeza, outras despesas, sede e despesas planejadas. Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -8088,7 +8088,8 @@ async function cdCalcular(de, ate, settings, caixa) {
 
   const val = (ch) => L[ch]?.v || 0;
   const rec = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros"].reduce((t, ch) => t + val(ch), 0) - val("prepUso");
-  const desp = ["comissao", "custoUso", "custoProd", "taxa", "ce_advance", "ce_cleaning", "ce_expense", "sede"].reduce((t, ch) => t + val(ch), 0);
+  // vale (ce_advance) é adiantamento da comissão: já está em "comissao", não soma de novo (decisão do Airton, 2026-12-16)
+  const desp = ["comissao", "custoUso", "custoProd", "taxa", "ce_cleaning", "ce_expense", "sede"].reduce((t, ch) => t + val(ch), 0);
   const res = rec - desp, ret = val("ce_withdrawal");
   return { L, val, rec, desp, res, ret, dias, nComandas: k.data.length, comandas: k.data, ces: ce.data };
 }
@@ -8128,12 +8129,12 @@ const FX_LINHAS = [
   { k: "custoProd", t: "Custo dos produtos vendidos", s: -1, sec: "desp", ed: true },
   { k: "custoUso", t: "Custo dos produtos usados", s: -1, sec: "desp", ed: true },
   { k: "taxa", t: "Taxas de cartão", s: -1, sec: "desp", ed: true, dica: "Agendado e projeção: mesma proporção das taxas sobre as receitas nos meses-base." },
-  { k: "ce_advance", t: "Vales e adiantamentos a profissionais", s: -1, sec: "desp", ed: true },
   { k: "ce_cleaning", t: "Limpeza", s: -1, sec: "desp", ed: true },
   { k: "ce_expense", t: "Outras despesas do caixa", s: -1, sec: "desp", ed: true },
   { k: "sede", t: "Despesas fixas da sede", s: -1, sec: "desp", ed: true, dica: "Valor mensal cadastrado em Caixa › Despesas da sede. Nos meses futuros aparece como compromisso (agendado)." },
   { k: "despPlan", t: "Despesas planejadas", s: -1, sec: "desp", ed: true, plan: true, dica: "Linha livre para investimentos, reformas, 13º etc. (clique na célula do mês)." },
   { tot: "desp", t: "Total de despesas" },
+  { info: "ce_advance", t: "Vales a profissionais (adiantamento da comissão, não soma)" },
   { tot: "res", t: "Resultado do mês" },
   { g: "Dinheiro" },
   { k: "divida", t: "(−) Fiado: dívidas que ficaram em aberto", s: -1, sec: "din", ed: true, dica: "Comandas fechadas com valor a receber: faturou, mas o dinheiro não entrou." },
@@ -8142,7 +8143,7 @@ const FX_LINHAS = [
   { tot: "saldo", t: "Saldo do mês em dinheiro" },
   { tot: "acum", t: "Saldo acumulado na janela" },
 ];
-const FX_MEDIA = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_advance", "ce_cleaning", "ce_expense", "ce_withdrawal"];
+const FX_MEDIA = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_cleaning", "ce_expense", "ce_withdrawal"];
 const FX_CRESCE = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros", "prepUso"];
 
 $("fxAntes").onclick = () => { fxIni = maSomarMes(fxIni, -1); carregarFluxo(); };
@@ -8224,7 +8225,7 @@ function fxMesValores(m) {
     const alvo = (k) => (B[k] || 0) * (FX_CRESCE.includes(k) ? f : 1);
     // serviços: projeção completa o que falta depois do realizado e (se estiver à vista) do agendado
     V.servProj.p = Math.max(0, alvo("serv") - V.serv.r - (fxVer.a ? V.ag.a : 0));
-    for (const k of ["prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_advance", "ce_cleaning", "ce_expense", "ce_withdrawal"]) V[k].p = Math.max(0, alvo(k) - V[k].r);
+    for (const k of ["prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_cleaning", "ce_expense", "ce_withdrawal"]) V[k].p = Math.max(0, alvo(k) - V[k].r);
     if (m > atual) V.sede.a = sedeMes;
   }
   for (const [k, v] of Object.entries(aj)) if (V[k] && fut) { V[k].p = v; V[k].aj = true; if (k === "sede") V.sede.a = 0; }
@@ -8237,7 +8238,7 @@ function fxMesValores(m) {
     if (!aj.taxa) { V.taxa.a = raz.tx * V.ag.a; V.taxa.p = raz.tx * Math.max(0, recP); }
   }
   for (const k in V) { V[k].a = Math.round(V[k].a); V[k].p = Math.round(V[k].p); }
-  V._info = { pacUso: c && m <= atual ? c.val("pacUso") : 0, cortesia: c && m <= atual ? c.val("cortesia") : 0 };
+  V._info = { pacUso: c && m <= atual ? c.val("pacUso") : 0, cortesia: c && m <= atual ? c.val("cortesia") : 0, ce_advance: c && m <= atual ? c.val("ce_advance") : 0 };
   return V;
 }
 const fxSoma = (x) => (fxVer.r ? x.r : 0) + (fxVer.a ? x.a : 0) + (fxVer.p ? x.p : 0);
@@ -9201,8 +9202,9 @@ async function carregarCaixaDia() {
     + lin("pacUso", "Sessões de pacote usadas (já faturadas na venda)", { cls: "info" })
     + `<tr class="info"><td>Comandas fechadas</td><td>${C.nComandas}</td></tr>`;
   $("cdDesp").innerHTML = lin("comissao", "Comissões", { sempre: true }) + lin("custoUso", "Produtos usados (custo)") + lin("custoProd", "Produtos vendidos (custo)")
-    + lin("taxa", "Taxas de cartão") + lin("ce_advance", "Adiantamentos a profissionais") + lin("ce_cleaning", "Limpeza") + lin("ce_expense", "Despesas extras")
-    + lin("sede", `Despesas da sede (${dias.length} dia${dias.length > 1 ? "s" : ""})`) + `<tr class="tot"><td>Total de despesas</td><td>${reais(desp)}</td></tr>`;
+    + lin("taxa", "Taxas de cartão") + lin("ce_cleaning", "Limpeza") + lin("ce_expense", "Despesas extras")
+    + lin("sede", `Despesas da sede (${dias.length} dia${dias.length > 1 ? "s" : ""})`) + `<tr class="tot"><td>Total de despesas</td><td>${reais(desp)}</td></tr>`
+    + lin("ce_advance", "Vales a profissionais (adiantamento da comissão, já está em Comissões; não soma)", { cls: "info" });
   $("cdRes").innerHTML = `<tr class="tot cd-res"><td>Resultado ${umDia ? "do dia" : "do período"} (faturado − despesas)</td><td style="${cor(res)}">${reais(res)}</td></tr>`
     + (val("aReceber") ? `<tr class="info"><td>Previsto com os agendamentos a receber (antes das comissões deles)</td><td>${reais(res + val("aReceber"))}</td></tr>` : "");
   // Dinheiro do caixa (regime de caixa): o que de fato entrou, por forma de pagamento

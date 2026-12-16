@@ -169,7 +169,7 @@ export function resumo(D: Dados, de: string, ate: string, profId: string | null 
   };
   if (!profId) {
     // despesas como no Caixa: comissões, custo dos produtos, taxa de cartão, lançamentos e sede (rateio diário)
-    const ce = D.lancamentos.filter((e) => e.entry_date >= de && e.entry_date <= ate && ["advance", "cleaning", "expense"].includes(e.kind))
+    const ce = D.lancamentos.filter((e) => e.entry_date >= de && e.entry_date <= ate && ["cleaning", "expense"].includes(e.kind)) // vale (advance) já está nas comissões
       .reduce((t, e) => t + e.amount_cents, 0);
     const sedeL = Array.isArray(D.settings.caixa_sede) ? D.settings.caixa_sede
       : (D.settings.projecao?.prem?.estrutura ?? D.settings.projecao?.estrutura) ? [{ mensal_cents: Math.round(Number(D.settings.projecao.prem?.estrutura ?? D.settings.projecao.estrutura) * 100) }] : [];
