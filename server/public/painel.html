@@ -1035,6 +1035,8 @@
   .fx-tab td .fx-i { display:inline-block; width:14px; height:14px; line-height:14px; text-align:center; border-radius:50%; font-size:9.5px; font-style:normal; background:var(--bg); color:var(--muted); margin-left:4px; cursor:help; }
   .fx-graf { display:flex; align-items:flex-end; gap:4px; height:110px; margin:0 0 10px; padding:0 4px 0 230px; }
   @media (max-width:700px) { .fx-graf { padding-left:4px; } }
+  .fx-gbtn { padding:4px 9px; display:inline-flex; align-items:center; } .fx-gbtn svg { fill:currentColor; }
+  .fx-gbtn[aria-pressed="true"] { background:var(--brand); color:#fff; border-color:var(--brand); }
   .fx-gm { flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:26px; }
   .fx-gb { display:flex; align-items:flex-end; gap:2px; height:82px; width:100%; justify-content:center; }
   .fx-gb i { display:block; width:38%; max-width:16px; border-radius:3px 3px 0 0; min-height:1px; }
@@ -1590,13 +1592,14 @@
             <label class="fx-chip p"><input type="checkbox" data-fxver="p"> Projeção</label>
           </span>
           <span style="flex:1"></span>
+          <button class="ghost fx-gbtn" id="fxGrafBtn" aria-pressed="false" title="Mostrar gráfico de receitas x despesas" aria-label="Mostrar ou ocultar o gráfico"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2" y="10" width="3.5" height="8" rx="1"/><rect x="8.25" y="5" width="3.5" height="13" rx="1"/><rect x="14.5" y="8" width="3.5" height="10" rx="1"/></svg></button>
           <button class="ghost" id="fxXlsx">Baixar planilha (xlsx)</button>
         </div>
         <div id="fxKpis" class="fx-kpis"></div>
       </div>
       <div class="card fx-card">
         <div class="fx-leg"><span class="fx-l r">realizado</span><span class="fx-l a">agendado, ainda não realizado</span><span class="fx-l p">projeção</span><span class="fx-l aj">ajuste seu</span><span class="muted">Clique num valor projetado (mês atual em diante) para ajustar. Clique num valor realizado para ver o detalhe.</span></div>
-        <div class="fx-graf" id="fxGraf"></div>
+        <div class="fx-graf hidden" id="fxGraf"></div>
         <div class="fx-wrap"><table class="fx-tab"><thead id="fxCab"></thead><tbody id="fxCorpo"></tbody></table></div>
         <div id="fxDet" class="fx-det hidden"></div>
       </div>
@@ -2185,7 +2188,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -8149,6 +8152,10 @@ const FX_CRESCE = ["serv", "prod", "prodUso", "pacVenda", "cred", "outros", "pre
 $("fxAntes").onclick = () => { fxIni = maSomarMes(fxIni, -1); carregarFluxo(); };
 $("fxDepois").onclick = () => { fxIni = maSomarMes(fxIni, 1); carregarFluxo(); };
 $("fxHoje").onclick = () => { fxIni = null; carregarFluxo(); };
+// gráfico receitas x despesas: nasce oculto toda vez que a tela abre; o ícone mostra/oculta
+let fxGrafOn = false;
+function fxGrafAplicar() { $("fxGraf").classList.toggle("hidden", !fxGrafOn); $("fxGrafBtn").setAttribute("aria-pressed", fxGrafOn ? "true" : "false"); $("fxGrafBtn").title = fxGrafOn ? "Ocultar gráfico" : "Mostrar gráfico de receitas x despesas"; }
+$("fxGrafBtn").onclick = () => { fxGrafOn = !fxGrafOn; fxGrafAplicar(); };
 document.querySelectorAll("[data-fxver]").forEach(c => {
   c.checked = !!fxVer[c.dataset.fxver];
   c.onchange = () => { fxVer[c.dataset.fxver] = c.checked; localStorage.setItem("painel.fluxoVer", JSON.stringify(fxVer)); if (fxD) desenharFluxo(); };
@@ -8181,7 +8188,7 @@ async function fxAgendados(de, ate) {
 
 async function carregarFluxo(forcar) {
   if (!tenantId || !ehAdmin()) return;
-  if (forcar) fxCache = {};
+  if (forcar) { fxCache = {}; fxGrafOn = false; fxGrafAplicar(); }
   const hoje = hojeLocal(), atual = hoje.slice(0, 7);
   if (!fxIni) fxIni = maSomarMes(atual, -3);
   const meses = [...Array(12)].map((_, i) => maSomarMes(fxIni, i)), ult = meses[11];
