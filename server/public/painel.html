@@ -2201,7 +2201,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões nem taxas, o resultado desses meses fica maior que o real. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção do Terrasso e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -8149,6 +8149,9 @@ const FX_LINHAS = [
   { k: "custoProd", t: "Custo dos produtos vendidos", s: -1, sec: "desp", ed: true },
   { k: "custoUso", t: "Custo dos produtos usados", s: -1, sec: "desp", ed: true },
   { k: "taxa", t: "Taxas de cartão", s: -1, sec: "desp", ed: true, dica: "Agendado e projeção: mesma proporção das taxas sobre as receitas nos meses-base." },
+  { k: "histCom", t: "Comissões estimadas (sistema anterior)", s: -1, sec: "desp", lin: "h", dica: "O sistema anterior não trouxe comissões. Estimativa: valor de cada serviço importado × % de comissão do profissional naquele serviço (ou o % dele no cadastro). Profissional não encontrado: média dos % dos profissionais ativos." },
+  { k: "histTaxa", t: "Taxas de cartão estimadas (sistema anterior)", s: -1, sec: "desp", lin: "h", dica: "Estimativa: faturamento do sistema anterior × a proporção das taxas de cartão sobre as receitas nos meses-base do Terrasso." },
+  { k: "histCusto", t: "Custo dos produtos estimado (sistema anterior)", s: -1, sec: "desp", lin: "h", dica: "Estimativa: valor de cada produto importado × (custo ÷ preço) do cadastro do produto." },
   { k: "ce_cleaning", t: "Limpeza", s: -1, sec: "desp", ed: true },
   { k: "ce_expense", t: "Outras despesas do caixa", s: -1, sec: "desp", ed: true },
   { k: "sede", t: "Despesas fixas da sede", s: -1, sec: "desp", ed: true, dica: "Valor mensal cadastrado em Caixa › Despesas da sede. Nos meses futuros aparece como compromisso (agendado)." },
@@ -8214,17 +8217,30 @@ async function fxLegado(meses) {
   if (falta.length) {
     const out = [];
     for (let i = 0; ; i += 1000) {
-      const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, value_cents, product_id")
+      const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, value_cents, product_id, service_id, professional_id, professional_name")
         .eq("tenant_id", tenantId).gte("comanda_date", falta[0] + "-01").lte("comanda_date", fxFim(falta[falta.length - 1])).order("comanda_date").range(i, i + 999);
       if (r.error) { out.length = 0; break; } // tabela ainda não criada: sem histórico, o fluxo segue normal
       out.push(...r.data); if (r.data.length < 1000) break;
     }
     for (const m of falta) fxCacheH[m] = null;
+    // o sistema anterior não trouxe comissão: estima pelo % do profissional no serviço (como no Terrasso);
+    // profissional não identificado = média dos ativos. Produto não tem comissão; custo = valor × (custo ÷ preço) do cadastro.
+    const ativos = profissionais.filter(p => p.active !== false && p.commission_pct != null);
+    const comPad = ativos.length ? ativos.reduce((t, p) => t + Number(p.commission_pct || 0), 0) / ativos.length : 0;
+    const pctDe = (x) => {
+      const pr = profissionais.find(p => p.id === x.professional_id) || (x.professional_name ? profissionais.find(p => semAcento(p.name) === semAcento(x.professional_name)) : null);
+      if (!pr) return { pct: comPad, est: true };
+      const vin = vinculos.find(y => y.professional_id === pr.id && y.service_id === x.service_id);
+      const pct = vin?.commission_pct ?? pr.commission_pct;
+      return pct == null ? { pct: comPad, est: true } : { pct: Number(pct), est: false };
+    };
     for (const x of out) {
       if (!x.comanda_date) continue;
       const m = x.comanda_date.slice(0, 7); if (!falta.includes(m)) continue;
-      const h = fxCacheH[m] || (fxCacheH[m] = { v: 0, serv: 0, prod: 0, nums: new Set(), itens: [] }), v = x.value_cents || 0;
+      const h = fxCacheH[m] || (fxCacheH[m] = { v: 0, serv: 0, prod: 0, com: 0, custo: 0, semProf: 0, nums: new Set(), itens: [] }), v = x.value_cents || 0;
       h.v += v; h[x.product_id ? "prod" : "serv"] += v; h.nums.add(x.number + "|" + x.comanda_date); h.itens.push({ ...x, v });
+      if (x.product_id) { const pd = produtos.find(p => p.id === x.product_id); if (pd?.price_cents > 0 && pd.cost_cents) h.custo += Math.round(v * pd.cost_cents / pd.price_cents); }
+      else { const c = pctDe(x); h.com += Math.round(v * c.pct / 100); if (c.est) h.semProf += v; }
     }
     for (const m of falta) if (fxCacheH[m]) fxCacheH[m].n = fxCacheH[m].nums.size;
   }
@@ -8313,6 +8329,8 @@ function fxMesValores(m) {
   for (const L of FX_LINHAS) if (L.k) V[L.k] = { r: c && m <= atual ? c.val(L.k) : 0, a: 0, p: 0, aj: false };
   V.ag.r = 0; V.servProj.r = 0; V.recPlan.r = 0; V.despPlan.r = 0;
   V.hist.r = fxHv(m); // comandas importadas do sistema anterior: receita realizada daquele mês
+  // despesas estimadas das comandas importadas (o sistema anterior não trouxe comissão, taxa nem custo)
+  V.histCom.r = fxHv(m, "com"); V.histCusto.r = fxHv(m, "custo"); V.histTaxa.r = Math.round(fxHv(m) * (fxD.raz?.tx || 0));
   const hServ = fxD.hb ? fxHv(m, "serv") : 0, hProd = fxD.hb ? fxHv(m, "prod") : 0;
   const agM = ag.filter(x => x.mes === m);
   V.ag.a = agM.reduce((t, x) => t + x.v, 0); V.ag.det = agM;
@@ -8383,9 +8401,9 @@ function desenharFluxo() {
       if (x.aj && fxVer.p) cls.push("c-aj");
       if (!v) cls.push("z");
       const podeEd = L.ed && fxVer.p && m >= atual, podeDet = x.r && fxVer.r && m <= atual && fxD.R[m]?.L[L.k]?.det?.length;
-      if (L.k === "hist" && v) cls.push("c-h");
+      if (L.lin === "h" && v) cls.push("c-h");
       if (podeEd) cls.push("ed"); else if (podeDet || (L.k === "ag" && x.a) || (L.k === "hist" && x.r && fxVer.r)) cls.push("dt");
-      const tit = [L.t + " · " + fxNomeLongo(m), x.r ? `Realizado: ${reais(x.r)}` : "", x.a ? `Agendado: ${reais(x.a)}` : "", x.p ? `Projeção${x.aj ? " (ajuste seu)" : ""}: ${reais(x.p)}` : "", podeEd ? "Clique para ajustar a projeção" : ""].filter(Boolean).join("\n");
+      const tit = [L.t + " · " + fxNomeLongo(m), L.k === "histCom" && fxD.H[m]?.semProf ? `${reais(fxD.H[m].semProf)} em serviços sem profissional identificado (usada a média dos %)` : "", x.r ? `Realizado: ${reais(x.r)}` : "", x.a ? `Agendado: ${reais(x.a)}` : "", x.p ? `Projeção${x.aj ? " (ajuste seu)" : ""}: ${reais(x.p)}` : "", podeEd ? "Clique para ajustar a projeção" : ""].filter(Boolean).join("\n");
       return `<td class="${cls.join(" ")}" data-fxm="${m}" data-fxk="${L.k}" title="${esc(tit)}">${fxNum(v)}</td>`;
     }).join("");
     const rc = L.lin === "a" ? "fx-lin-a" : L.lin === "h" ? "fx-lin-h" : (L.lin === "p" || L.plan) ? "fx-lin-p" : "";
