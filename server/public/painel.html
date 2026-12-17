@@ -1022,9 +1022,11 @@
   .fx-tab tr.fx-res td:first-child { background:var(--tint); color:var(--brand); }
   .fx-tab tr.fx-info td { color:var(--muted); font-style:italic; font-size:10.5px; }
   /* histórico do sistema anterior: só leitura, nunca soma nos totais */
-  .fx-chip.h { background:#eef1f4; color:#4f5f6e; } .fx-chip.cmp { background:#fff; color:var(--muted); font-weight:500; }
+  .fx-chip.h { background:#eef1f4; color:#4f5f6e; }
   .fx-l.h::before { background:#eef1f4; border:1px dotted #8c9aa8; }
   .fx-tab tr.fx-g.fx-gh td { background:#eef1f4; color:#4f5f6e; }
+  .fx-tab tr.fx-lin-h td:first-child { color:#4f5f6e; }
+  .fx-tab td.c-h { background:#f1f4f6; color:#4f5f6e; }
   .fx-tab tr.fx-hist td { color:#4f5f6e; background:#f7f9fa; }
   .fx-tab tr.fx-hist td:first-child { background:#f7f9fa; }
   .fx-tab tr.fx-hist td.atual { background:#f1f4f6; }
@@ -1599,8 +1601,7 @@
             <label class="fx-chip r"><input type="checkbox" data-fxver="r"> Realizado</label>
             <label class="fx-chip a"><input type="checkbox" data-fxver="a"> Agendado</label>
             <label class="fx-chip p"><input type="checkbox" data-fxver="p"> Projeção</label>
-            <label class="fx-chip h" title="Comandas importadas do sistema anterior. Só leitura: não entram nos totais, no Caixa, no Gerencial nem nas comissões."><input type="checkbox" data-fxver="h"> Sistema anterior</label>
-            <label class="fx-chip cmp" title="Mostra as receitas do mesmo mês no ano anterior e a variação"><input type="checkbox" data-fxver="cmp"> Comparar com o ano anterior</label>
+            <label class="fx-chip h" title="Comandas importadas do sistema anterior: entram nas receitas e no saldo do fluxo, numa linha própria. Não entram no Caixa, no Gerencial nem nas comissões."><input type="checkbox" data-fxver="h"> Sistema anterior</label>
           </span>
           <span style="flex:1"></span>
           <button class="ghost fx-gbtn" id="fxGrafBtn" aria-pressed="false" title="Mostrar gráfico de receitas x despesas" aria-label="Mostrar ou ocultar o gráfico"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2" y="10" width="3.5" height="8" rx="1"/><rect x="8.25" y="5" width="3.5" height="13" rx="1"/><rect x="14.5" y="8" width="3.5" height="10" rx="1"/></svg></button>
@@ -1609,7 +1610,7 @@
         <div id="fxKpis" class="fx-kpis"></div>
       </div>
       <div class="card fx-card">
-        <div class="fx-leg"><span class="fx-l r">realizado</span><span class="fx-l a">agendado, ainda não realizado</span><span class="fx-l p">projeção</span><span class="fx-l aj">ajuste seu</span><span class="fx-l h" id="fxLegH">sistema anterior (só leitura)</span><span class="muted">Clique num valor projetado (mês atual em diante) para ajustar. Clique num valor realizado para ver o detalhe.</span></div>
+        <div class="fx-leg"><span class="fx-l r">realizado</span><span class="fx-l a">agendado, ainda não realizado</span><span class="fx-l p">projeção</span><span class="fx-l aj">ajuste seu</span><span class="fx-l h" id="fxLegH">sistema anterior (importado)</span><span class="muted">Clique num valor projetado (mês atual em diante) para ajustar. Clique num valor realizado para ver o detalhe.</span></div>
         <div class="fx-graf hidden" id="fxGraf"></div>
         <div class="fx-wrap"><table class="fx-tab"><thead id="fxCab"></thead><tbody id="fxCorpo"></tbody></table></div>
         <div id="fxDet" class="fx-det hidden"></div>
@@ -1621,7 +1622,7 @@
             <select id="fxBase"><option value="3">média dos últimos 3 meses fechados</option><option value="6">média dos últimos 6 meses fechados</option><option value="12">média dos últimos 12 meses fechados</option><option value="saz">mesmo mês do ano anterior (sazonal)</option></select></label>
           <label><span id="fxCrescTxt">Crescimento por mês (%)</span><input id="fxCresc" inputmode="decimal" placeholder="0"></label>
           <div style="display:flex;gap:8px;align-items:end"><button id="fxSalvarPrem">Salvar premissas</button><button class="ghost" id="fxLimparAj">Apagar ajustes manuais</button></div>
-          <label class="chk" style="grid-column:1/-1;margin:0"><input type="checkbox" id="fxHistBase"> Usar também o histórico do sistema anterior na base da projeção (serviços e produtos). Desligado = a projeção usa só o que foi feito no Terrasso.</label>
+          <label class="chk" style="grid-column:1/-1;margin:0"><input type="checkbox" id="fxHistBase"> Usar também o histórico do sistema anterior na base da projeção (serviços e produtos). Desmarcado = a projeção usa só o que foi feito no Terrasso.</label>
         </div>
         <p class="muted" style="font-size:12px;margin:8px 0 0" id="fxPremTxt"></p>
       </details>
@@ -2200,7 +2201,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra embaixo, só para leitura, o faturamento e o número de comandas importadas do sistema anterior em cada mês (clique para ver as comandas); esses valores nunca entram nos totais, no Caixa, no Gerencial nem nas comissões. <b>Comparar com o ano anterior</b> mostra as receitas do mesmo mês um ano antes e a variação; dos dois lados soma o Terrasso mais o sistema anterior nos dias sem Terrasso, para medir os anos do mesmo jeito. Nas premissas, você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b> e ligar <b>usar também o histórico do sistema anterior</b>; as duas opções começam desligadas. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões nem taxas, o resultado desses meses fica maior que o real. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -8117,7 +8118,7 @@ const sedeDe = (settings) => Array.isArray(settings.caixa_sede) ? settings.caixa
 // numa comanda fechada. Projeção = média dos últimos meses fechados (com movimento) × crescimento, menos o que já foi realizado
 // ou agendado no mês; o administrador pode ajustar qualquer valor projetado (tenants.settings.fluxo_caixa.ajustes).
 let fxIni = null, fxCfg = null, fxD = null, fxCache = {};
-const FX_VER0 = { r: true, a: true, p: true, h: true, cmp: false };
+const FX_VER0 = { r: true, a: true, p: true, h: true };
 let fxVer = (() => { try { return { ...FX_VER0, ...JSON.parse(localStorage.getItem("painel.fluxoVer") || "{}") }; } catch { return { ...FX_VER0 }; } })();
 const FX_MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const fxNome = (ym) => `${FX_MES[Number(ym.slice(5, 7)) - 1]}/${ym.slice(2, 4)}`;
@@ -8136,9 +8137,11 @@ const FX_LINHAS = [
   { k: "pacVenda", t: "Pacotes vendidos", s: 1, sec: "rec", ed: true, dica: "Venda do pacote entra inteira no mês da venda; as sessões usadas depois não somam de novo." },
   { k: "cred", t: "Créditos vendidos (antecipados)", s: 1, sec: "rec", ed: true, dica: "Crédito antecipado entra no mês do depósito; o uso depois é descontado na linha (−) abaixo." },
   { k: "outros", t: "Outras receitas", s: 1, sec: "rec", ed: true },
+  { k: "hist", t: "Sistema anterior (comandas importadas)", s: 1, sec: "rec", lin: "h", dica: "Comandas importadas do sistema anterior (Implantação › Importação), pela data da comanda. Entram nas receitas e no saldo do fluxo; não entram no Caixa, no Gerencial nem nas comissões, e não trouxeram comissão nem taxa de cartão. Clique no mês para ver as comandas." },
   { k: "recPlan", t: "Receitas planejadas", s: 1, sec: "rec", ed: true, plan: true, dica: "Linha livre para você lançar receitas previstas (clique na célula do mês)." },
   { k: "prepUso", t: "(−) Serviços pagos com crédito já vendido", s: -1, sec: "rec", ed: true, dica: "Já contado quando o crédito foi vendido; sai aqui para não somar duas vezes." },
   { tot: "rec", t: "Total de receitas" },
+  { info: "histN", t: "Comandas no sistema anterior (quantidade)", qtd: true },
   { info: "pacUso", t: "Sessões de pacote usadas (já faturadas na venda)" },
   { info: "cortesia", t: "Cortesias (valor de tabela, não soma)" },
   { g: "Despesas" },
@@ -8172,7 +8175,7 @@ function fxGrafAplicar() { $("fxGraf").classList.toggle("hidden", !fxGrafOn); $(
 $("fxGrafBtn").onclick = () => { fxGrafOn = !fxGrafOn; fxGrafAplicar(); };
 document.querySelectorAll("[data-fxver]").forEach(c => {
   c.checked = !!fxVer[c.dataset.fxver];
-  c.onchange = () => { fxVer[c.dataset.fxver] = c.checked; localStorage.setItem("painel.fluxoVer", JSON.stringify(fxVer)); if (c.dataset.fxver === "cmp" && c.checked) carregarFluxo(); else if (fxD) desenharFluxo(); };
+  c.onchange = () => { fxVer[c.dataset.fxver] = c.checked; localStorage.setItem("painel.fluxoVer", JSON.stringify(fxVer)); if (fxD) desenharFluxo(); };
 });
 
 async function fxAgendados(de, ate) {
@@ -8184,10 +8187,11 @@ async function fxAgendados(de, ate) {
     if (r.error) { erro(r.error); return null; }
     out.push(...r.data); if (r.data.length < 1000) break;
   }
-  const fechados = new Set();
-  for (let i = 0; i < out.length; i += 150) {
-    const ids = out.slice(i, i + 150).map(a => a.id);
-    const r = await sb.from("comanda_items").select("appointment_id, comandas(status)").eq("tenant_id", tenantId).in("appointment_id", ids);
+  // comandas dos agendamentos: lotes de 150 ids, todos em paralelo
+  const fechados = new Set(), lotes = [];
+  for (let i = 0; i < out.length; i += 150) lotes.push(out.slice(i, i + 150).map(a => a.id));
+  const rs = await Promise.all(lotes.map(ids => sb.from("comanda_items").select("appointment_id, comandas(status)").eq("tenant_id", tenantId).in("appointment_id", ids)));
+  for (const r of rs) {
     if (r.error) { erro(r.error); return null; }
     for (const x of r.data) if (x.comandas?.status === "closed") fechados.add(x.appointment_id);
   }
@@ -8200,70 +8204,87 @@ async function fxAgendados(de, ate) {
   });
 }
 
-// Comandas importadas do sistema anterior (legacy_comanda_items): SÓ HISTÓRICO (decisão do Airton, 2026-12-11).
-// Aparecem numa linha própria, só leitura; nunca entram nos totais, no Caixa, no Gerencial nem nas comissões.
-// Só entram na projeção ou na comparação com o ano anterior se o administrador ligar (desligado por padrão).
-async function fxLegado(de, ate) {
-  const out = [];
-  for (let i = 0; ; i += 1000) {
-    const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, professional_name, value_cents, service_id, product_id")
-      .eq("tenant_id", tenantId).gte("comanda_date", de).lte("comanda_date", ate).order("comanda_date").range(i, i + 999);
-    if (r.error) return []; // tabela ainda não criada: sem histórico, o fluxo segue normal
-    out.push(...r.data); if (r.data.length < 1000) break;
+// Comandas importadas do sistema anterior (legacy_comanda_items). No Fluxo de caixa entram nas receitas e no saldo,
+// numa linha própria (decisão do Airton, 2026-12-17: são comandas distintas das do Terrasso). Continuam fora do Caixa,
+// do Gerencial e das comissões.
+// Cache por mês (fxCacheH / fxCacheAg): ao andar ‹ › só o mês novo é buscado no banco.
+let fxCacheH = {}, fxCacheAg = {}, fxSettings = null, fxSeq = 0;
+async function fxLegado(meses) {
+  const falta = meses.filter(m => !(m in fxCacheH)).sort();
+  if (falta.length) {
+    const out = [];
+    for (let i = 0; ; i += 1000) {
+      const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, value_cents, product_id")
+        .eq("tenant_id", tenantId).gte("comanda_date", falta[0] + "-01").lte("comanda_date", fxFim(falta[falta.length - 1])).order("comanda_date").range(i, i + 999);
+      if (r.error) { out.length = 0; break; } // tabela ainda não criada: sem histórico, o fluxo segue normal
+      out.push(...r.data); if (r.data.length < 1000) break;
+    }
+    for (const m of falta) fxCacheH[m] = null;
+    for (const x of out) {
+      if (!x.comanda_date) continue;
+      const m = x.comanda_date.slice(0, 7); if (!falta.includes(m)) continue;
+      const h = fxCacheH[m] || (fxCacheH[m] = { v: 0, serv: 0, prod: 0, nums: new Set(), itens: [] }), v = x.value_cents || 0;
+      h.v += v; h[x.product_id ? "prod" : "serv"] += v; h.nums.add(x.number + "|" + x.comanda_date); h.itens.push({ ...x, v });
+    }
+    for (const m of falta) if (fxCacheH[m]) fxCacheH[m].n = fxCacheH[m].nums.size;
   }
-  const H = {};
-  for (const x of out) {
-    if (!x.comanda_date) continue;
-    const m = x.comanda_date.slice(0, 7), h = H[m] || (H[m] = { v: 0, serv: 0, prod: 0, nums: new Set(), itens: [] }), v = x.value_cents || 0;
-    h.v += v; h[x.product_id ? "prod" : "serv"] += v; h.nums.add(x.number); h.itens.push({ ...x, v });
-  }
-  for (const h of Object.values(H)) h.n = h.nums.size;
+  const H = {}; for (const m of meses) if (fxCacheH[m]) H[m] = fxCacheH[m];
   return H;
 }
-// parte do histórico que não se sobrepõe ao Terrasso: dias sem comanda fechada no Terrasso naquele mês
-// (evita contar duas vezes o mês da troca de sistema)
-function fxHistLivre(m) {
-  const h = fxD.H[m]; if (!h) return { serv: 0, prod: 0, v: 0 };
-  const dT = new Set((fxD.R[m]?.comandas || []).map(c => fxDiaDe(c.closed_at)));
-  const o = { serv: 0, prod: 0, v: 0 };
-  for (const x of h.itens) if (!dT.has(x.comanda_date)) { o[x.product_id ? "prod" : "serv"] += x.v; o.v += x.v; }
-  return o;
+// agendados por mês, com cache: só busca os meses que ainda não foram buscados
+async function fxAgendadosMeses(meses) {
+  const falta = meses.filter(m => !(m in fxCacheAg)).sort();
+  if (falta.length) {
+    const lst = await fxAgendados(falta[0] + "-01", fxFim(falta[falta.length - 1]));
+    if (!lst) return null;
+    for (const m of falta) fxCacheAg[m] = [];
+    for (const x of lst) if (x.mes in fxCacheAg && falta.includes(x.mes)) fxCacheAg[x.mes].push(x);
+  }
+  return meses.flatMap(m => fxCacheAg[m] || []);
 }
-// receitas de um mês passado: Terrasso + histórico dos dias sem Terrasso
-const fxRecAno = (m) => (fxD.R[m]?.rec || 0) + fxHistLivre(m).v;
+const fxHv = (m, k = "v") => fxD.H[m]?.[k] || 0;
 
 async function carregarFluxo(forcar) {
   if (!tenantId || !ehAdmin()) return;
-  if (forcar) { fxCache = {}; fxGrafOn = false; fxGrafAplicar(); }
+  if (forcar) { fxCache = {}; fxCacheH = {}; fxCacheAg = {}; fxSettings = null; fxGrafOn = false; fxGrafAplicar(); }
+  const seq = ++fxSeq; // cliques rápidos em ‹ ›: só a última chamada desenha
   const hoje = hojeLocal(), atual = hoje.slice(0, 7);
   if (!fxIni) fxIni = maSomarMes(atual, -3);
   const meses = [...Array(12)].map((_, i) => maSomarMes(fxIni, i)), ult = meses[11];
   $("fxTitulo").textContent = `${fxNome(meses[0])} a ${fxNome(ult)}`;
   $("fxHoje").classList.toggle("on", fxIni === maSomarMes(atual, -3));
-  $("fxCorpo").innerHTML = '<tr><td colspan="14" class="muted">Calculando…</td></tr>';
-  const st = await sb.from("tenants").select("settings").eq("id", tenantId).single();
-  if (st.error) return erro(st.error);
-  const settings = st.data?.settings || {}; cdSede = sedeDe(settings);
-  fxCfg = { base: 3, cresc: 0, ajustes: {}, hist_base: false, ...(settings.fluxo_caixa || {}) };
-  const saz = fxCfg.base === "saz", hb = !!fxCfg.hist_base;
+  // só mostra "Calculando…" se houver mês novo a buscar
+  if (!fxD || meses.some(m => (m < atual && !fxCache[m]) || !(m in fxCacheH))) $("fxCorpo").style.opacity = ".45";
+  if (!fxSettings) {
+    const st = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+    if (st.error) return erro(st.error);
+    fxSettings = st.data?.settings || {};
+  }
+  const settings = fxSettings; cdSede = sedeDe(settings);
+  // histórico na base vem ligado por padrão (o Airton concordou em 2026-12-17); desligado só se ele desmarcar e salvar
+  fxCfg = { base: 3, cresc: 0, ajustes: {}, ...(settings.fluxo_caixa || {}) };
+  fxCfg.hist_base = fxCfg.hist_base !== false;
+  const saz = fxCfg.base === "saz", hb = fxCfg.hist_base;
   const nb = saz ? 3 : Number(fxCfg.base) || 3, base = [...Array(nb)].map((_, i) => maSomarMes(atual, i - nb));
-  // ano anterior: para comparar (todos os meses da janela) e para a projeção sazonal (meses do atual em diante)
-  const ant = [...new Set([...(fxVer.cmp ? meses : []), ...(saz ? meses.filter(m => m >= atual) : [])])].map(m => maSomarMes(m, -12));
+  // sazonal: cada mês futuro parte do mesmo mês do ano anterior
+  const ant = saz ? meses.filter(m => m >= atual).map(m => maSomarMes(m, -12)) : [];
   const precisa = [...new Set([...meses.filter(m => m <= atual), ...base, ...ant])].sort();
-  // meses passados ficam guardados enquanto a tela está aberta; o mês atual é sempre recalculado
-  const calc = await Promise.all(precisa.map(m => (m < atual && fxCache[m]) ? fxCache[m] : cdCalcular(m + "-01", fxFim(m), settings)));
-  if (calc.some(c => !c)) return;
-  const R = {}; precisa.forEach((m, i) => { R[m] = calc[i]; if (m < atual) fxCache[m] = calc[i]; });
-  const [ag, H] = await Promise.all([
-    ult >= atual ? fxAgendados((meses[0] > atual ? meses[0] : atual) + "-01", fxFim(ult)) : [],
-    fxLegado(precisa[0] < meses[0] ? precisa[0] + "-01" : meses[0] + "-01", fxFim(ult)),
+  // meses passados ficam guardados enquanto a tela está aberta (o mês atual também; recarrega ao reabrir a tela)
+  const futuros = meses.filter(m => m >= atual);
+  const [calc, ag, H] = await Promise.all([
+    Promise.all(precisa.map(m => fxCache[m] ? fxCache[m] : cdCalcular(m + "-01", fxFim(m), settings))),
+    futuros.length ? fxAgendadosMeses(futuros) : [],
+    fxLegado([...new Set([...meses, ...precisa])]),
   ]);
-  if (!ag) return;
+  if (seq !== fxSeq) return;
+  $("fxCorpo").style.opacity = "";
+  if (calc.some(c => !c) || !ag) return;
+  const R = {}; precisa.forEach((m, i) => { R[m] = calc[i]; fxCache[m] = calc[i]; });
   fxD = { meses, atual, hoje, R, ag, H, saz, hb };
   // base da projeção: só meses-base com movimento (o sistema pode ter começado há pouco); com o histórico ligado,
-  // serviços e produtos somam o que o sistema anterior registrou nos dias sem Terrasso
-  const hl = (m, k) => hb && (k === "serv" || k === "prod") ? fxHistLivre(m)[k] : 0;
-  const bmT = base.filter(m => R[m] && R[m].rec > 0), bm = hb ? base.filter(m => (R[m] && R[m].rec > 0) || fxHistLivre(m).v > 0) : bmT;
+  // serviços e produtos da base somam as comandas do sistema anterior
+  const hl = (m, k) => hb && (k === "serv" || k === "prod") ? fxHv(m, k) : 0;
+  const bmT = base.filter(m => R[m] && R[m].rec > 0), bm = hb ? base.filter(m => (R[m] && R[m].rec > 0) || fxHv(m) > 0) : bmT;
   const B = {}, soma = (k) => bmT.reduce((t, m) => t + R[m].val(k), 0);
   for (const k of FX_MEDIA) B[k] = bm.length ? bm.reduce((t, m) => t + (R[m]?.val(k) || 0) + hl(m, k), 0) / bm.length : 0;
   // proporções (comissão, custos, taxas) vêm só do Terrasso: o sistema anterior não trouxe comissão nem taxa
@@ -8272,9 +8293,8 @@ async function carregarFluxo(forcar) {
   const comPad = ativos.length ? ativos.reduce((t, p) => t + Number(p.commission_pct || 0), 0) / ativos.length / 100 : 0;
   const raz = { com: soma("serv") ? soma("comissao") / soma("serv") : (hb || saz ? comPad : 0), cp: soma("prod") ? soma("custoProd") / soma("prod") : 0,
     cu: soma("prodUso") ? soma("custoUso") / soma("prodUso") : 0, tx: recBase ? soma("taxa") / recBase : 0 };
-  // sazonal: cada mês futuro parte do mesmo mês do ano anterior
   const BS = {};
-  if (saz) for (const m of meses.filter(x => x >= atual)) {
+  if (saz) for (const m of futuros) {
     const a = maSomarMes(m, -12), o = {};
     for (const k of FX_MEDIA) o[k] = (R[a]?.val(k) || 0) + hl(a, k);
     BS[m] = o;
@@ -8292,6 +8312,8 @@ function fxMesValores(m) {
   const f = fxD.saz ? 1 + (Number(fxCfg.cresc) || 0) / 100 : Math.pow(1 + (Number(fxCfg.cresc) || 0) / 100, n), fut = m >= atual;
   for (const L of FX_LINHAS) if (L.k) V[L.k] = { r: c && m <= atual ? c.val(L.k) : 0, a: 0, p: 0, aj: false };
   V.ag.r = 0; V.servProj.r = 0; V.recPlan.r = 0; V.despPlan.r = 0;
+  V.hist.r = fxHv(m); // comandas importadas do sistema anterior: receita realizada daquele mês
+  const hServ = fxD.hb ? fxHv(m, "serv") : 0, hProd = fxD.hb ? fxHv(m, "prod") : 0;
   const agM = ag.filter(x => x.mes === m);
   V.ag.a = agM.reduce((t, x) => t + x.v, 0); V.ag.det = agM;
   V.comissao.a = agM.reduce((t, x) => t + x.com, 0);
@@ -8299,8 +8321,8 @@ function fxMesValores(m) {
     const bk = fxD.saz ? (fxD.BS[m] || {}) : B;
     const alvo = (k) => (bk[k] || 0) * (FX_CRESCE.includes(k) ? f : 1);
     // serviços: projeção completa o que falta depois do realizado e (se estiver à vista) do agendado
-    V.servProj.p = Math.max(0, alvo("serv") - V.serv.r - (fxVer.a ? V.ag.a : 0));
-    for (const k of ["prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_cleaning", "ce_expense", "ce_withdrawal"]) V[k].p = Math.max(0, alvo(k) - V[k].r);
+    V.servProj.p = Math.max(0, alvo("serv") - V.serv.r - hServ - (fxVer.a ? V.ag.a : 0));
+    for (const k of ["prod", "prodUso", "pacVenda", "cred", "outros", "prepUso", "ce_cleaning", "ce_expense", "ce_withdrawal"]) V[k].p = Math.max(0, alvo(k) - V[k].r - (k === "prod" ? hProd : 0));
     if (m > atual) V.sede.a = sedeMes;
   }
   for (const [k, v] of Object.entries(aj)) if (V[k] && fut) { V[k].p = v; V[k].aj = true; if (k === "sede") V.sede.a = 0; }
@@ -8313,7 +8335,7 @@ function fxMesValores(m) {
     if (!aj.taxa) { V.taxa.a = raz.tx * V.ag.a; V.taxa.p = raz.tx * Math.max(0, recP); }
   }
   for (const k in V) { V[k].a = Math.round(V[k].a); V[k].p = Math.round(V[k].p); }
-  V._info = { pacUso: c && m <= atual ? c.val("pacUso") : 0, cortesia: c && m <= atual ? c.val("cortesia") : 0, ce_advance: c && m <= atual ? c.val("ce_advance") : 0 };
+  V._info = { pacUso: c && m <= atual ? c.val("pacUso") : 0, cortesia: c && m <= atual ? c.val("cortesia") : 0, ce_advance: c && m <= atual ? c.val("ce_advance") : 0, histN: fxD.H[m]?.n || 0 };
   return V;
 }
 const fxSoma = (x) => (fxVer.r ? x.r : 0) + (fxVer.a ? x.a : 0) + (fxVer.p ? x.p : 0);
@@ -8321,7 +8343,7 @@ const fxNum = (c) => { if (!c) return "–"; const v = Math.round(c / 100); retu
 
 function fxTotais(V) {
   const T = { rec: 0, desp: 0, din: 0 };
-  for (const L of FX_LINHAS) if (L.k) T[L.sec] += L.s * fxSoma(V[L.k]);
+  for (const L of FX_LINHAS) if (L.k && !(L.lin === "h" && !fxVer.h)) T[L.sec] += L.s * fxSoma(V[L.k]);
   T.desp = -T.desp; T.res = T.rec - T.desp; T.saldo = T.res + T.din;
   return T;
 }
@@ -8336,8 +8358,9 @@ function desenharFluxo() {
   for (const L of FX_LINHAS) {
     if (L.g) { linhas.push(`<tr class="fx-g"><td>${L.g}</td><td colspan="13"></td></tr>`); continue; }
     if (L.info) {
-      const vs = VS.map(V => fxVer.r ? V._info[L.info] : 0); if (!vs.some(Boolean)) continue;
-      linhas.push(`<tr class="fx-info"><td title="Informativo, não entra nos totais">${L.t}</td>${vs.map((v, i) => `<td class="${meses[i] === atual ? "atual" : ""}">${v ? fxNum(v) : ""}</td>`).join("")}<td class="fx-tot">${fxNum(vs.reduce((a, b) => a + b, 0))}</td></tr>`);
+      const vs = VS.map(V => fxVer.r && (L.info !== "histN" || fxVer.h) ? V._info[L.info] : 0); if (!vs.some(Boolean)) continue;
+      const fq = (v) => L.qtd ? v.toLocaleString("pt-BR") : fxNum(v);
+      linhas.push(`<tr class="fx-info"><td title="Informativo, não entra nos totais">${L.t}</td>${vs.map((v, i) => `<td class="${meses[i] === atual ? "atual" : ""}">${v ? fq(v) : ""}</td>`).join("")}<td class="fx-tot">${fq(vs.reduce((a, b) => a + b, 0))}</td></tr>`);
       continue;
     }
     if (L.tot) {
@@ -8349,7 +8372,7 @@ function desenharFluxo() {
       continue;
     }
     // linhas só de agendado ou só de projeção somem quando esse tipo está escondido
-    if ((L.lin === "a" && !fxVer.a) || ((L.lin === "p" || L.plan) && !fxVer.p)) continue;
+    if ((L.lin === "a" && !fxVer.a) || ((L.lin === "p" || L.plan) && !fxVer.p) || (L.lin === "h" && (!fxVer.h || !meses.some(m => fxD.H[m])))) continue;
     let tot = 0;
     const cel = VS.map((V, i) => {
       const x = V[L.k], m = meses[i], v = fxSoma(x); tot += v;
@@ -8360,34 +8383,15 @@ function desenharFluxo() {
       if (x.aj && fxVer.p) cls.push("c-aj");
       if (!v) cls.push("z");
       const podeEd = L.ed && fxVer.p && m >= atual, podeDet = x.r && fxVer.r && m <= atual && fxD.R[m]?.L[L.k]?.det?.length;
-      if (podeEd) cls.push("ed"); else if (podeDet || (L.k === "ag" && x.a)) cls.push("dt");
+      if (L.k === "hist" && v) cls.push("c-h");
+      if (podeEd) cls.push("ed"); else if (podeDet || (L.k === "ag" && x.a) || (L.k === "hist" && x.r && fxVer.r)) cls.push("dt");
       const tit = [L.t + " · " + fxNomeLongo(m), x.r ? `Realizado: ${reais(x.r)}` : "", x.a ? `Agendado: ${reais(x.a)}` : "", x.p ? `Projeção${x.aj ? " (ajuste seu)" : ""}: ${reais(x.p)}` : "", podeEd ? "Clique para ajustar a projeção" : ""].filter(Boolean).join("\n");
       return `<td class="${cls.join(" ")}" data-fxm="${m}" data-fxk="${L.k}" title="${esc(tit)}">${fxNum(v)}</td>`;
     }).join("");
-    const rc = L.lin === "a" ? "fx-lin-a" : (L.lin === "p" || L.plan) ? "fx-lin-p" : "";
+    const rc = L.lin === "a" ? "fx-lin-a" : L.lin === "h" ? "fx-lin-h" : (L.lin === "p" || L.plan) ? "fx-lin-p" : "";
     linhas.push(`<tr class="${rc}"><td>${L.t}${L.dica ? `<span class="fx-i" title="${esc(L.dica)}">i</span>` : ""}</td>${cel}<td class="fx-tot${tot < 0 ? " neg" : ""}">${fxNum(tot)}</td></tr>`);
   }
-  // histórico do sistema anterior e comparação com o ano anterior: abaixo de tudo, só leitura, não somam
-  const td0 = (i, extra = "") => `class="${meses[i] === atual ? "atual" : ""} ${extra}"`;
-  const HS = meses.map(m => fxD.H[m]);
-  if (fxVer.h && HS.some(Boolean)) {
-    const tot = HS.reduce((t, h) => t + (h?.v || 0), 0), nTot = HS.reduce((t, h) => t + (h?.n || 0), 0);
-    linhas.push(`<tr class="fx-g fx-gh"><td>Histórico · sistema anterior</td><td colspan="13" style="text-align:left;text-transform:none;letter-spacing:0;font-weight:500">só leitura: não entra nos totais acima, no Caixa, no Gerencial nem nas comissões</td></tr>`);
-    linhas.push(`<tr class="fx-hist"><td>Faturamento no sistema anterior<span class="fx-i" title="${esc("Soma das comandas importadas do sistema anterior (Implantação › Importação), pela data da comanda. Clique num mês para ver as comandas.")}">i</span></td>${HS.map((h, i) => `<td ${td0(i, h?.v ? "dt" : "z")} data-fxm="${meses[i]}" data-fxk="hist" title="${h ? esc(`Sistema anterior · ${fxNomeLongo(meses[i])}\nServiços: ${reais(h.serv)}\nProdutos: ${reais(h.prod)}\n${h.n} comandas`) : ""}">${h ? fxNum(h.v) : "–"}</td>`).join("")}<td class="fx-tot">${fxNum(tot)}</td></tr>`);
-    linhas.push(`<tr class="fx-hist fx-q"><td>Comandas no sistema anterior</td>${HS.map((h, i) => `<td ${td0(i)}>${h?.n ? h.n.toLocaleString("pt-BR") : ""}</td>`).join("")}<td class="fx-tot">${nTot.toLocaleString("pt-BR")}</td></tr>`);
-  }
-  if (fxVer.cmp) {
-    // mesma régua dos dois lados: nos meses até o atual, este ano também soma o sistema anterior nos dias sem Terrasso
-    const ants = meses.map(m => fxRecAno(maSomarMes(m, -12))), pre = (v, a) => a ? (v - a) / a * 100 : null;
-    const atuais = meses.map((m, i) => TS[i].rec + (m <= atual ? fxHistLivre(m).v : 0));
-    const totA = ants.reduce((a, b) => a + b, 0), totR = atuais.reduce((a, b) => a + b, 0), pT = pre(totR, totA);
-    const fp = (x) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + "%";
-    linhas.push(`<tr class="fx-g fx-gh"><td>Comparação com o ano anterior</td><td colspan="13" style="text-align:left;text-transform:none;letter-spacing:0;font-weight:500">receitas do mesmo mês um ano antes: Terrasso + sistema anterior nos dias sem Terrasso</td></tr>`);
-    linhas.push(`<tr class="fx-hist"><td>Receitas do mesmo mês no ano anterior<span class="fx-i" title="${esc("Total de receitas do Terrasso naquele mês mais o faturamento do sistema anterior nos dias em que o Terrasso não teve comanda fechada (para não contar duas vezes o mês da troca).")}">i</span></td>${ants.map((v, i) => `<td ${td0(i, v ? "" : "z")} title="${esc(fxNomeLongo(maSomarMes(meses[i], -12)))}">${fxNum(v)}</td>`).join("")}<td class="fx-tot">${fxNum(totA)}</td></tr>`);
-    linhas.push(`<tr class="fx-hist"><td>Receitas deste ano (mesma conta)<span class="fx-i" title="${esc("Total de receitas acima mais, nos meses até o atual, o faturamento do sistema anterior nos dias sem Terrasso. Assim os dois anos são medidos do mesmo jeito.")}">i</span></td>${atuais.map((v, i) => `<td ${td0(i, v ? "" : "z")}>${fxNum(v)}</td>`).join("")}<td class="fx-tot">${fxNum(totR)}</td></tr>`);
-    linhas.push(`<tr class="fx-hist"><td>Variação das receitas sobre o ano anterior</td>${ants.map((a, i) => { const x = pre(atuais[i], a); return `<td ${td0(i, x == null ? "z" : x < 0 ? "neg" : "pos")} title="${esc(`${fxNomeLongo(meses[i])}: ${reais(atuais[i])} (conforme o que está marcado em Mostrar) x ${reais(a)}`)}">${fp(x)}</td>`; }).join("")}<td class="fx-tot ${pT == null ? "" : pT < 0 ? "neg" : "pos"}">${fp(pT)}</td></tr>`);
-  }
-  $("fxLegH").classList.toggle("hidden", !(fxVer.h && HS.some(Boolean)));
+  $("fxLegH").classList.toggle("hidden", !(fxVer.h && meses.some(m => fxD.H[m])));
   $("fxCorpo").innerHTML = linhas.join("");
   $("fxCorpo").querySelectorAll("td.ed").forEach(td => td.onclick = () => fxEditar(td));
   $("fxCorpo").querySelectorAll("td.dt").forEach(td => td.onclick = () => fxDetalhe(td.dataset.fxm, td.dataset.fxk));
@@ -8414,7 +8418,7 @@ function desenharFluxo() {
   $("fxPremRes").textContent = fxD.saz ? `· mesmo mês do ano anterior${hTxt}${cr ? `, ${crT}% sobre ele` : ""}`
     : b.length ? `· média de ${b.length} ${b.length > 1 ? "meses" : "mês"} (${b.map(fxNome).join(", ")})${hTxt}${cr ? `, ${crT}% ao mês` : ""}` : "· ainda não há mês fechado com movimento para usar de base";
   $("fxPremTxt").innerHTML = (fxD.saz ? `<b>Sazonal:</b> a base de cada mês futuro é o mesmo mês do ano anterior × (1 + crescimento), menos o que já foi realizado no mês. ` : `Projeção de cada linha = média dos meses-base com movimento × (1 + crescimento) por mês a partir do atual, menos o que já foi realizado no mês. `)
-    + (fxD.hb ? `<b>Histórico ligado:</b> serviços e produtos da base somam as comandas do sistema anterior nos dias em que o Terrasso não teve comanda fechada. ` : `O histórico do sistema anterior está fora da projeção (marque a opção acima para usar). `) + ` Em <b>Serviços projetados</b> também sai o que já está agendado. Comissões, custo dos produtos e taxas de cartão seguem a mesma proporção dos meses-base (hoje: comissão ${(fxD.raz.com * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% dos serviços, taxas ${(fxD.raz.tx * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das receitas). Despesas da sede vêm de Caixa › Despesas da sede (${reais(fxD.sedeMes)}/mês). Ajustes manuais ficam guardados por mês e valem até você apagar.`;
+    + (fxD.hb ? `<b>Histórico ligado:</b> serviços e produtos da base somam as comandas do sistema anterior. ` : `O histórico do sistema anterior está fora da projeção (marque a opção acima para usar). `) + ` Em <b>Serviços projetados</b> também sai o que já está agendado. Comissões, custo dos produtos e taxas de cartão seguem a mesma proporção dos meses-base (hoje: comissão ${(fxD.raz.com * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% dos serviços, taxas ${(fxD.raz.tx * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das receitas). Despesas da sede vêm de Caixa › Despesas da sede (${reais(fxD.sedeMes)}/mês). Ajustes manuais ficam guardados por mês e valem até você apagar.`;
 }
 
 function fxEditar(td) {
@@ -8442,7 +8446,7 @@ async function fxSalvarCfg(novoCfg, msg) {
   const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
   if (error) return erro(error);
   if (!data.length) return aviso("Só o dono do salão pode salvar as premissas e ajustes do fluxo.", "err");
-  fxCfg = novo.fluxo_caixa; if (typeof settingsAtuais !== "undefined") settingsAtuais = novo;
+  fxCfg = novo.fluxo_caixa; fxSettings = novo; if (typeof settingsAtuais !== "undefined") settingsAtuais = novo;
   if (msg) aviso(msg);
   carregarFluxo();
 }
@@ -8494,24 +8498,11 @@ $("fxXlsx").onclick = async () => {
   for (const L of FX_LINHAS) {
     if (L.g) { const g = ws.addRow([L.g.toUpperCase()]); g.font = { bold: true, color: { argb: "FF7A6E63" } }; continue; }
     if (L.info) continue;
-    if ((L.lin === "a" && !fxVer.a) || ((L.lin === "p" || L.plan) && !fxVer.p)) continue;
+    if ((L.lin === "a" && !fxVer.a) || ((L.lin === "p" || L.plan) && !fxVer.p) || (L.lin === "h" && !fxVer.h)) continue;
     const vs = L.tot ? TS.map(t => t[L.tot]) : VS.map(V => fxSoma(V[L.k]));
     const row = ws.addRow([L.t, ...vs.map(r), r(L.tot === "acum" ? vs[11] : vs.reduce((a, b) => a + b, 0))]);
     if (L.tot) row.font = { bold: true };
     if (!L.tot) VS.forEach((V, i) => { const x = V[L.k], so = (x.a && fxVer.a) || (x.p && fxVer.p); if (so && !(x.r && fxVer.r)) row.getCell(i + 2).font = { italic: true, color: { argb: x.p && fxVer.p ? "FF8A6420" : "FF4A6650" } }; });
-  }
-  if (fxVer.h && meses.some(m => fxD.H[m])) {
-    const g = ws.addRow(["HISTÓRICO · SISTEMA ANTERIOR (só leitura, não soma nos totais)"]); g.font = { bold: true, color: { argb: "FF4F5F6E" } };
-    const hv = meses.map(m => fxD.H[m]?.v || 0), hn = meses.map(m => fxD.H[m]?.n || 0);
-    ws.addRow(["Faturamento no sistema anterior", ...hv.map(r), r(hv.reduce((a, b) => a + b, 0))]).font = { color: { argb: "FF4F5F6E" } };
-    const rn = ws.addRow(["Comandas no sistema anterior", ...hn, hn.reduce((a, b) => a + b, 0)]); rn.font = { color: { argb: "FF4F5F6E" } }; rn.eachCell((c, i) => { if (i > 1) c.numFmt = "0"; });
-  }
-  if (fxVer.cmp) {
-    const g = ws.addRow(["COMPARAÇÃO COM O ANO ANTERIOR"]); g.font = { bold: true, color: { argb: "FF4F5F6E" } };
-    const an = meses.map(m => fxRecAno(maSomarMes(m, -12))), at = meses.map((m, i) => TS[i].rec + (m <= fxD.atual ? fxHistLivre(m).v : 0));
-    ws.addRow(["Receitas do mesmo mês no ano anterior", ...an.map(r), r(an.reduce((a, b) => a + b, 0))]);
-    ws.addRow(["Receitas deste ano (mesma conta)", ...at.map(r), r(at.reduce((a, b) => a + b, 0))]);
-    const rv = ws.addRow(["Variação das receitas (%)", ...an.map((a, i) => a ? Math.round((at[i] - a) / a * 1000) / 10 : null)]); rv.eachCell((c, i) => { if (i > 1) c.numFmt = '0.0"%"'; });
   }
   ws.getColumn(1).width = 46; for (let i = 2; i <= 14; i++) { ws.getColumn(i).width = 12; ws.getColumn(i).numFmt = '#,##0.00;[Red]-#,##0.00'; }
   const a = document.createElement("a");
