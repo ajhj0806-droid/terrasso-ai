@@ -1044,14 +1044,18 @@
   .fx-tab td.dt { cursor:pointer; } .fx-tab td.dt:hover { text-decoration:underline; }
   .fx-tab td input.fx-in { width:84px; min-height:0; padding:1px 4px; font-size:11.5px; text-align:right; }
   .fx-tab td .fx-i { display:inline-block; width:14px; height:14px; line-height:14px; text-align:center; border-radius:50%; font-size:9.5px; font-style:normal; background:var(--bg); color:var(--muted); margin-left:4px; cursor:help; }
-  .fx-graf { display:flex; align-items:flex-end; gap:4px; height:110px; margin:0 0 10px; padding:0 4px 0 230px; }
+  .fx-graf { display:flex; align-items:flex-end; gap:4px; height:132px; margin:0 0 10px; padding:0 4px 0 230px; position:relative; }
+  .fx-gleg { position:absolute; left:8px; bottom:22px; font-size:11px; color:var(--muted); line-height:1.7; }
+  .fx-gleg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  .fx-gleg i.rec { background:var(--brand); } .fx-gleg i.res { background:var(--ok); }
   @media (max-width:700px) { .fx-graf { padding-left:4px; } }
   .fx-gbtn { padding:4px 9px; display:inline-flex; align-items:center; } .fx-gbtn svg { fill:currentColor; }
   .fx-gbtn[aria-pressed="true"] { background:var(--brand); color:#fff; border-color:var(--brand); }
   .fx-gm { flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:26px; }
   .fx-gb { display:flex; align-items:flex-end; gap:2px; height:82px; width:100%; justify-content:center; }
   .fx-gb i { display:block; width:38%; max-width:16px; border-radius:3px 3px 0 0; min-height:1px; }
-  .fx-gb i.rec { background:var(--brand); } .fx-gb i.desp { background:#c8b9a8; }
+  .fx-gb i.rec { background:var(--brand); } .fx-gb i.res { background:var(--ok); } .fx-gb i.res.neg { background:var(--danger); }
+  .fx-gv.fat { color:var(--brand); } .fx-gl b { color:#8a6420; }
   .fx-gm.fut .fx-gb i { opacity:.45; }
   .fx-gv { font-size:9.5px; font-weight:700; white-space:nowrap; } .fx-gv.neg { color:var(--danger); } .fx-gv.pos { color:var(--ok); }
   .fx-gl { font-size:9.5px; color:var(--muted); }
@@ -1608,7 +1612,7 @@
             <label class="fx-chip h" title="Comandas importadas do sistema anterior: entram nas receitas e no saldo do fluxo, numa linha própria. Não entram no Caixa, no Gerencial nem nas comissões."><input type="checkbox" data-fxver="h"> Sistema anterior</label>
           </span>
           <span style="flex:1"></span>
-          <button class="ghost fx-gbtn" id="fxGrafBtn" aria-pressed="false" title="Mostrar gráfico de receitas x despesas" aria-label="Mostrar ou ocultar o gráfico"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2" y="10" width="3.5" height="8" rx="1"/><rect x="8.25" y="5" width="3.5" height="13" rx="1"/><rect x="14.5" y="8" width="3.5" height="10" rx="1"/></svg></button>
+          <button class="ghost fx-gbtn" id="fxGrafBtn" aria-pressed="false" title="Mostrar gráfico de faturamento e resultado" aria-label="Mostrar ou ocultar o gráfico"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2" y="10" width="3.5" height="8" rx="1"/><rect x="8.25" y="5" width="3.5" height="13" rx="1"/><rect x="14.5" y="8" width="3.5" height="10" rx="1"/></svg></button>
           <button class="ghost" id="fxXlsx">Baixar planilha (xlsx)</button>
         </div>
         <div id="fxKpis" class="fx-kpis"></div>
@@ -2205,7 +2209,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe, que abre num popup com o total. No popup: lançamento do caixa (limpeza, outras despesas) e item do sistema anterior podem ser editados ou excluídos ali mesmo, e a exclusão avisa que apaga o lançamento de origem; comanda e agendamento têm o botão <b>Abrir comanda</b> ou <b>Abrir na agenda</b>, onde valem as regras de sempre. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção do Terrasso e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe, que abre num popup com o total. No popup: lançamento do caixa (limpeza, outras despesas) e item do sistema anterior podem ser editados ou excluídos ali mesmo, e a exclusão avisa que apaga o lançamento de origem; comanda e agendamento têm o botão <b>Abrir comanda</b> ou <b>Abrir na agenda</b>, onde valem as regras de sempre. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de faturamento (receita total) e resultado por mês; um * no mês indica ajuste manual na projeção (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção do Terrasso e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -8182,7 +8186,7 @@ $("fxDepois").onclick = () => { fxIni = maSomarMes(fxIni, 1); carregarFluxo(); }
 $("fxHoje").onclick = () => { fxIni = null; carregarFluxo(); };
 // gráfico receitas x despesas: nasce oculto toda vez que a tela abre; o ícone mostra/oculta
 let fxGrafOn = false;
-function fxGrafAplicar() { $("fxGraf").classList.toggle("hidden", !fxGrafOn); $("fxGrafBtn").setAttribute("aria-pressed", fxGrafOn ? "true" : "false"); $("fxGrafBtn").title = fxGrafOn ? "Ocultar gráfico" : "Mostrar gráfico de receitas x despesas"; }
+function fxGrafAplicar() { $("fxGraf").classList.toggle("hidden", !fxGrafOn); $("fxGrafBtn").setAttribute("aria-pressed", fxGrafOn ? "true" : "false"); $("fxGrafBtn").title = fxGrafOn ? "Ocultar gráfico" : "Mostrar gráfico de faturamento e resultado"; }
 $("fxGrafBtn").onclick = () => { fxGrafOn = !fxGrafOn; fxGrafAplicar(); };
 document.querySelectorAll("[data-fxver]").forEach(c => {
   c.checked = !!fxVer[c.dataset.fxver];
@@ -8441,13 +8445,15 @@ function desenharFluxo() {
   $("fxCorpo").innerHTML = linhas.join("");
   $("fxCorpo").querySelectorAll("td.ed").forEach(td => td.onclick = () => fxEditar(td));
   $("fxCorpo").querySelectorAll("td.dt").forEach(td => td.onclick = () => fxDetalhe(td.dataset.fxm, td.dataset.fxk));
-  // gráfico: receitas x despesas por mês, resultado em cima
-  const mx = Math.max(1, ...TS.map(t => Math.max(t.rec, t.desp)));
-  $("fxGraf").innerHTML = meses.map((m, i) => { const t = TS[i];
-    return `<div class="fx-gm${m > atual ? " fut" : ""}" title="${esc(fxNomeLongo(m))}\nReceitas: ${reais(t.rec)}\nDespesas: ${reais(t.desp)}\nResultado: ${reais(t.res)}">
+  // gráfico: faturamento (receita total) e resultado por mês; resultado negativo em vermelho.
+  // Mês com ajuste manual na projeção leva um * no nome (explica um mês fora da curva).
+  const mx = Math.max(1, ...TS.map(t => Math.max(t.rec, Math.abs(t.res))));
+  $("fxGraf").innerHTML = `<div class="fx-gleg"><div><i class="rec"></i>Faturamento</div><div><i class="res"></i>Resultado</div></div>` + meses.map((m, i) => { const t = TS[i], aj = m >= atual && fxVer.p && Object.keys(fxCfg.ajustes?.[m] || {}).length;
+    return `<div class="fx-gm${m > atual ? " fut" : ""}" title="${esc(fxNomeLongo(m))}\nFaturamento: ${reais(t.rec)}\nDespesas: ${reais(t.desp)}\nResultado: ${reais(t.res)}${aj ? "\n* Tem ajuste manual seu na projeção deste mês" : ""}">
+      <span class="fx-gv fat">${t.rec ? fxNum(t.rec) : ""}</span>
       <span class="fx-gv ${t.res < 0 ? "neg" : t.res > 0 ? "pos" : ""}">${t.rec || t.desp ? fxNum(t.res) : ""}</span>
-      <div class="fx-gb"><i class="rec" style="height:${Math.round(Math.max(0, t.rec) / mx * 100)}%"></i><i class="desp" style="height:${Math.round(t.desp / mx * 100)}%"></i></div>
-      <span class="fx-gl">${fxNome(m)}</span></div>`; }).join("");
+      <div class="fx-gb"><i class="rec" style="height:${Math.round(Math.max(0, t.rec) / mx * 100)}%"></i><i class="res${t.res < 0 ? " neg" : ""}" style="height:${Math.round(Math.abs(t.res) / mx * 100)}%"></i></div>
+      <span class="fx-gl">${fxNome(m)}${aj ? "<b>*</b>" : ""}</span></div>`; }).join("");
   // indicadores dos 12 meses
   const S = (k) => TS.reduce((t, x) => t + x[k], 0), rec = S("rec"), desp = S("desp"), res = rec - desp;
   const agTot = VS.reduce((t, V) => t + V.ag.a, 0), fiado = VS.reduce((t, V) => t + V.divida.r, 0);
