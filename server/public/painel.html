@@ -1055,8 +1055,12 @@
   .fx-gm.fut .fx-gb i { opacity:.45; }
   .fx-gv { font-size:9.5px; font-weight:700; white-space:nowrap; } .fx-gv.neg { color:var(--danger); } .fx-gv.pos { color:var(--ok); }
   .fx-gl { font-size:9.5px; color:var(--muted); }
-  .fx-det { margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:12px; max-height:320px; overflow:auto; }
-  .fx-det table { width:100%; font-size:11.5px; } .fx-det td { padding:2px 6px; } .fx-det td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .fx-det { font-size:12.5px; width:min(940px, calc(100vw - 32px)) !important; }
+  .fx-det table { width:100%; font-size:12px; } .fx-det td, .fx-det th { padding:3px 6px; } .fx-det .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .fx-det thead th { position:sticky; top:-12px; background:#fff; z-index:2; text-align:left; font-weight:600; color:var(--muted); border-bottom:1px solid var(--line); }
+  .fx-det tfoot td { font-weight:700; border-top:2px solid var(--line); }
+  .fx-det td.ac { white-space:nowrap; text-align:right; } .fx-det td.ac button { padding:2px 8px; min-height:0; font-size:12px; margin-left:4px; }
+  .fx-det input { min-height:28px; padding:2px 6px; font-size:12px; }
   .fx-prem summary { cursor:pointer; list-style:none; } .fx-prem summary::-webkit-details-marker { display:none; }
   .fx-prem-g { display:grid; grid-template-columns:repeat(3, minmax(0, 260px)); gap:10px; margin-top:10px; align-items:end; }
   @media (max-width:800px) { .fx-prem-g { grid-template-columns:1fr; } }
@@ -1613,8 +1617,8 @@
         <div class="fx-leg"><span class="fx-l r">realizado</span><span class="fx-l a">agendado, ainda não realizado</span><span class="fx-l p">projeção</span><span class="fx-l aj">ajuste seu</span><span class="fx-l h" id="fxLegH">sistema anterior (importado)</span><span class="muted">Clique num valor projetado (mês atual em diante) para ajustar. Clique num valor realizado para ver o detalhe.</span></div>
         <div class="fx-graf hidden" id="fxGraf"></div>
         <div class="fx-wrap"><table class="fx-tab"><thead id="fxCab"></thead><tbody id="fxCorpo"></tbody></table></div>
-        <div id="fxDet" class="fx-det hidden"></div>
       </div>
+      <div id="fxDet" class="card pop fx-det hidden"></div>
       <details class="card fx-prem" id="fxPrem">
         <summary><b class="ge-tit fin">Premissas da projeção</b> <span class="muted" id="fxPremRes"></span></summary>
         <div class="fx-prem-g">
@@ -2201,7 +2205,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção do Terrasso e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe, que abre num popup com o total. No popup: lançamento do caixa (limpeza, outras despesas) e item do sistema anterior podem ser editados ou excluídos ali mesmo, e a exclusão avisa que apaga o lançamento de origem; comanda e agendamento têm o botão <b>Abrir comanda</b> ou <b>Abrir na agenda</b>, onde valem as regras de sempre. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de receitas x despesas (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção do Terrasso e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -5909,6 +5913,7 @@ $("dFechar").onclick = () => { agSel = null; dSujo = false; $("agDetalhe").class
 // Popups da agenda: Esc fecha; clicar fora fecha o detalhe (os formulários só fecham pelo botão, para não perder o que foi digitado)
 function fecharPops() {
   document.querySelectorAll(".cd-pop:not(.hidden)").forEach(x => x.classList.add("hidden"));
+  $("fxDet")?.classList.add("hidden");
   if (!$("agDetalhe").classList.contains("hidden")) $("dFechar").onclick();
   $("agNovo").classList.add("hidden"); $("agBloq").classList.add("hidden");
 }
@@ -5916,6 +5921,8 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && docume
 document.addEventListener("mousedown", (ev) => {
   const d = $("agDetalhe");
   if (!d.classList.contains("hidden") && !d.contains(ev.target) && !ev.target.closest("#msg") && !ev.target.closest("#motPop") && !dSujo) $("dFechar").onclick();
+  const fx = $("fxDet"); // detalhe do fluxo: clicar fora fecha, menos quando há uma edição aberta
+  if (fx && !fx.classList.contains("hidden") && !fx.contains(ev.target) && !ev.target.closest("#msg") && !fx.querySelector("input")) $("fxDetX")?.onclick();
 });
 // Filtra as opções de um select conforme se digita (sem acento, qualquer parte do nome)
 function filtrarSelect(inpId, selId) {
@@ -8203,7 +8210,7 @@ async function fxAgendados(de, ate) {
     const f = lerFaixa(a.period), v = Math.max(0, (a.price_cents || 0) - (a.discount_cents || 0));
     const vin = vinculos.find(x => x.professional_id === a.professional_id && x.service_id === a.service_id);
     const pct = Number(vin?.commission_pct ?? profissionais.find(p => p.id === a.professional_id)?.commission_pct ?? 0);
-    return { mes: fxMesDe(f.ini.toISOString()), quando: f.ini.toISOString(), v, com: Math.round(v * pct / 100),
+    return { ag: a.id, mes: fxMesDe(f.ini.toISOString()), quando: f.ini.toISOString(), v, com: Math.round(v * pct / 100),
       quem: `${a.clients?.full_name || "Cliente"} · ${servicos.find(s => s.id === a.service_id)?.name || ""} · ${profissionais.find(p => p.id === a.professional_id)?.name || ""}` };
   });
 }
@@ -8501,38 +8508,134 @@ $("fxLimparAj").onclick = () => {
   if (!confirm(`Apagar ${n} ajuste(s) manual(is)? Os valores voltam a ser calculados pela média.`)) return;
   fxSalvarCfg({ ...fxCfg, ajustes: {} }, "Ajustes apagados.");
 };
+// Detalhe de um valor do fluxo: popup sobre a tabela, com total e o que dá para fazer em cada lançamento.
+// Lançamento do caixa (limpeza, outras despesas, retiradas) e item do sistema anterior: edita e exclui aqui mesmo.
+// Comanda e agendamento: botão abre a tela própria, onde valem as regras de sempre (caixa fechado, comanda fechada etc.).
+let fxDetAberto = null;
+function fxPop(titulo, corpo) {
+  $("fxDet").innerHTML = `<div class="actions" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px">${titulo}</h2><button class="ghost" type="button" id="fxDetX">Fechar</button></div>${corpo}`;
+  $("fxDet").classList.remove("hidden");
+  $("fxDetX").onclick = () => { fxDetAberto = null; $("fxDet").classList.add("hidden"); };
+}
+// depois de editar ou excluir: refaz o mês no fluxo e reabre o mesmo detalhe
+async function fxDetRecarregar(m, k) {
+  delete fxCache[m]; if (k === "hist") delete fxCacheH[m];
+  await carregarFluxo();
+  if (fxDetAberto && fxDetAberto.m === m && fxDetAberto.k === k) fxDetalhe(m, k);
+}
+const fxDataDet = (x) => x.dia ? fmtDia(x.dia) : x.quando ? new Date(x.quando).toLocaleDateString("pt-BR", { timeZone: TZ }) : "";
 function fxDetalhe(m, k) {
+  fxDetAberto = { m, k };
   if (k === "hist") return fxDetalheHist(m);
   const L = FX_LINHAS.find(x => x.k === k), det = k === "ag" ? fxD.VS[fxD.meses.indexOf(m)].ag.det : (fxD.R[m]?.L[k]?.det || []);
   if (!det?.length) return;
   const lst = [...det].sort((a, b) => String(a.quando || a.dia || "").localeCompare(String(b.quando || b.dia || "")));
-  $("fxDet").classList.remove("hidden");
-  $("fxDet").innerHTML = `<div class="ag-top"><b style="flex:1">${esc(L.t)} · ${esc(fxNomeLongo(m))} · ${reais(det.reduce((t, x) => t + x.v, 0))}</b><button class="ghost" id="fxDetFechar" style="padding:2px 10px;min-height:0">Fechar</button></div>
-    <table><tbody>${lst.slice(0, 400).map(x => `<tr><td>${x.quando ? new Date(x.quando).toLocaleDateString("pt-BR", { timeZone: TZ }) : x.dia ? fmtDia(x.dia) : ""}</td><td>${esc(x.quem || "")}</td><td class="n">${reais(x.v)}</td></tr>`).join("")}</tbody></table>
-    ${lst.length > 400 ? `<p class="muted">Mostrando 400 de ${lst.length}.</p>` : ""}`;
-  $("fxDetFechar").onclick = () => $("fxDet").classList.add("hidden");
-  $("fxDet").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const tot = det.reduce((t, x) => t + x.v, 0), mostra = lst.slice(0, 500);
+  const acoes = (x, i) => {
+    if (x.entrada) return `<button class="ghost" data-fxed="${i}">Editar</button><button class="danger" data-fxdel="${i}">Excluir</button>`;
+    if (x.comanda) return `<button class="ghost" data-fxcmd="${x.comanda}">Abrir comanda</button>`;
+    if (x.ag) return `<button class="ghost" data-fxag="${i}">Abrir na agenda</button>`;
+    return "";
+  };
+  const ajuda = k === "sede" ? `<p class="muted" style="margin:4px 0 8px">Valor mensal das despesas da sede dividido pelos dias do mês. <button class="ghost" id="fxSedeBt" style="padding:2px 8px;min-height:0">Editar despesas da sede</button></p>`
+    : det.some(x => x.entrada) ? `<p class="muted" style="margin:4px 0 8px">Lançamentos do caixa. Editar ou excluir aqui altera o lançamento de origem em Finanças › Caixa.</p>`
+    : det.some(x => x.comanda) ? `<p class="muted" style="margin:4px 0 8px">Para corrigir ou excluir, abra a comanda: lá valem as regras de sempre (caixa fechado, comanda fechada).</p>`
+    : det.some(x => x.ag) ? `<p class="muted" style="margin:4px 0 8px">Para remarcar, mudar o valor ou cancelar, abra o agendamento na agenda.</p>` : "";
+  fxPop(`${esc(L.t)} · ${esc(fxNomeLongo(m))} · ${reais(tot)}`, `${ajuda}
+    <table><thead><tr><th>Data</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead>
+    <tbody>${mostra.map((x, i) => `<tr data-fxi="${i}"><td>${fxDataDet(x)}</td><td>${esc(x.quem || "")}</td><td class="n">${reais(x.v)}</td><td class="ac">${acoes(x, i)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="2">Total · ${det.length} lançamento${det.length > 1 ? "s" : ""}</td><td class="n">${reais(tot)}</td><td></td></tr></tfoot></table>
+    ${lst.length > 500 ? `<p class="muted">Mostrando 500 de ${lst.length}; o total é de todos.</p>` : ""}`);
+  const D = $("fxDet");
+  if ($("fxSedeBt")) $("fxSedeBt").onclick = () => { fecharPops(); irParaAba("caixadia"); setTimeout(() => document.querySelector('[data-abrepop="cdSedePop"]')?.click(), 50); };
+  D.querySelectorAll("[data-fxcmd]").forEach(b => b.onclick = () => { fecharPops(); comandaAberta = b.dataset.fxcmd; irParaAba("comandas"); });
+  D.querySelectorAll("[data-fxag]").forEach(b => b.onclick = () => {
+    const x = mostra[b.dataset.fxag]; fecharPops();
+    $("agData").value = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(x.quando)); agSel = x.ag;
+    irParaAba("agenda");
+  });
+  D.querySelectorAll("[data-fxdel]").forEach(b => b.onclick = async () => {
+    const x = mostra[b.dataset.fxdel];
+    if (!confirm(`Excluir "${x.quem}" (${reais(x.v)})?\n\nAtenção: isto apaga o lançamento de origem no caixa (Finanças › Caixa). Ele some do Caixa, do Gerencial e deste fluxo, e não dá para desfazer.`)) return;
+    const { error } = await sb.from("cash_entries").delete().eq("id", x.entrada);
+    if (error) return erro(error);
+    aviso("Lançamento excluído."); fxDetRecarregar(m, k);
+  });
+  D.querySelectorAll("[data-fxed]").forEach(b => b.onclick = async () => {
+    const x = mostra[b.dataset.fxed], tr = b.closest("tr");
+    const r = await sb.from("cash_entries").select("id, description, amount_cents, entry_date").eq("id", x.entrada).single();
+    if (r.error) return erro(r.error);
+    const e = r.data;
+    tr.innerHTML = `<td><input type="date" value="${e.entry_date || ""}" data-c="d" style="width:140px"></td><td><input value="${esc(e.description || "")}" data-c="t" style="width:100%"></td>
+      <td class="n"><input value="${centsBr(e.amount_cents)}" data-c="v" style="width:90px;text-align:right" inputmode="decimal"></td>
+      <td class="ac"><button class="ghost" data-c="no">Cancelar</button><button data-c="ok">Salvar</button></td>`;
+    tr.querySelector('[data-c="t"]').focus();
+    tr.querySelector('[data-c="no"]').onclick = () => fxDetalhe(m, k);
+    tr.querySelector('[data-c="ok"]').onclick = async () => {
+      const dia = tr.querySelector('[data-c="d"]').value, desc = tr.querySelector('[data-c="t"]').value.trim(), v = paraCentavos(tr.querySelector('[data-c="v"]').value);
+      if (!desc) return aviso("Informe a descrição.", "err");
+      if (!(v > 0)) return aviso("Informe o valor, por exemplo 50,00.", "err");
+      if (!dia) return aviso("Informe a data.", "err");
+      const u = await sb.from("cash_entries").update({ description: desc, amount_cents: v, entry_date: dia }).eq("id", e.id);
+      if (u.error) return erro(u.error);
+      aviso("Lançamento alterado."); delete fxCache[dia.slice(0, 7)]; fxDetRecarregar(m, k);
+    };
+  });
 }
-// comandas do sistema anterior no mês, agrupadas por número
+// itens do sistema anterior no mês (um por linha, agrupados pela comanda): editar item e valor, excluir item ou a comanda inteira
 async function fxDetalheHist(m) {
   const h = fxD.H[m]; if (!h) return;
-  $("fxDet").classList.remove("hidden");
-  $("fxDet").innerHTML = `<p class="muted">Carregando as comandas de ${esc(fxNomeLongo(m))}…</p>`;
+  fxPop(`Sistema anterior · ${esc(fxNomeLongo(m))}`, `<p class="muted">Carregando as comandas…</p>`);
   const it = [];
   for (let i = 0; ; i += 1000) {
-    const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, value_cents")
+    const r = await sb.from("legacy_comanda_items").select("id, number, comanda_date, item, client_name, professional_name, value_cents")
       .eq("tenant_id", tenantId).gte("comanda_date", m + "-01").lte("comanda_date", fxFim(m)).order("comanda_date").order("id").range(i, i + 999);
     if (r.error) return erro(r.error);
     it.push(...r.data); if (r.data.length < 1000) break;
   }
+  if (fxDetAberto?.m !== m || fxDetAberto?.k !== "hist") return;
   const G = new Map();
-  for (const x of it) { const k = x.number + "|" + x.comanda_date, g = G.get(k) || { dia: x.comanda_date, num: x.number, cli: x.client_name || "", itens: [], v: 0 }; g.itens.push(x.item); g.v += x.value_cents || 0; G.set(k, g); }
+  for (const x of it) { const k = x.number + "|" + x.comanda_date, g = G.get(k) || { k, dia: x.comanda_date, num: x.number, cli: x.client_name || "", itens: [], v: 0 }; g.itens.push(x); g.v += x.value_cents || 0; G.set(k, g); }
   const lst = [...G.values()].sort((a, b) => a.dia.localeCompare(b.dia) || String(a.num).localeCompare(String(b.num), "pt-BR", { numeric: true }));
-  $("fxDet").innerHTML = `<div class="ag-top"><b style="flex:1">Sistema anterior · ${esc(fxNomeLongo(m))} · ${reais(h.v)} em ${h.n} comandas <span class="muted" style="font-weight:400">(importadas, somam no fluxo)</span></b><button class="ghost" id="fxDetFechar" style="padding:2px 10px;min-height:0">Fechar</button></div>
-    <table><tbody>${lst.slice(0, 400).map(g => `<tr><td>${fmtDia(g.dia)}</td><td>nº ${esc(String(g.num))}</td><td>${esc(g.cli)}</td><td class="muted">${esc(g.itens.join(", "))}</td><td class="n">${reais(g.v)}</td></tr>`).join("")}</tbody></table>
-    ${lst.length > 400 ? `<p class="muted">Mostrando 400 de ${lst.length}.</p>` : ""}`;
-  $("fxDetFechar").onclick = () => $("fxDet").classList.add("hidden");
-  $("fxDet").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const tot = it.reduce((t, x) => t + (x.value_cents || 0), 0), mostra = lst.slice(0, 300), porId = new Map(it.map(x => [x.id, x]));
+  fxPop(`Sistema anterior · ${esc(fxNomeLongo(m))} · ${reais(tot)}`, `<p class="muted" style="margin:4px 0 8px">Comandas importadas. Elas somam no fluxo, mas ficam fora do Caixa, do Gerencial e das comissões. Editar ou excluir aqui altera o item de origem no histórico importado (também muda o Dashboard e a classificação da cliente).</p>
+    <table><thead><tr><th>Data</th><th>Comanda</th><th>Cliente</th><th>Item</th><th>Profissional</th><th class="n">Valor</th><th></th></tr></thead>
+    <tbody>${mostra.map(g => g.itens.map((x, j) => `<tr data-li="${x.id}"${j ? "" : ' style="border-top:1px solid var(--line)"'}><td>${j ? "" : fmtDia(g.dia)}</td><td>${j ? "" : "nº " + esc(String(g.num))}</td><td>${j ? "" : esc(g.cli)}</td>
+      <td>${esc(x.item)}</td><td class="muted">${esc(x.professional_name || "")}</td><td class="n">${reais(x.value_cents || 0)}</td>
+      <td class="ac"><button class="ghost" data-led="${x.id}">Editar</button><button class="danger" data-ldel="${x.id}">Excluir</button>${j || g.itens.length < 2 ? "" : `<button class="danger" data-lcmd="${esc(g.k)}" title="Excluir todos os itens desta comanda">Excluir comanda</button>`}</td></tr>`).join("")).join("")}</tbody>
+    <tfoot><tr><td colspan="5">Total · ${G.size} comandas, ${it.length} itens</td><td class="n">${reais(tot)}</td><td></td></tr></tfoot></table>
+    ${lst.length > 300 ? `<p class="muted">Mostrando 300 de ${lst.length} comandas; o total é de todas.</p>` : ""}`);
+  const D = $("fxDet");
+  D.querySelectorAll("[data-ldel]").forEach(b => b.onclick = async () => {
+    const x = porId.get(b.dataset.ldel);
+    if (!confirm(`Excluir o item "${x.item}" (${reais(x.value_cents || 0)}) da comanda nº ${x.number}?\n\nAtenção: isto apaga o item de origem nas comandas importadas do sistema anterior. Ele some deste fluxo e do histórico da cliente (Dashboard, visitas, gasto e classificação), e não dá para desfazer. Para trazer de volta, importe a planilha de novo.`)) return;
+    const { error } = await sb.from("legacy_comanda_items").delete().eq("id", x.id);
+    if (error) return erro(error);
+    aviso("Item excluído do histórico."); fxDetRecarregar(m, "hist");
+  });
+  D.querySelectorAll("[data-lcmd]").forEach(b => b.onclick = async () => {
+    const g = G.get(b.dataset.lcmd);
+    if (!confirm(`Excluir a comanda nº ${g.num} de ${fmtDia(g.dia)} (${g.itens.length} itens, ${reais(g.v)})?\n\nAtenção: isto apaga todos os itens de origem dessa comanda nas comandas importadas do sistema anterior. Ela some deste fluxo e do histórico da cliente (Dashboard, visitas, gasto e classificação), e não dá para desfazer. Para trazer de volta, importe a planilha de novo.`)) return;
+    const { error } = await sb.from("legacy_comanda_items").delete().in("id", g.itens.map(x => x.id));
+    if (error) return erro(error);
+    aviso("Comanda excluída do histórico."); fxDetRecarregar(m, "hist");
+  });
+  D.querySelectorAll("[data-led]").forEach(b => b.onclick = () => {
+    const x = porId.get(b.dataset.led), tr = b.closest("tr"), c = tr.children;
+    c[3].innerHTML = `<input value="${esc(x.item)}" data-c="t" style="width:100%">`;
+    c[5].innerHTML = `<input value="${centsBr(x.value_cents || 0)}" data-c="v" style="width:90px;text-align:right" inputmode="decimal">`;
+    c[6].innerHTML = `<button class="ghost" data-c="no">Cancelar</button><button data-c="ok">Salvar</button>`;
+    tr.querySelector('[data-c="t"]').focus();
+    tr.querySelector('[data-c="no"]').onclick = () => fxDetalheHist(m);
+    tr.querySelector('[data-c="ok"]').onclick = async () => {
+      const item = tr.querySelector('[data-c="t"]').value.trim(), v = paraCentavos(tr.querySelector('[data-c="v"]').value);
+      if (!item) return aviso("Informe o item.", "err");
+      if (!(v >= 0)) return aviso("Informe o valor, por exemplo 90,00.", "err");
+      const { error } = await sb.from("legacy_comanda_items").update({ item, value_cents: v }).eq("id", x.id);
+      if (error) return erro(error);
+      aviso("Item alterado."); fxDetRecarregar(m, "hist");
+    };
+  });
 }
 $("fxXlsx").onclick = async () => {
   if (!fxD?.VS) return;
