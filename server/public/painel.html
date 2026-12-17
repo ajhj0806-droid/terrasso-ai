@@ -4309,6 +4309,7 @@ async function importarComandasAnt(ok) {
   const rows = ok.map(x => ({ tenant_id: tenantId, number: x.num, comanda_date: x.d, item: x.item, service_id: x.serv?.id || null, product_id: x.serv ? null : x.prod?.id || null,
     client_name: x.cn || null, client_id: x.cliId, professional_name: x.pn || null, professional_id: x.prof?.id || null, value_cents: x.v, imported_by: usuarioId }));
   for (let i = 0; i < rows.length; i += 500) { const { error } = await sb.from("legacy_comanda_items").insert(rows.slice(i, i + 500)); if (error) throw error; }
+  fxCacheH = {}; // o Fluxo de caixa guarda os meses do sistema anterior: recarrega depois de importar
   aviso(`Importação concluída: ${nCmds} comanda(s) com ${rows.length} item(ns), total ${reais(rows.reduce((t, r) => t + r.value_cents, 0))}. Veja no Dashboard de cada cliente.`);
 }
 ligarImportacao("lc", LC_CAMPOS, prepararComandasAnt, importarComandasAnt);
@@ -8211,17 +8212,32 @@ async function fxAgendados(de, ate) {
 // numa linha própria (decisão do Airton, 2026-12-17: são comandas distintas das do Terrasso). Continuam fora do Caixa,
 // do Gerencial e das comissões.
 // Cache por mês (fxCacheH / fxCacheAg): ao andar ‹ › só o mês novo é buscado no banco.
+// Os meses do sistema anterior vêm somados pelo banco (RPC fluxo_legado_mes, SQL 20261217000100): poucas centenas
+// de linhas em vez de dezenas de milhares de itens. Sem o SQL, cai na busca item por item (mais lenta, mesmo resultado).
+// Os itens de cada mês só são buscados ao clicar na linha (fxDetalheHist).
 let fxCacheH = {}, fxCacheAg = {}, fxSettings = null, fxSeq = 0;
+async function fxLegadoLinhas(de, ate) {
+  const r = await sb.rpc("fluxo_legado_mes", { p_tenant: tenantId, p_de: de, p_ate: ate });
+  if (!r.error) return r.data || [];
+  // RPC ainda não criada: busca os itens em páginas de 1000, várias ao mesmo tempo
+  const pag = (i) => sb.from("legacy_comanda_items").select("number, comanda_date, value_cents, product_id, service_id, professional_id, professional_name")
+    .eq("tenant_id", tenantId).gte("comanda_date", de).lte("comanda_date", ate).order("comanda_date").order("id").range(i, i + 999);
+  const out = [];
+  for (let i = 0; ; i += 4000) {
+    const rs = await Promise.all([0, 1000, 2000, 3000].map(k => pag(i + k)));
+    if (rs.some(x => x.error)) return []; // tabela ainda não criada: sem histórico, o fluxo segue normal
+    for (const x of rs) out.push(...x.data);
+    if (rs.some(x => x.data.length < 1000)) break;
+  }
+  const n = {};
+  for (const x of out) if (x.comanda_date) (n[x.comanda_date.slice(0, 7)] ||= new Set()).add(x.number + "|" + x.comanda_date);
+  return [...out.filter(x => x.comanda_date).map(x => ({ ...x, mes: x.comanda_date.slice(0, 7), valor: x.value_cents || 0, comandas: 0 })),
+    ...Object.entries(n).map(([mes, set]) => ({ mes, valor: 0, comandas: set.size }))];
+}
 async function fxLegado(meses) {
   const falta = meses.filter(m => !(m in fxCacheH)).sort();
   if (falta.length) {
-    const out = [];
-    for (let i = 0; ; i += 1000) {
-      const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, value_cents, product_id, service_id, professional_id, professional_name")
-        .eq("tenant_id", tenantId).gte("comanda_date", falta[0] + "-01").lte("comanda_date", fxFim(falta[falta.length - 1])).order("comanda_date").range(i, i + 999);
-      if (r.error) { out.length = 0; break; } // tabela ainda não criada: sem histórico, o fluxo segue normal
-      out.push(...r.data); if (r.data.length < 1000) break;
-    }
+    const out = await fxLegadoLinhas(falta[0] + "-01", fxFim(falta[falta.length - 1]));
     for (const m of falta) fxCacheH[m] = null;
     // o sistema anterior não trouxe comissão: estima pelo % do profissional no serviço (como no Terrasso);
     // profissional não identificado = média dos ativos. Produto não tem comissão; custo = valor × (custo ÷ preço) do cadastro.
@@ -8235,14 +8251,13 @@ async function fxLegado(meses) {
       return pct == null ? { pct: comPad, est: true } : { pct: Number(pct), est: false };
     };
     for (const x of out) {
-      if (!x.comanda_date) continue;
-      const m = x.comanda_date.slice(0, 7); if (!falta.includes(m)) continue;
-      const h = fxCacheH[m] || (fxCacheH[m] = { v: 0, serv: 0, prod: 0, com: 0, custo: 0, semProf: 0, nums: new Set(), itens: [] }), v = x.value_cents || 0;
-      h.v += v; h[x.product_id ? "prod" : "serv"] += v; h.nums.add(x.number + "|" + x.comanda_date); h.itens.push({ ...x, v });
+      const m = x.mes; if (!falta.includes(m)) continue;
+      const h = fxCacheH[m] || (fxCacheH[m] = { v: 0, serv: 0, prod: 0, com: 0, custo: 0, semProf: 0, n: 0 }), v = Number(x.valor) || 0;
+      h.n += Number(x.comandas) || 0; if (!v) continue;
+      h.v += v; h[x.product_id ? "prod" : "serv"] += v;
       if (x.product_id) { const pd = produtos.find(p => p.id === x.product_id); if (pd?.price_cents > 0 && pd.cost_cents) h.custo += Math.round(v * pd.cost_cents / pd.price_cents); }
       else { const c = pctDe(x); h.com += Math.round(v * c.pct / 100); if (c.est) h.semProf += v; }
     }
-    for (const m of falta) if (fxCacheH[m]) fxCacheH[m].n = fxCacheH[m].nums.size;
   }
   const H = {}; for (const m of meses) if (fxCacheH[m]) H[m] = fxCacheH[m];
   return H;
@@ -8262,7 +8277,13 @@ const fxHv = (m, k = "v") => fxD.H[m]?.[k] || 0;
 
 async function carregarFluxo(forcar) {
   if (!tenantId || !ehAdmin()) return;
-  if (forcar) { fxCache = {}; fxCacheH = {}; fxCacheAg = {}; fxSettings = null; fxGrafOn = false; fxGrafAplicar(); }
+  // ao reabrir a tela: meses passados continuam guardados (o que muda é o mês atual, o anterior e o que está agendado)
+  if (forcar) {
+    const at = hojeLocal().slice(0, 7), lim = maSomarMes(at, -1);
+    for (const m in fxCache) if (m >= lim) delete fxCache[m];
+    for (const m in fxCacheH) if (m >= at) delete fxCacheH[m];
+    fxCacheAg = {}; fxSettings = null; fxGrafOn = false; fxGrafAplicar();
+  }
   const seq = ++fxSeq; // cliques rápidos em ‹ ›: só a última chamada desenha
   const hoje = hojeLocal(), atual = hoje.slice(0, 7);
   if (!fxIni) fxIni = maSomarMes(atual, -3);
@@ -8493,13 +8514,21 @@ function fxDetalhe(m, k) {
   $("fxDet").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 // comandas do sistema anterior no mês, agrupadas por número
-function fxDetalheHist(m) {
+async function fxDetalheHist(m) {
   const h = fxD.H[m]; if (!h) return;
-  const G = new Map();
-  for (const x of h.itens) { const g = G.get(x.number + "|" + x.comanda_date) || { dia: x.comanda_date, num: x.number, cli: x.client_name || "", itens: [], v: 0 }; g.itens.push(x.item); g.v += x.v; G.set(x.number + "|" + x.comanda_date, g); }
-  const lst = [...G.values()].sort((a, b) => a.dia.localeCompare(b.dia) || String(a.num).localeCompare(String(b.num), "pt-BR", { numeric: true }));
   $("fxDet").classList.remove("hidden");
-  $("fxDet").innerHTML = `<div class="ag-top"><b style="flex:1">Sistema anterior · ${esc(fxNomeLongo(m))} · ${reais(h.v)} em ${h.n} comandas <span class="muted" style="font-weight:400">(só histórico, não soma)</span></b><button class="ghost" id="fxDetFechar" style="padding:2px 10px;min-height:0">Fechar</button></div>
+  $("fxDet").innerHTML = `<p class="muted">Carregando as comandas de ${esc(fxNomeLongo(m))}…</p>`;
+  const it = [];
+  for (let i = 0; ; i += 1000) {
+    const r = await sb.from("legacy_comanda_items").select("number, comanda_date, item, client_name, value_cents")
+      .eq("tenant_id", tenantId).gte("comanda_date", m + "-01").lte("comanda_date", fxFim(m)).order("comanda_date").order("id").range(i, i + 999);
+    if (r.error) return erro(r.error);
+    it.push(...r.data); if (r.data.length < 1000) break;
+  }
+  const G = new Map();
+  for (const x of it) { const k = x.number + "|" + x.comanda_date, g = G.get(k) || { dia: x.comanda_date, num: x.number, cli: x.client_name || "", itens: [], v: 0 }; g.itens.push(x.item); g.v += x.value_cents || 0; G.set(k, g); }
+  const lst = [...G.values()].sort((a, b) => a.dia.localeCompare(b.dia) || String(a.num).localeCompare(String(b.num), "pt-BR", { numeric: true }));
+  $("fxDet").innerHTML = `<div class="ag-top"><b style="flex:1">Sistema anterior · ${esc(fxNomeLongo(m))} · ${reais(h.v)} em ${h.n} comandas <span class="muted" style="font-weight:400">(importadas, somam no fluxo)</span></b><button class="ghost" id="fxDetFechar" style="padding:2px 10px;min-height:0">Fechar</button></div>
     <table><tbody>${lst.slice(0, 400).map(g => `<tr><td>${fmtDia(g.dia)}</td><td>nº ${esc(String(g.num))}</td><td>${esc(g.cli)}</td><td class="muted">${esc(g.itens.join(", "))}</td><td class="n">${reais(g.v)}</td></tr>`).join("")}</tbody></table>
     ${lst.length > 400 ? `<p class="muted">Mostrando 400 de ${lst.length}.</p>` : ""}`;
   $("fxDetFechar").onclick = () => $("fxDet").classList.add("hidden");
