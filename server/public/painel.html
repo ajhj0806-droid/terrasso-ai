@@ -308,7 +308,8 @@
   .login { margin-top:64px; }
   .pop:not(.hidden) { border-radius:18px; }
   .cd-tab tr.cl:hover td { background:var(--tint); }
-  @media (min-width:901px) { body.lateral main { max-width:none; } }
+  /* telas largas: conteúdo usa toda a largura (antes ficava preso em 1400px, sobrando margens grandes nas laterais) */
+  @media (min-width:901px) { main, body.lateral main { max-width:none; } }
   /* ---- agenda: calendário e filtros ao lado, cores pela comanda, horas fixas à esquerda ---- */
   .ag-corpo { display:flex; gap:16px; align-items:flex-start; }
   .ag-main { flex:1; min-width:0; }
@@ -377,7 +378,7 @@
   @media (max-width:900px) { .kf-linha { grid-template-columns:repeat(2, 1fr); } }
   /* ---- sistema mais compacto: fontes menores em listas e relatórios, menos espaço entre caixas ---- */
   body { font-size:14px; }
-  main { padding:14px 16px 24px; }
+  main { padding:14px 12px 24px; }
   .card { padding:12px 14px; margin-bottom:10px; border-radius:14px; }
   .card h2 { font-size:17px; margin:0 0 8px; }
   label { margin:6px 0 3px; font-size:12px; }
@@ -951,7 +952,7 @@
   .kadd #iAdd { background:#fff; color:var(--kc); border:1.5px solid var(--kc); box-shadow:none; }
   .kadd #iAdd:hover { background:var(--kb); }
   /* topo branco, baixo, com linha fina petróleo */
-  header { min-height:48px; padding:4px 20px; border-bottom:2px solid var(--acc); }
+  header { min-height:48px; padding:4px 12px; border-bottom:2px solid var(--acc); }
   header h1 { font-size:20px; }
   /* campos importantes: no máximo 1 a 3 por tela */
   input.campo-chave, select.campo-chave { background:var(--acc-tint); border:2px solid var(--acc); font-size:15px; font-weight:600; color:var(--ink); }
