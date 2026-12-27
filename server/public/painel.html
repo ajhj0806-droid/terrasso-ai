@@ -1069,6 +1069,26 @@
   .fx-prem summary { cursor:pointer; list-style:none; } .fx-prem summary::-webkit-details-marker { display:none; }
   .fx-prem-g { display:grid; grid-template-columns:repeat(3, minmax(0, 260px)); gap:10px; margin-top:10px; align-items:end; }
   @media (max-width:800px) { .fx-prem-g { grid-template-columns:1fr; } }
+  /* Ofertas sugeridas (comanda e Ofertas do dia) */
+  .ofe-faixa { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; padding:7px 10px; border-radius:8px; background:#fff6e5; border:1px solid #f0d9a8; font-size:13px; color:#6b4a0e; }
+  .ofe-faixa b { color:#5a3d08; }
+  .ofe-lista { display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+  .ofe-card { border:1px solid #e3ddd3; border-left:4px solid #c9a24a; border-radius:8px; padding:9px 11px; background:#fff; }
+  .ofe-card.ofe-proximo, .ofe-card.ofe-retorno { border-left-color:#1F5F66; }
+  .ofe-card.ofe-pacote { border-left-color:#7a4fa0; }
+  .ofe-card.ofe-produto_par, .ofe-card.ofe-reposicao { border-left-color:#b5653a; }
+  .ofe-top { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .ofe-tag { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#6b6b6b; }
+  .ofe-val { margin-left:auto; font-weight:600; white-space:nowrap; }
+  .ofe-mot { margin:4px 0 6px; font-size:12.5px; color:#444; }
+  .ofe-acoes { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .ofe-acoes button { min-height:0; height:30px; padding:0 10px; font-size:13px; }
+  .ofe-acoes .lnk { height:auto; padding:0 2px; font-size:12px; background:none; }
+  .ofe-res-tabs { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; margin-top:8px; }
+  .ofe-res-tabs > div { flex:1 1 380px; min-width:0; }
+  .ofe-cli { border-top:1px solid #eee; padding:10px 0; }
+  .ofe-cli h3 { margin:0 0 2px; font-size:14.5px; }
+  .ofe-cli .muted { font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -1087,6 +1107,7 @@
       <button data-tab="pacotes">Pacotes</button>
       <button data-tab="comandas">Comandas</button>
       <button data-tab="alertas">Alertas</button>
+      <button data-tab="ofertas">Ofertas do dia</button>
     </div></div>
     <div class="grp" data-grp="financas"><button type="button" class="grp-bt">Finanças</button><div class="grp-menu">
       <button data-tab="gerencial">Gerencial</button>
@@ -1300,6 +1321,29 @@
       </div>
     </div>
 
+    <div id="tab-ofertas" class="hidden">
+      <div class="card">
+        <div class="pa-cab">
+          <h2 style="margin:0">Ofertas do dia</h2>
+          <span class="actions" style="margin:0;align-items:center">
+            <button class="ghost" id="ofAnt" title="Dia anterior">‹</button><input type="date" id="ofDia" aria-label="Dia" style="width:auto"><button class="ghost" id="ofProx" title="Próximo dia">›</button>
+            <button class="ghost" id="ofHoje">Hoje</button><button class="ghost" id="ofAtualizar">Atualizar</button>
+          </span>
+        </div>
+        <p class="muted" style="font-size:13px">Para cada cliente com horário no dia, o sistema mostra até 3 ofertas tiradas do histórico dela e do salão, com o motivo. <b>Nada é enviado à cliente</b>: a recepção ou a profissional oferece pessoalmente e marca <b>Aceitou</b>, <b>Recusou</b> ou <b>Agora não</b>. Recusada não volta por 60 dias. As mesmas ofertas aparecem na comanda da cliente, na seção <b>Ofertas</b>.</p>
+        <div class="m-alerta hidden" id="ofSemTabela">As ofertas precisam de uma atualização do banco de dados. Peça ao administrador para rodar o arquivo 20261226000100_ofertas_sugeridas.sql no Supabase.</div>
+        <div id="ofLista"></div>
+      </div>
+      <div class="card hidden" id="ofResCard">
+        <div class="pa-cab"><h2 style="margin:0">Resultado das ofertas</h2>
+          <span class="actions" style="margin:0;align-items:center"><select id="ofPeriodo" aria-label="Período"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Últimos 12 meses</option></select>
+          <label class="chk" style="margin:0"><input type="checkbox" id="ofAtivo"> Mostrar ofertas sugeridas</label></span></div>
+        <div id="ofRes"></div>
+        <h4 class="ksec-t" style="margin-top:12px">Itens que o sistema não sugere mais</h4>
+        <div id="ofBloq"></div>
+      </div>
+    </div>
+
     <div id="tab-pacotes" class="hidden">
       <div class="card" id="paCard">
         <div class="pa-cab">
@@ -1481,6 +1525,7 @@
         <div class="sem-caixa hidden" id="kSemCaixa" role="status"></div>
         <!-- resumo fixo da comanda -->
         <div id="kTopo" class="k-topo"></div>
+        <div id="kOfeFaixa" class="ofe-faixa hidden" role="status"></div>
         <p id="kNotas" class="muted hidden" style="font-size:12.5px;margin:0 0 6px"></p>
         <div id="kCxBox" class="hidden" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="kCaixa" style="margin:0"><b>Caixa desta comanda</b></label><select id="kCaixa" style="width:auto;min-width:200px"></select><span class="muted" id="kCxInfo" style="font-size:12.5px"></span></div>
         <!-- uma seção por vez -->
@@ -1488,6 +1533,7 @@
           <button type="button" class="info-bt" id="kAjudaBt" title="Explicações desta tela" aria-label="Mostrar explicações" style="order:99">i</button>
           <button type="button" data-ksec="serv">Serviços<span class="kb" id="kbServ"></span></button>
           <button type="button" data-ksec="prod">Produtos<span class="kb" id="kbProd"></span></button>
+          <button type="button" data-ksec="ofe" class="hidden" title="Ofertas sugeridas pelo histórico da cliente">Ofertas<span class="kb" id="kbOfe"></span></button>
           <button type="button" data-ksec="ag">Agendamentos<span class="kb" id="kbAg"></span></button>
           <button type="button" data-ksec="div">Dívidas<span class="kb" id="kbDiv"></span></button>
           <button type="button" data-ksec="pag">Pagamento<span class="kb" id="kbPag"></span></button>
@@ -1550,6 +1596,7 @@
         <section class="ksec hidden" id="kSecPac"></section>
         <section class="ksec hidden" id="kSecCred"></section>
         <section class="ksec hidden" id="kSecAnt"></section>
+        <section class="ksec hidden" id="kSecOfe"></section>
         <div class="actions" id="kAcoes">
           <button class="ghost" id="kSalvar">Salvar alterações</button>
           <button id="kFechar">Fechar comanda</button>
@@ -2355,7 +2402,26 @@
 <p><b>Verificar agora</b> procura alertas novos na hora; <b>Marcar todos como OK</b> limpa a lista de pendentes.</p>
 </details>
 
-<details data-p="rec adm pro"><summary>18. Problemas comuns <span class="mn-pap">todos</span></summary>
+<details data-p="rec adm"><summary>18. Ofertas sugeridas <span class="mn-pap">recepção e administrador</span></summary>
+<p>O sistema sugere até 3 ofertas por cliente, tiradas do histórico real (comandas do sistema anterior e do Terrasso). <b>Nada é enviado à cliente</b>: quem atende oferece pessoalmente e marca a resposta. Aparecem em <b>Agenda › Ofertas do dia</b> (todas as clientes do dia, para preparar antes de elas chegarem) e na comanda aberta (faixa amarela no topo e seção <b>Ofertas</b>).</p>
+<p><b>Tipos</b> (só entra o que tem dado suficiente):</p>
+<ul>
+<li><b>Próximo horário</b>: ela está fazendo hoje um serviço que repete com ritmo (3 vezes ou mais, a cada 7 a 120 dias) e não tem o próximo marcado. Sugere a data pelo ritmo dela.</li>
+<li><b>Retorno</b>: um serviço que ela repete passou do intervalo de costume (até 3 vezes o intervalo) e não está marcado. Não aparece se ela trocou por outro serviço da mesma categoria.</li>
+<li><b>Serviço junto</b>: o serviço de hoje vem acompanhado de outro em pelo menos 25% das comandas do salão (mínimo de 30 comandas e 15 juntas, e pelo menos 2 vezes acima do acaso).</li>
+<li><b>Pacote</b>: o pacote dela tem 1 sessão ou menos, ou vence em até 7 dias.</li>
+<li><b>Produto</b> e <b>Reposição</b>: produto que as clientes levam com o serviço de hoje (15% das comandas ou mais), ou que ela compra com frequência e deve estar acabando. Só produto com estoque. Começam a aparecer quando houver vendas de produto registradas nas comandas.</li>
+</ul>
+<div class="mn-passo"><b>Como responder</b>
+<ol>
+<li><b>Aceitou</b>: produto entra na comanda; serviço junto abre o quadro "Incluir na comanda" já com o serviço; próximo horário e retorno abrem o agendamento já com a cliente, o serviço e a data sugerida; pacote abre a venda da renovação.</li>
+<li><b>Recusou</b>: a mesma oferta não volta para esta cliente por 60 dias.</li>
+<li><b>Agora não</b>: some só por hoje.</li>
+</ol></div>
+<p>Cliente bloqueada ou com avaliação de 1 ou 2 estrelas nos últimos 60 dias não recebe oferta. O administrador vê o <b>Resultado das ofertas</b> (oferecidas, aceitas, taxa de aceite e valor, por tipo e por pessoa), pode desligar as ofertas e usar <b>Não sugerir mais</b> para tirar um item (ex.: uma taxa que já é cobrada sempre).</p>
+</details>
+
+<details data-p="rec adm pro"><summary>19. Problemas comuns <span class="mn-pap">todos</span></summary>
 <ul>
 <li><b>Não aparece "Nova comanda"</b>: o agendamento não é de hoje (comanda só no dia do atendimento) ou está Cancelado/Faltou ("Voltar para agendado" resolve o segundo caso).</li>
 <li><b>O caixa não fecha</b>: ainda há comanda aberta nesse caixa. Em Comandas, filtre por "Abertas" e pelo caixa, e feche (ou feche como dívida).</li>
@@ -2369,7 +2435,7 @@
 </ul>
 </details>
 
-<details data-p="rec adm pro" data-gloss="1"><summary>19. Glossário <span class="mn-pap">todos</span></summary>
+<details data-p="rec adm pro" data-gloss="1"><summary>20. Glossário <span class="mn-pap">todos</span></summary>
 <p class="muted" style="font-size:12.5px;margin-top:6px">Em ordem alfabética. Digite na busca acima para achar um termo.</p>
 <ul class="mn-gloss">
 <li><b>Adiantamento</b>: dinheiro pago ao profissional antes do acerto. É lançado no Caixa e descontado da comissão a pagar.</li>
@@ -3108,6 +3174,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.onclick = () 
   if (b.dataset.tab === "formaspag") desenharFormasPag(true);
   if (b.dataset.tab === "mapa") desenharMapa();
   if (b.dataset.tab === "alertas") carregarAlertas(true);
+  if (b.dataset.tab === "ofertas") carregarOfertasDia();
   if (b.dataset.tab === "arte") arIniciar();
 });
 
@@ -3128,7 +3195,8 @@ const MAPA = {
       ["pacotes", "Pacotes", "Venda de cestas de serviços e uso das sessões."],
       ["creditos", "Créditos", "Depósito antecipado da cliente (receita no depósito)."],
       ["comandas", "Comandas", "Lista com filtros (nº, situação, período, cliente, serviço, profissional, caixa). Pela Agenda abre direto a comanda da cliente: resumo no topo e seções (serviços, produtos, agendamentos, dívidas, pagamento, gastos, pacotes, adiantamentos, comandas anteriores); fechamento baixa estoque e gera comissões."],
-      ["alertas", "Alertas", "Pacotes perto do fim, renovação pedida no WhatsApp, estoque baixo; faixa no topo e OK da recepção."]] },
+      ["alertas", "Alertas", "Pacotes perto do fim, renovação pedida no WhatsApp, estoque baixo; faixa no topo e OK da recepção."],
+      ["ofertas", "Ofertas do dia", "Até 3 ofertas por cliente tiradas do histórico (próximo horário, retorno, serviço junto, pacote, produto); a equipe oferece e marca a resposta."]] },
     { t: "Financeiro", n: [
       ["caixadia", "Caixa", "Abrir e fechar caixas; resultado do dia e dinheiro recebido."],
       ["comissoes", "Comissões", "Devido, adiantado e a pagar por profissional; termo de acerto com a NF do profissional."],
@@ -3148,7 +3216,7 @@ const MAPA = {
     ["profissionais", "agenda", "quem atende"], ["servicos", "agenda", "preço e duração"], ["clientes", "agenda", "cliente"],
     ["perfil", "conversas", "instruções"], ["conversas", "agenda", "marca horário"], ["conversas", "clientes", "cadastra cliente nova"],
     ["agenda", "comandas", "abrir comanda"], ["comandas", "conversas", "boas-vindas no WhatsApp"], ["pacotes", "comandas", "venda e sessões"], ["creditos", "comandas", "saldo de crédito"],
-    ["produtos", "comandas", "venda e uso"], ["pacotes", "alertas", "pacote acabando"], ["conversas", "alertas", "quer renovar"], ["produtos", "alertas", "estoque baixo"], ["comandas", "produtos", "baixa de estoque"], ["creditos", "caixadia", "receita do depósito"],
+    ["produtos", "comandas", "venda e uso"], ["pacotes", "alertas", "pacote acabando"], ["clientes", "ofertas", "histórico da cliente"], ["agenda", "ofertas", "clientes do dia"], ["ofertas", "comandas", "oferta aceita"], ["conversas", "alertas", "quer renovar"], ["produtos", "alertas", "estoque baixo"], ["comandas", "produtos", "baixa de estoque"], ["creditos", "caixadia", "receita do depósito"],
     ["caixadia", "comandas", "caixa aberto recebe"], ["comandas", "caixadia", "receitas, pagamentos, dívidas"], ["comandas", "comissoes", "comissão no fechamento"],
     ["caixadia", "comissoes", "adiantamentos"], ["comandas", "caixa", "faturamento"], ["comandas", "gerencial", "vendas e atendimentos"],
     ["caixadia", "gerencial", "despesas e resultado"], ["agenda", "gerencial", "ocupação e faltas"], ["servicos", "projecao", "preços"],
@@ -3223,9 +3291,9 @@ document.querySelectorAll("#mnPapel button").forEach(b => b.onclick = () => { mn
 $("mnAbrir").onclick = () => { const todos = [...document.querySelectorAll("#mnCorpo details")], abrir = todos.some(d => !d.open); todos.forEach(d => d.open = abrir); $("mnAbrir").textContent = abrir ? "Fechar tudo" : "Abrir tudo"; };
 $("mnImprimir").onclick = () => { document.querySelectorAll("#mnCorpo details").forEach(d => d.open = true); document.body.classList.add("imprimindo-manual"); setTimeout(() => { window.print(); document.body.classList.remove("imprimindo-manual"); }, 50); };
 
-const TODAS_ABAS = ["fluxo","formaspag","importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
+const TODAS_ABAS = ["ofertas","fluxo","formaspag","importacao","arte","mapa","manual","alertas","agenda","pacotes","creditos","comandas","gerencial","metas","caixadia","caixa","comissoes","clientes","produtos","servicos","profissionais","horarios","conversas","perfil","equipe"];
 const ABAS_POR_FUNCAO = {
-  reception: ["agenda", "alertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
+  reception: ["agenda", "alertas", "ofertas", "pacotes", "creditos", "comandas", "clientes", "produtos", "conversas", "mapa", "manual"],
   professional: ["agenda", "comissoes", "mapa", "manual"],
 };
 const ehAdmin = () => ["owner", "manager"].includes(meuPapel);
@@ -6886,7 +6954,7 @@ async function desenharClienteComanda(c) {
 
 // Seções da comanda: só uma aparece por vez
 let kSec = "serv", kSecDe = null, kRenderItens = null;
-const KSEC_BOX = { serv: "kSecItens", prod: "kSecItens", ag: "kSecAg", div: "kSecDiv", pag: "kSecPag", gasto: "kSecGasto", pac: "kSecPac", cred: "kSecCred", ant: "kSecAnt" };
+const KSEC_BOX = { ofe: "kSecOfe", serv: "kSecItens", prod: "kSecItens", ag: "kSecAg", div: "kSecDiv", pag: "kSecPag", gasto: "kSecGasto", pac: "kSecPac", cred: "kSecCred", ant: "kSecAnt" };
 function mostrarSecK(s) {
   kSec = s;
   document.querySelectorAll("#kSecNav [data-ksec]").forEach(b => { b.classList.toggle("on", b.dataset.ksec === s); b.setAttribute("aria-pressed", b.dataset.ksec === s); });
@@ -7051,11 +7119,182 @@ async function abrirComanda() {
   mostrarSecK(kSec);
   if ($("kCadCli")) $("kCadCli").onclick = abrirCadastroDaComanda;
   desenharClienteComanda(c);
+  desenharOfertasComanda(c);
   $("kPags").querySelectorAll("[data-rmp]").forEach(b => b.onclick = async () => {
     if (!confirm("Remover este pagamento?")) return;
     const { error } = await sb.from("payments").delete().eq("id", b.dataset.rmp); if (error) return erro(error); carregarComandas();
   });
 }
+
+// ---------- Ofertas sugeridas (semiautomático) ----------
+// O banco (ofertas_sugeridas) propõe até 3 ofertas por cliente com o motivo tirado do histórico.
+// Nada vai para a cliente: a equipe oferece pessoalmente e responde Aceitou / Recusou / Agora não (offer_log).
+const OFE_TIPO = { proximo: "Próximo horário", retorno: "Retorno", complemento: "Serviço junto", pacote: "Pacote", produto_par: "Produto", reposicao: "Reposição" };
+const ofeEhProduto = (o) => o.kind === "produto_par" || o.kind === "reposicao";
+const ofeEhAgenda = (o) => o.kind === "proximo" || o.kind === "retorno";
+async function buscarOfertas(dia, clienteId) {
+  const { data, error } = await sb.rpc("ofertas_sugeridas", { p_day: dia, p_client: clienteId || null });
+  if (error) return { erro: error, semTabela: error.code === "PGRST202" || /ofertas_sugeridas|offer_log/.test(error.message || "") };
+  return { lista: Array.isArray(data) ? data : [] };
+}
+function rotuloAceite(o, naComanda) {
+  if (ofeEhAgenda(o)) return "Aceitou: marcar horário";
+  if (o.kind === "pacote") return "Aceitou: vender pacote";
+  return naComanda ? "Aceitou: lançar na comanda" : "Aceitou";
+}
+function cartaoOferta(o, i, naComanda) {
+  return `<div class="ofe-card ofe-${o.kind}"><div class="ofe-top"><span class="ofe-tag">${OFE_TIPO[o.kind] || o.kind}</span><b>${esc(o.title)}</b>${o.value_cents ? `<span class="ofe-val">${reais(o.value_cents)}</span>` : ""}</div>
+    <p class="ofe-mot">${esc(o.reason)}</p>
+    <div class="ofe-acoes"><button type="button" data-ofe="${i}" data-ofr="aceita">${rotuloAceite(o, naComanda)}</button><button type="button" class="ghost" data-ofe="${i}" data-ofr="recusada" title="Não volta a aparecer para esta cliente por 60 dias">Recusou</button><button type="button" class="ghost" data-ofe="${i}" data-ofr="dispensada" title="Some só por hoje">Agora não</button>${ehAdmin() ? `<button type="button" class="lnk" data-ofe="${i}" data-ofr="bloquear" title="O sistema deixa de sugerir este item para todas as clientes (dá para voltar em Ofertas do dia)">Não sugerir mais</button>` : ""}</div></div>`;
+}
+// grava a resposta e faz o próximo passo (lançar, marcar horário, vender pacote)
+async function responderOferta(o, ctx, resp) {
+  if (resp === "bloquear") {
+    if (!confirm(`Parar de sugerir "${o.title.replace(/^(Oferecer|Repor|Está na hora de|Já marcar o próximo|Renovar o pacote) /, "")}" para todas as clientes?`)) return false;
+    return ofeBloquear(o.ref, true);
+  }
+  const ins = await sb.from("offer_log").insert({ tenant_id: tenantId, client_id: ctx.cliente.id, comanda_id: ctx.comandaId || null, offer_day: ctx.dia,
+    kind: o.kind, ref_key: o.ref, title: o.title, reason: o.reason, value_cents: o.value_cents || 0, status: resp, created_by_name: meuNome || null });
+  if (ins.error) { aviso("Não deu para registrar a resposta: " + ins.error.message, "err"); return false; }
+  if (resp !== "aceita") { aviso(resp === "recusada" ? "Anotado: recusou. Esta oferta não volta para ela por 60 dias." : "Ok, fica para outra vez."); return true; }
+  if (ofeEhProduto(o)) {
+    const pr = produtos.find(x => x.id === o.product_id);
+    if (ctx.comandaId && pr) {
+      const { error } = await sb.from("comanda_items").insert({ tenant_id: tenantId, comanda_id: ctx.comandaId, description: pr.name, quantity: 1, unit_price_cents: pr.price_cents, product_id: pr.id, product_use: false, is_gift: false });
+      if (error) { aviso("Aceite anotado, mas o produto não entrou na comanda: " + error.message, "err"); return true; }
+      aviso(`${pr.name} lançado na comanda (${reais(pr.price_cents)}).`); carregar().then(() => carregarComandas()); return true;
+    }
+    aviso("Aceite anotado. Lance o produto na comanda dela quando ela chegar."); return true;
+  }
+  if (o.kind === "complemento") {
+    if (ctx.comandaId && comandaAberta === ctx.comandaId) {
+      mostrarSecK("serv"); $("iTipo").value = "servico"; $("iTipo").onchange();
+      if (servicos.some(s => s.id === o.service_id)) { $("iItem").value = o.service_id; $("iItem").onchange(); }
+      $("kAddItem").scrollIntoView({ behavior: "smooth", block: "center" }); $("iProf").focus();
+      aviso("Aceite anotado. Escolha o profissional e clique em + Adicionar serviço."); return true;
+    }
+    aviso("Aceite anotado. Lance o serviço na comanda dela (ou marque o horário na agenda)."); return true;
+  }
+  if (ofeEhAgenda(o)) {
+    comandaAberta = null; kOrigem = "comandas";
+    document.querySelector('.tabs button[data-tab="agenda"]').click();
+    novoHorario(null, null, o.service_id);
+    try { nBusca.escolher(ctx.cliente); } catch (e) { $("nNome").value = ctx.cliente.full_name || ""; }
+    if (o.dia) $("nData").value = o.dia;
+    aviso(`Aceite anotado. Escolha profissional e horário${o.dia ? ` (sugestão: por volta de ${fmtDia(o.dia)})` : ""} e clique em Marcar horário.`); return true;
+  }
+  if (o.kind === "pacote") {
+    irParaAba("pacotes"); await carregarPacotes();
+    const b = document.querySelector(`#paLista [data-paren="${o.package_id}"]`);
+    if (b) b.click(); else aviso("Aceite anotado. Venda o pacote novo em Pacotes › Vender para a cliente.");
+    return true;
+  }
+  aviso("Aceite anotado."); return true;
+}
+async function ofeBloquear(ref, bloquear) {
+  const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single();
+  if (atual.error) { erro(atual.error); return false; }
+  const novo = { ...(atual.data.settings || {}) }, cfg = { ...(novo.ofertas || {}) };
+  const lista = new Set(cfg.bloqueados || []); bloquear ? lista.add(ref) : lista.delete(ref); cfg.bloqueados = [...lista]; novo.ofertas = cfg;
+  const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
+  if (error) { erro(error); return false; }
+  if (!data.length) { aviso("Só o dono do salão pode mudar isso.", "err"); return false; }
+  settingsAtuais = novo; aviso(bloquear ? "Pronto: o sistema não sugere mais este item." : "Pronto: o item volta a ser sugerido.");
+  return true;
+}
+function ligarCartoes(box, ofertas, ctxDe, depois) {
+  box.querySelectorAll("[data-ofe]").forEach(b => b.onclick = async () => {
+    const o = ofertas[Number(b.dataset.ofe)]; if (!o) return;
+    box.querySelectorAll("[data-ofe]").forEach(x => x.disabled = true);
+    try { if (await responderOferta(o, ctxDe(o), b.dataset.ofr) && depois) await depois(o, b.dataset.ofr); }
+    finally { box.querySelectorAll("[data-ofe]").forEach(x => x.disabled = false); }
+  });
+}
+
+// Na comanda aberta: faixa no topo + seção Ofertas
+async function desenharOfertasComanda(c) {
+  const bt = document.querySelector('#kSecNav [data-ksec="ofe"]'), faixa = $("kOfeFaixa"), sec = $("kSecOfe");
+  const esconder = () => { bt.classList.add("hidden"); faixa.classList.add("hidden"); sec.innerHTML = ""; kb("kbOfe", ""); if (kSec === "ofe") mostrarSecK("serv"); };
+  if (ehProf() || !c.client_id || c.status !== "open" || settingsAtuais?.ofertas?.ativo === false) return esconder();
+  const dia = diaLocal(c.opened_at);
+  const r = await buscarOfertas(dia, c.client_id);
+  if (comandaAberta !== c.id) return;
+  if (r.erro) { console.warn("ofertas:", r.erro.message); return esconder(); }
+  const ofs = r.lista[0]?.ofertas || [];
+  bt.classList.remove("hidden"); kb("kbOfe", ofs.length ? String(ofs.length) : "");
+  const nome = (c.clients?.full_name || "a cliente").split(" ")[0];
+  faixa.classList.toggle("hidden", !ofs.length);
+  faixa.innerHTML = ofs.length ? `<b>Para oferecer a ${esc(nome)}:</b> ${ofs.map(o => esc(o.title)).join(" · ")} <button type="button" class="lnk" id="kOfeVer">ver motivos</button>` : "";
+  if ($("kOfeVer")) $("kOfeVer").onclick = () => mostrarSecK("ofe");
+  sec.innerHTML = `<p class="ksec-h">Ofertas tiradas do histórico de ${esc(nome)} e do salão. Ofereça pessoalmente e marque a resposta: nada é enviado à cliente.</p>`
+    + (ofs.length ? `<div class="ofe-lista">${ofs.map((o, i) => cartaoOferta(o, i, true)).join("")}</div>` : '<p class="muted">Nenhuma oferta com dado suficiente para esta cliente agora.</p>');
+  const cli = { id: c.client_id, full_name: c.clients?.full_name || "", phone_e164: c.clients?.phone_e164 || "" };
+  ligarCartoes(sec, ofs, () => ({ cliente: cli, comandaId: c.id, dia }), (o, resp) => { if (!(resp === "aceita" && (ofeEhAgenda(o) || o.kind === "pacote"))) return desenharOfertasComanda(c); });
+}
+
+// Tela Ofertas do dia (Agenda › Ofertas do dia)
+async function carregarOfertasDia() {
+  if (!$("ofDia").value) $("ofDia").value = hojeLocal();
+  const dia = $("ofDia").value;
+  $("ofLista").innerHTML = '<p class="muted">Calculando as ofertas…</p>';
+  const r = await buscarOfertas(dia, null);
+  $("ofSemTabela").classList.toggle("hidden", !r.semTabela);
+  if (r.erro) { $("ofLista").innerHTML = r.semTabela ? "" : `<p class="muted">Não deu para calcular: ${esc(r.erro.message)}</p>`; if (ehAdmin()) desenharResultadoOfertas(); return; }
+  const ids = r.lista.map(x => x.client_id);
+  const [cl, ag, cm] = ids.length ? await Promise.all([
+    sb.from("clients").select("id, full_name, phone_e164").in("id", ids),
+    sb.from("appointments").select("client_id, period, status, service_id, professional_id").in("client_id", ids).not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(localParaUtc(dia, "00:00"), localParaUtc(somarDias(dia, 1), "00:00"))),
+    sb.from("comandas").select("id, client_id, opened_at, status").in("client_id", ids).eq("status", "open"),
+  ]) : [{ data: [] }, { data: [] }, { data: [] }];
+  const cliDe = {}; for (const x of cl.data || []) cliDe[x.id] = x;
+  const agsDe = {}; for (const a of (ag.data || [])) { const f = lerFaixa(a.period); if (diaLocal(f.ini) !== dia) continue; (agsDe[a.client_id] ||= []).push({ ...a, ini: f.ini }); }
+  const cmdDe = {}; for (const k of cm.data || []) if (diaLocal(k.opened_at) === dia) cmdDe[k.client_id] = k.id;
+  const lista = r.lista.map(x => ({ ...x, cli: cliDe[x.client_id] || { id: x.client_id, full_name: "Cliente" }, ags: (agsDe[x.client_id] || []).sort((a, b) => a.ini - b.ini) }))
+    .sort((a, b) => (a.ags[0]?.ini || 0) - (b.ags[0]?.ini || 0));
+  const nOf = lista.reduce((t, x) => t + x.ofertas.length, 0);
+  $("ofLista").innerHTML = lista.length ? `<p style="font-size:13px;margin:4px 0 0"><b>${lista.length}</b> cliente(s) com <b>${nOf}</b> oferta(s) para ${fmtDia(dia)}.</p>` + lista.map((x, ci) => `<div class="ofe-cli" data-ofcli="${ci}">
+      <h3>${esc(x.cli.full_name || "Cliente")}${cmdDe[x.client_id] ? ` <button type="button" class="ghost" data-ofcmd="${cmdDe[x.client_id]}" style="height:26px;min-height:0;padding:0 8px;font-size:12.5px">Abrir comanda</button>` : ""}</h3>
+      <div class="muted">${x.ags.map(a => `${horaDe(a.ini)} ${esc(servicos.find(s => s.id === a.service_id)?.name || "")}${a.professional_id ? ` (${esc(profissionais.find(p => p.id === a.professional_id)?.name || "")})` : ""}`).join(" · ") || "Sem horário no dia (comanda aberta)"}</div>
+      <div class="ofe-lista" style="margin-top:6px">${x.ofertas.map((o, i) => cartaoOferta(o, i, !!cmdDe[x.client_id])).join("")}</div></div>`).join("")
+    : `<p class="muted">Nenhuma oferta com dado suficiente para as clientes de ${fmtDia(dia)}.</p>`;
+  $("ofLista").querySelectorAll("[data-ofcmd]").forEach(b => b.onclick = () => { comandaAberta = b.dataset.ofcmd; irParaAba("comandas"); });
+  $("ofLista").querySelectorAll("[data-ofcli]").forEach(box => { const x = lista[Number(box.dataset.ofcli)];
+    ligarCartoes(box, x.ofertas, () => ({ cliente: x.cli, comandaId: cmdDe[x.client_id] || null, dia }), (o, resp) => { if (abaAtual() === "ofertas") return carregarOfertasDia(); }); });
+  if (ehAdmin()) desenharResultadoOfertas();
+}
+async function desenharResultadoOfertas() {
+  $("ofResCard").classList.remove("hidden");
+  const st = await sb.from("tenants").select("settings").eq("id", tenantId).single(); if (!st.error) settingsAtuais = st.data.settings || {};
+  $("ofAtivo").checked = settingsAtuais?.ofertas?.ativo !== false;
+  const dias = Number($("ofPeriodo").value) || 30, de = new Date(Date.now() - dias * 864e5).toISOString();
+  const { data, error } = await sb.from("offer_log").select("kind, status, value_cents, created_by_name").gte("created_at", de).limit(5000);
+  if (error) { $("ofRes").innerHTML = '<p class="muted">Sem dados ainda.</p>'; return; }
+  const linhas = {}, pessoas = {};
+  const soma = (m, k, x) => { const l = m[k] ||= { of: 0, ac: 0, rec: 0, val: 0 }; if (x.status === "dispensada") return; l.of++; if (x.status === "aceita") { l.ac++; l.val += x.value_cents || 0; } else l.rec++; };
+  for (const x of data) { soma(linhas, x.kind, x); soma(pessoas, x.created_by_name || "—", x); soma(linhas, "_tot", x); }
+  const t = linhas._tot || { of: 0, ac: 0, val: 0 }, pct = (l) => l.of ? Math.round(100 * l.ac / l.of) + "%" : "—";
+  const tab = (m, rot) => `<table><thead><tr><th>${rot}</th><th>Oferecidas</th><th>Aceitas</th><th>Aceite</th><th>Valor aceito</th></tr></thead><tbody>${Object.entries(m).filter(([k]) => k !== "_tot").sort((a, b) => b[1].val - a[1].val).map(([k, l]) => `<tr><td>${esc(rot === "Tipo" ? OFE_TIPO[k] || k : k)}</td><td>${l.of}</td><td>${l.ac}</td><td>${pct(l)}</td><td>${reais(l.val)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Nenhuma oferta respondida no período.</td></tr>'}</tbody></table>`;
+  $("ofRes").innerHTML = `<div class="kpis"><div class="kpi"><b>${t.of}</b>Oferecidas</div><div class="kpi"><b>${t.ac}</b>Aceitas</div><div class="kpi"><b>${pct(t)}</b>Taxa de aceite</div><div class="kpi"><b>${reais(t.val)}</b>Valor aceito (preço de tabela)</div></div>`
+    + `<div class="ofe-res-tabs"><div>${tab(linhas, "Tipo")}</div><div>${tab(pessoas, "Quem ofereceu")}</div></div>`
+    + `<p class="muted" style="font-size:12.5px">"Agora não" não conta como oferecida. O valor aceito é o preço de tabela do item; o que foi de fato cobrado está na comanda.</p>`;
+  const bl = settingsAtuais?.ofertas?.bloqueados || [];
+  const nomeRef = (r) => { const [k, id] = r.split(":"); return (k === "svc" ? servicos : k === "prod" ? produtos : []).find(x => x.id === id)?.name || r; };
+  $("ofBloq").innerHTML = bl.length ? bl.map(r => `<div style="font-size:13px;margin:3px 0">${esc(nomeRef(r))} <button type="button" class="lnk" data-ofdesb="${esc(r)}">voltar a sugerir</button></div>`).join("") : '<p class="muted" style="font-size:13px">Nenhum. Use "Não sugerir mais" num cartão para tirar um item (ex.: uma taxa que já é obrigatória).</p>';
+  $("ofBloq").querySelectorAll("[data-ofdesb]").forEach(b => b.onclick = async () => { if (await ofeBloquear(b.dataset.ofdesb, false)) carregarOfertasDia(); });
+}
+$("ofDia").onchange = () => carregarOfertasDia();
+$("ofHoje").onclick = () => { $("ofDia").value = hojeLocal(); carregarOfertasDia(); };
+$("ofAtualizar").onclick = () => carregarOfertasDia();
+const ofMudaDia = (n) => { $("ofDia").value = somarDias($("ofDia").value || hojeLocal(), n); carregarOfertasDia(); };
+$("ofAnt").onclick = () => ofMudaDia(-1); $("ofProx").onclick = () => ofMudaDia(1);
+$("ofPeriodo").onchange = () => desenharResultadoOfertas();
+$("ofAtivo").onchange = async () => {
+  const atual = await sb.from("tenants").select("settings").eq("id", tenantId).single(); if (atual.error) return erro(atual.error);
+  const novo = { ...(atual.data.settings || {}) }; novo.ofertas = { ...(novo.ofertas || {}), ativo: $("ofAtivo").checked };
+  const { data, error } = await sb.from("tenants").update({ settings: novo }).eq("id", tenantId).select("id");
+  if (error) return erro(error); if (!data.length) { $("ofAtivo").checked = !$("ofAtivo").checked; return aviso("Só o dono do salão pode mudar isso.", "err"); }
+  settingsAtuais = novo; aviso($("ofAtivo").checked ? "Ofertas sugeridas ligadas." : "Ofertas sugeridas desligadas: somem da comanda e desta tela."); carregarOfertasDia();
+};
 
 // ---------- Busca de serviço / produto / profissional com 3 letras ----------
 // tipo de cada item da comanda: define o bloco, a cor e a etiqueta
