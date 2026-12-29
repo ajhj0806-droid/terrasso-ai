@@ -3398,7 +3398,7 @@ $("btnCriar").onclick = async () => {
   if (!data.session) return aviso("Acesso criado. Avise o administrador para liberar e depois clique em Entrar.");
   iniciar();
 };
-$("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$("btnSair").onclick = async () => { await sb.auth.signOut(); location.href = "/"; };
 
 async function iniciar() {
   const { data: { user } } = await sb.auth.getUser();
