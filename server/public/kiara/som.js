@@ -16,9 +16,9 @@
  window.KiaraVenue={read,render,transparency};
  window.addEventListener('storage',e=>{if(e.key===key)render()});window.addEventListener('pageshow',()=>render());
 })();
-/* Original KIARA music: four styles, three synchronized scene variations. */
+/* KIARA music: six styles, three synchronized scene variations. */
 class KiaraSoundtrack {
- constructor(onChange,onError){Object.assign(this,{onChange,onError,enabled:false,loading:false,ready:false,ctx:null,gains:[],sources:[],volume:.3,scene:0,hold:false,fadeTimer:null,style:'calma',loadedStyle:null,loadId:0,banks:new Set()});this.styles={calma:'Calma',discoteca:'Discoteca',romantica:'Romântica',cosmica:'Cósmica'};this.titles=['Sua essência','Seu universo','Seu momento'];}
+ constructor(onChange,onError){Object.assign(this,{onChange,onError,enabled:false,loading:false,ready:false,ctx:null,gains:[],sources:[],volume:.3,scene:0,hold:false,fadeTimer:null,style:'calma',loadedStyle:null,loadId:0,banks:new Set()});this.styles={eterea:'Etérea Celta',lounge:'Bossa Lounge',calma:'Calma',discoteca:'Discoteca',romantica:'Romântica',cosmica:'Cósmica'};this.titles=['Sua essência','Seu universo','Seu momento'];}
  init(){if(this.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Áudio indisponível');this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=0;const limiter=this.ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=4;this.master.connect(limiter);limiter.connect(this.ctx.destination)}
  async toggle(){this.enabled=!this.enabled;if(!this.enabled){this.sync();return}try{this.init();await this.ctx.resume();if(!this.ready||this.loadedStyle!==this.style)await this.loadStyle();else this.sync()}catch{this.enabled=false;this.loading=false;this.onChange();this.onError('Não foi possível iniciar a música. Tente novamente.')}}
  async setStyle(style){if(!this.styles[style]||style===this.style)return;this.style=style;this.onChange();if(this.ctx&&this.enabled)await this.loadStyle();}

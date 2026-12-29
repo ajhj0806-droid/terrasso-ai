@@ -20,9 +20,11 @@ h1 em{font-style:normal;font-weight:500;background:linear-gradient(105deg,#c04af
 .sub{color:#A9A3C8;font-size:15px;font-weight:300;line-height:1.7;margin:0 0 clamp(16px,4vh,34px);max-width:560px}
 .label{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#8E86B5;margin:clamp(14px,3vh,28px) 0 12px;display:flex;align-items:center;gap:12px}
 .label:after{content:'';height:1px;width:40px;background:linear-gradient(90deg,#B548F8,#00DFF0)}
-.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .styles button,.moods button{border:1px solid #3a3360;border-radius:18px;background:#14112ACC;backdrop-filter:blur(10px);color:#DCD6F5;padding:18px 18px 16px;text-align:left;cursor:pointer;font:inherit;transition:.25s;position:relative;overflow:hidden}
 .styles button:before{content:'';display:block;width:34px;height:34px;border-radius:11px;margin-bottom:12px;background:var(--ic);box-shadow:0 0 22px var(--glow)}
+.styles button[data-style="eterea"]{--ic:linear-gradient(135deg,#34D399,#22D3EE);--glow:#22D3EE55}
+.styles button[data-style="lounge"]{--ic:linear-gradient(135deg,#F59E0B,#EC4899);--glow:#F59E0B55}
 .styles button[data-style="calma"]{--ic:linear-gradient(135deg,#7C6CF5,#4FC3E8);--glow:#4FC3E855}
 .styles button[data-style="discoteca"]{--ic:linear-gradient(135deg,#E04AF7,#F59E0B);--glow:#E04AF755}
 .styles button[data-style="romantica"]{--ic:linear-gradient(135deg,#F472B6,#A855F7);--glow:#F472B655}
@@ -66,10 +68,12 @@ body.tocando .eq i{animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){anima
 <path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/>
 </g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></a><a class="back" href="/">← Início</a></div>
   <h1>Música para o <em>seu espaço.</em></h1>
-  <p class="sub">Trilhas instrumentais originais, sem voz, para tocar na recepção e nas salas. Deixe esta página aberta no computador ligado ao som.</p>
+  <p class="sub">Trilhas para tocar na recepção e nas salas, com estilos do lounge ao new age. Deixe esta página aberta no computador ligado ao som.</p>
 
   <div class="label">Estilo</div>
   <div class="styles" id="styles">
+    <button data-style="eterea"><strong>Etérea Celta</strong><span>New age celta, harpa e vozes etéreas.</span></button>
+    <button data-style="lounge"><strong>Bossa Lounge</strong><span>Bossa nova e lounge, leve e elegante.</span></button>
     <button data-style="calma"><strong>Calma</strong><span>Pads suaves e notas espaçadas para relaxar.</span></button>
     <button data-style="discoteca"><strong>Discoteca</strong><span>Batida dançante e brilho retrô. 112 BPM.</span></button>
     <button data-style="romantica"><strong>Romântica</strong><span>Piano delicado com harmonias acolhedoras.</span></button>
