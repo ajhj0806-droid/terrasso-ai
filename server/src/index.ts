@@ -28,7 +28,7 @@ const supabaseUmd = readFileSync(new URL("../node_modules/@supabase/supabase-js/
 // Portal K.IA.RA (entrada, monitor e música): arquivos estáticos carregados uma vez na memória
 const TIPOS: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg",
+  ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp3": "audio/mpeg",
 };
 const kiaraDir = fileURLToPath(new URL("../public/kiara/", import.meta.url));
 const kiaraFiles = new Map<string, Buffer>();

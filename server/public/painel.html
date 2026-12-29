@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel</title>
+<title>KIARA · Painel</title>
+<meta name="theme-color" content="#6D28D9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#f6f1ea; --card:#fff; --ink:#2b2420; --muted:#6e645c; --line:#e5dcd0; --brand:#b4532f; --brand-ink:#fff; --danger:#b3261e; --ok:#2e6b45; --sage:#5e7a63; --side:#2f3a33; --side-ink:#e9e4da; --side-muted:#a9b8ad; --side-on:#435047; --tint:#f6e7de; }
   * { box-sizing:border-box; }
@@ -1100,6 +1101,279 @@
   .ofe-cli h3 { margin:0 0 2px; font-size:14.5px; }
   .ofe-cli .muted { font-size:12.5px; }
 </style>
+<style id="tema-kiara">
+  /* ===== Identidade KIARA (2026-12-29): Inter, violeta como cor de ação, degradê violeta→ciano só no logo,
+     na linha fina do topo e na linha do "agora" da agenda. Painel claro é o padrão; escuro é opção de cada pessoa. ===== */
+  :root { --bg:#F6F5FB; --card:#fff; --ink:#1D1A33; --muted:#5E5A78; --line:#E6E3F0; --grid:#EFEDF5; --track:#F0EEF6;
+    --brand:#6D28D9; --brand-ink:#fff; --tint:#F1ECFE; --acc:#6D28D9; --acc-hover:#5B21B6; --acc-tint:#F1ECFE; --novo:#0E7490;
+    --sage:#0E7490; --ok:#15803D; --danger:#C62828; --side:#14112A; --side-ink:#ECE9FF; --side-muted:#9C97BD; --side-on:#2A2350;
+    --kgrad:linear-gradient(90deg,#B548F8,#735AFF 50%,#00DFF0); --campo:#fff; --sombra:0 1px 2px rgba(29,26,51,.05);
+    --k-serv:#6D28D9; --k-serv-bg:#F1ECFE; --k-uso:#BE185D; --k-uso-bg:#FCE7F3; }
+  body, h1, h2, h3, .card h2, .card h3, .lat-marca, .gh, .mp-tit, .d-data, .gh .nm, #tab-gerencial h2.ge-h { font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background:var(--bg); color:var(--ink); font-feature-settings:"cv11","ss01"; }
+  h1, h2, .card h2 { letter-spacing:-.01em; }
+  a, .lnk { color:var(--acc); }
+  /* topo: branco, baixo, com a linha fina em degradê */
+  header { background:var(--card); border-bottom:0; min-height:48px; }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--kgrad); pointer-events:none; }
+  .k-logo { display:inline-flex; align-items:center; line-height:0; color:#211B3F; margin-right:4px; flex:none; }
+  .k-logo svg { height:26px; width:auto; display:block; }
+  body:not(.lateral) header h1 { display:none; }
+  body:not(.lateral) .grp-bt small { display:none; } /* a tela aberta já aparece na faixa de abas da seção */
+  body.lateral header .k-logo { display:none; }
+  header h1 { font-weight:700; font-size:18px; }
+  .grp-bt { color:var(--ink); font-weight:600; }
+  .grp-bt:hover, .grp.aberto .grp-bt { background:var(--tint); }
+  .grp.on .grp-bt { background:var(--acc); color:#fff; }
+  .grp-menu { border-color:var(--line); box-shadow:0 12px 28px rgba(29,26,51,.14); }
+  .grp-menu button:hover { background:var(--tint) !important; }
+  .grp-menu button.on { background:var(--tint) !important; color:var(--acc) !important; }
+  #kgBtn { background:transparent; color:var(--acc); border:1.5px solid transparent; background:linear-gradient(var(--card),var(--card)) padding-box, var(--kgrad) border-box; box-shadow:none !important; }
+  #kgBtn:hover { background:linear-gradient(var(--tint),var(--tint)) padding-box, var(--kgrad) border-box; }
+  header .who { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #btnTema { width:34px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:15px; }
+  /* abas da seção sempre à vista, logo abaixo do menu (só com o menu no topo) */
+  .sub-abas { display:flex; align-items:center; gap:2px; flex-wrap:wrap; padding:5px 12px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:48px; z-index:25; }
+  .sub-abas .sa-t { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-right:8px; }
+  .sub-abas button { background:transparent !important; color:var(--muted); border:0; border-radius:8px; min-height:28px; padding:3px 10px; font-weight:500; box-shadow:none !important; position:relative; }
+  .sub-abas button:hover { color:var(--ink); background:var(--tint) !important; }
+  .sub-abas button.on { color:var(--acc); font-weight:700; }
+  .sub-abas button.on::after { content:""; position:absolute; left:10px; right:10px; bottom:-6px; height:2px; border-radius:2px; background:var(--acc); }
+  .sub-abas.hidden, body.lateral .sub-abas { display:none; }
+  @media (max-width:700px) { .sub-abas { position:static; } }
+  /* menu lateral escuro, como a identidade */
+  body.lateral #menu { background:var(--side); }
+  body.lateral .lat-marca { font-family:Inter, sans-serif; font-weight:700; letter-spacing:.02em; background:var(--kgrad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  body.lateral .grp-menu button.on { background:var(--side-on) !important; color:#fff !important; box-shadow:inset 3px 0 0 #B548F8 !important; }
+  /* cartões, campos e botões */
+  .card { border-color:var(--line); box-shadow:var(--sombra); }
+  input, select, textarea { background:var(--campo); border-color:var(--line); color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:2px solid #D9CCF7; border-color:var(--acc); }
+  input[type=checkbox], input[type=radio] { accent-color:var(--acc); }
+  button { background:var(--acc); color:#fff; }
+  button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc) { box-shadow:0 1px 3px rgba(109,40,217,.28); }
+  button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):hover { background:var(--acc-hover); }
+  button.ghost { background:var(--card); color:var(--ink); border-color:var(--line); }
+  button.ghost:hover { background:var(--tint); border-color:#D9CCF7; }
+  button.danger { background:var(--card); color:var(--danger); }
+  input.campo-chave, select.campo-chave { background:var(--acc-tint); border-color:var(--acc); }
+  .k-topo .kt-dest { background:var(--acc-tint); border-color:var(--acc); } .k-topo .kt-dest b { color:var(--acc); }
+  th { background:var(--bg); color:var(--muted); }
+  td { border-bottom-color:var(--grid); }
+  tbody tr:hover td { background:#FAF9FD; }
+  .pill { background:var(--track); color:var(--ink); }
+  .seg, .tabs-cx { background:var(--track); }
+  .seg button.on, .tabs-cx button.on { background:var(--card); color:var(--ink); }
+  .info-bt { background:var(--tint); color:var(--acc); border-color:#D9CCF7; }
+  .info-bt:hover, .ajuda-box.aberta .info-bt { background:var(--acc); color:#fff; }
+  .k-secnav .info-bt { background:var(--tint); color:var(--acc); border-color:#D9CCF7; } .k-secnav .info-bt.on, .k-secnav .info-bt:hover { background:var(--acc); color:#fff; }
+  .kpi { background:var(--card); border-color:var(--line); }
+  .pop:not(.hidden) { box-shadow:0 0 0 100vmax rgba(20,17,42,.5), 0 16px 40px rgba(20,17,42,.3); }
+  .pop > .actions:last-child { background:#FAF9FD; }
+  #kAcoes { background:var(--card); }
+  .msg.ok { background:#15803D; }
+  .d-data { color:var(--acc); background:var(--tint); }
+  .ge-kpis .ge-k { border-top-color:var(--acc); } .ge-kpis .ge-k.op { border-top-color:var(--novo); }
+  .ge-per.on, .fx-gbtn[aria-pressed="true"] { background:var(--acc); border-color:var(--acc); }
+  .mp-svg path.mp-l.on { stroke:var(--acc); color:var(--acc); } .mp-tit { color:var(--novo); } .mp-no { border-left-color:var(--novo); }
+  .al-faixa.info { background:var(--tint); }
+  #agTip { background:#1D1A33; }
+  #versao { color:var(--muted); }
+
+  /* ===== agenda ===== */
+  .ag-top #agDiaNome { font-weight:700; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+  .hoje-pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:var(--acc); color:#fff; }
+  .mcal-grid button.sel { background:var(--acc) !important; color:#fff !important; }
+  .mcal-grid button.hoje { color:var(--acc) !important; box-shadow:inset 0 0 0 1px var(--acc) !important; }
+  .mcal-grid button { position:relative; padding-bottom:6px !important; }
+  .mcal-grid button[data-oc]::after { content:""; position:absolute; left:22%; bottom:2px; height:3px; width:calc(56% * var(--oc, 0)); border-radius:2px; background:var(--acc); opacity:.55; }
+  .mcal-grid button.sel[data-oc]::after { background:#fff; opacity:.9; }
+  /* cores dos horários: verde agendado, amarelo comanda aberta, cinza-azulado pago (✓✓), vermelho só falta */
+  .ag-leg .l-sem, .grade .ap.cm-sem { background:#EAF6EE; color:#14532D; }
+  .ag-leg .l-aberta, .grade .ap.cm-aberta { background:#FFF5D6; color:#5C3F00; }
+  .ag-leg .l-fechada, .grade .ap.cm-fechada { background:#EEF0F6; color:#333A52; }
+  .ag-leg .l-falta, .grade .ap.no_show { background:#FDECEC; color:#7F1D1D; }
+  .ag-leg .l-sem, .grade .ap.cm-sem { box-shadow:inset 0 0 0 1px #2F9E5E; }
+  .ag-leg .l-aberta, .grade .ap.cm-aberta { box-shadow:inset 0 0 0 1px #D99A06; }
+  .ag-leg .l-fechada, .grade .ap.cm-fechada { box-shadow:inset 0 0 0 1px #8A93AD; }
+  .ag-leg .l-falta, .grade .ap.no_show { box-shadow:inset 0 0 0 1px #D64545; }
+  .grade .ap.no_show { opacity:1; text-decoration:none; } .grade .ap.no_show b { text-decoration:line-through; text-decoration-color:rgba(127,29,29,.5); }
+  .ag-leg .l-bloq, .grade .bloq { background:repeating-linear-gradient(135deg,#E4E1EE 0 4px,#F3F2F7 4px 9px); box-shadow:inset 0 0 0 1px #C9C6D6; border:0; }
+  .grade .bloq { border-left:3px solid #9C97BD; color:#4B4766; }
+  .ag-leg .l-livre { background:transparent; box-shadow:none; border:1.5px dashed var(--novo); }
+  .ag-leg .l-fora, .cel.fora { background:#F4F3F8; } .ag-leg .l-fora { box-shadow:inset 0 0 0 1px #DEDBE8; }
+  .cel { border-top-color:var(--grid); } .cel:hover { background:var(--tint); } .cel.fora:hover { background:#ECEAF3; }
+  .grade .ap { z-index:2; }
+  .ic-st { font-size:11px; font-weight:800; margin-right:3px; letter-spacing:-.06em; }
+  .cm-fechada .ic-st { color:#5B6582; } .cm-aberta .ic-st { color:#B07C00; } .cm-sem .ic-st { color:#2F9E5E; } .no_show .ic-st { color:#D64545; }
+  .ap.sel { outline:2px solid var(--acc); outline-offset:1px; }
+  .ag-leg { color:var(--muted); }
+  .st.scheduled, .st.confirmed { background:#E6F4EA; color:#14532D; } .st.checked_in, .st.in_service { background:#E0F2F7; color:#0E5566; }
+  .st.done { background:#EEF0F6; color:#333A52; } .st.no_show, .st.cancelled { background:#FDECEC; color:#B42323; }
+  .st.atrasado.atrasado { background:#FFF1D6; color:#7A4B00; }
+  .ap-wa { color:var(--acc); }
+  #agNovo .n-topo { background:var(--tint); border-color:#D9CCF7; }
+  /* comanda: topo, seções e botões de abas no tom da identidade */
+  .k-topo .kt { background:#FAF9FD; }
+  .k-secnav { background:var(--track); }
+  .k-secnav button { color:var(--ink); } .k-secnav button.on { background:var(--card); color:var(--acc); }
+  .k-secnav .kb { background:#E4E1EE; color:#3D3960; }
+  .k-secnav button:not(.on):not(.info-bt):hover, .seg button:not(.on):hover, .tabs-cx button:not(.on):hover, .d-abas button:not(.on):hover, .itipo-seg button:not(.on):hover, .ar-seg button:not(.on):hover, .mcal-grid button:not(.sel):hover { background:var(--tint) !important; color:var(--ink); }
+  .k-secnav button.on:hover { background:var(--card) !important; color:var(--acc); }
+  .kgrp-n { color:var(--muted); }
+  tr.kit + tr.kgrp td { box-shadow:inset 0 10px 0 var(--card); }
+  #agNovo .n-hist { background:#FAF9FD; border-left-color:var(--acc); }
+  #agDetalhe tr.k-sess td, #nOutros tr.n-rep td { background:#FFF8E6; }
+  .ap-bt .feito { background:#fff; color:var(--acc); border-color:#D9CCF7; }
+  /* livre sugerido pela Kiara: só desenho (o clique continua indo para o espaço livre por baixo) */
+  .livre-sug { position:absolute; left:3px; right:3px; z-index:1; pointer-events:none; border:1.5px dashed var(--novo); border-radius:8px; background:rgba(14,116,144,.04); color:var(--novo); font-size:11px; font-weight:600; padding:3px 7px; overflow:hidden; white-space:nowrap; }
+  .grade.compacto .livre-sug { font-size:10px; padding:1px 4px; }
+  /* linha do agora: degradê, por trás dos cartões */
+  .agora { border-top:0; height:2px; background:var(--kgrad); z-index:1; }
+  .agora.ponta::before { background:#B548F8; box-shadow:0 0 0 2px var(--card); top:-4px; }
+  .agora-h { background:#6D28D9; }
+  /* cabeçalho das colunas: categorias e ocupação do dia de cada profissional */
+  .grade > .gcat, .grade > .gcat.cat-alt { background:var(--tint); color:#4C1D95; border-bottom:2px solid #C4B5FD; }
+  .grade > .gcat.cat-alt { background:#E6F6F9; color:#0E5566; border-bottom-color:#7DD3E5; }
+  .grade > .gh.cat-alt { background:#FAFDFE; }
+  .grade > .gcat.cat-ini, .grade > .gh.cat-ini { box-shadow:inset 2px 0 0 #C9C6D6; }
+  .grade > .col { border-left-color:var(--grid); } .grade > .col.cat-ini { border-left-color:#C9C6D6; }
+  .gh { position:sticky; padding-bottom:9px !important; border-bottom-color:var(--line); }
+  .gh .oc { position:absolute; left:6px; right:38px; bottom:3px; height:4px; border-radius:3px; background:var(--track); overflow:hidden; }
+  .gh .oc i { display:block; height:100%; border-radius:3px; background:var(--acc); }
+  .gh .oc-n { position:absolute; right:4px; bottom:-1px; font-size:10px; font-weight:700; color:var(--muted); }
+  .grade.estreita .gh .oc { right:4px; } .grade.estreita .gh .oc-n { display:none; }
+  .grade.compacto .gh .oc-n { display:none; } .grade.compacto .gh .oc { right:2px; left:2px; }
+  .ag-seta { background:var(--tint); color:var(--acc); } .ag-seta:hover { background:#E4D9FB; }
+  #agLadoBtn.on { background:var(--tint); border-color:var(--acc); }
+  #agCompacto.on { color:var(--acc); border-color:var(--acc); }
+  /* indicadores da agenda */
+  #agKpis .kg-t { color:var(--muted); }
+  #agKpis .kpi { color:var(--muted); background:var(--card); border:1px solid var(--line); }
+  #agKpis .kpi b { color:var(--ink); }
+  #agKpis .kpi.alerta { background:#FDECEC; border-color:#F3B4B4; color:#7F1D1D; } #agKpis .kpi.alerta b { color:#B42323; }
+  #agKpis .kpi.aviso { background:#FFF5D6; border-color:#F0D08A; color:#5C3F00; } #agKpis .kpi.aviso b { color:#8A5D00; }
+  #agKpis .kg.fin .kpi, #agKpis .kg.ocu .kpi { background:var(--card); }
+  #agKpis .kg.fin .kpi b { color:var(--acc); }
+  #agKpis .kg.ocu { flex:1.2 1 120px; }
+  #agKpis .kpi .barra { display:block; height:5px; border-radius:3px; background:var(--track); margin-top:5px; overflow:hidden; }
+  #agKpis .kpi .barra i { display:block; height:100%; border-radius:3px; background:var(--acc); }
+  #agKpis .kpi small { color:var(--muted); font-size:11px; font-weight:500; }
+  /* barra da Kiara: horários livres, ofertas do dia e faltas */
+  .ag-kiara { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-top:8px; padding:7px 10px 7px 12px; border-radius:12px; background:linear-gradient(90deg,#F4EEFF,#E9F8FB); border:1px solid #D9CCF7; font-size:13px; color:var(--ink); }
+  .ag-kiara .kz-ic { display:inline-flex; width:22px; height:22px; border-radius:50%; align-items:center; justify-content:center; background:var(--kgrad); color:#fff; font-size:12px; flex:none; }
+  .ag-kiara .kz-t { font-weight:700; }
+  .ag-kiara .kz-i b { color:var(--acc); }
+  .ag-kiara .kz-i.ruim b { color:#B42323; }
+  .ag-kiara .kz-ac { margin-left:auto; display:flex; gap:6px; }
+  .ag-kiara .kz-ac button { min-height:28px; padding:3px 10px; font-size:12.5px; }
+
+  /* ===== entrada do painel (quando ainda não entrou) ===== */
+  body.fora { background:radial-gradient(ellipse at 75% 40%,#1a1440 0,transparent 50%),radial-gradient(ellipse at 0% 100%,#200d43 0,transparent 45%),#070611; min-height:100vh; }
+  body.fora header { background:transparent; }
+  body.fora header .k-logo { color:#F8FAFF; }
+  body.fora #versao { color:#77768a; }
+  body.fora #btnTema { display:none; }
+  #vLogin.login { max-width:440px; margin:8vh auto 0; padding:30px 30px 26px; border-radius:26px; border:1px solid #7665b85c; background:linear-gradient(135deg,#18142b,#0a0d1d); color:#f7f6ff; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+  #vLogin .lg-logo { color:#F8FAFF; line-height:0; margin-bottom:20px; } #vLogin .lg-logo svg { width:170px; height:auto; }
+  #vLogin h2 { color:#f7f6ff; font-size:26px; font-weight:500; letter-spacing:-.03em; margin:0 0 4px !important; }
+  #vLogin .lg-sub { color:#b8b6c9; margin:0 0 14px; font-size:14px; }
+  #vLogin label { color:#d9d5e6; font-weight:500; font-size:13px; }
+  #vLogin input { background:#080917b3; color:#fff; border:1px solid #7b729a56; border-radius:12px; min-height:44px; }
+  #vLogin input:focus { outline:none; border-color:#9c7bff; }
+  #vLogin .lg-senha { position:relative; } #vLogin .lg-senha input { padding-right:72px; }
+  #vLogin #lgMostrar { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none !important; color:#c6b7ff; box-shadow:none !important; border:0; font-size:12px; min-height:0; padding:6px; }
+  #vLogin .actions { flex-direction:column; align-items:stretch; gap:10px; margin-top:18px; }
+  #vLogin #btnEntrar { min-height:48px; border-radius:40px; font-size:15px; font-weight:600; color:#fff; border:1px solid transparent; background:linear-gradient(#100c25,#100c25) padding-box, linear-gradient(105deg,#bd42f9,#7a5cff 55%,#00dff0) border-box; box-shadow:-6px 0 24px #b23cf933, 6px 0 22px #00e2ed2b !important; }
+  #vLogin #btnEntrar:hover { filter:brightness(1.18); }
+  #vLogin #btnCriar { min-height:42px; border-radius:40px; background:transparent; color:#e6e1fa; border:1px solid #7b729a80; }
+  #vLogin #btnCriar:hover { border-color:#9beeff; background:#ffffff0a; }
+  #vLogin p.muted, #vLogin .ajuda-box p { color:#a4a0b7 !important; font-size:12px !important; }
+  #vLogin .info-bt { display:none; } #vLogin .ajuda-box > p { display:block !important; }
+  #vLogin .lg-portal { display:block; text-align:center; margin-top:10px; color:#c5b2ff; font-size:13px; }
+  body.fora #vSemAcesso { max-width:520px; margin:10vh auto 0; background:#14112A; color:#f2f0ff; border-color:#2b2550; }
+  body.fora .msg { top:20px; }
+
+  /* ===== modo escuro (opção de cada pessoa, salva neste aparelho) ===== */
+  body.escuro { --bg:#0B0A18; --card:#14112A; --ink:#F2F0FF; --muted:#ABA7C4; --line:rgba(204,197,255,.16); --grid:rgba(204,197,255,.08); --track:#221E3D;
+    --brand:#A78BFA; --acc:#A78BFA; --acc-hover:#C4B5FD; --tint:#221A45; --acc-tint:#221A45; --novo:#22D3EE; --sage:#22D3EE; --campo:#0F0C22;
+    --side:#0B0A18; --side-on:#221A45; --sombra:none; --k-serv:#A78BFA; --k-serv-bg:#221A45; --k-uso:#F472B6; --k-uso-bg:#3A1230; color-scheme:dark; }
+  body.escuro header { background:#0B0A18; }
+  body.escuro .k-logo { color:#F8FAFF; }
+  body.escuro .sub-abas { background:#0B0A18; }
+  body.escuro button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):not(.lnk):not(.al-txt):not([data-sa]):not(#kgBtn):not(#btnKiara):not(.seg *):not(.tabs-cx *):not(.mcal-grid *):not(.d-abas *):not(.sug *):not(.ap-bt *):not(.k-secnav *):not(.ge-ord *) { background:linear-gradient(90deg,#8B3BE8,#4F5BEA 55%,#0EA5C6); color:#fff; box-shadow:none; }
+  body.escuro button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):not(.lnk):not(.al-txt):not([data-sa]):not(#kgBtn):not(#btnKiara):not(.seg *):not(.tabs-cx *):not(.mcal-grid *):not(.d-abas *):not(.sug *):not(.ap-bt *):not(.k-secnav *):not(.ge-ord *):hover { filter:brightness(1.12); }
+  body.escuro .grp.on .grp-bt { background:#221A45; color:#fff; box-shadow:inset 0 -2px 0 #A78BFA; }
+  body.escuro .grp-menu button.on { color:#C4B5FD !important; }
+  body.escuro .hoje-pill, body.escuro .mcal-grid button.sel { background:#A78BFA !important; color:#160E33 !important; }
+  body.escuro .mcal-grid button.sel[data-oc]::after { background:#160E33; }
+  body.escuro #kgBtn { background:linear-gradient(#14112A,#14112A) padding-box, var(--kgrad) border-box; color:#C4B5FD; }
+  body.escuro tbody tr:hover td { background:#1A1636; }
+  body.escuro .pop > .actions:last-child { background:#110E26; }
+  body.escuro .pop:not(.hidden) { box-shadow:0 0 0 100vmax rgba(0,0,0,.6), 0 16px 40px rgba(0,0,0,.5); }
+  body.escuro .grade .ap.cm-sem, body.escuro .ag-leg .l-sem { background:#0F2A1D; color:#C2F5D9; box-shadow:inset 0 0 0 1px #34C17A; }
+  body.escuro .grade .ap.cm-aberta, body.escuro .ag-leg .l-aberta { background:#2E2408; color:#FBE3A1; box-shadow:inset 0 0 0 1px #E9B530; }
+  body.escuro .grade .ap.cm-fechada, body.escuro .ag-leg .l-fechada { background:#1C2033; color:#CBD2E6; box-shadow:inset 0 0 0 1px #6E7898; }
+  body.escuro .grade .ap.no_show, body.escuro .ag-leg .l-falta { background:#3A1218; color:#FFC9CD; box-shadow:inset 0 0 0 1px #F0606A; }
+  body.escuro .cm-fechada .ic-st { color:#AEB7D1; } body.escuro .cm-aberta .ic-st { color:#E9B530; } body.escuro .cm-sem .ic-st { color:#34C17A; } body.escuro .no_show .ic-st { color:#F0606A; }
+  body.escuro .grade .bloq, body.escuro .ag-leg .l-bloq { background:repeating-linear-gradient(135deg,#221E3D 0 4px,#1A1733 4px 9px); color:#ABA7C4; box-shadow:inset 0 0 0 1px #3A3560; }
+  body.escuro .cel.fora, body.escuro .ag-leg .l-fora { background:#100E22; } body.escuro .cel.fora:hover { background:#16132C; }
+  body.escuro .grade > .gcat { background:#221A45; color:#DDD6FE; border-bottom-color:#6D28D9; }
+  body.escuro .grade > .gcat.cat-alt { background:#0E2A33; color:#A5F3FC; border-bottom-color:#0E7490; }
+  body.escuro .grade > .gh.cat-alt { background:#151330; }
+  body.escuro .st.scheduled, body.escuro .st.confirmed { background:#0F2A1D; color:#C2F5D9; } body.escuro .st.checked_in, body.escuro .st.in_service { background:#0E2A33; color:#A5F3FC; }
+  body.escuro .st.done { background:#1C2033; color:#CBD2E6; } body.escuro .st.no_show, body.escuro .st.cancelled { background:#3A1218; color:#FFC9CD; }
+  body.escuro .ag-kiara { background:linear-gradient(90deg,#1E1640,#0E2530); border-color:#3B2F73; }
+  body.escuro #agKpis .kpi.alerta { background:#3A1218; border-color:#7A2A33; color:#FFC9CD; } body.escuro #agKpis .kpi.alerta b { color:#FF8A92; }
+  body.escuro #agKpis .kpi.aviso { background:#2E2408; border-color:#6B5317; color:#FBE3A1; } body.escuro #agKpis .kpi.aviso b { color:#E9B530; }
+  body.escuro .livre-sug { background:rgba(34,211,238,.06); }
+  body.escuro .msg.ok { background:#15803D; }
+  body.escuro .al-faixa { background:#2E2408; border-color:#6B5317; } body.escuro .al-faixa.urgente { background:#3A1218; border-color:#7A2A33; } body.escuro .al-faixa.info { background:#221A45; border-color:#3B2F73; }
+  body.escuro #btnKiara.on { background:#0F2A1D; color:#86EFAC; border-color:#1F5C3B; } body.escuro #btnKiara.off { background:#3A1218; color:#FFC9CD; border-color:#7A2A33; }
+  body.escuro .ofe-faixa { background:#2E2408; border-color:#6B5317; color:#FBE3A1; } body.escuro .ofe-faixa b { color:#FDE68A; }
+  body.escuro .ofe-card, body.escuro .mn details, body.escuro .s-profs, body.escuro .cx-item, body.escuro .fx-chip { background:var(--card); border-color:var(--line); }
+  body.escuro .ofe-mot { color:var(--muted); } body.escuro .ofe-cli { border-top-color:var(--line); }
+  body.escuro .kdiv { background:#3A1218; color:#FFC9CD; border-color:#7A2A33; }
+  body.escuro .cx-bar.aberto { background:#0F2A1D; } body.escuro .cx-bar.fechado { background:#2E2408; }
+  body.escuro .fx-tab th:first-child, body.escuro .fx-tab td:first-child { background:var(--card); }
+  body.escuro .fx-tab thead th, body.escuro .fx-tab thead th:first-child, body.escuro .fx-tab td.fx-tot, body.escuro .fx-tab th.fx-tot, body.escuro .fx-det thead th { background:#110E26; }
+  body.escuro .fx-tab th, body.escuro .fx-tab td { border-bottom-color:var(--grid); }
+  body.escuro .fx-tab td.atual { background:#1A1636; }
+  body.escuro .fx-tab td.c-a, body.escuro .fx-chip.a { background:#0F2A1D; color:#C2F5D9; }
+  body.escuro .fx-tab td.c-p, body.escuro .fx-chip.p { background:#2E2408; color:#FBE3A1; }
+  body.escuro .fx-tab tr.fx-hist td, body.escuro .fx-tab tr.fx-hist td:first-child, body.escuro .fx-tab td.c-h, body.escuro .fx-chip.h { background:#151330; color:#CBD2E6; }
+  body.escuro .fx-tab td.c-m { background:var(--card); }
+  body.escuro .ge-var.bom { background:#0F2A1D; } body.escuro .ge-var.ruim { background:#3A1218; }
+  body.escuro .pill.off { background:#3A1218; color:#FFC9CD; }
+  body.escuro .sug button { color:var(--ink); }
+  body.escuro #agTip { background:#221E3D; }
+  body.escuro .d-abas button { background:var(--card); color:var(--ink); }
+  body.escuro .kz-ac button.ghost, body.escuro button.ghost { background:transparent; color:var(--ink); }
+  body.escuro input[type=date]::-webkit-calendar-picker-indicator { filter:invert(.85); }
+  body.escuro #agCompacto.on { background:transparent; color:#C4B5FD; border-color:#A78BFA; }
+  body.escuro .seg button.on, body.escuro .tabs-cx button.on { background:#2A2350; color:#fff; }
+  body.escuro .ge-k, body.escuro #cDetalhe .c-topo, body.escuro #cDetalhe .resp, body.escuro .pj-mais, body.escuro .itipo-seg button, body.escuro .kadd input, body.escuro .kadd select,
+  body.escuro .ksec, body.escuro #kgDrawer, body.escuro .ar-seg button, body.escuro .kadd #iAdd, body.escuro .fx-det thead th, body.escuro #agKpis .kg-info, body.escuro .p-chip input, body.escuro .fx-l::before { background:var(--card); color:var(--ink); }
+  body.escuro .itipo-seg button { border-color:var(--line); } body.escuro .kadd #iAdd { color:var(--kc); }
+  body.escuro .k-secnav button.on { background:#2A2350; color:#fff; }
+  body.escuro .pop > .actions:last-child > button:not(.ghost):not(.danger) ~ button:not(.ghost):not(.danger) { background:transparent; color:var(--ink); }
+  body.escuro .ge-k.dest, body.escuro .cd-kg.op .ge-k.dest { background:#221A45; }
+  body.escuro .cd-kpis .ge-k.alerta { background:#3A1218; border-color:#7A2A33; } body.escuro .cd-kpis .ge-k.alerta b { color:#FF8A92; }
+  body.escuro .cx-bar { background:#1A1636; }
+  body.escuro { --k-prod-bg:#0F2A1D; --k-prod:#34C17A; --k-pac-bg:#2E2408; --k-pac:#E9B530; --k-outro-bg:#221E3D; --k-outro:#ABA7C4; }
+  body.escuro .k-topo .kt { background:var(--card); }
+  body.escuro .k-topo .kt-al { background:#3A1218; border-color:#7A2A33; } body.escuro .k-topo .kt-al b { color:#FF8A92; }
+  body.escuro .k-topo .kt-ok { background:#0F2A1D; border-color:#1F5C3B; } body.escuro .k-topo .kt-ok b { color:#86EFAC; }
+  body.escuro .k-topo .kt-dest { background:#221A45; }
+  body.escuro .k-secnav { background:#1A1636; } body.escuro .k-secnav .kb { background:#2A2350; color:#DDD6FE; } body.escuro .k-secnav .kb.al { background:#3A1218; color:#FFC9CD; }
+  body.escuro .k-secnav button.on, body.escuro .k-secnav button.on:hover { background:#2A2350 !important; color:#fff; }
+  body.escuro #agNovo .n-topo, body.escuro #agNovo .n-hist { background:#1A1636; border-color:var(--line); }
+  body.escuro #agNovo .n-outros { background:#111A33; border-color:#2A3B66; } body.escuro #agNovo .n-outros h4 { color:#BFD3F5; }
+  body.escuro #agNovo .n-outros td { border-bottom-color:#22304F; } body.escuro #agNovo .n-outros tr:hover td, body.escuro #agDetalhe .d-outros tr:hover td { background:#1A2747; }
+  body.escuro #agDetalhe tr.k-sess td, body.escuro #nOutros tr.n-rep td { background:#2E2408; }
+  body.escuro .m-alerta { background:#2E2408; color:#FBE3A1; border-color:#6B5317; }
+  body.escuro img.logo-salao { background:#fff; border-radius:8px; }
+</style>
 </head>
 <body>
 <div id="versao" title="Versão do sistema">versão __VERSAO__</div>
@@ -1107,6 +1381,7 @@
 
 <header>
   <button type="button" class="ghost hidden" id="btnMenu" aria-label="Mostrar ou ocultar o menu lateral" title="Mostrar ou ocultar o menu lateral">☰</button>
+  <a class="k-logo" href="/" title="KIARA · portal de entrada"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)"><path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/><path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/></g><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/><path d="M509 131 V253"/><path d="M568 253 L624 143 Q635 123 646 143 L702 253"/><path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/><path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/></g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></a>
   <h1>Painel</h1>
   <nav class="tabs hidden" id="menu" aria-label="Menu principal">
     <div class="lat-marca">Terrasso</div>
@@ -1155,8 +1430,10 @@
   <button class="hidden admin-only" id="kgBtn" title="Pergunte à Kiara sobre o faturamento, as metas e os indicadores do salão">✦ Pergunte à Kiara</button>
   <button class="hidden" id="btnKiara" title="Liga ou desliga as respostas automáticas no WhatsApp"></button>
   <span class="who" id="who"></span>
+  <button type="button" class="ghost" id="btnTema" title="Painel claro ou escuro (vale só neste aparelho)" aria-label="Painel claro ou escuro">☾</button>
   <button class="ghost hidden" id="btnSair">Sair</button>
 </header>
+<nav class="sub-abas hidden" id="subAbas" aria-label="Telas desta seção"></nav>
 
 <div id="kgDrawer" class="hidden" role="dialog" aria-label="Kiara: perguntas sobre os números do salão"><div class="kg-top"><b>Kiara · gestão</b><button class="ghost" id="kgFechar">Fechar</button></div>
   <p class="muted" style="font-size:12.5px;margin:0 0 10px">Pergunte sobre faturamento, ticket médio, atendimentos, ocupação, metas e o que mais vendeu. Ela usa os mesmos números do Gerencial e das Metas.</p><div class="kg-corpo" id="kgChat"></div></div>
@@ -1165,16 +1442,19 @@
 
   <!-- Login -->
   <section id="vLogin" class="card login hidden">
-    <h2 style="margin-top:0">Entrar</h2>
+    <div class="lg-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)"><path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/><path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/></g><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/><path d="M509 131 V253"/><path d="M568 253 L624 143 Q635 123 646 143 L702 253"/><path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/><path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/></g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></div>
+    <h2 style="margin-top:0">Acesse sua conta.</h2>
+    <div class="lg-sub">Entre no ambiente KIARA do seu salão.</div>
     <label for="email">E-mail</label>
-    <input id="email" type="email" autocomplete="username">
+    <input id="email" type="email" autocomplete="username" placeholder="seu@email.com">
     <label for="senha">Senha</label>
-    <input id="senha" type="password" autocomplete="current-password">
+    <div class="lg-senha"><input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" id="lgMostrar" aria-controls="senha" aria-pressed="false">Mostrar</button></div>
     <div class="actions">
       <button id="btnEntrar">Entrar</button>
       <button class="ghost" id="btnCriar">Criar meu acesso</button>
     </div>
     <p class="muted" style="font-size:13px">Primeira vez? Digite seu e-mail, escolha uma senha (mínimo 8 caracteres) e clique em "Criar meu acesso".</p>
+    <a class="lg-portal" href="/">Voltar ao portal KIARA</a>
   </section>
 
   <!-- Sem permissão -->
@@ -1204,6 +1484,7 @@
           <button id="agNovoBtn">+ Novo agendamento</button>
         </div>
         <div class="kpis" id="agKpis"></div>
+        <div class="ag-kiara hidden" id="agKiara" role="status" aria-live="polite"></div>
         <div class="sem-caixa hidden" id="agSemCaixa" role="status"></div>
       </div>
 
@@ -1287,14 +1568,14 @@
           <button type="button" class="ghost ag-lado-bt" id="agLadoBtn" title="Ocultar o calendário e os filtros" aria-label="Ocultar o calendário e os filtros">‹</button>
           <span class="seg"><button type="button" data-agvis="prof" class="on">Por profissional</button><button type="button" data-agvis="serv">Por serviço</button></span>
           <button type="button" class="ghost" id="agCompacto" title="Mostra todas as colunas na tela. Clique num horário ou coluna para ampliar de novo.">Ver todos</button>
-          <span class="ag-leg"><span><i class="l-sem"></i>Agendado</span><span><i class="l-aberta"></i>Comanda aberta</span><span><i class="l-fechada"></i>✓ Comanda fechada (pago)</span><span><i class="l-bloq"></i>Bloqueado</span><span><i class="l-fora"></i>Fora do expediente</span></span>
+          <span class="ag-leg"><span><i class="l-sem"></i>○ Agendado</span><span><i class="l-aberta"></i>● Comanda aberta</span><span><i class="l-fechada"></i>✓✓ Pago</span><span><i class="l-falta"></i>✕ Falta</span><span><i class="l-bloq"></i>Bloqueado</span><span><i class="l-livre"></i>Livre</span><span><i class="l-fora"></i>Fora do expediente</span></span>
         </div>
         <div class="grade-box">
           <button type="button" class="ag-seta esq hidden" id="agEsq" aria-label="Voltar colunas">‹</button>
           <div class="grade-wrap" id="agWrap"><div class="grade" id="agGrade"></div></div>
           <button type="button" class="ag-seta dir hidden" id="agDir" aria-label="Avançar colunas">›</button>
         </div>
-        <p class="muted" id="agAjuda" style="font-size:12px;margin-bottom:0">Clique num espaço livre para marcar. Arraste um horário para remarcar. Clique num bloqueio (listrado, com cadeado) para removê-lo. Clique na situação para avançar: Agendado → Atendendo → Concluído ("Atrasado" é agendado com o horário já passado). "Feito" abre a comanda para lançar no caixa; o ✕ cancela o horário e conta na classificação da cliente. Clique no horário para ver mais opções. Áreas em cinza claro ficam fora do horário de trabalho. A linha terracota com o horário marca a hora atual. A borda esquerda de cada horário tem a cor do profissional; o fundo mostra a comanda (verde sem comanda, amarelo aberta, vermelho com ✓ fechada). Com nenhuma categoria marcada, aparecem todas. "Ver todos" encolhe a grade para caber todas as colunas (os nomes viram iniciais); clique numa coluna ou horário para ampliar de novo. O cabeçalho com os nomes fica fixo ao rolar. As setas azuis passam as colunas para os lados. "Por serviço" mostra uma coluna para cada serviço marcado no dia, com o profissional em cada horário. Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele ("limpar" volta a mostrar tudo). O botão ‹ ao lado de "Por profissional" esconde o calendário e os filtros laterais; › mostra de novo. A agenda se atualiza sozinha a cada minuto.</p>
+        <p class="muted" id="agAjuda" style="font-size:12px;margin-bottom:0">Clique num espaço livre para marcar. Arraste um horário para remarcar. Clique num bloqueio (listrado, com cadeado) para removê-lo. Clique na situação para avançar: Agendado → Atendendo → Concluído ("Atrasado" é agendado com o horário já passado). "Feito" abre a comanda para lançar no caixa; o ✕ cancela o horário e conta na classificação da cliente. Clique no horário para ver mais opções. Áreas em cinza claro ficam fora do horário de trabalho. A linha colorida com o horário marca a hora atual. A borda esquerda de cada horário tem a cor do profissional; o fundo mostra a comanda (○ verde sem comanda, ● amarelo aberta, ✓✓ cinza-azulado pago) e ✕ vermelho é falta. O tracejado "Livre" mostra o próximo intervalo de 1 hora ou mais ainda sem cliente de cada profissional. A barrinha sob o nome do profissional é a ocupação do dia dele. Com nenhuma categoria marcada, aparecem todas. "Ver todos" encolhe a grade para caber todas as colunas (os nomes viram iniciais); clique numa coluna ou horário para ampliar de novo. O cabeçalho com os nomes fica fixo ao rolar. As setas azuis passam as colunas para os lados. "Por serviço" mostra uma coluna para cada serviço marcado no dia, com o profissional em cada horário. Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele ("limpar" volta a mostrar tudo). O botão ‹ ao lado de "Por profissional" esconde o calendário e os filtros laterais; › mostra de novo. A agenda se atualiza sozinha a cada minuto.</p>
       </div>
       </div>
       </div>
@@ -2019,7 +2300,9 @@
 
 <details data-p="rec adm pro"><summary>4. Agenda <span class="mn-pap">todos</span></summary>
 <p>Mostra os horários por profissional (ou "Por serviço"). A agenda sempre abre em <b>Ver todos</b>, já posicionada no <b>primeiro horário com agendamento</b> do dia. No cabeçalho, os profissionais ficam agrupados pela <b>especialidade principal</b> do cadastro (faixa colorida acima dos nomes, alternando as cores) e em ordem alfabética dentro de cada uma; linhas verticais suaves separam os profissionais e uma linha mais forte separa as especialidades. A <b>★</b> amarela ao lado do nome mostra o <b>profissional da vez</b> de cada especialidade. O painel lateral tem calendário e filtros por especialidade e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
-<p><b>Cores dos cartões</b>: verde = sem comanda; amarelo = comanda aberta; vermelho com ✓ = comanda fechada; listrado = bloqueio; "Kiara" no cartão = marcado pelo WhatsApp; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha terracota com o horário marca a hora atual.</p>
+<p><b>Cores dos cartões</b>: ○ verde = sem comanda; ● amarelo = comanda aberta; ✓✓ cinza-azulado = pago (comanda fechada); ✕ vermelho = falta; tracejado "Livre" = próximo intervalo de 1 hora ou mais sem cliente do profissional; listrado = bloqueio; "Kiara" no cartão = marcado pelo WhatsApp; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha colorida com o horário marca a hora atual.</p>
+<p><b>Barra da Kiara</b> (acima da grade): quantos horários livres ainda há no dia, quantas ofertas sugeridas e quantas faltas, com atalhos para Ofertas do dia e Alertas. Sob o nome de cada profissional, a barrinha mostra a <b>ocupação do dia</b> (tempo marcado ÷ horário de trabalho, sem os bloqueios). No calendário lateral, o traço sob cada dia mostra o movimento do dia comparado aos outros do mês.</p>
+<p><b>Visual</b>: o painel é claro por padrão. O botão ☾ no topo troca para o modo escuro (e ☀ volta), e a escolha vale só para quem está usando aquele aparelho. Com o menu no topo, as telas da seção aberta ficam numa faixa logo abaixo do menu.</p>
 <p><b>Situações</b>: Agendado → Atendendo → Concluído. "Atrasado" é um agendado cujo horário já passou. Também existem Faltou e Cancelado, que contam na classificação da cliente.</p>
 <div class="mn-passo"><b>Como marcar um horário</b>
 <ol>
@@ -2123,7 +2406,7 @@
 <p class="mn-dica"><b>Uma comanda por cliente no dia</b>: se a cliente marcar mais um serviço para hoje depois que a comanda abriu (pela Kiara ou na Agenda), ele entra sozinho na comanda aberta dela quando a Agenda ou a comanda é atualizada. Não precisa clicar em "Lançar".</p>
 <div class="mn-passo"><b>Como lançar itens</b>
 <ol>
-<li>No quadro <b>Incluir na comanda</b>, escolha o que vai lançar: <b>Serviço</b> (cor terracota), <b>Produto vendido</b> (verde, a cliente leva) ou <b>Produto usado no procedimento</b> (roxo, gasto no serviço, digitado em ml/g: ex. 100 ml de um frasco de 500 ml). O quadro muda de cor para não haver confusão.</li>
+<li>No quadro <b>Incluir na comanda</b>, escolha o que vai lançar: <b>Serviço</b> (violeta), <b>Produto vendido</b> (verde, a cliente leva) ou <b>Produto usado no procedimento</b> (rosa, gasto no serviço, digitado em ml/g: ex. 100 ml de um frasco de 500 ml). O quadro muda de cor para não haver confusão.</li>
 <li>Na busca, digite as letras do serviço ou profissional (ex.: "esc", "Ana") ou do produto (ex.: "tinta") e escolha.</li>
 <li>Ajuste profissional, quantidade, preço e desconto em R$.</li>
 <li>Se a cliente tem pacote com esse serviço, deixe marcado <b>Usar o pacote</b> (mostra quantas sessões restam e a validade). Para dar de presente, marque <b>Cortesia</b> (só administrador).</li>
@@ -3072,7 +3355,28 @@ function paraCentavos(t) {
   const n = Number(String(t).replace(/\s|R\$/g, "").replace(/\./g, "").replace(",", "."));
   return Number.isFinite(n) ? Math.round(n * 100) : NaN;
 }
-function mostrar(v) { for (const id of ["vLogin","vSemAcesso","vApp"]) $(id).classList.toggle("hidden", id !== v); $("menu").classList.toggle("hidden", v !== "vApp"); $("btnMenu").classList.toggle("hidden", v !== "vApp"); aplicarMenuLateral(); }
+function mostrar(v) { for (const id of ["vLogin","vSemAcesso","vApp"]) $(id).classList.toggle("hidden", id !== v); $("menu").classList.toggle("hidden", v !== "vApp"); $("btnMenu").classList.toggle("hidden", v !== "vApp"); document.body.classList.toggle("fora", v !== "vApp"); aplicarMenuLateral(); }
+// Visual KIARA: painel claro por padrão; cada pessoa pode escolher o escuro (fica salvo neste aparelho)
+function temaEscuro() { try { return localStorage.getItem("painel.tema") === "escuro"; } catch { return false; } }
+function aplicarTema() { const e = temaEscuro(); document.body.classList.toggle("escuro", e); $("btnTema").textContent = e ? "☀" : "☾"; $("btnTema").title = e ? "Voltar ao painel claro (vale só neste aparelho)" : "Usar o painel escuro (vale só neste aparelho)"; }
+$("btnTema").onclick = () => { try { localStorage.setItem("painel.tema", temaEscuro() ? "claro" : "escuro"); } catch {} aplicarTema(); };
+aplicarTema();
+$("lgMostrar").onclick = () => { const i = $("senha"), ver = i.type === "password"; i.type = ver ? "text" : "password"; $("lgMostrar").textContent = ver ? "Ocultar" : "Mostrar"; $("lgMostrar").setAttribute("aria-pressed", String(ver)); };
+// Abas da seção aberta sempre à vista, numa faixa abaixo do menu (com o menu no topo). Acompanha o menu sozinha.
+function desenharSubAbas() {
+  const nav = $("subAbas"), grp = document.querySelector("#menu .grp.on");
+  const ver = grp && !$("menu").classList.contains("hidden") && !document.body.classList.contains("lateral");
+  nav.classList.toggle("hidden", !ver);
+  if (!ver) { nav.innerHTML = ""; return; }
+  const bts = [...grp.querySelectorAll(".grp-menu button[data-tab]")].filter(b => !b.classList.contains("hidden"));
+  const html = `<span class="sa-t">${esc(grp.querySelector(".grp-bt").firstChild.textContent.trim())}</span>` + bts.map(b => `<button type="button" data-sa="${b.dataset.tab}" class="${b.classList.contains("on") ? "on" : ""}">${b.innerHTML.replace(/ id="[^"]*"/g, "")}</button>`).join("");
+  if (nav.innerHTML === html) return;
+  nav.innerHTML = html;
+  nav.querySelectorAll("[data-sa]").forEach(x => x.onclick = () => document.querySelector(`#menu button[data-tab="${x.dataset.sa}"]`)?.click());
+}
+{ let pend = false; const ag = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; desenharSubAbas(); }); };
+  new MutationObserver(ag).observe($("menu"), { subtree: true, attributes: true, attributeFilter: ["class"], childList: true, characterData: true });
+  new MutationObserver(ag).observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
 // Menu lateral: aparece por padrão em telas largas; o botão ☰ oculta ou mostra (oculto, o menu volta para o topo em grupos). A escolha fica salva neste aparelho.
 function menuLateralLigado() { try { return localStorage.getItem("painel.menuLateral") !== "oculto"; } catch { return true; } }
 function aplicarMenuLateral() { document.body.classList.toggle("lateral", !$("menu").classList.contains("hidden") && menuLateralLigado()); tituloPagina(); }
@@ -4967,8 +5271,9 @@ async function carregarAgenda(silencioso) {
     const st = await sb.from("client_stats").select("*").in("client_id", ids);
     if (!st.error) for (const x of st.data) clientStats[x.client_id] = x;
   }
-  $("agDiaNome").textContent = DIAS[diaSemana(data)] + (data === hojeLocal() ? " · hoje" : "");
-  desenharKpis(); desenharLado(); desenharGrade();
+  const [ay, am, ad] = data.split("-").map(Number);
+  $("agDiaNome").innerHTML = esc(DIAS[diaSemana(data)] + ", " + ad + " de " + new Date(Date.UTC(ay, am - 1, 1)).toLocaleDateString("pt-BR", { month: "long", timeZone: "UTC" })) + (data === hojeLocal() ? ' <span class="hoje-pill">hoje</span>' : "");
+  desenharKpis(); desenharLado(); desenharGrade(); desenharKiaraAg();
   if (agSel) {
     const x = agenda.ags.find(y => y.id === agSel);
     if (!x) $("agDetalhe").classList.add("hidden");
@@ -4985,18 +5290,93 @@ function desenharKpis() {
   const nAtr = vivos.filter(atrasado).length, nFal = n("no_show");
   const kpi = ([t, v, cls]) => `<div class="kpi ${cls || ""}"><b>${v}</b>${t}</div>`;
   const grupo = (cls, titulo, itens) => `<div class="kg ${cls}"><span class="kg-t">${titulo}</span><div class="kg-l">${itens.map(kpi).join("")}</div></div>`;
+  const prev = vivos.filter(a => a.status !== "no_show").reduce((t, a) => t + a.price_cents, 0), real = vivos.filter(a => a.status === "done").reduce((t, a) => t + a.price_cents, 0);
+  const pct = (x) => Math.max(0, Math.min(100, Math.round(x)));
+  const oc = ocupacaoDia();
   $("agKpis").innerHTML = grupo("op", "Operação do dia", [
       ["Horários", n("scheduled", "confirmed", "checked_in", "in_service", "done", "no_show")],
-      ["Agendados", n("scheduled", "confirmed")],
+      ["A atender", n("scheduled", "confirmed")],
       ["Atendendo", n("checked_in", "in_service")],
       ["Concluídos", n("done")],
     ])
-    + grupo("al", "Alertas", [["Atrasados", nAtr, nAtr ? "aviso" : ""], ["Faltas", nFal, nFal ? "alerta" : ""]])
-    + (ehAdmin() ? grupo("fin", `Financeiro <button type="button" class="info-bt kg-ibt" id="agFinInfo" title="Como é calculado">i</button>`, [["Previsto", soma(vivos.filter(a => a.status !== "no_show"))], ["Realizado", soma(vivos.filter(a => a.status === "done"))]])
-      .replace(/<\/div>$/, `<div class="kg-info hidden" id="agFinTxt"><b>Previsto</b>: soma do valor de todos os agendamentos do dia, menos os cancelados e as faltas.<br><b>Realizado</b>: soma do valor só dos agendamentos marcados como Serviço concluído.<br>Nos dois, o valor é o preço do serviço no agendamento: não entram desconto, produtos nem o que foi pago na comanda.</div></div>`) : "");
+    + grupo("al", "Precisa de atenção", [["Atrasados", nAtr, nAtr ? "aviso" : ""], ["Faltas", nFal, nFal ? "alerta" : ""]])
+    + (ehAdmin() ? grupo("fin", `Financeiro do dia <button type="button" class="info-bt kg-ibt" id="agFinInfo" title="Como é calculado">i</button>`, [[`Realizado <small>de ${reais(prev)} previsto</small><span class="barra"><i style="width:${prev ? pct(real / prev * 100) : 0}%"></i></span>`, reais(real)]])
+      .replace(/<\/div>$/, `<div class="kg-info hidden" id="agFinTxt"><b>Previsto</b>: soma do valor de todos os agendamentos do dia, menos os cancelados e as faltas.<br><b>Realizado</b>: soma do valor só dos agendamentos marcados como Serviço concluído.<br>Nos dois, o valor é o preço do serviço no agendamento: não entram desconto, produtos nem o que foi pago na comanda.</div></div>`) : "")
+    + (oc.base ? grupo("ocu", "Ocupação", [[`do dia<span class="barra"><i style="width:${pct(oc.pct)}%"></i></span>`, Math.round(oc.pct) + "%"]]) : "");
   const ib = $("agFinInfo"); if (ib) ib.onclick = (ev) => { ev.stopPropagation(); const t = $("agFinTxt"); t.classList.toggle("hidden"); ib.classList.toggle("on", !t.classList.contains("hidden")); };
 }
 
+// Ocupação do dia de um profissional: tempo marcado ÷ (escala − bloqueios), em minutos. Mesma conta do Gerencial.
+function ocupacaoProf(pid) {
+  const wd = diaSemana(agenda.data), turnos = escalaDo(pid, wd), ini = agenda.ini;
+  let base = turnos.reduce((t, [a, b]) => t + (b - a), 0);
+  for (const b of agenda.bloqueios.filter(x => x.professional_id === pid)) { const a = minutoNoDia(b.ini, ini), z = minutoNoDia(b.fim, ini); for (const [x, y] of turnos) base -= Math.max(0, Math.min(z, y) - Math.max(a, x)); }
+  const marc = agenda.ags.filter(a => a.professional_id === pid && !["cancelled", "no_show"].includes(a.status)).reduce((t, a) => t + Math.max(0, minutoNoDia(a.fim, ini) - minutoNoDia(a.ini, ini)), 0);
+  return { base: Math.max(0, base), marc, pct: base > 0 ? Math.min(100, marc / base * 100) : 0 };
+}
+function ocupacaoDia() {
+  let base = 0, marc = 0;
+  for (const p of profissionais.filter(x => x.active && (!ehProf() || meusProfs().includes(x.id)))) { const o = ocupacaoProf(p.id); base += o.base; marc += Math.min(o.marc, o.base); }
+  return { base, pct: base ? marc / base * 100 : 0 };
+}
+// Intervalos livres de 1 hora ou mais (na escala, sem cliente nem bloqueio; hoje, só do agora em diante)
+function livresDoProf(pid) {
+  const hoje = hojeLocal(); if (agenda.data < hoje) return [];
+  const ini = agenda.ini, agora = agenda.data === hoje ? Math.ceil(minutoNoDia(new Date(), ini) / 30) * 30 : 0;
+  const ocup = agenda.ags.filter(a => a.professional_id === pid && !["cancelled", "no_show"].includes(a.status)).map(a => [minutoNoDia(a.ini, ini), minutoNoDia(a.fim, ini)])
+    .concat(agenda.bloqueios.filter(b => b.professional_id === pid).map(b => [minutoNoDia(b.ini, ini), minutoNoDia(b.fim, ini)])).sort((a, b) => a[0] - b[0]);
+  const res = [];
+  for (const [ta, tb] of escalaDo(pid, diaSemana(agenda.data))) {
+    let c = Math.max(ta, agora);
+    for (const [a, b] of ocup) { if (b <= c || a >= tb) continue; if (a - c >= 60) res.push([c, a]); c = Math.max(c, b); }
+    if (tb - c >= 60) res.push([c, tb]);
+  }
+  return res;
+}
+// Barra da Kiara acima da grade: horários livres, ofertas sugeridas do dia e faltas, com atalhos
+let ofeCont = { dia: null, n: null, t: 0 };
+async function desenharKiaraAg() {
+  const box = $("agKiara"); if (!box) return;
+  if (ehProf() || !agenda.data || agenda.data < hojeLocal()) { box.classList.add("hidden"); return; }
+  const profs = profissionais.filter(p => p.active), livres = profs.flatMap(p => livresDoProf(p.id));
+  const minLivre = livres.reduce((t, [a, b]) => t + (b - a), 0), faltas = agenda.ags.filter(a => a.status === "no_show").length;
+  const pend = typeof alPendentes === "function" ? alPendentes().length : 0;
+  const hhm = (m) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} min`;
+  const pinta = () => {
+    const nOfe = ofeCont.dia === agenda.data ? ofeCont.n : null;
+    box.innerHTML = `<span class="kz-ic" aria-hidden="true">✦</span><span class="kz-t">Kiara</span>`
+      + `<span class="kz-i"><b>${livres.length}</b> ${livres.length === 1 ? "intervalo livre" : "intervalos livres"}${livres.length ? ` (${hhm(minLivre)})` : ""}</span>`
+      + (nOfe != null ? `<span class="kz-i"><b>${nOfe}</b> ${nOfe === 1 ? "oferta sugerida" : "ofertas sugeridas"}</span>` : "")
+      + `<span class="kz-i ${faltas ? "ruim" : ""}"><b>${faltas}</b> ${faltas === 1 ? "falta" : "faltas"}</span>`
+      + `<span class="kz-ac">${podeVer("ofertas") ? '<button type="button" class="ghost" data-kz="ofertas">Ver ofertas do dia</button>' : ""}${podeVer("alertas") ? `<button type="button" class="ghost" data-kz="alertas">Ver alertas${pend ? ` (${pend})` : ""}</button>` : ""}</span>`;
+    box.querySelectorAll("[data-kz]").forEach(b => b.onclick = () => document.querySelector(`#menu button[data-tab="${b.dataset.kz}"]`)?.click());
+    box.classList.remove("hidden");
+  };
+  pinta();
+  // ofertas: conta do mesmo cálculo de Agenda › Ofertas do dia (refaz a cada 10 minutos)
+  if (podeVer("ofertas") && (ofeCont.dia !== agenda.data || Date.now() - ofeCont.t > 600000)) {
+    const dia = agenda.data; ofeCont = { dia, n: ofeCont.dia === dia ? ofeCont.n : null, t: Date.now() };
+    const r = await buscarOfertas(dia, null);
+    if (!r.erro && ofeCont.dia === dia) { ofeCont.n = r.lista.length; if (agenda.data === dia) pinta(); }
+  }
+}
+// Movimento do mês no calendário lateral: um traço sob cada dia, do tamanho do dia mais cheio do mês
+let movMes = { mes: null, t: 0, dias: {} };
+async function movimentoDoMes() {
+  if (!agLado) return;
+  const mes = mcMes || (agenda.data || hojeLocal()).slice(0, 7);
+  if (movMes.mes !== mes || Date.now() - movMes.t > 300000) {
+    const [y, m] = mes.split("-").map(Number), ini = localParaUtc(`${mes}-01`, "00:00"), fim = localParaUtc(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10), "00:00");
+    let q = sb.from("appointments").select("period, professional_id").eq("tenant_id", tenantId).not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(ini, fim)).limit(5000);
+    if (ehProf()) q = q.in("professional_id", meusProfs());
+    const { data, error } = await q;
+    if (error) return;
+    const dias = {}; for (const a of data) { const d = diaLocal(lerFaixa(a.period).ini); dias[d] = (dias[d] || 0) + 1; }
+    movMes = { mes, t: Date.now(), dias };
+  }
+  const max = Math.max(0, ...Object.values(movMes.dias));
+  $("mcGrid").querySelectorAll("[data-mcdia]").forEach(b => { const n = movMes.dias[b.dataset.mcdia] || 0; if (n && max) { b.dataset.oc = "1"; b.style.setProperty("--oc", (n / max).toFixed(2)); b.title = `${n} ${n === 1 ? "horário marcado" : "horários marcados"}`; } });
+}
 function escalaDo(profId, wd) { return agenda.escalas.filter(s => s.professional_id === profId && s.weekday === wd && escalaVale(s, agenda.data)).map(s => [hm(s.start_time), hm(s.end_time)]); }
 function hm(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
 
@@ -5049,6 +5429,7 @@ function desenharLado() {
   for (let d = 1; d <= nDias; d++) { const ds = `${mes}-${String(d).padStart(2, "0")}`; g += `<button type="button" data-mcdia="${ds}" class="${ds === sel ? "sel" : ""} ${ds === hoje ? "hoje" : ""}">${d}</button>`; }
   $("mcGrid").innerHTML = g;
   $("mcGrid").querySelectorAll("[data-mcdia]").forEach(b => b.onclick = () => { $("agData").value = b.dataset.mcdia; mcMes = null; carregarAgenda(); });
+  movimentoDoMes();
   // especialidades principais dos profissionais ativos
   const todas = [...new Set(profissionais.filter(p => p.active).map(p => catPrincipal(p.id)))].sort((a, b) => (a === "Outros") - (b === "Outros") || a.localeCompare(b, "pt-BR"));
   agfCats = agfCats.filter(c => todas.includes(c));
@@ -5194,7 +5575,7 @@ function desenharGrade() {
     const cm = ["cancelled", "no_show"].includes(a.status) ? "" : agCmd[a.id] === "closed" ? "cm-fechada" : agCmd[a.id] === "open" ? "cm-aberta" : "cm-sem";
     return `<div class="ap ${a.status} ${cm} ${agSel === a.id ? "sel" : ""}" data-ag="${a.id}" ${arrasta ? 'draggable="true"' : ""} style="${pos}top:${top(ini)}px;height:${Math.max(18, (fim - ini) * px - 2)}px;border-left-color:${esc(corProf(p))}">
       ${aberto && n === 1 && a.status !== "scheduled" ? `<span class="ap-bt"><button class="feito" data-feito="${a.id}" title="Abrir a comanda deste atendimento">Comanda</button></span>` : ""}
-      <b>${cm === "cm-fechada" ? `<span class="ic-cm" title="${cm === "cm-fechada" ? "Comanda fechada (pago)" : cm === "cm-aberta" ? "Comanda aberta" : "Sem comanda"}">✓</span>` : ""}${hhmm(minutoNoDia(a.ini, agenda.ini))} ${esc(a.clients?.full_name || "Cliente")}</b> ${estrela(a.client_id)}<br>
+      <b>${a.status === "no_show" ? '<span class="ic-st" title="Faltou">✕</span>' : cm === "cm-fechada" ? '<span class="ic-st" title="Pago (comanda fechada)">✓✓</span>' : cm === "cm-aberta" ? '<span class="ic-st" title="Comanda aberta">●</span>' : cm ? '<span class="ic-st" title="Sem comanda">○</span>' : ""}${hhmm(minutoNoDia(a.ini, agenda.ini))} ${esc(a.clients?.full_name || "Cliente")}</b> ${estrela(a.client_id)}<br>
       ${extra} ${seloStatus(a)}${aberto ? `<button class="xcanc" data-canc="${a.id}" title="Cancelar horário">✕</button>` : ""}${a.source === "whatsapp_ai" ? ' <span class="ap-wa" title="Marcado pela Kiara no WhatsApp">Kiara</span>' : ""}${a.client_package_item_id ? ' <span class="ap-wa" title="Usa 1 sessão do pacote da cliente">Pacote</span>' : Number(a.credit_cents) > 0 ? ` <span class="ap-wa" title="Usa ${reais(a.credit_cents)} do crédito antecipado">Crédito</span>` : ""}</div>`;
   };
 
@@ -5211,7 +5592,7 @@ function desenharGrade() {
       .sort((a, b) => (a.last_turn_at || "") < (b.last_turn_at || "") ? -1 : (a.last_turn_at || "") > (b.last_turn_at || "") ? 1 : a.name.localeCompare(b.name));
     for (const g of grupos) { const p = fila.find(x => catDe(x) === g.c); if (p) daVez.add(p.id); }
     const cadOk = podeVer("profissionais");
-    titulos = profs.map(p => `<span class="av${cadOk ? " av-cad" : ""}" ${cadOk ? `data-cadprof="${p.id}" role="button" tabindex="0"` : ""} style="background:${esc(corProf(p))}" title="${esc(p.name)}${daVez.has(p.id) ? " · profissional da vez" : ""}${cadOk ? " · clique para abrir o cadastro" : ""}"><span class="nm">${esc(p.name)}</span><span class="ini">${esc(iniciaisProf(p.name))}</span></span>${daVez.has(p.id) ? '<span class="vez" title="Profissional da vez nesta categoria">★</span>' : ""}`);
+    titulos = profs.map(p => `<span class="av${cadOk ? " av-cad" : ""}" ${cadOk ? `data-cadprof="${p.id}" role="button" tabindex="0"` : ""} style="background:${esc(corProf(p))}" title="${esc(p.name)}${daVez.has(p.id) ? " · profissional da vez" : ""}${cadOk ? " · clique para abrir o cadastro" : ""}"><span class="nm">${esc(p.name)}</span><span class="ini">${esc(iniciaisProf(p.name))}</span></span>${daVez.has(p.id) ? '<span class="vez" title="Profissional da vez nesta categoria">★</span>' : ""}${(() => { const o = ocupacaoProf(p.id); return o.base ? `<span class="oc" title="Ocupação do dia: ${Math.round(o.pct)}% (tempo marcado ÷ horário de trabalho)"><i style="width:${Math.round(o.pct)}%"></i></span><span class="oc-n">${Math.round(o.pct)}%</span>` : ""; })()}`);
     colunas = profs.map(p => {
       const turnos = escalaDo(p.id, wd);
       const cels = [];
@@ -5225,7 +5606,9 @@ function desenharGrade() {
       }).join("");
       // profissional que atende mais de uma cliente ao mesmo tempo: os horários sobrepostos ficam lado a lado
       const ags = emFaixas(visiveis.filter(a => a.professional_id === p.id).map(a => Object.assign(a, { faixa: 0, nFaixas: 1 }))).map(a => cartao(a, p, `<span class="ap-det">${esc(a.services?.name || "")}</span>`)).join("");
-      return { html: cels.join("") + bloq + ags };
+      // só o próximo intervalo livre de cada profissional fica tracejado (a barra da Kiara conta todos)
+      const livres = balcao ? livresDoProf(p.id).slice(0, 1).map(([a, z]) => { const x = Math.max(de, a), y = Math.min(ate, z); return y > x ? `<div class="livre-sug" style="top:${top(x) + 2}px;height:${(y - x) * px - 4}px">Livre ${hhmm(a)}–${hhmm(z)}</div>` : ""; }).join("") : "";
+      return { html: cels.join("") + livres + bloq + ags };
     });
   } else {
     // Agenda por serviço: uma coluna para cada serviço com horário marcado no dia
