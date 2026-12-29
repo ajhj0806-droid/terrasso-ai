@@ -1,84 +1,1024 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b1c"><title>K.IA.RA</title>
-<meta name="description" content="K.IA.RA: monitor da recepção, música ambiente e acesso ao sistema de gestão do salão.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080713">
+<meta name="description" content="KIARA — gestão inteligente para salões de beleza.">
+<title>KIARA | O futuro da beleza</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:#100b1c;color:#fff5eb;font-family:Manrope,Arial,sans-serif;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-3;background:#100b1c url(/kiara/cena1.jpg) center/cover no-repeat;filter:saturate(.8);animation:drift 40s ease-in-out infinite alternate}
-.shade{position:fixed;inset:0;z-index:-2;background:linear-gradient(90deg,#100817f0 0%,#140c1fb3 45%,#140c1f55 100%),linear-gradient(0deg,#0a0618f5,transparent 40%)}
-#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.frame{position:fixed;inset:22px;border:1px solid #efdfff16;pointer-events:none}
-.wrap{max-width:1180px;margin:0 auto;padding:7vh 6vw 6vh;min-height:100vh;display:flex;flex-direction:column}
-.brand{font:400 clamp(30px,3.4vw,54px) 'Cormorant Garamond',serif;letter-spacing:.14em;line-height:.9}
-.brand sup{font-size:.4em;vertical-align:top;color:#efd2b9}
-.brand small{display:block;font:400 9px Manrope;letter-spacing:.5em;margin-top:14px;color:#ccb4ce}
-.hero{margin:auto 0 0;padding-top:8vh}
-.chapter{display:flex;gap:14px;align-items:center;text-transform:uppercase;font-size:11px;letter-spacing:.32em;color:#dbc2d7;margin-bottom:22px}
-.chapter .line{width:42px;height:1px;background:linear-gradient(90deg,#e2c4a6,transparent)}
-h1{font:400 clamp(46px,6.6vw,112px)/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em;margin:0;max-width:820px}
-h1 em{color:#eccca8}
-.sub{font-size:clamp(13px,1vw,16px);line-height:1.9;color:#d9c9d8;margin:22px 0 0;max-width:460px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:6vh}
-.card{display:block;text-decoration:none;color:inherit;padding:26px 26px 24px;border:1px solid #f2d6b833;border-radius:22px;background:linear-gradient(135deg,#21112999,#3622435c);backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,background .3s;position:relative;overflow:hidden}
-.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:#f2d6b88a;background:linear-gradient(135deg,#2a1634cc,#43295299)}
-.card:focus-visible{outline:2px solid #e7c4a3;outline-offset:4px}
-.card .ico{font-size:24px;color:#ecd0ae;text-shadow:0 0 20px #ffd6a366}
-.card h2{font:500 clamp(30px,2.6vw,42px)/1 'Cormorant Garamond',serif;margin:18px 0 10px;color:#ffe4bc}
-.card p{margin:0;font-size:13px;line-height:1.75;color:#dccbe0;min-height:3.5em}
-.card .go{display:inline-block;margin-top:18px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#efd3b2}
-.card.login{background:linear-gradient(135deg,#e9d5c0e6,#d9b9c9d9);color:#37253e;border-color:transparent}
-.card.login h2{color:#3a2343}.card.login p{color:#5b4462}.card.login .ico,.card.login .go{color:#6d4a7a;text-shadow:none}
-.card.login:hover{background:linear-gradient(135deg,#f1e0cd,#e3c6d4)}
-footer{margin-top:5vh;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:10px;letter-spacing:.12em;color:#b6a0bf}
-footer a{color:#d6c0d8}
-@keyframes drift{from{transform:scale(1.03)}to{transform:scale(1.12) translate(-1.5%,1%)}}
-@media(max-width:1100px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:860px){.cards{grid-template-columns:1fr}.card p{min-height:0}.frame{inset:12px}.wrap{padding:9vh 22px 40px}.shade{background:linear-gradient(0deg,#0a0618 10%,#100817cc 60%,#10081799)}}
-@media(prefers-reduced-motion:reduce){.bg{animation:none}.card{transition:none}}
-</style></head>
+:root{color-scheme:dark;--bg:#070611;--white:#f7f6ff;--muted:#b8b6c9;--violet:#b548f8;--cyan:#00dff0;--line:rgba(204,197,255,.2);--focus:#7eeefa}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif}body{background:var(--bg);color:var(--white);overflow-x:hidden}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:5px}button:disabled{cursor:not-allowed}
+.shell{min-height:100svh;position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 75% 45%,#161235 0,transparent 46%),radial-gradient(ellipse at 0% 100%,#200d43 0,transparent 41%),linear-gradient(120deg,#080614,#070a19 72%,#071320)}
+.shell:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.28;background:radial-gradient(ellipse at 79% 70%,#174d7e 0,transparent 22%),radial-gradient(ellipse at 52% 85%,#4b1b9d 0,transparent 21%);animation:atmosphere 10s ease-in-out infinite alternate}
+@keyframes atmosphere{from{opacity:.25;transform:scale(1)}to{opacity:.65;transform:scale(1.08)}}
+.header{width:min(100%,1600px);padding:clamp(26px,4.5vw,66px) clamp(25px,6vw,100px) 0;margin:0 auto;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.brand{display:block;width:clamp(175px,21vw,275px);line-height:0;color:var(--white);flex-shrink:0}.brand svg{display:block;width:100%;height:auto;overflow:visible}
+.outline-button{border:1px solid rgba(164,154,241,.55);background:rgba(13,12,32,.46);color:var(--white);padding:13px 30px;border-radius:40px;font-weight:500;transition:background .22s,border-color .22s,box-shadow .22s;white-space:nowrap}
+.outline-button:hover{border-color:#9beeff;background:#1b1740;box-shadow:0 0 24px #00dff026}
+.hero{display:grid;grid-template-columns:1.03fr .97fr;align-items:center;flex:1;width:min(100%,1600px);margin:0 auto;padding:clamp(22px,3vw,60px) clamp(25px,6vw,100px) clamp(24px,5vw,76px);gap:clamp(10px,2vw,36px);position:relative}
+.hero-copy{z-index:2;position:relative;min-width:0;padding-bottom:20px}
+h1{font-weight:300;font-size:clamp(47px,5.35vw,88px);letter-spacing:-.063em;line-height:1.03;margin:0 0 27px;text-wrap:balance}h1 em{font-weight:500;font-style:normal;background:linear-gradient(105deg,#c04af7 -5%,#8a67ff 42%,#20caef 85%,#06ecf0);color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 0 25px #7754e326)}
+.hero-copy p{max-width:510px;font-size:clamp(17px,1.55vw,24px);font-weight:350;line-height:1.55;letter-spacing:-.025em;color:var(--muted);margin:0 0 42px}
+.actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.cta{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:17px;color:white;text-decoration:none;min-height:60px;padding:17px 27px;background:linear-gradient(#100c25,#100c25) padding-box,linear-gradient(105deg,#bd42f9,#735aff,#00dcf4) border-box;border:1.5px solid transparent;border-radius:50px;box-shadow:-5px 0 27px #9d3bf84a,6px 0 26px #00d9f32d,inset 0 0 20px #7660ff16;transition:transform .2s,box-shadow .2s,filter .2s;font-size:17px;font-weight:600;white-space:nowrap}
+.cta:hover{transform:translateY(-3px);box-shadow:-8px 0 38px #b23cf966,7px 0 36px #00e2ed55;filter:brightness(1.19)}.cta svg{width:19px;height:19px}.text-link{background:none;border:0;color:#d7d4e9;padding:10px 0;position:relative;font-size:15px;white-space:nowrap}.text-link:after{content:"";position:absolute;bottom:4px;left:0;right:0;height:1px;background:linear-gradient(90deg,#a942f6,#00e5f1);transform:scaleX(.85);transform-origin:left;transition:transform .2s}.text-link:hover:after{transform:scaleX(1)}.text-link:hover{color:white}
+
+
+/* LIQUID INTELLIGENCE: real-time internal refraction on a transparent canvas. */
+.visual{position:relative;display:grid;place-items:center;min-width:0;isolation:isolate;aspect-ratio:1.01;max-height:690px;width:100%;z-index:1;perspective:1000px;overflow:visible}
+.visual:before{content:"";position:absolute;inset:-15%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 28% 49%,#a62afa35 0%,#6c1bee0c 36%,transparent 65%),radial-gradient(ellipse at 75% 49%,#00cfff29 0%,#007ccd10 35%,transparent 66%);filter:blur(30px);animation:liquid-aura 8s ease-in-out infinite alternate}
+@media(min-width:761px){.visual{transform:translateY(clamp(17px,3.2vh,34px))}}
+.crystal-stage{position:relative;width:112%;aspect-ratio:1;max-height:112%;display:grid;place-items:center;transform-style:preserve-3d;animation:liquid-float 9s ease-in-out infinite;pointer-events:none}
+.crystal-render{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(-3px 0 9px #ad34f955) drop-shadow(4px 0 10px #00d6f755);background:transparent}
+.crystal-reflection{position:absolute;z-index:-1;width:84%;height:13%;bottom:4%;border-radius:50%;background:radial-gradient(ellipse at 22% 50%,#e457ff69 0%,#801eff21 28%,transparent 60%),radial-gradient(ellipse at 77% 50%,#00f1ff69 0%,#007bd721 28%,transparent 62%);filter:blur(24px);opacity:.55;pointer-events:none}
+@keyframes liquid-float{0%,100%{transform:translateY(2px) rotateZ(-.35deg) rotateY(-1.2deg)}50%{transform:translateY(-5px) rotateZ(.35deg) rotateY(1.2deg)}}
+@keyframes liquid-aura{0%{opacity:.6;transform:scale(.95)}100%{opacity:1;transform:scale(1.08)}}
+@keyframes liquid-reflect{0%,100%{opacity:.7;transform:scaleX(.95)}50%{opacity:.97;transform:scaleX(1.05)}}
+.floor-liquid{position:absolute;z-index:0;pointer-events:none;left:0;bottom:0;width:100%;height:35%;display:block;opacity:1;background:transparent}
+@media(max-width:760px){.floor-liquid{height:20%;opacity:.78}.crystal-stage{width:108%;max-height:108%}.crystal-reflection{bottom:0%;height:12%}.visual:before{filter:blur(19px)}}
+.footer{position:relative;z-index:2;margin-top:auto;padding:0 clamp(25px,6vw,100px) 22px;display:flex;justify-content:center;color:#77768a;font-size:11px;letter-spacing:.09em}
+dialog{position:fixed;width:min(440px,calc(100% - 30px));max-height:calc(100svh - 30px);overflow-y:auto;display:none;border:1px solid #7665b85c;border-radius:28px;background:linear-gradient(135deg,#18142b,#0a0d1d);color:var(--white);padding:32px;box-shadow:0 20px 90px #0009,0 0 50px #812ee425;margin:auto;overscroll-behavior:contain}dialog[open]{display:block;animation:dialog-in .24s ease-out}dialog::backdrop{background:rgba(4,3,13,.8);backdrop-filter:blur(12px)}
+@keyframes dialog-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.close{border:0;background:#ffffff0c;color:#e7e3fa;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;position:absolute;top:17px;right:17px}.close:hover{background:#ffffff20}
+.modal-brand{width:185px;margin-bottom:26px}.modal-brand svg{width:100%;height:auto;display:block}
+dialog h2{margin:0 0 8px;font-size:29px;letter-spacing:-.04em;font-weight:500}
+dialog p{margin:0 0 23px;color:var(--muted);line-height:1.5;font-size:14px}form{display:grid;gap:15px}label{display:grid;gap:7px;font-size:13px;color:#d9d5e6}
+input{width:100%;min-height:48px;border:1px solid #7b729a56;border-radius:12px;background:#080917b3;color:white;padding:12px 14px;outline:none}input:focus{border-color:#9c7bff}input::placeholder{color:#74718a}.password-wrap{position:relative}.password-wrap input{padding-right:62px}.show-password{color:#c6b7ff;background:none;border:none;position:absolute;right:9px;top:50%;transform:translateY(-50%);padding:7px;font-size:12px}.form-cta{margin-top:7px;width:100%;min-height:51px}.form-note{font-size:11px;color:#a4a0b7;margin:2px 0 0;line-height:1.5}.status{background:#ad8eff12;border:1px solid #ad8eff42;padding:12px;border-radius:12px;font-size:13px;color:#e4d9ff;margin:0;line-height:1.45}.status[hidden]{display:none}.modal-switch{display:block;border:0;background:none;color:#c5b2ff;text-decoration:underline;text-underline-offset:3px;margin:16px auto 0;font-size:13px}
+@media (min-width:1000px) and (max-height:750px){.header{padding-top:25px}.hero{padding-top:10px;padding-bottom:28px}.visual{max-height:510px}.hero-copy{padding-bottom:0}h1{font-size:clamp(48px,5vw,74px)}.hero-copy p{margin-bottom:29px}}
+@media(max-width:760px){.header{padding:24px 20px 0}.brand{width:175px}.outline-button{padding:10px 22px;font-size:14px}.hero{display:flex;flex-direction:column;justify-content:center;gap:0;padding:10px 23px 38px;text-align:center}.visual{order:-1;width:min(77vw,375px);aspect-ratio:1.07;max-height:34svh;margin:12px auto 10px}.hero-copy{padding-bottom:0;max-width:560px}h1{font-size:clamp(39px,8.9vw,61px);margin:0 0 17px;letter-spacing:-.05em}.hero-copy p{font-size:16px;line-height:1.45;margin:0 auto 27px;max-width:350px}.actions{justify-content:center;gap:15px 22px}.cta{min-height:54px;padding:14px 24px;font-size:16px}.text-link{font-size:14px}.footer{padding-bottom:15px}.floor{height:24%}}
+
+@media(max-width:370px){.header{padding:20px 16px 0}.brand{width:146px}.outline-button{padding:9px 17px}.hero{padding:0 15px 28px}.actions{gap:8px 16px}.visual{max-height:29svh}dialog{padding:25px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Full-screen KIARA product experience. Portal styles remain unchanged. */
+#demoDialog.kiara-demo{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#090b17;box-shadow:none;color:#f2efff;font-size:14px;animation:none}
+#demoDialog[open]{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:68px minmax(0,1fr)}
+#demoDialog *{min-width:0}
+#demoDialog button,#demoDialog select{font:inherit}
+#demoDialog .d-sidebar{grid-row:1/3;display:flex;flex-direction:column;gap:28px;padding:27px 16px 18px;background:linear-gradient(160deg,#141126,#0e1120 65%);border-right:1px solid #26233c;overflow-y:auto}
+#demoDialog .d-brand{width:157px;margin:0 0 0 9px;line-height:0}
+#demoDialog .d-brand svg{width:100%;height:auto}
+#demoDialog .d-workspace{display:flex;align-items:center;gap:10px;padding:13px 10px;border:1px solid #302b47;border-radius:11px;color:#ede9ff;background:#18152b}
+#demoDialog .d-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:650;color:#ede3ff;background:linear-gradient(130deg,#503080,#1a445c)}
+#demoDialog .d-workspace strong,#demoDialog .d-profile strong{display:block;font-size:13px;font-weight:600}
+#demoDialog small{color:#9392ac;font-size:11px}
+#demoDialog .d-nav{display:grid;gap:5px}
+#demoDialog .d-nav button{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a9a7bf;text-align:left;white-space:nowrap;font-size:13px}
+#demoDialog svg.d-icon{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#demoDialog .d-nav button:hover{background:#1a1930;color:white}
+#demoDialog .d-nav button[aria-current=page]{color:#f1e7ff;background:linear-gradient(110deg,#412561,#162b42);border-color:#7255a95e;box-shadow:inset 3px 0 #bd70ff}
+#demoDialog .d-nav button[aria-current=page] svg{color:#cb9cff}
+#demoDialog .d-sidefoot{margin-top:auto;display:grid;gap:14px}
+#demoDialog .d-demo-note{color:#9e9ab8;font-size:11px;padding:0 8px;line-height:1.5}
+#demoDialog .d-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 30px;border-bottom:1px solid #25243b;background:#0d101e}
+#demoDialog .d-top-left,#demoDialog .d-top-right{display:flex;align-items:center;gap:14px}
+#demoDialog .d-top-left strong{font-size:14px;font-weight:550}
+#demoDialog .d-top-right small{white-space:nowrap}
+#demoDialog .d-live{display:flex;align-items:center;gap:6px;color:#7ddfd2!important}
+#demoDialog .d-live:before{content:"";height:7px;width:7px;flex:0 0 7px;border-radius:50%;background:#4addc3;box-shadow:0 0 12px #4addc377}
+#demoDialog .d-button,#demoDialog .d-ghost,#demoDialog .d-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:9px;padding:9px 13px;font-weight:550;font-size:12px;line-height:1.3}
+#demoDialog .d-button,#demoDialog .d-ghost{border:1px solid #39344e;color:#ddd8ef;background:#17172a}
+#demoDialog .d-button:hover,#demoDialog .d-ghost:hover{background:#2b2645;color:white}
+#demoDialog .d-primary{border:1px solid #9e73eaaa;background:linear-gradient(110deg,#5735a1,#17677d);color:white;box-shadow:0 3px 16px #5d43cb25}
+#demoDialog .d-primary:hover{filter:brightness(1.2)}
+#demoDialog .d-btn-icon{padding:9px}
+#demoDialog .d-profile{display:flex;gap:9px;align-items:center}
+#demoDialog .d-main{overflow:auto;padding:30px clamp(18px,3vw,44px) 40px;background:radial-gradient(ellipse at 90% 0,#16152e,transparent 43%),#0a0c18;scrollbar-color:#413c60 #0b0d1a}
+#demoDialog .d-content{max-width:1500px;margin:auto}
+#demoDialog .d-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}
+#demoDialog .d-heading h2{font-size:clamp(25px,3vw,36px);font-weight:500;letter-spacing:-.045em;margin:0 0 4px}
+#demoDialog .d-heading p,#demoDialog .d-muted{color:#a3a2bc;font-size:13px;margin:0;line-height:1.5}
+#demoDialog .d-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+#demoDialog .d-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+#demoDialog .d-card{background:linear-gradient(145deg,#15172a,#101221);border:1px solid #2b2b43;border-radius:14px;padding:19px;overflow:hidden}
+#demoDialog .d-card h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.02em}
+#demoDialog .d-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+#demoDialog .d-kpi{padding:17px}
+#demoDialog .d-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aaa8c2;font-size:12px}
+#demoDialog .d-kpi-top .d-icon{color:#b58bef}
+#demoDialog .d-kpi strong{font-size:clamp(23px,2.6vw,33px);display:block;margin:10px 0 7px;letter-spacing:-.045em;font-weight:600;font-variant-numeric:tabular-nums}
+#demoDialog .d-kpi small{display:block;color:#83d9cf}
+#demoDialog .d-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+#demoDialog .d-grid.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+#demoDialog .d-stack{display:grid;gap:16px}
+#demoDialog .d-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:170px;height:200px;padding:15px 6px 0;background:repeating-linear-gradient(to top,transparent 0,transparent 39px,#32314960 40px,transparent 41px)}
+#demoDialog .d-chart-col{height:100%;flex:1;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;gap:8px}
+#demoDialog .d-bar{width:min(100%,52px);height:var(--bar);min-height:5px;position:relative;border-radius:7px 7px 2px 2px;background:linear-gradient(0deg,#6941c7,#6f7cf4 58%,#25c6d9);box-shadow:inset 0 1px #b1ddff65;transition:height .3s}
+#demoDialog .d-bar:hover{filter:brightness(1.3)}
+#demoDialog .d-bar-label{font-size:10px;color:#a3a2ba;white-space:nowrap}
+#demoDialog .d-chart-legend{font-size:11px;color:#9d9ab4;margin-top:12px}
+#demoDialog .d-list{display:grid;gap:0}
+#demoDialog .d-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #28283e}
+#demoDialog .d-row:last-child{border-bottom:0}
+#demoDialog .d-row strong{font-size:13px;display:block;font-weight:550;overflow-wrap:anywhere}
+#demoDialog .d-row small{display:block;margin-top:3px}
+#demoDialog .d-spacer{flex:1}
+#demoDialog .d-time{font-size:12px;font-variant-numeric:tabular-nums;color:#c3afea;min-width:45px}
+#demoDialog .d-chip{display:inline-flex;align-items:center;white-space:nowrap;font-size:10px;border:1px solid #3ebda83d;background:#163d3c;color:#85eadb;border-radius:50px;padding:5px 8px}
+#demoDialog .d-chip.pending{background:#392d59;border-color:#7f5ac66b;color:#cdbbfa}
+#demoDialog .d-chip.done{background:#193956;color:#9acbff;border-color:#518ac166}
+#demoDialog .d-progress{height:7px;background:#29263e;border-radius:8px;overflow:hidden;margin-top:10px}
+#demoDialog .d-progress>span{height:100%;display:block;background:linear-gradient(90deg,#ae60fa,#29d1d9);border-radius:8px;transition:width .25s}
+#demoDialog .d-accent{background:radial-gradient(ellipse at 95% 0,#352157a0,transparent 65%),linear-gradient(150deg,#1b1730,#10202b)}
+#demoDialog .d-accent .d-icon{color:#be8dff}
+#demoDialog .d-accent p{margin:8px 0 14px;font-size:13px;color:#c6c1d8}
+#demoDialog .d-tabs{display:flex;gap:3px;flex-wrap:wrap;background:#0b0d19;border:1px solid #343148;border-radius:9px;padding:3px}
+#demoDialog .d-tabs button{font-size:12px;color:#a9a5c0;border:0;background:transparent;padding:7px 11px;border-radius:6px}
+#demoDialog .d-tabs button[aria-pressed=true]{background:#3a2d5b;color:white}
+#demoDialog .d-table-wrap{overflow:auto}
+#demoDialog table{border-collapse:collapse;width:100%;min-width:620px;text-align:left}
+#demoDialog th,#demoDialog td{padding:13px 12px;border-bottom:1px solid #292a40;font-size:12px;vertical-align:middle}
+#demoDialog th{font-weight:500;color:#a4a1bc;font-size:11px;white-space:nowrap}
+#demoDialog td{color:#e7e1f6}
+#demoDialog tbody tr:last-child td{border:0}
+#demoDialog .d-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#demoDialog .d-form label{font-size:12px}
+#demoDialog .d-form input,#demoDialog .d-form select,#demoDialog .d-search{min-height:40px;padding:9px 11px;border:1px solid #39344e;border-radius:8px;color:#f5efff;background:#0c0f1d;font-size:13px;width:100%}
+#demoDialog .d-form .d-wide{grid-column:1/-1}
+#demoDialog .d-form button{justify-self:start}
+#demoDialog .d-chat{display:grid;gap:12px;min-height:180px;padding:18px;background:radial-gradient(ellipse at 90% 90%,#142f37,transparent 65%),#0b111d;border:1px solid #273947;border-radius:11px}
+#demoDialog .d-bubble{max-width:88%;padding:11px 13px;border-radius:12px 12px 12px 2px;background:#28273f;font-size:13px;line-height:1.45;justify-self:start}
+#demoDialog .d-bubble.bot{background:#17413f;color:#e1fffa;justify-self:end;border-radius:12px 12px 2px 12px}
+#demoDialog .d-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+#demoDialog .d-insight{border:1px solid #503864;border-radius:11px;background:#241b36;padding:14px;margin-top:14px}
+#demoDialog .d-insight strong{font-size:14px}
+#demoDialog .d-insight p{font-size:13px;margin:7px 0 0;color:#d1c8e2}
+#demoDialog .d-feedback{position:fixed;bottom:22px;right:22px;max-width:min(420px,calc(100vw - 44px));z-index:8;background:#183a3b;border:1px solid #66caba70;color:#d6fffa;border-radius:11px;padding:13px 17px;font-size:13px;box-shadow:0 8px 30px #0008}
+#demoDialog .d-feedback:empty{display:none}
+#demoDialog .d-empty{padding:22px 0;color:#a8a5bd;text-align:center}
+#demoDialog .d-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+#demoDialog .d-team-grid .d-card{display:grid;gap:14px}
+#demoDialog .d-team-grid strong{font-size:14px}
+#demoDialog .d-team-metrics{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#demoDialog .d-team-metrics b{display:block;margin-top:6px;font-size:17px}
+#demoDialog .d-mobile-toggle{display:none}
+@media(max-width:1050px){#demoDialog[open]{grid-template-columns:184px minmax(0,1fr)}#demoDialog .d-sidebar{padding:20px 10px;gap:20px}#demoDialog .d-brand{width:143px}#demoDialog .d-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#demoDialog .d-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#demoDialog[open]{grid-template-columns:1fr;grid-template-rows:58px minmax(0,1fr)}#demoDialog .d-sidebar{position:absolute;z-index:7;top:58px;bottom:0;left:0;width:min(250px,85vw);visibility:hidden;transform:translateX(-105%);transition:transform .2s,visibility .2s;box-shadow:10px 0 25px #0009}#demoDialog.d-menu-open .d-sidebar{visibility:visible;transform:translateX(0)}#demoDialog .d-mobile-toggle{display:inline-flex}#demoDialog .d-top{padding:0 12px}#demoDialog .d-top-left,#demoDialog .d-top-right{gap:8px}#demoDialog .d-top-right .d-live,#demoDialog .d-profile{display:none}#demoDialog .d-grid,#demoDialog .d-grid.equal{grid-template-columns:1fr}#demoDialog .d-main{padding:18px 13px 25px}#demoDialog .d-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:18px}#demoDialog .d-kpis{gap:9px}#demoDialog .d-card{padding:14px}#demoDialog .d-kpi strong{font-size:25px}#demoDialog .d-team-grid{grid-template-columns:1fr}#demoDialog .d-chart{height:165px;min-height:165px}}
+@media(max-width:390px){#demoDialog .d-form{grid-template-columns:1fr}#demoDialog .d-kpi strong{font-size:21px}#demoDialog .d-top-left strong{font-size:12px}#demoDialog .d-top-right .d-ghost{padding:8px;font-size:11px}}
+/* The agenda has its own visual treatment; other modules use the original demo styles. */
+#demoDialog .d-agenda{--a-border:#343149;--a-bg:#15172a}
+#demoDialog .d-agenda .d-heading{margin-bottom:19px}
+#demoDialog .d-agenda .d-heading h2{font-size:32px}
+#demoDialog .d-agenda .d-heading .d-primary{padding:12px 17px}
+#demoDialog .d-ag-summary{display:flex;flex-wrap:wrap;gap:12px 25px;align-items:center;margin-bottom:18px;padding:14px 17px;background:linear-gradient(110deg,#191a2e,#111624);border:1px solid #34314b;border-radius:12px}
+#demoDialog .d-ag-stat{display:flex;gap:10px;align-items:center;flex:1 1 133px;min-width:0}
+#demoDialog .d-ag-stat .d-icon{box-sizing:content-box;width:17px;height:17px;flex:0 0 17px;padding:9px;border-radius:10px;color:#c9abff;background:#a17bf018;border:1px solid #9d79e832}
+#demoDialog .d-ag-stat:nth-child(even) .d-icon{color:#8ae1df;background:#36cfe213;border-color:#36cfe231}
+#demoDialog .d-ag-stat strong{font-size:20px;letter-spacing:-.04em;display:block;line-height:1.1;font-weight:600;white-space:nowrap}
+#demoDialog .d-ag-stat small{font-size:11px;color:#aaa8c0;display:block;margin-top:5px}
+#demoDialog .d-agenda-board{border:1px solid #37344e;background:#15172a;border-radius:15px;overflow:hidden;box-shadow:0 14px 36px #0003}
+#demoDialog .d-ag-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px 14px}
+#demoDialog .d-ag-title{display:flex;gap:10px;align-items:center}
+#demoDialog .d-ag-title strong{font-size:16px;letter-spacing:-.02em;text-transform:capitalize;white-space:nowrap}
+#demoDialog .d-ag-title small{display:block;margin-top:4px}
+#demoDialog .d-ag-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#demoDialog .d-ag-tools select{background:#111425;border:1px solid #3b3752;color:#e4dff4;border-radius:9px;font-size:12px;padding:9px 12px}
+#demoDialog .d-ag-days{display:grid;grid-template-columns:repeat(7,minmax(84px,1fr));gap:6px;padding:0 18px 14px;overflow:auto}
+#demoDialog .d-ag-day{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#101322;border:1px solid #2e2f46;border-radius:9px;text-align:left;color:#d7d0e6;padding:10px 11px;min-height:57px;white-space:nowrap}
+#demoDialog .d-ag-day:hover{border-color:#826bb4;background:#26223a}
+#demoDialog .d-ag-day[aria-pressed=true]{border-color:#b178ee;background:linear-gradient(120deg,#3e2a5c,#172a40);box-shadow:inset 0 0 14px #a577ec13}
+#demoDialog .d-ag-day span{display:block;font-size:10px;text-transform:capitalize;color:#a9a7c1}
+#demoDialog .d-ag-day strong{font-size:18px;letter-spacing:-.025em;display:block;margin-top:2px;color:#f7f1ff}
+#demoDialog .d-ag-day .d-ag-count{display:inline-flex;align-items:center;justify-content:center;background:#282840;color:#c8bddf;border-radius:7px;min-width:24px;height:24px;font-size:11px}
+#demoDialog .d-ag-day[aria-pressed=true] .d-ag-count{background:#9c71dd30;color:#f2dcff;border:1px solid #aa80e545}
+#demoDialog .d-ag-legend{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 18px 13px;align-items:center;font-size:11px;color:#a8a6be}
+#demoDialog .d-ag-legend div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#demoDialog .d-ag-legend span{white-space:nowrap}
+#demoDialog .d-ag-legend .d-ag-dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px;vertical-align:1px;background:var(--c)}
+#demoDialog .d-ag-legend .d-ag-outline{display:inline-block;width:8px;height:8px;border:1px dashed #a4a1bd;border-radius:2px;margin-right:6px;vertical-align:1px}
+#demoDialog .d-ag-scroll{overflow:auto;position:relative;max-height:max(355px,calc(100dvh - 340px));scrollbar-color:#514665 #121425;overscroll-behavior:contain;border-top:1px solid #38354e}
+#demoDialog .d-ag-calendar{--hour:68px;display:grid;grid-template-columns:70px repeat(var(--cols),minmax(192px,1fr));min-width:calc(70px + var(--cols)*192px);position:relative;background:#111323}
+#demoDialog .d-ag-calendar.week{grid-template-columns:70px repeat(var(--cols),minmax(148px,1fr));min-width:calc(70px + var(--cols)*148px)}
+#demoDialog .d-ag-calendar.compact{--hour:52px}
+#demoDialog .d-ag-calendar .d-ag-head{position:sticky;top:0;z-index:6;background:linear-gradient(150deg,#1d1f34,#17192b);min-height:79px;padding:13px 14px;border-bottom:1px solid #3d3954;border-right:1px solid #323148;display:flex;gap:10px;align-items:center}
+#demoDialog .d-ag-calendar .d-ag-head:first-child{left:0;z-index:7;justify-content:center;padding:4px}
+#demoDialog .d-ag-prof-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:650;color:var(--c);background:color-mix(in srgb,var(--c) 15%,#1b1a2e);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+#demoDialog .d-ag-head .d-ag-prof{flex:1}
+#demoDialog .d-ag-head .d-ag-prof strong{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#demoDialog .d-ag-head .d-ag-prof small{display:block;font-size:10px;color:#a09db9;margin-top:3px}
+#demoDialog .d-ag-head .d-ag-progress{height:3px;border-radius:7px;background:#303046;margin-top:7px;overflow:hidden}
+#demoDialog .d-ag-progress>span{height:100%;display:block;border-radius:7px;background:var(--c)}
+#demoDialog .d-ag-head .d-ag-occupancy{font-size:11px;color:var(--c);white-space:nowrap}
+#demoDialog .d-ag-head .d-ag-week-label{display:flex;flex-direction:column;gap:4px}
+#demoDialog .d-ag-head .d-ag-week-label strong{font-size:17px;letter-spacing:-.02em}
+#demoDialog .d-ag-head .d-ag-week-label small{text-transform:capitalize}
+#demoDialog .d-ag-clock{position:sticky;left:0;z-index:4;height:calc(var(--hour)*12);background:#15172a;border-right:1px solid #38354c}
+#demoDialog .d-ag-clock span{position:absolute;right:12px;top:calc(var(--n)*var(--hour));font-size:11px;color:#a7a5be;transform:translateY(4px);font-variant-numeric:tabular-nums}
+#demoDialog .d-ag-lane{height:calc(var(--hour)*12);position:relative;border-right:1px solid #2e2d45;background:repeating-linear-gradient(to bottom,#3b385051 0,#3b385051 1px,transparent 1px,transparent calc(var(--hour)/2),#3b38502a calc(var(--hour)/2),#3b38502a calc(var(--hour)/2 + 1px),transparent calc(var(--hour)/2 + 1px),transparent var(--hour))}
+#demoDialog .d-ag-lane:nth-child(odd){background-color:#151628}
+#demoDialog .d-ag-slot{position:absolute;top:calc(var(--n)*var(--hour)/2);height:calc(var(--hour)/2);width:100%;border:0;background:transparent;color:transparent;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px}
+#demoDialog .d-ag-slot:hover,#demoDialog .d-ag-slot:focus-visible{background:#7554be24;outline:1px dashed #a98be7;outline-offset:-2px;color:#ceb5fc}
+#demoDialog .d-ag-event{position:absolute;z-index:2;top:calc(var(--start)*var(--hour) + 2px);height:calc(var(--duration)*var(--hour) - 4px);left:5px;right:5px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);border-left:3px solid var(--c);border-radius:8px;background:linear-gradient(125deg,color-mix(in srgb,var(--c) 32%,#20223a),color-mix(in srgb,var(--c) 13%,#181b2f));padding:5px 8px;text-align:left;color:#f9f5ff;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px;line-height:1.15;box-shadow:0 2px 8px #08081745}
+#demoDialog .d-ag-event:hover,#demoDialog .d-ag-event:focus-visible{filter:brightness(1.22);outline:1px solid var(--c);outline-offset:1px;z-index:3}
+#demoDialog .d-ag-event.done{border-color:#6a99a354;border-left-color:#70ced5;background:linear-gradient(110deg,#203a42,#192a36);color:#d1f5ef}
+#demoDialog .d-ag-event .d-ag-event-line{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:10px;color:#e9e4fa;font-variant-numeric:tabular-nums;white-space:nowrap}
+#demoDialog .d-ag-event .d-ag-event-line .d-ag-source{font-size:9px;color:#d0f9fc;background:#11798555;border-radius:4px;padding:2px 4px}
+#demoDialog .d-ag-event strong{font-size:12px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#demoDialog .d-ag-event .d-ag-service{font-size:10px;color:#d3c9e9;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#demoDialog .d-ag-event.done .d-ag-service{color:#acd5d8}
+#demoDialog .d-ag-event.short{padding-top:4px;padding-bottom:4px;line-height:1.05}#demoDialog .d-ag-event.short strong{font-size:11px}
+#demoDialog .d-ag-event.short .d-ag-event-line{font-size:9px}
+#demoDialog .d-ag-calendar.compact .d-ag-event{padding:3px 7px;gap:1px}
+#demoDialog .d-ag-calendar.compact .d-ag-event.short .d-ag-service{display:none}
+#demoDialog .d-ag-now{position:absolute;top:calc(var(--start)*var(--hour));width:100%;height:1px;background:#d59aff;box-shadow:0 0 8px #b46bef99;z-index:3;pointer-events:none}
+#demoDialog .d-ag-now:before{content:"";position:absolute;left:0;top:-3px;width:7px;height:7px;background:#d59aff;border-radius:50%}
+#demoDialog .d-ag-footer{padding:12px 18px;color:#9795af;font-size:11px;border-top:1px solid #333147;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#demoDialog .d-ag-shade{position:fixed;inset:0;background:#07091499;backdrop-filter:blur(3px);z-index:20;display:flex;justify-content:flex-end}
+#demoDialog .d-ag-dismiss{position:absolute;inset:0;border:0;background:transparent;cursor:default}
+#demoDialog .d-ag-drawer{position:relative;width:min(450px,100%);height:100%;overflow:auto;background:radial-gradient(ellipse at 100% 0,#32214775,transparent 46%),#121524;border-left:1px solid #6d559369;box-shadow:-20px 0 60px #0008;padding:26px;animation:d-ag-in .2s ease-out}
+@keyframes d-ag-in{from{transform:translateX(24px);opacity:.2}to{transform:none;opacity:1}}
+#demoDialog .d-ag-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px}
+#demoDialog .d-ag-drawer-head h3{font-size:24px;letter-spacing:-.04em;font-weight:550;margin:0 0 6px}
+#demoDialog .d-ag-drawer-head small{font-size:12px;line-height:1.4}
+#demoDialog .d-ag-drawer .d-form{grid-template-columns:1fr;gap:16px}
+#demoDialog .d-ag-drawer .d-form select,#demoDialog .d-ag-drawer .d-form input{min-height:46px}
+#demoDialog .d-ag-drawer .d-form .d-primary{width:100%;padding:12px}
+#demoDialog .d-ag-detail{display:grid;gap:0;border:1px solid #3c354e;border-radius:12px;background:#191a2d;margin-bottom:18px;padding:4px 16px}
+#demoDialog .d-ag-detail .d-row{padding:15px 0;justify-content:space-between}
+#demoDialog .d-ag-detail .d-row span{color:#aca8c5;font-size:12px}
+#demoDialog .d-ag-drawer .d-actions{margin:18px 0 0;display:grid;gap:10px}
+#demoDialog .d-ag-drawer .d-actions button{width:100%;padding:11px}
+#demoDialog .d-ag-drawer .d-ag-danger{color:#efabc1;background:#602f4533;border-color:#944e6955}
+#demoDialog .d-ag-drawer .d-ag-danger:hover{background:#792d4c55}
+#demoDialog .d-ag-drawer .d-ag-note{font-size:12px;color:#a7a1bd;margin-top:18px;line-height:1.5}
+#demoDialog .d-ag-drawer .d-ag-confirm{margin:0 0 12px;border:1px solid #906d9a72;border-radius:10px;background:#3b23394f;padding:12px}
+#demoDialog .d-ag-drawer .d-ag-confirm p{font-size:13px;margin:0 0 10px;color:#e4cfdf}
+#demoDialog .d-feedback{z-index:30}
+@media(max-width:1050px){#demoDialog .d-ag-summary{gap:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#demoDialog .d-ag-scroll{max-height:max(350px,calc(100dvh - 395px))}#demoDialog .d-ag-days{grid-template-columns:repeat(7,minmax(82px,1fr))}}
+@media(max-width:760px){#demoDialog .d-agenda .d-heading h2{font-size:28px}#demoDialog .d-agenda .d-heading{gap:10px;margin-bottom:15px}#demoDialog .d-ag-summary{padding:12px;gap:12px 8px}#demoDialog .d-ag-stat{gap:7px}#demoDialog .d-ag-stat strong{font-size:17px}#demoDialog .d-ag-stat .d-icon{padding:6px;width:15px;height:15px;flex-basis:15px}#demoDialog .d-ag-stat small{font-size:10px}#demoDialog .d-ag-top{padding:13px 12px 12px}#demoDialog .d-ag-days{padding:0 12px 12px}#demoDialog .d-ag-legend{padding:0 12px 12px;font-size:10px}#demoDialog .d-ag-calendar{grid-template-columns:51px repeat(var(--cols),minmax(165px,1fr));min-width:calc(51px + var(--cols)*165px)}#demoDialog .d-ag-calendar.week{grid-template-columns:51px repeat(var(--cols),minmax(145px,1fr));min-width:calc(51px + var(--cols)*145px)}#demoDialog .d-ag-calendar .d-ag-head{padding:10px;gap:7px;min-height:70px}#demoDialog .d-ag-head .d-ag-prof-avatar{width:30px;height:30px;flex-basis:30px;font-size:10px}#demoDialog .d-ag-head .d-ag-occupancy{display:none}#demoDialog .d-ag-clock span{right:7px;font-size:10px}#demoDialog .d-ag-scroll{max-height:540px}#demoDialog .d-ag-drawer{padding:22px 18px}}
+
+/* Stronger, readable appointment colors and live drag feedback; no portal changes. */
+#demoDialog .d-ag-event{border:1px solid color-mix(in srgb,var(--c) 65%,#302642);border-left:4px solid var(--c);background:linear-gradient(118deg,color-mix(in srgb,var(--c) 53%,#17152a),color-mix(in srgb,var(--c) 27%,#14172a));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--c) 18%,transparent),0 2px 9px #05051155}
+#demoDialog .d-ag-event .d-ag-event-line,#demoDialog .d-ag-event .d-ag-service{color:#f5f0ff}
+#demoDialog .d-ag-event strong{font-weight:650;text-shadow:0 1px 3px #1113278c}
+#demoDialog .d-ag-event.done{background:linear-gradient(120deg,#24545a,#193d49);border-color:#65c4bf90;border-left:4px solid #90e8d8;color:#e5fffb}
+#demoDialog .d-ag-event.done .d-ag-service{color:#dcfcf7}
+#demoDialog .d-ag-event .d-ag-source{background:#064d5b;color:#d8ffff;border:1px solid #68dfe255}
+#demoDialog .d-ag-event.movable{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#demoDialog .d-ag-event.d-drag-source{opacity:.35;outline:1px dashed var(--c);cursor:grabbing}
+#demoDialog.d-dragging,#demoDialog.d-dragging *{cursor:grabbing!important;user-select:none!important}
+#demoDialog .d-ag-drag-preview{position:absolute;z-index:5;pointer-events:none;left:4px;right:4px;top:calc(var(--start)*var(--hour) + 2px);height:calc(var(--duration)*var(--hour) - 4px);border-radius:8px;border:2px solid #65e5c6;background:linear-gradient(125deg,#216e668f,#1e5058bc);box-shadow:0 0 16px #49e0c44a;padding:7px 9px;color:#edfffa;display:grid;align-content:center;gap:3px;overflow:hidden;font-size:11px}
+#demoDialog .d-ag-drag-preview strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#demoDialog .d-ag-drag-preview.invalid{border-color:#ff8197;background:linear-gradient(125deg,#873d5abf,#4b243cbf);box-shadow:0 0 16px #ff557d43;color:#fff0f5}
+#demoDialog .d-ag-lane.d-drag-valid{box-shadow:inset 0 0 0 1px #57decf4d}
+#demoDialog .d-ag-lane.d-drag-invalid{box-shadow:inset 0 0 0 1px #fb829542}
+#demoDialog .d-ag-drag-tip{position:fixed;z-index:32;pointer-events:none;max-width:min(300px,75vw);padding:9px 13px;border-radius:10px;color:#eafff9;background:#14352f;border:1px solid #66e8ca77;box-shadow:0 4px 22px #0009;font-size:12px;line-height:1.4}
+#demoDialog .d-ag-drag-tip.invalid{background:#452034;border-color:#eb849b88;color:#ffedf2}
+
+/* Dedicated, full-screen conversion experience. */
+#contractDialog.kiara-contract{inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;margin:0;overflow:auto;background:radial-gradient(ellipse at 16% 58%,#32104d75,transparent 50%),radial-gradient(ellipse at 91% 35%,#0049674d,transparent 48%),linear-gradient(120deg,#080614,#0b1022 67%,#061923);box-shadow:none;scrollbar-color:#4c3c66 #0c1020;animation:none}
+#contractDialog[open]{display:flex;flex-direction:column}
+#contractDialog *{min-width:0}
+#contractDialog .c-top{width:min(100%,1500px);margin:0 auto;padding:30px clamp(22px,5vw,78px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+#contractDialog .c-brand{width:clamp(150px,18vw,215px);line-height:0}
+#contractDialog .c-brand svg{width:100%;height:auto}
+#contractDialog .c-back{display:flex;gap:8px;align-items:center;border:1px solid #8074a468;border-radius:50px;background:#141529b0;color:#e3def3;padding:11px 17px;white-space:nowrap;font-size:13px}
+#contractDialog .c-back:hover{border-color:#5ce4ec;background:#172a3d}
+#contractDialog .c-main{flex:1;width:min(100%,1400px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,.88fr);align-items:center;gap:clamp(30px,6vw,105px);padding:30px clamp(22px,5vw,78px) 48px;position:relative;isolation:isolate}
+#contractDialog .c-main:before{content:"";position:absolute;inset:10% 50% 0 -15%;z-index:-1;pointer-events:none;opacity:.65;background:radial-gradient(ellipse at 36% 55%,#8224cc33,transparent 51%),radial-gradient(ellipse at 72% 70%,#078ea53b,transparent 48%);filter:blur(28px)}
+#contractDialog .c-intro{padding:12px 0}
+#contractDialog .c-eyebrow{font-size:12px;letter-spacing:.1em;color:#c3b6e7;font-weight:550;text-transform:uppercase;margin-bottom:21px}
+#contractDialog .c-intro h2{font-size:clamp(41px,5vw,74px);font-weight:350;letter-spacing:-.06em;line-height:1.04;margin:0 0 22px}
+#contractDialog .c-intro h2 em{font-style:normal;font-weight:500;background:linear-gradient(100deg,#c37bff 2%,#79a3ff 52%,#2ce4ec 97%);color:transparent;background-clip:text;-webkit-background-clip:text}
+#contractDialog .c-intro>p{font-size:clamp(15px,1.5vw,20px);max-width:520px;color:#bdb8d0;line-height:1.6;margin:0 0 33px}
+#contractDialog .c-features{display:grid;gap:15px;max-width:480px}
+#contractDialog .c-feature{display:flex;gap:13px;align-items:center}
+#contractDialog .c-feature span:first-child{width:41px;height:41px;flex:0 0 41px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#51377988,#0b556080);border:1px solid #9b7adc4d;color:#e2d5ff}
+#contractDialog .c-feature svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#contractDialog .c-feature strong{display:block;font-size:14px;font-weight:550}
+#contractDialog .c-feature small{font-size:12px;color:#a7a4bf;display:block;margin-top:3px}
+#contractDialog .c-card{background:linear-gradient(143deg,#1b1830f2,#101728f5 75%);border:1px solid #8d71b36b;border-radius:25px;padding:clamp(23px,3vw,40px);box-shadow:0 22px 80px #0007,0 0 45px #8070dd18;position:relative}
+#contractDialog .c-card:before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;background:linear-gradient(90deg,transparent,#b072f0bb,#38d9e7aa,transparent)}
+#contractDialog .c-steps{display:flex;align-items:center;gap:12px;margin-bottom:26px;font-size:11px;color:#9e99b3}
+#contractDialog .c-steps span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#contractDialog .c-steps span b{width:22px;height:22px;display:grid;place-items:center;border:1px solid #76669c7a;border-radius:50%;font-size:11px;font-weight:550}
+#contractDialog .c-steps span.active{color:#f0e3ff}
+#contractDialog .c-steps span.active b{background:linear-gradient(125deg,#8c4dd8,#1a849a);border-color:#a271d2}
+#contractDialog .c-steps i{height:1px;flex:1;background:#4b4864}
+#contractDialog .c-card h3{font-size:25px;font-weight:550;letter-spacing:-.035em;margin:0 0 5px}
+#contractDialog .c-card p{font-size:13px;color:#a9a6be;line-height:1.5;margin:0 0 17px}
+#contractDialog .c-card form{gap:13px}
+#contractDialog .c-card input{min-height:45px;font-size:14px}
+#contractDialog .c-progress{display:grid;gap:13px}
+#contractDialog .c-progress[hidden],#contractDialog .c-done[hidden]{display:none}
+#contractDialog .c-team{border:0;margin:0;padding:0}
+#contractDialog .c-team legend{color:#d9d5e6;font-size:13px;margin-bottom:8px}
+#contractDialog .c-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#contractDialog .c-team-grid label{position:relative;display:block;text-align:center;padding:10px 5px;border:1px solid #544668;border-radius:9px;background:#101222;color:#d8d0e8;cursor:pointer;font-size:12px}
+#contractDialog .c-team-grid label:has(input:checked){border-color:#b67af5;background:linear-gradient(115deg,#4b2864,#14384e);color:white}
+#contractDialog .c-team-grid label:focus-within{outline:2px solid #76e2ed;outline-offset:2px}
+#contractDialog .c-team-grid input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;min-height:0}
+#contractDialog .c-card .cta{min-height:48px;font-size:15px;margin:4px 0 0;width:100%;box-shadow:-3px 0 20px #a341f32b,4px 0 20px #00d9f31f}
+#contractDialog .c-note{font-size:11px!important;color:#9590ad!important;margin:0!important;text-align:center}
+#contractDialog .c-review{display:grid;gap:0;border:1px solid #534761;border-radius:12px;background:#111425;padding:6px 14px}
+#contractDialog .c-review div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid #3a344d}
+#contractDialog .c-review div:last-child{border:0}
+#contractDialog .c-review span{color:#aaa4bc;font-size:12px}
+#contractDialog .c-review strong{font-size:13px;overflow-wrap:anywhere;text-align:right;font-weight:550}
+#contractDialog .c-edit{background:none;border:0;color:#ccb5fb;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+#contractDialog .c-done{text-align:center;padding:18px 0}
+#contractDialog .c-check{width:62px;height:62px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;color:#c6fff3;font-size:31px;background:linear-gradient(135deg,#6632b6,#188d8d);box-shadow:0 0 30px #2bd4d33b}
+#contractDialog .c-done h3{margin-bottom:12px}
+#contractDialog .c-footer{width:min(100%,1400px);margin:auto auto 0;padding:0 clamp(22px,5vw,78px) 20px;text-align:center;color:#8f8ca7;font-size:11px}
+#contractDialog .c-footer button{border:0;background:transparent;color:#c9b8f2;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){#contractDialog .c-main{grid-template-columns:1fr;gap:22px;padding-top:6px;max-width:650px}#contractDialog .c-top{padding:22px}#contractDialog .c-intro{text-align:center;padding:0}#contractDialog .c-eyebrow{margin-bottom:12px}#contractDialog .c-intro h2{font-size:clamp(36px,8vw,52px);margin-bottom:14px}#contractDialog .c-intro>p{margin:0 auto 15px;font-size:16px}#contractDialog .c-features{display:none}#contractDialog .c-main:before{inset:0}#contractDialog .c-card{padding:22px}}
+
+/* Plan selection and 30-day free-trial flow, scoped to the contracting page. */
+#contractDialog .c-plans-main{display:block;width:min(100%,1270px);padding-top:18px;padding-bottom:35px}
+#contractDialog .c-plans-main:before{inset:0 45% 5% -10%}
+#contractDialog .c-plan-form{display:block;gap:0}
+#contractDialog .c-plan-form[hidden],#contractDialog .c-plan-stage[hidden],#contractDialog .c-flow[hidden],#contractDialog .c-completion[hidden]{display:none}
+#contractDialog .c-plan-intro{text-align:center;margin:0 auto 29px;max-width:820px}
+#contractDialog .c-plan-intro h2{font-weight:350;font-size:clamp(36px,4.5vw,62px);letter-spacing:-.055em;line-height:1.06;margin:0 0 10px}
+#contractDialog .c-plan-intro h2 em{font-style:normal;font-weight:500;background:linear-gradient(100deg,#ce75ff,#79a3ff 52%,#25e0e8);background-clip:text;-webkit-background-clip:text;color:transparent}
+#contractDialog .c-plan-intro p{font-size:16px;font-weight:350;color:#bdb8d0;margin:0}
+#contractDialog .c-plan-fieldset{border:0;margin:0;padding:0}
+#contractDialog .c-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#contractDialog .c-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+#contractDialog .c-plan{--plan:#b57af5;display:flex;position:relative;flex-direction:column;gap:0;min-height:260px;padding:24px;border:1px solid #58516a;background:radial-gradient(ellipse at 98% 0,color-mix(in srgb,var(--plan) 13%,transparent),transparent 58%),linear-gradient(155deg,#1a192e,#101525);border-radius:18px;cursor:pointer;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+#contractDialog .c-plan-pro{--plan:#38dce5}
+#contractDialog .c-plan-business{--plan:#8189fa}
+#contractDialog .c-plan:hover{border-color:var(--plan);transform:translateY(-2px)}
+#contractDialog .c-plan:has(input:checked){border-color:var(--plan);box-shadow:0 0 0 1px color-mix(in srgb,var(--plan) 27%,transparent),0 8px 35px color-mix(in srgb,var(--plan) 14%,transparent);background:radial-gradient(ellipse at 98% 0,color-mix(in srgb,var(--plan) 23%,transparent),transparent 63%),linear-gradient(155deg,#242039,#12192a)}
+#contractDialog .c-plan:focus-within{outline:2px solid var(--plan);outline-offset:3px}
+#contractDialog .c-plan input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+#contractDialog .c-plan-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+#contractDialog .c-plan-mark{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;color:var(--plan);background:color-mix(in srgb,var(--plan) 12%,#191a2e);border:1px solid color-mix(in srgb,var(--plan) 30%,transparent)}
+#contractDialog .c-plan-mark svg,#contractDialog .c-inclusions svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#contractDialog .c-plan-radio{width:20px;height:20px;display:grid;place-items:center;border:1px solid #807890;border-radius:50%;background:#111426}
+#contractDialog .c-plan:has(input:checked) .c-plan-radio{border-color:var(--plan)}
+#contractDialog .c-plan:has(input:checked) .c-plan-radio:before{content:"";width:10px;height:10px;background:var(--plan);border-radius:50%;box-shadow:0 0 8px var(--plan)}
+#contractDialog .c-plan-name{font-size:16px;font-weight:600;color:#eee9fc;margin-bottom:10px}
+#contractDialog .c-plan-size{font-size:clamp(38px,4vw,52px);font-weight:500;letter-spacing:-.055em;line-height:1;color:#f6f2ff;margin-bottom:10px}
+#contractDialog .c-plan-size span{font-size:12px;letter-spacing:0;color:#c3bbd3;font-weight:400;white-space:nowrap}
+#contractDialog .c-plan-desc{font-size:12px;color:#b5afc6;line-height:1.5;min-height:36px;max-width:245px;margin-bottom:15px}
+#contractDialog .c-plan-price{margin-top:auto;border-top:1px solid #514960;padding-top:13px}
+#contractDialog .c-plan-price small{font-size:10px;display:block;color:#a7a2bb;margin-bottom:4px}
+#contractDialog .c-plan-price strong{font-weight:550;font-size:16px;color:#eee5ff}
+#contractDialog .c-inclusions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 29px;margin:20px 0;color:#bdb7d1;font-size:12px}
+#contractDialog .c-inclusions span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#contractDialog .c-inclusions svg{width:17px;height:17px;color:#a9a0e9}
+#contractDialog .c-trial-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 24px;border-radius:17px;background:radial-gradient(ellipse at 2% 50%,#5830985e,transparent 55%),radial-gradient(ellipse at 98% 50%,#127a8d42,transparent 65%),#12172a;border:1px solid #7357a67d;box-shadow:0 0 30px #7441be16}
+#contractDialog .c-trial-copy{display:flex;align-items:center;gap:17px}
+#contractDialog .c-trial-orb{width:72px;height:72px;flex:0 0 72px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px solid transparent;background:linear-gradient(135deg,#271e49,#122d40) padding-box,linear-gradient(130deg,#cb65f9,#7787ff,#26e2e6) border-box;box-shadow:-6px 1px 18px #a64df329,5px 0 18px #1fced82b}
+#contractDialog .c-trial-orb span{font-size:30px;line-height:1;font-weight:550;letter-spacing:-.05em}
+#contractDialog .c-trial-orb small{font-size:9px;letter-spacing:.1em;color:#cac1df;margin-top:5px}
+#contractDialog .c-trial-copy h3{margin:0 0 5px;font-weight:550;font-size:22px;letter-spacing:-.025em}
+#contractDialog .c-trial-copy p{margin:0 0 6px;font-size:13px;color:#c2bcd3}
+#contractDialog .c-trial-copy>div>small{font-size:11px;color:#a4d9e6}
+#contractDialog .c-trial-actions{display:flex;flex-direction:column;gap:7px;align-items:stretch;min-width:235px}
+#contractDialog .c-trial-actions .cta{min-height:47px;font-size:14px;padding:11px 18px}
+#contractDialog .c-plan-contract{border:1px solid #8071a357;border-radius:40px;background:#16182b80;color:#e3d9f1;padding:10px 18px;font-size:13px;white-space:nowrap}
+#contractDialog .c-plan-contract:hover{background:#25223e;border-color:#b690e7}
+#contractDialog .c-plan-note{margin-top:13px!important}
+#contractDialog .c-flow{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(22px,5vw,65px);align-items:start;max-width:940px;margin:22px auto 0}
+#contractDialog .c-summary-back{padding:0 0 13px;text-decoration:none}
+#contractDialog .c-summary-card{border:1px solid #7358a370;border-radius:18px;background:radial-gradient(ellipse at 95% 0,#59308d3f,transparent 60%),linear-gradient(145deg,#17182e,#10182a);padding:26px}
+#contractDialog .c-summary-label{font-size:11px;color:#8bdde2;font-weight:600;letter-spacing:.075em;text-transform:uppercase;margin-bottom:13px}
+#contractDialog .c-summary-card h2{font-size:29px;font-weight:500;letter-spacing:-.045em;margin:0 0 5px}
+#contractDialog .c-summary-card p{font-size:14px;color:#bcb5ce;margin:0 0 23px}
+#contractDialog .c-summary-price{border-top:1px solid #49415e;border-bottom:1px solid #49415e;padding:17px 0;margin-bottom:18px}
+#contractDialog .c-summary-price strong{font-size:30px;display:block;font-weight:500;letter-spacing:-.045em}
+#contractDialog .c-summary-price span{font-size:12px;color:#a7a3bd;display:block;margin-top:4px}
+#contractDialog .c-summary-list{display:grid;gap:11px;color:#d5cde7;font-size:13px}
+#contractDialog .c-flow .c-card{padding:29px}
+#contractDialog .c-completion{max-width:480px;margin:60px auto 0;padding:35px;text-align:center}
+#contractDialog .c-completion .cta{max-width:250px;margin:10px auto 0}
+@media(max-width:900px){#contractDialog .c-plan{padding:18px;min-height:245px}#contractDialog .c-plan-size{font-size:38px}#contractDialog .c-plan-size span{display:block;margin-top:6px}#contractDialog .c-trial-actions{min-width:210px}}
+@media(max-width:660px){#contractDialog .c-plans-main{padding-top:8px}#contractDialog .c-plan-intro{margin-bottom:22px}#contractDialog .c-plan-grid{grid-template-columns:1fr;gap:10px}#contractDialog .c-plan{min-height:0;display:grid;grid-template-columns:1fr 105px;gap:6px 10px;padding:15px 17px;align-items:center}#contractDialog .c-plan-top{grid-column:1/-1;margin-bottom:1px}#contractDialog .c-plan-mark{width:32px;height:32px;border-radius:9px}#contractDialog .c-plan-mark svg{width:18px;height:18px}#contractDialog .c-plan-name{font-size:15px;margin:0;grid-column:1}#contractDialog .c-plan-size{font-size:34px;margin:0;grid-column:2;grid-row:2/4;align-self:start;text-align:right}#contractDialog .c-plan-size span{font-size:11px}#contractDialog .c-plan-desc{min-height:0;margin:0;font-size:11px;grid-column:1}#contractDialog .c-plan-price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-top:3px}#contractDialog .c-plan-price small{margin:0}#contractDialog .c-plan-price strong{font-size:13px}#contractDialog .c-inclusions{gap:10px 16px;margin:17px 0;font-size:11px}#contractDialog .c-trial-banner{flex-direction:column;align-items:stretch;padding:17px 15px;gap:15px}#contractDialog .c-trial-copy{gap:12px}#contractDialog .c-trial-orb{width:60px;height:60px;flex-basis:60px}#contractDialog .c-trial-copy h3{font-size:20px}#contractDialog .c-trial-copy p{font-size:12px}#contractDialog .c-flow{grid-template-columns:1fr;gap:17px;margin-top:0}#contractDialog .c-summary-card{padding:19px}#contractDialog .c-summary-card h2{font-size:24px}#contractDialog .c-summary-price{margin-bottom:0;padding:12px 0;border-bottom:0}#contractDialog .c-summary-list{display:none}#contractDialog .c-flow .c-card{padding:21px}#contractDialog .c-steps{gap:7px}#contractDialog .c-completion{margin-top:22px;padding:24px}}
+
+/* Monthly pricing: preserve plan cards and make the subscription price easy to scan. */
+#contractDialog .c-monthly{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+#contractDialog .c-plan-price .c-monthly strong{font-size:clamp(23px,2.6vw,32px);font-weight:550;line-height:1.15;letter-spacing:-.045em;color:#f8f5ff}
+#contractDialog .c-monthly span{font-size:12px;color:#bcb6d0}
+#contractDialog .c-plan-price small{font-size:11px}
+@media(max-width:900px){#contractDialog .c-plan-price .c-monthly strong{font-size:23px}}
+@media(max-width:660px){#contractDialog .c-plan-price .c-monthly strong{font-size:20px}#contractDialog .c-monthly span{font-size:11px}}
+
+.acessos{display:flex;align-items:center;gap:clamp(12px,2vw,30px)}
+.acessos a{color:#cfcbe3;text-decoration:none;font-size:14px;letter-spacing:.01em;padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap}
+.acessos a:hover,.acessos a:focus-visible{color:#fff;border-bottom-color:#9beeff}
+.criar{border:1px solid #7b729a80;background:transparent;color:#e6e1fa;min-height:44px;border-radius:40px;font-weight:500}
+.criar:hover{border-color:#9beeff;background:#ffffff0a}
+#loginForm button:disabled{opacity:.6;cursor:default}
+.footer a{color:#a9a6c2}
+@media(max-width:860px){.acessos a{display:none}}
+</style>
+</head>
 <body>
-<div class="bg" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas><div class="frame" aria-hidden="true"></div>
-<div class="wrap">
-  <header class="brand">K.IA.RA<sup>✧</sup><small>BEYOND BEAUTY</small></header>
-  <main class="hero">
-    <div class="chapter"><span class="line"></span><span>Um universo dentro de você</span></div>
-    <h1>A recepção que <em>encanta</em> antes do primeiro olá.</h1>
-    <p class="sub">Monitor para a TV da recepção, música ambiente, a área de cada profissional e o sistema de gestão do salão, tudo em um só lugar.</p>
-    <nav class="cards" aria-label="Acessos">
-      <a class="card" href="/kiara/monitor">
-        <div class="ico" aria-hidden="true">⛶</div>
-        <h2>Monitor</h2>
-        <p>Abra na TV da recepção. Configure nome, descrição, tempo das cenas e volume.</p>
-        <span class="go">Abrir o monitor →</span>
-      </a>
-      <a class="card" href="/kiara/musica">
-        <div class="ico" aria-hidden="true">♫</div>
-        <h2>Música</h2>
-        <p>Trilhas instrumentais originais em quatro estilos: Calma, Discoteca, Romântica e Cósmica.</p>
-        <span class="go">Ouvir →</span>
-      </a>
-      <a class="card" href="/pro">
-        <div class="ico" aria-hidden="true">✦</div>
-        <h2>Profissional</h2>
-        <p>Sua agenda, comissões, fluxo de caixa e avaliações das clientes, no celular.</p>
-        <span class="go">Minha área →</span>
-      </a>
-      <a class="card login" href="/painel">
-        <div class="ico" aria-hidden="true">✧</div>
-        <h2>Entrar</h2>
-        <p>Agenda, comandas, caixa, clientes, equipe e conversas da Kiara no WhatsApp.</p>
-        <span class="go">Acessar o sistema →</span>
-      </a>
-    </nav>
-  </main>
-  <footer><span>K.IA.RA © 2026 · Beleza com essência. Tecnologia com alma.</span><a href="/privacidade">Privacidade</a></footer>
+<div class="shell">
+<header class="header">
+<a class="brand" href="#" aria-label="KIARA — início"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)">
+<path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/>
+<path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/>
+</g><g fill="none" stroke="#F8FAFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+<path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/>
+<path d="M509 131 V253"/>
+<path d="M568 253 L624 143 Q635 123 646 143 L702 253"/>
+<path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/>
+<path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/>
+</g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></a>
+<nav class="acessos" aria-label="Acessos"><a href="/kiara/monitor" title="Abra na TV da recepção">Monitor</a><a href="/kiara/musica" title="Música ambiente do salão">Música</a><a href="/pro" title="Agenda, comissões e avaliações, no celular">Área do profissional</a><button class="outline-button" id="btnEntrarTopo" data-open="login">Entrar</button></nav>
+</header>
+<main class="hero">
+<section class="hero-copy" aria-labelledby="headline">
+<h1 id="headline">O futuro da beleza<br>é <em>inteligente.</em></h1>
+<p>Gestão inteligente para salões de beleza.</p>
+<div class="actions"><button class="cta" data-open="contract">Contrate agora <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="text-link" data-open="demo">Veja uma demonstração</button></div>
+</section>
+<div class="visual" aria-hidden="true">
+  <div class="crystal-reflection"></div>
+  <div class="crystal-stage"><canvas id="crystalCanvas" class="crystal-render"></canvas></div>
 </div>
+</main>
+<canvas id="liquidWaves" class="floor-liquid" aria-hidden="true"></canvas>
+<footer class="footer"><span>KIARA © 2026 · Gestão inteligente para salões de beleza · <a href="/privacidade">Privacidade</a></span></footer>
+
+</div>
+
+<dialog id="loginDialog" aria-labelledby="loginTitle">
+<button class="close" type="button" data-close aria-label="Fechar">×</button>
+<div class="modal-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)">
+<path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/>
+<path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/>
+</g><g fill="none" stroke="#F8FAFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+<path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/>
+<path d="M509 131 V253"/>
+<path d="M568 253 L624 143 Q635 123 646 143 L702 253"/>
+<path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/>
+<path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/>
+</g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></div>
+<h2 id="loginTitle">Acesse sua conta.</h2>
+<p>Entre no ambiente KIARA do seu salão.</p>
+<form id="loginForm">
+<label>E-mail<input type="email" name="email" placeholder="seu@email.com" autocomplete="username" required></label>
+<label>Senha<span class="password-wrap"><input type="password" name="password" id="password" placeholder="Sua senha" autocomplete="current-password" required><button class="show-password" id="togglePassword" type="button" aria-controls="password" aria-pressed="false">Mostrar</button></span></label>
+<button class="cta form-cta" type="submit">Entrar</button>
+<button class="criar" id="btnCriarAcesso" type="button">Criar meu acesso</button>
+<p class="form-note">Primeira vez? Digite seu e-mail, escolha uma senha (mínimo 8 caracteres) e clique em "Criar meu acesso".</p>
+<p class="status" id="loginStatus" role="status" hidden></p>
+</form>
+<button class="modal-switch" data-open="contract">Ainda não tem o KIARA no seu salão? Contrate agora</button>
+</dialog>
+<dialog id="contractDialog" class="kiara-contract" aria-label="Contratação KIARA">
+<header class="c-top"><div class="c-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)">
+<path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/>
+<path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/>
+</g><g fill="none" stroke="#F8FAFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+<path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/>
+<path d="M509 131 V253"/>
+<path d="M568 253 L624 143 Q635 123 646 143 L702 253"/>
+<path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/>
+<path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/>
+</g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></div><button class="c-back" id="contractBack" data-close type="button">← Voltar ao portal</button></header>
+<main class="c-main c-plans-main">
+<form id="contractForm" class="c-plan-form">
+ <section id="contractPlans" class="c-plan-stage">
+  <div class="c-plan-intro">
+   <h2 id="contractTitle">Um KIARA para cada <em>salão.</em></h2>
+   <p>Escolha de acordo com o tamanho da sua equipe. Experimente por <strong>30 dias grátis.</strong></p>
+  </div>
+  <fieldset class="c-plan-fieldset"><legend class="c-sr-only">Escolha seu plano</legend><div class="c-plan-grid">
+   <label class="c-plan c-plan-essential"><input type="radio" name="plan" value="essencial" checked aria-label="Essencial, 1 a 3 profissionais"><div class="c-plan-top"><span class="c-plan-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg></span><span class="c-plan-radio"></span></div><span class="c-plan-name">KIARA Essencial</span><div class="c-plan-size">1–3 <span>profissionais</span></div><span class="c-plan-desc">Para profissionais independentes e salões compactos.</span><div class="c-plan-price"><small>Mensalidade</small><div class="c-monthly"><strong data-plan-price="essencial">R$ 129,90</strong><span>/mês</span></div></div></label>
+   <label class="c-plan c-plan-pro"><input type="radio" name="plan" value="profissional" aria-label="Profissional, 4 a 10 profissionais"><div class="c-plan-top"><span class="c-plan-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="16" r="3"/><circle cx="18" cy="16" r="3"/><path d="m10.5 8.7-3 4.5m6-4.5 3 4.5m-7.5 2.8h6"/></svg></span><span class="c-plan-radio"></span></div><span class="c-plan-name">KIARA Profissional</span><div class="c-plan-size">4–10 <span>profissionais</span></div><span class="c-plan-desc">Para salões com equipes em crescimento.</span><div class="c-plan-price"><small>Mensalidade</small><div class="c-monthly"><strong data-plan-price="profissional">R$ 249,90</strong><span>/mês</span></div></div></label>
+   <label class="c-plan c-plan-business"><input type="radio" name="plan" value="empresarial" aria-label="Empresarial, 11 ou mais profissionais"><div class="c-plan-top"><span class="c-plan-mark"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 19V8l7-5 7 5v11M9 19v-5h6v5M9 9h.01M15 9h.01"/></svg></span><span class="c-plan-radio"></span></div><span class="c-plan-name">KIARA Empresarial</span><div class="c-plan-size">11+ <span>profissionais</span></div><span class="c-plan-desc">Para operações de beleza com equipes maiores.</span><div class="c-plan-price"><small>A partir de</small><div class="c-monthly"><strong data-plan-price="empresarial">R$ 399,90</strong><span>/mês</span></div></div></label>
+  </div></fieldset>
+  <div class="c-inclusions"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Agenda inteligente</span><span><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>Recepção IA</span><span><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 17v-5m5 5V7m5 10V4"/></svg>Financeiro e equipe</span><span><svg viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg>Insights IA</span></div>
+  <div class="c-trial-banner"><div class="c-trial-copy"><div class="c-trial-orb"><span>30</span><small>DIAS</small></div><div><h3>Experimente grátis.</h3><p>Teste o KIARA por 30 dias no plano selecionado.</p><small id="contractSelectedPlan" aria-live="polite">KIARA Essencial · R$ 129,90/mês</small></div></div><div class="c-trial-actions"><button class="cta" id="contractTrial" data-contract-mode="trial" type="button">Começar teste grátis <span aria-hidden="true">→</span></button><button class="c-plan-contract" id="contractPaid" data-contract-mode="paid" type="button">Contratar plano</button></div></div>
+  <p class="c-note c-plan-note">Ambiente demonstrativo · Mensalidades sugeridas de lançamento.</p>
+ </section>
+ <section id="contractFlow" class="c-flow" hidden>
+  <aside class="c-summary"><button type="button" class="c-edit c-summary-back" id="contractChangePlan">← Alterar plano</button><div class="c-summary-card"><div class="c-summary-label" id="contractModeLabel"></div><h2 id="contractSummaryName"></h2><p id="contractSummarySize"></p><div class="c-summary-price"><strong id="contractSummaryPrice"></strong><span id="contractSummaryPriceNote"></span></div><div class="c-summary-list"><span>✓ Agenda inteligente</span><span>✓ Recepção IA no WhatsApp</span><span>✓ Gestão financeira</span><span>✓ Performance da equipe</span><span>✓ Diagnóstico e insights</span></div></div></aside>
+  <section class="c-card" aria-label="Dados de contratação"><div id="contractSteps" class="c-steps"><span id="contractStepOne"><b>1</b> Plano</span><i></i><span id="contractStepTwo" class="active"><b>2</b> Dados</span><i></i><span id="contractStepThree"><b>3</b> Revisão</span></div>
+   <div id="contractDetails" class="c-progress"><div><h3>Vamos começar?</h3><p>Informe os dados do seu negócio.</p></div><label>Seu nome<input name="name" autocomplete="name" placeholder="Seu nome" required maxlength="100"></label><label>Salão ou empresa<input name="company" autocomplete="organization" placeholder="Nome do negócio" required maxlength="100"></label><label>E-mail<input name="email" type="email" autocomplete="email" placeholder="seu@email.com" required maxlength="150"></label><button class="cta" type="submit">Continuar <span aria-hidden="true">→</span></button><p class="c-note">Demonstração local. Utilize dados fictícios.</p></div>
+   <div id="contractReview" class="c-progress" hidden><div><h3>Revise sua solicitação</h3><p>Confira seus dados e o plano escolhido.</p></div><div id="contractReviewData" class="c-review"></div><button class="cta" id="contractConfirm" type="submit">Confirmar solicitação <span aria-hidden="true">→</span></button><button class="c-edit" id="contractEdit" type="button">Alterar dados</button><p class="c-note">Nenhum dado será enviado ou pagamento realizado.</p></div><p class="status" id="contractStatus" role="status" hidden></p>
+  </section>
+ </section>
+</form>
+<section id="contractDone" class="c-card c-done c-completion" hidden><div class="c-check" aria-hidden="true">✓</div><h3 id="contractDoneTitle">Solicitação simulada!</h3><p id="contractDoneText"></p><button class="cta" data-close type="button">Voltar</button></section>
+</main>
+<footer class="c-footer">Já é cliente? <button data-open="login" type="button">Acesse sua conta</button></footer></dialog>
+
+
+<dialog id="demoDialog" class="kiara-demo" aria-label="Demonstração interativa KIARA">
+<aside class="d-sidebar"><div class="d-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)">
+<path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/>
+<path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/>
+</g><g fill="none" stroke="#F8FAFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+<path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/>
+<path d="M509 131 V253"/>
+<path d="M568 253 L624 143 Q635 123 646 143 L702 253"/>
+<path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/>
+<path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/>
+</g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></div><div class="d-workspace"><div class="d-avatar">BS</div><div><strong>Beauty Studio</strong><small>Salão demonstrativo</small></div></div><nav class="d-nav" aria-label="Módulos do sistema"></nav><div class="d-sidefoot"><span class="d-demo-note">Ambiente demonstrativo<br>Dados fictícios · sessão local</span><button class="d-primary" type="button" data-open="contract">Contrate agora →</button></div></aside>
+<header class="d-top"><div class="d-top-left"><button class="d-button d-btn-icon d-mobile-toggle" type="button" data-action="menu" aria-label="Abrir menu" aria-expanded="false"></button><strong id="dPageLabel">Visão geral</strong></div><div class="d-top-right"><small class="d-live">Modo demonstração</small><div class="d-profile"><div class="d-avatar">GS</div><div><strong>Gestão</strong><small>Administrador</small></div></div><button type="button" class="d-ghost" data-close>Voltar ao portal</button></div></header>
+<main class="d-main" id="dMain"><div class="d-content" id="demoPanel"></div></main><div class="d-feedback" id="demoAnnouncement" role="status" aria-live="polite"></div></dialog>
+<script src="/painel/supabase.js"></script>
 <script>
-(()=>{const c=document.getElementById('stars'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let w,h,p=[];
-function size(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);p=Array.from({length:Math.min(120,Math.floor(w*h/11000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.1+.2,s:Math.random()*.14+.03,a:Math.random()*6.28}))}
-addEventListener('resize',size);size();
-function draw(t){x.clearRect(0,0,w,h);for(const q of p){q.y-=q.s;if(q.y<-5)q.y=h+5;q.x+=Math.sin(t*.0001+q.a)*.07;x.fillStyle=`rgba(255,226,207,${.12+(Math.sin(t*.00065+q.a)+1)*.2})`;x.beginPath();x.arc(q.x,q.y,q.r,0,6.283);x.fill()}requestAnimationFrame(draw)}requestAnimationFrame(draw)})();
+// CONFIGURAÇÃO DE PRODUÇÃO: preencha as URLs reais para redirecionar os botões.
+// Sem URLs, o HTML funciona como protótipo local, sem enviar ou armazenar dados.
+const CONFIG={loginUrl:"",contractUrl:"",demoUrl:""};
+const dialogs={login:document.getElementById("loginDialog"),contract:document.getElementById("contractDialog"),demo:document.getElementById("demoDialog")};
+let lastTrigger=null;
+function hideDialogs(){Object.values(dialogs).forEach(d=>{if(d.open)d.close()})}
+function openFlow(flow,trigger){
+ const url=flow==="login"?CONFIG.loginUrl:flow==="contract"?CONFIG.contractUrl:CONFIG.demoUrl;
+ if(url){window.location.assign(url);return}
+ if(flow==="contract")contractReturnToDemo=dialogs.demo.open;else contractReturnToDemo=false;
+ hideDialogs();
+ const d=dialogs[flow];if(!d)return;
+ lastTrigger=trigger;const form=d.querySelector("form");if(form){form.reset();d.querySelector(".status").hidden=true;}
+ if(flow==="contract"){resetContract();document.getElementById("contractBack").textContent=contractReturnToDemo?"← Voltar à demonstração":"← Voltar ao portal";}
+ if(flow==="login"){document.getElementById("password").type="password";const t=document.getElementById("togglePassword");t.textContent="Mostrar";t.setAttribute("aria-pressed","false")}
+ d.showModal();
+}
+document.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",()=>openFlow(el.dataset.open,el)));
+document.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",()=>el.closest("dialog").close()));
+Object.values(dialogs).forEach(d=>{
+ d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+ d.addEventListener("close",()=>{d.querySelector("form")?.reset();if(d===dialogs.contract&&contractReturnToDemo&&!Object.values(dialogs).some(x=>x.open)){contractReturnToDemo=false;dialogs.demo.showModal();lastTrigger?.focus();return}if(lastTrigger?.isConnected&&!Object.values(dialogs).some(x=>x.open))lastTrigger.focus()});
+});
+document.getElementById("togglePassword").addEventListener("click",e=>{const p=document.getElementById("password");const show=p.type==="password";p.type=show?"text":"password";e.currentTarget.textContent=show?"Ocultar":"Mostrar";e.currentTarget.setAttribute("aria-pressed",String(show))});
+// Acesso real: o mesmo login do painel (Supabase). Entrou, vai direto para o painel.
+const sbK=window.supabase?window.supabase.createClient("https://mfxkiszyrnxomvfwbnkj.supabase.co","sb_publishable_apq4DYqUCLSr82maiLjIiQ_PmknYK9b"):null;
+const lStatus=(t)=>{const s=document.getElementById("loginStatus");s.textContent=t;s.hidden=false};
+const lDados=()=>{const f=document.getElementById("loginForm");return{email:f.email.value.trim(),password:f.password.value}};
+const lOcupado=(on)=>document.querySelectorAll("#loginForm button").forEach(b=>b.disabled=on);
+document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!sbK)return lStatus("Não foi possível conectar. Verifique a internet e tente de novo.");
+ lOcupado(true);const{error}=await sbK.auth.signInWithPassword(lDados());lOcupado(false);
+ if(error)return lStatus(error.message==="Invalid login credentials"?"E-mail ou senha incorretos.":error.message);
+ lStatus("Entrando…");window.location.assign("/painel")});
+document.getElementById("btnCriarAcesso").addEventListener("click",async()=>{const d=lDados();if(!d.email||d.password.length<8)return lStatus("Informe o e-mail e uma senha com pelo menos 8 caracteres.");if(!sbK)return lStatus("Não foi possível conectar. Verifique a internet e tente de novo.");
+ lOcupado(true);const{data,error}=await sbK.auth.signUp(d);lOcupado(false);
+ if(error)return lStatus(error.message);if(!data.session)return lStatus("Acesso criado. Avise o administrador para liberar e depois clique em Entrar.");window.location.assign("/painel")});
+// Já entrou neste aparelho: o botão do topo leva direto ao painel
+sbK?.auth.getSession().then(({data})=>{if(!data.session)return;const b=document.getElementById("btnEntrarTopo"),n=b.cloneNode(true);n.textContent="Abrir o painel";n.removeAttribute("data-open");n.addEventListener("click",()=>window.location.assign("/painel"));b.replaceWith(n)});
+// Suggested launch pricing in BRL per month; review actual IA/WhatsApp costs before production.
+const KIARA_PLANS={
+ essencial:{name:"KIARA Essencial",team:"1 a 3 profissionais",price:129.90},
+ profissional:{name:"KIARA Profissional",team:"4 a 10 profissionais",price:249.90},
+ empresarial:{name:"KIARA Empresarial",team:"11 ou mais profissionais",price:399.90,startingAt:true}
+};
+let contractStage=1,contractReturnToDemo=false,contractMode="trial",contractPlan="essencial";
+const cForm=document.getElementById("contractForm"),cPlans=document.getElementById("contractPlans"),cFlow=document.getElementById("contractFlow"),cDetails=document.getElementById("contractDetails"),cReview=document.getElementById("contractReview"),cDone=document.getElementById("contractDone");
+const currency=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const planAmount=p=>p.price==null?"Sob consulta":currency.format(p.price);
+const planPrice=p=>p.price==null?"Sob consulta":(p.startingAt?"A partir de ":"")+planAmount(p)+"/mês";
+function syncContractPlan(){
+ const p=KIARA_PLANS[contractPlan];document.getElementById("contractSelectedPlan").textContent=p.name+" · "+planPrice(p);
+ document.getElementById("contractSummaryName").textContent=p.name;document.getElementById("contractSummarySize").textContent=p.team;
+ const trial=contractMode==="trial";document.getElementById("contractModeLabel").textContent=trial?"Teste grátis · 30 dias":"Contratação de plano";
+ document.getElementById("contractSummaryPrice").textContent=trial?"30 dias grátis":planAmount(p)+"/mês";
+ document.getElementById("contractSummaryPriceNote").textContent=trial?"Mensalidade após o teste: "+planPrice(p):p.startingAt?"Valor inicial; proposta conforme o tamanho da equipe.":"Mensalidade sugerida do plano";
+ document.getElementById("contractConfirm").textContent=trial?"Solicitar teste grátis →":"Solicitar contratação →";
+}
+function contractStep(n,focus=false){
+ contractStage=n;cForm.hidden=n===4;cForm.style.display=n===4?"none":"";cPlans.hidden=n!==1;cFlow.hidden=n===1||n===4;cDetails.hidden=n!==2;cReview.hidden=n!==3;cDone.hidden=n!==4;
+ ["contractStepOne","contractStepTwo","contractStepThree"].forEach((id,i)=>{const el=document.getElementById(id);el.classList.toggle("active",n===i+1);if(n===i+1)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current")});
+ syncContractPlan();
+ if(focus){dialogs.contract.scrollTop=0;if(n===1)cPlans.querySelector('input:checked')?.focus();else if(n===2)cDetails.querySelector("input")?.focus();else if(n===3)cReview.querySelector('button[type="submit"]')?.focus();else cDone.querySelector("button")?.focus()}
+}
+function resetContract(){cForm.reset();contractPlan="essencial";contractMode="trial";document.getElementById("contractReviewData").replaceChildren();document.getElementById("contractStatus").hidden=true;contractStep(1)}
+document.querySelectorAll("[data-plan-price]").forEach(el=>{const p=KIARA_PLANS[el.dataset.planPrice];if(p)el.textContent=planAmount(p)});
+cForm.addEventListener("change",e=>{if(e.target.name==="plan"&&KIARA_PLANS[e.target.value]){contractPlan=e.target.value;syncContractPlan()}});
+document.querySelectorAll("[data-contract-mode]").forEach(b=>b.addEventListener("click",()=>{const p=cForm.querySelector('input[name="plan"]:checked');if(!p||!KIARA_PLANS[p.value])return;contractPlan=p.value;contractMode=b.dataset.contractMode==="paid"?"paid":"trial";contractStep(2,true)}));
+document.getElementById("contractChangePlan").addEventListener("click",()=>contractStep(1,true));
+document.getElementById("contractEdit").addEventListener("click",()=>contractStep(2,true));
+cForm.addEventListener("submit",e=>{
+ e.preventDefault();
+ if(contractStage===2){
+  if(!cForm.reportValidity())return;
+  const d=new FormData(cForm),p=KIARA_PLANS[contractPlan],review=document.getElementById("contractReviewData"),trial=contractMode==="trial";review.replaceChildren();
+  const rows=[["Plano",p.name],["Equipe",p.team],["Modalidade",trial?"Teste grátis de 30 dias":"Contratação"],["Investimento",trial?"Grátis durante 30 dias":planPrice(p)],["Nome",d.get("name")],["Salão",d.get("company")],["E-mail",d.get("email")]];
+  if(trial)rows.splice(4,0,["Mensalidade após teste",planPrice(p)]);
+  for(const [label,value] of rows){const row=document.createElement("div"),key=document.createElement("span"),val=document.createElement("strong");key.textContent=label;val.textContent=String(value||"");row.append(key,val);review.append(row)}
+  contractStep(3,true);
+ }else if(contractStage===3){
+  const trial=contractMode==="trial",p=KIARA_PLANS[contractPlan];
+  document.getElementById("contractDoneTitle").textContent=trial?"Teste grátis solicitado (simulação)!":"Solicitação simulada!";
+  document.getElementById("contractDoneText").textContent=trial?"Você escolheu experimentar o "+p.name+" por 30 dias. A ativação real estará disponível após a integração comercial.":"Você escolheu o "+p.name+". A solicitação real será habilitada após a integração comercial com o KIARA.";
+  cForm.reset();document.getElementById("contractReviewData").replaceChildren();contractStep(4,true);
+ }
+});
+
 </script>
-</body></html>
+<script>
+/* Self-contained demo: one shared salon dataset, no network or real customer information. */
+(()=>{
+"use strict";
+const root=document.getElementById("demoDialog"),panel=document.getElementById("demoPanel"),notice=document.getElementById("demoAnnouncement");
+const icons={dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/>',ia:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',clients:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/>',services:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 13M8 16 21 3"/>',finance:'<path d="M3 3v18h18M7 17v-5m5 5V7m5 10V4"/>',team:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',insights:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',arrow:'<path d="m14 6 6 6-6 6M4 12h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',exit:'<path d="M10 17l-5-5 5-5M5 12h15"/>'};
+const icon=k=>'<svg class="d-icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[k]||icons.insights)+'</svg>';
+const nav={dashboard:"Visão geral",agenda:"Agenda",ia:"Recepção IA",clients:"Clientes",services:"Serviços",finance:"Financeiro",team:"Equipe",insights:"Insights IA"};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const initials=n=>n.split(" ").slice(0,2).map(x=>x[0]).join("");
+const startClients=["Camila Ribeiro","Juliana Martins","Patrícia Souza","Aline Rocha","Renata Costa","Fernanda Lima","Marina Costa"];
+const staff=[{name:"Ana Ferreira",role:"Cabeleireira",base:42,revenue:5240,occupancy:76},{name:"Beatriz Alves",role:"Colorista",base:31,revenue:4180,occupancy:63},{name:"Carla Mendes",role:"Manicure",base:58,revenue:3760,occupancy:81}];
+const serviceList=[{name:"Corte e escova",price:150,duration:60,staff:0},{name:"Coloração",price:240,duration:90,staff:1},{name:"Manicure",price:55,duration:45,staff:2},{name:"Hidratação",price:130,duration:60,staff:1},{name:"Escova",price:85,duration:45,staff:0},{name:"Corte",price:110,duration:45,staff:0}];
+const skillsFor=i=>i===2?[2]:[0,1];
+const assigned=a=>a.staff??serviceList[a.service].staff;
+const state={calDensity:"comfortable",cancelConfirm:null,calView:"day",calPerson:-1,selectedAppointment:null,editAppointment:null,prebook:null,page:"dashboard",day:"today",period:"week",prompt:"book",goal:"occupation",diagnosis:false,clientQuery:"",openBooking:false,openClient:false,openExpense:false,clients:startClients.map((name,id)=>({id,name})),appointments:[{id:1,day:"today",time:"09:00",client:0,service:0,status:"Concluído"},{id:2,day:"today",time:"11:00",client:1,service:1,status:"Confirmado"},{id:3,day:"today",time:"13:00",client:2,service:2,status:"Confirmado"},{id:4,day:"tomorrow",time:"09:30",client:3,service:3,status:"Confirmado"},{id:5,day:"tomorrow",time:"11:30",client:4,service:5,status:"Confirmado"},{id:6,day:"tomorrow",time:"13:30",client:5,service:2,status:"Confirmado"}],expenses:[],next:7};
+// Additional fictional bookings make the calendar a realistic demonstration.
+["Isabela Martins","Bianca Teixeira","Vitória Santos","Sofia Almeida","Letícia Moura","Larissa Nunes","Clara Gomes","Luiza Pereira","Nina Carvalho","Paula Mendes","Daniela Rocha","Helena Dias"].forEach(name=>state.clients.push({id:state.clients.length,name}));
+const demoBookings=[
+ ["today","10:15",7,5],["today","12:30",8,0],["today","16:00",9,0],["today","17:30",10,4],
+ ["today","08:30",11,3],["today","13:00",12,3],["today","15:00",13,1],["today","17:00",14,3],
+ ["today","09:00",15,2],["today","10:15",16,2],["today","11:30",17,2],["today","14:30",18,2],["today","16:00",7,2],
+ ["tomorrow","10:30",8,0],["tomorrow","14:00",9,1],["tomorrow","15:30",10,2],
+ ...["d2","d3","d4","d5","d6"].flatMap((d,i)=>[[d,"09:00",7+i,0],[d,"11:30",8+i,5],[d,"14:00",9+i,4],[d,"10:00",10+i,1],[d,"13:00",11+i,2]])
+];demoBookings.forEach(([day,time,client,service])=>state.appointments.push({id:state.next++,day,time,client,service,status:"Confirmado"}));
+const clientName=id=>state.clients.find(c=>c.id===id)?.name||"Cliente";
+const appointments=day=>state.appointments.filter(a=>a.day===day&&a.status!=="Cancelado").sort((a,b)=>a.time.localeCompare(b.time));
+const completed=()=>state.appointments.filter(a=>a.status==="Concluído");
+const addedRevenue=()=>completed().reduce((sum,a)=>sum+serviceList[a.service].price,0);
+const bookedRevenue=()=>state.appointments.filter(a=>a.status==="Confirmado").reduce((sum,a)=>sum+serviceList[a.service].price,0);
+const expenses=()=>state.expenses.reduce((sum,x)=>sum+x.amount,0);
+const revenue=()=> (state.period==="week"?6270:24710)+addedRevenue();
+const costs=()=> (state.period==="week"?2180:8900)+expenses();
+const occupancy=i=>Math.min(100,Math.round(appointments("today").filter(a=>assigned(a)===i).reduce((n,a)=>n+serviceList[a.service].duration,0)/720*100));
+const today=()=>appointments("today");
+const average=()=>Math.round(staff.reduce((a,_,i)=>a+occupancy(i),0)/staff.length);
+const act=(a,l,v="",cls="d-button")=>'<button type="button" class="'+cls+'" data-action="'+a+'" data-value="'+esc(v)+'">'+l+'</button>';
+const go=(p,l,cls="d-button")=>act("navigate",l,p,cls);
+const heading=(t,p,a="")=>'<div class="d-heading"><div><h2>'+t+'</h2><p>'+p+'</p></div><div class="d-head-actions">'+a+'</div></div>';
+const tabs=(a,items,v)=>'<div class="d-tabs">'+items.map(([k,l])=>'<button type="button" data-action="'+a+'" data-value="'+k+'" aria-pressed="'+(k===v)+'">'+l+'</button>').join("")+'</div>';
+const card=(t,c,end="",cls="")=>'<section class="d-card '+cls+'"><div class="d-card-head"><h3>'+t+'</h3>'+end+'</div>'+c+'</section>';
+const kpi=(label,value,note,i)=>'<div class="d-card d-kpi"><div class="d-kpi-top">'+label+icon(i)+'</div><strong>'+value+'</strong><small>'+note+'</small></div>';
+const chip=s=>'<span class="d-chip '+(s==="Concluído"?"done":s==="Confirmado"?"":"pending")+'">'+esc(s)+'</span>';
+const table=(cols,rows)=>'<div class="d-table-wrap"><table><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const avatar=name=>'<div class="d-avatar">'+esc(initials(name))+'</div>';
+const listrow=a=>'<div class="d-row"><span class="d-time">'+a.time+'</span>'+avatar(clientName(a.client))+'<div><strong>'+esc(clientName(a.client))+'</strong><small>'+serviceList[a.service].name+' · '+staff[assigned(a)].name.split(" ")[0]+'</small></div><div class="d-spacer"></div>'+chip(a.status)+'</div>';
+const chart=()=>{const arr=state.period==="week"?[760,1020,870,1280,960,1380+addedRevenue()]:[5200,5800,6100,7610+addedRevenue()];const labels=state.period==="week"?["Seg","Ter","Qua","Qui","Sex","Sáb"]:["Sem 1","Sem 2","Sem 3","Sem 4"];return '<div class="d-chart" role="img" aria-label="Receita por período: '+arr.map((n,i)=>labels[i]+" "+money(n)).join(", ")+'">'+arr.map((n,i)=>'<div class="d-chart-col"><span class="d-bar-label">'+money(n)+'</span><div class="d-bar" style="--bar:'+Math.round(n/Math.max(...arr)*74)+'%" title="'+money(n)+'"></div><span class="d-bar-label">'+labels[i]+'</span></div>').join("")+'</div><div class="d-chart-legend">Receita realizada · dados demonstrativos</div>'};
+const period=()=>tabs("period",[["week","Semana"],["month","Mês"]],state.period);
+const staffRows=()=>staff.map((p,i)=>'<div class="d-row">'+avatar(p.name)+'<div style="flex:1"><strong>'+p.name+'</strong><small>'+p.role+'</small><div class="d-progress"><span style="width:'+occupancy(i)+'%"></span></div></div><strong>'+occupancy(i)+'%</strong></div>').join("");
+function dashboard(){return heading("Visão geral","Tudo que acontece no seu salão, em um só lugar.",go("agenda",icon("plus")+" Novo agendamento","d-primary"))+
+'<div class="d-kpis">'+kpi("Receita realizada",money(revenue()),state.period==="week"?"Nesta semana":"Neste mês","finance")+kpi("Agendamentos",today().length,"Hoje · "+today().filter(a=>a.status==="Confirmado").length+" confirmados","agenda")+kpi("Ocupação",average()+"%","Equipe · agenda de hoje","team")+kpi("Receita prevista",money(bookedRevenue()),"Serviços confirmados","insights")+'</div>'+
+'<div class="d-grid">'+card("Evolução financeira",chart(),period())+card("Agenda de hoje",today().length?today().slice(0,4).map(listrow).join(""):'<p class="d-empty">Sem agendamentos.</p>',go("agenda","Ver agenda "+icon("arrow")))+
+'</div><div class="d-grid equal">'+card("Ocupação por profissional",staffRows(),go("team","Ver equipe"))+card("Inteligência KIARA","<p>Beatriz tem "+(100-occupancy(1))+"% da capacidade disponível. Use a recepção IA ou a agenda para aproveitar os horários livres.</p>"+go("insights","Analisar oportunidades "+icon("arrow"),"d-primary")+"<p>Recepção IA: atendimento disponível para simulação.</p>"+go("ia","Abrir recepção IA"),icon("insights"),"d-accent")+'</div>'}
+const palette=["#b36bff","#23dce7","#ff80b5"];
+const dayKeys=["today","tomorrow","d2","d3","d4","d5","d6"];
+const getDate=key=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+Math.max(0,dayKeys.indexOf(key)));return d};
+const dateLabel=(key,mode="short")=>getDate(key).toLocaleDateString("pt-BR",mode==="short"?{day:"2-digit",month:"2-digit"}:{weekday:"long",day:"numeric",month:"long"});
+const clock=t=>Number(t.split(":")[0])*60+Number(t.split(":")[1]);
+const formatTime=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const forPerson=(day,i)=>appointments(day).filter(a=>assigned(a)===i);
+const personMinutes=(day,i)=>forPerson(day,i).reduce((n,a)=>n+serviceList[a.service].duration,0);
+const personOcc=(day,i)=>Math.round(personMinutes(day,i)/720*100);
+const calendarRows=()=>state.calView==="week"?state.appointments.filter(a=>a.status!=="Cancelado"&&assigned(a)===Math.max(0,state.calPerson)):appointments(state.day).filter(a=>state.calPerson<0||assigned(a)===state.calPerson);
+const dayColumns=(day,person=-1)=>staff.map((p,i)=>({day,person:i,title:p.name,subtitle:p.role,avatar:initials(p.name)})).filter(c=>person<0||c.person===person);
+const weekColumns=person=>dayKeys.map(day=>({day,person}));
+const stat=(label,value,k)=>'<div class="d-ag-stat">'+icon(k)+'<div><strong>'+value+'</strong><small>'+label+'</small></div></div>';
+function dateStrip(){return '<div class="d-ag-days" aria-label="Datas da agenda">'+dayKeys.map(d=>{const dt=getDate(d),count=appointments(d).filter(a=>state.calPerson<0||assigned(a)===state.calPerson).length;return '<button type="button" class="d-ag-day" data-action="day" data-value="'+d+'" aria-pressed="'+(state.day===d)+'" aria-label="'+esc(dateLabel(d,"long")+' · '+count+' atendimentos')+'"><div><span>'+(d==="today"?"Hoje":dt.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""))+'</span><strong>'+dateLabel(d)+'</strong></div><span class="d-ag-count">'+count+'</span></button>'}).join("")+'</div>'}
+function calendar(cols,week){const total=12,slotCount=total*2,now=new Date(),minute=now.getHours()*60+now.getMinutes();return '<div class="d-ag-scroll" id="dAgScroll"><div class="d-ag-calendar '+(week?'week ':'')+(state.calDensity==="compact"?'compact':'')+'" style="--cols:'+cols.length+'"><div class="d-ag-head"><small>Horário</small></div>'+cols.map(c=>{const n=forPerson(c.day,c.person).length,occ=personOcc(c.day,c.person);return '<div class="d-ag-head" style="--c:'+palette[c.person]+'">'+(week?'<div class="d-ag-week-label"><small>'+getDate(c.day).toLocaleDateString("pt-BR",{weekday:"long"})+'</small><strong>'+dateLabel(c.day)+'</strong><small>'+n+' atendimentos</small></div>':'<div class="d-ag-prof-avatar">'+c.avatar+'</div><div class="d-ag-prof"><strong>'+c.title+'</strong><small>'+c.subtitle+' · '+n+' atend.</small><div class="d-ag-progress" aria-label="Ocupação '+occ+'%"><span style="width:'+occ+'%"></span></div></div><span class="d-ag-occupancy">'+occ+'%</span>')+'</div>'}).join("")+'<div class="d-ag-clock">'+Array.from({length:total},(_,i)=>'<span style="--n:'+i+'">'+formatTime(480+i*60)+'</span>').join("")+'</div>'+cols.map(c=>{const rows=forPerson(c.day,c.person);return '<div class="d-ag-lane" data-day="'+c.day+'" data-person="'+c.person+'">'+Array.from({length:slotCount},(_,i)=>{const t=formatTime(480+i*30),free=serviceList.some((s,idx)=>skillsFor(idx).includes(c.person)&&isFree(c.day,t,idx,null,c.person));return free?'<button type="button" class="d-ag-slot" data-action="cal-slot" data-value="'+c.day+'|'+c.person+'|'+t+'" style="--n:'+i+'" aria-label="Agendar '+staff[c.person].name+', '+dateLabel(c.day)+', '+t+'">+ Agendar</button>':''}).join("")+rows.map(a=>{const s=serviceList[a.service],start=(clock(a.time)-480)/60,end=formatTime(clock(a.time)+s.duration),name=clientName(a.client),done=a.status==="Concluído";return '<button type="button" class="d-ag-event '+(done?'done ':'movable ')+(s.duration<60?'short':'')+'" data-action="cal-event" data-value="'+a.id+'" style="--start:'+start+';--duration:'+s.duration/60+';--c:'+palette[c.person]+'" title="'+esc(a.time+'–'+end+' · '+name+' · '+s.name+' · '+a.status)+'" aria-label="'+esc(a.time+' '+name+', '+s.name+', '+a.status)+'"><div class="d-ag-event-line"><span>'+a.time+'–'+end+'</span>'+(a.source==="IA"?'<span class="d-ag-source">IA</span>':done?'<span>✓</span>':'<span>•</span>')+'</div><strong>'+esc(name)+'</strong><span class="d-ag-service">'+s.name+'</span></button>'}).join("")+(c.day==="today"&&minute>=480&&minute<1200?'<span class="d-ag-now" style="--start:'+(minute-480)/60+'" aria-hidden="true"></span>':'')+'</div>'}).join("")+'</div></div>'}
+function staffOptions(service,selected){return skillsFor(service).map(i=>'<option value="'+i+'" '+(i===selected?"selected":"")+'>'+staff[i].name+'</option>').join("")}
+function bookingForm(){const p=state.prebook||{},a=state.editAppointment?state.appointments.find(x=>x.id===state.editAppointment):null;const list=serviceList.map((s,i)=>({s,i})).filter(({i})=>p.person===undefined||skillsFor(i).includes(p.person));const selected=a?.service??(p.time?list.find(({i})=>isFree(state.day,p.time,i,null,p.person))?.i:undefined)??list[0].i;const person=a?assigned(a):p.person??serviceList[selected].staff;
+return '<form class="d-form" data-form="book"><label>Cliente<select name="client" required>'+state.clients.map(c=>'<option value="'+c.id+'" '+(a?.client===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>Serviço<select id="dBookingService" name="service" required>'+list.map(({s,i})=>'<option value="'+i+'" '+(selected===i?"selected":"")+'>'+s.name+' · '+money(s.price)+'</option>').join("")+'</select></label><label>Profissional<select id="dBookingStaff" name="staff" required>'+staffOptions(selected,person)+'</select></label><label>Data<select name="day">'+dayKeys.map(k=>'<option value="'+k+'" '+((a?.day||state.day)===k?"selected":"")+'>'+(k==="today"?"Hoje":k==="tomorrow"?"Amanhã":dateLabel(k,"long"))+' · '+dateLabel(k)+'</option>').join("")+'</select></label><label>Horário<input name="time" type="time" min="08:00" max="19:15" step="900" value="'+(a?.time||p.time||"14:30")+'" required></label><button class="d-primary d-wide">'+(a?"Salvar alteração":"Confirmar agendamento")+'</button></form>'}
+function drawer(){const a=state.appointments.find(x=>x.id===state.selectedAppointment&&x.status!=="Cancelado");if(!state.openBooking&&!a)return "";const title=state.openBooking?(state.editAppointment?"Alterar agendamento":"Novo agendamento"):esc(clientName(a.client));let body;
+if(state.openBooking){body=bookingForm()+'<p class="d-ag-note">O KIARA verifica a disponibilidade do profissional e evita sobreposição de horários.</p>'}
+else{const s=serviceList[a.service],p=staff[assigned(a)];body='<div class="d-ag-detail"><div class="d-row"><span>Cliente</span><strong>'+esc(clientName(a.client))+'</strong></div><div class="d-row"><span>Serviço</span><strong>'+s.name+'</strong></div><div class="d-row"><span>Profissional</span><strong>'+p.name+'</strong></div><div class="d-row"><span>Data</span><strong>'+dateLabel(a.day)+'</strong></div><div class="d-row"><span>Horário</span><strong>'+a.time+'–'+formatTime(clock(a.time)+s.duration)+'</strong></div><div class="d-row"><span>Valor</span><strong>'+money(s.price)+'</strong></div><div class="d-row"><span>Status</span>'+chip(a.status)+'</div><div class="d-row"><span>Origem</span><strong>'+(a.source==="IA"?"Recepção IA":"Agenda")+'</strong></div></div>'+(a.status==="Confirmado"?'<div class="d-actions">'+act("complete","Concluir atendimento",a.id,"d-primary")+act("cal-edit","Alterar agendamento",a.id)+(state.cancelConfirm===a.id?'<div class="d-ag-confirm"><p>Cancelar este horário e liberá-lo para novos agendamentos?</p>'+act("cancel","Confirmar cancelamento",a.id,"d-button d-ag-danger")+act("cancel-abort","Manter agendamento")+'</div>':act("cancel-ask","Cancelar agendamento",a.id,"d-button d-ag-danger"))+'</div><p class="d-ag-note">Ao concluir o atendimento, a receita é registrada automaticamente no financeiro.</p>':'<p class="d-ag-note">Atendimento concluído. Receita registrada no financeiro.</p>')}
+return '<div class="d-ag-shade"><button class="d-ag-dismiss" type="button" data-action="cal-clear" aria-label="Fechar detalhes" tabindex="-1"></button><section class="d-ag-drawer" role="dialog" aria-modal="true" aria-labelledby="dAgDrawerTitle"><div class="d-ag-drawer-head"><div><h3 id="dAgDrawerTitle">'+title+'</h3><small>'+(state.openBooking?"Defina o serviço, o profissional e o horário.":"Detalhes do atendimento")+'</small></div><button type="button" class="d-button" data-action="cal-clear" aria-label="Fechar detalhes">×</button></div>'+body+'</section></div>'}
+function agenda(){const day=state.day,week=state.calView==="week",person=state.calPerson,cols=week?weekColumns(Math.max(0,person)):dayColumns(day,person),rows=calendarRows();const confirmed=rows.filter(a=>a.status==="Confirmado"),done=rows.filter(a=>a.status==="Concluído").length,free=Math.max(0,cols.length*720-rows.reduce((n,a)=>n+serviceList[a.service].duration,0));const colsLabel=week?staff[Math.max(0,person)].name:person>=0?staff[person].name:"Todos os profissionais";return '<div class="d-agenda">'+heading("Agenda inteligente","Organize a rotina do salão de forma visual.",act("booking-toggle",icon("plus")+" Novo agendamento","","d-primary"))+
+'<div class="d-ag-summary">'+stat("Atendimentos",rows.length,"agenda")+stat("Concluídos",done,"team")+stat("Tempo livre",Math.floor(free/60)+"h "+String(free%60).padStart(2,"0")+"min","insights")+stat("Receita prevista",money(confirmed.reduce((n,a)=>n+serviceList[a.service].price,0)),"finance")+'</div>'+
+'<section class="d-agenda-board"><div class="d-ag-top"><div class="d-ag-title"><div><strong>'+(week?dateLabel(dayKeys[0])+" – "+dateLabel(dayKeys.at(-1)):dateLabel(day,"long"))+'</strong><small>'+colsLabel+'</small></div></div><div class="d-ag-tools">'+(!week?act("day","Hoje","today"):"")+tabs("cal-view",[["day","Dia"],["week","Semana"]],state.calView)+'<select id="dCalPerson" aria-label="Filtrar por profissional">'+(!week?'<option value="-1" '+(person<0?"selected":"")+'>Todos os profissionais</option>':'')+staff.map((p,i)=>'<option value="'+i+'" '+((week&&person<0?0:person)===i?"selected":"")+'>'+p.name+'</option>').join("")+'</select>'+act("cal-density",state.calDensity==="compact"?"Expandir":"Compactar")+'</div></div>'+(!week?dateStrip():"")+'<div class="d-ag-legend"><div>'+(!week?staff.map((p,i)=>'<span><i class="d-ag-dot" style="--c:'+palette[i]+'"></i>'+p.name.split(" ")[0]+'</span>').join(""):"")+'<span><i class="d-ag-dot" style="--c:#90e8d8"></i>Concluído</span><span><i class="d-ag-outline"></i>Horário livre</span><span>IA · Recepção inteligente</span></div><span>Arraste para mover · clique para editar</span></div>'+calendar(cols,week)+'<footer class="d-ag-footer"><span>08:00–20:00 · '+(week?"Semana":"Dia")+'</span><span>Role para visualizar os demais horários'+(week?" e datas":"")+'.</span></footer></section>'+drawer()+'</div>'}
+function isFree(day,time,service,ignore,person=serviceList[service]?.staff,client=null){const s=serviceList[service];if(!s||!dayKeys.includes(day)||!skillsFor(service).includes(person))return false;const start=clock(time);return Number.isFinite(start)&&start>=480&&start+s.duration<=1200&&!state.appointments.some(a=>a.id!==ignore&&a.day===day&&a.status!=="Cancelado"&&(assigned(a)===person||(client!==null&&a.client===client))&&start<clock(a.time)+serviceList[a.service].duration&&start+s.duration>clock(a.time))}
+function nextSlot(day,s,person=serviceList[s].staff,ignore=null,client=null){for(const n of ["14:30","15:30","16:30","17:30","18:30","10:30","12:30"])if(isFree(day,n,s,ignore,person,client))return n;return ""}
+function reception(){const booked=state.appointments.find(a=>a.source==="IA"&&a.status!=="Cancelado"),slot=nextSlot("today",4,0,null,6),reschedule=state.appointments.find(a=>a.day==="tomorrow"&&a.client===4&&a.status==="Confirmado"),reslot=reschedule?nextSlot("tomorrow",5,assigned(reschedule),null,4):"";
+const messages={book:["Olá! Tem horário para fazer uma escova hoje?",booked?"Marina, sua escova está agendada para "+booked.time+" em "+dateLabel(booked.day)+" com "+staff[assigned(booked)].name.split(" ")[0]+". Até breve!":slot?"Olá, Marina! Tenho um horário às "+slot+" com Ana. Posso confirmar?":"Não encontrei horário livre para hoje."],reschedule:["Preciso remarcar meu corte de amanhã.",reschedule&&reslot?"Olá, Renata! Posso transferir seu corte para "+reslot+". Confirma?":"Não encontrei outro horário livre para remarcar."],services:["Quais serviços vocês oferecem?","Oferecemos "+serviceList.map(s=>s.name.toLowerCase()+" ("+money(s.price)+")").join(", ")+". Posso consultar a agenda para você."]};
+return heading("Recepção IA","Atendimento inteligente pelo WhatsApp · simulação local.",go("agenda","Abrir agenda"))+'<div class="d-grid">'+card("Conversa com cliente",'<div class="d-chat"><div class="d-row" style="padding-top:0">'+avatar("KIARA IA")+'<div><strong>KIARA · Assistente</strong><small>● Atendimento simulado</small></div></div><div class="d-bubble">'+messages[state.prompt][0]+'</div><div class="d-bubble bot">'+messages[state.prompt][1]+'</div></div><div class="d-actions">'+(state.prompt==="book"&&!booked&&slot?act("ia-book","Confirmar "+slot,"","d-primary"):state.prompt==="reschedule"&&reschedule&&reslot?act("ia-move","Confirmar remarcação","","d-primary"):"")+'</div>',chip("Disponível"))+card("Simule um atendimento",'<p class="d-muted">Escolha uma solicitação. Agendamentos e remarcações atualizam a agenda, o dashboard e os indicadores.</p><div class="d-actions">'+tabs("prompt",[["book","Agendar"],["reschedule","Remarcar"],["services","Serviços"]],state.prompt)+'</div><div class="d-insight"><strong>'+state.appointments.filter(a=>a.source==="IA").length+' agendamento(s) via IA</strong><p>Os registros ficam disponíveis nesta sessão de demonstração.</p></div>')+'</div>'}
+function clients(){const rows=state.clients.filter(c=>c.name.toLowerCase().includes(state.clientQuery.toLowerCase()));return heading("Clientes","Histórico de atendimentos e relacionamento.",act("client-toggle",icon("plus")+" Novo cliente","","d-primary"))+'<div class="d-grid">'+card("Carteira de clientes",'<input class="d-search" id="dClientSearch" type="search" placeholder="Buscar por nome" value="'+esc(state.clientQuery)+'" aria-label="Buscar clientes"><div id="dClientTable">'+clientTable(rows)+'</div>')+(state.openClient?card("Cadastrar cliente",'<form class="d-form" data-form="client"><label class="d-wide">Nome fictício<input name="name" required maxlength="80" placeholder="Ex.: Laura Lima"></label><button class="d-primary d-wide">Cadastrar</button></form>'):card("Relacionamento",'<div class="d-kpi"><strong>'+state.clients.length+'</strong><small>Clientes cadastrados nesta demonstração</small></div>'+go("agenda","Agendar atendimento")))+'</div>'}
+function clientTable(rows){return rows.length?table(["Cliente","Atendimentos","Total realizado"],rows.map(c=>[esc(c.name),state.appointments.filter(a=>a.client===c.id&&a.status!=="Cancelado").length,money(completed().filter(a=>a.client===c.id).reduce((n,a)=>n+serviceList[a.service].price,0))])):'<p class="d-empty">Nenhum cliente encontrado.</p>'}
+function services(){return heading("Serviços","Catálogo, duração, preços e profissionais.",go("agenda","Criar agendamento","d-primary"))+card("Catálogo de serviços",table(["Serviço","Profissional","Duração","Preço","Agendamentos"],serviceList.map((s,i)=>[s.name,skillsFor(i).map(k=>staff[k].name.split(" ")[0]).join(" / "),s.duration+" min",money(s.price),state.appointments.filter(a=>a.service===i&&a.status!=="Cancelado").length])))}
+function finance(){const rows=completed().map(a=>[serviceList[a.service].name,esc(clientName(a.client)),money(serviceList[a.service].price),chip("Receita")]).concat(state.expenses.map(x=>[esc(x.name),"Despesa operacional","− "+money(x.amount),chip("Despesa")]));return heading("Gestão financeira","Receitas realizadas, despesas e resultado.",period())+'<div class="d-kpis">'+kpi("Receitas",money(revenue()),"Receita base + atendimentos concluídos","finance")+kpi("Despesas",money(costs()),"Custos do período","finance")+kpi("Resultado",money(revenue()-costs()),"Receitas menos despesas","insights")+kpi("A receber",money(bookedRevenue()),"Atendimentos confirmados","agenda")+'</div><div class="d-grid">'+card("Receita por período",chart())+card("Registrar despesa",'<form class="d-form" data-form="expense"><label class="d-wide">Descrição<input name="name" required maxlength="80" placeholder="Ex.: Produtos"></label><label class="d-wide">Valor (R$)<input name="amount" type="number" min="1" max="1000000" step="0.01" required placeholder="150"></label><button class="d-primary d-wide">Registrar despesa</button></form>')+'</div>'+card("Movimentações da demonstração",table(["Descrição","Origem","Valor","Tipo"],rows))}
+function team(){return heading("Performance da equipe","Acompanhe produtividade e ocupação por profissional.",go("agenda","Consultar agenda"))+'<div class="d-team-grid">'+staff.map((p,i)=>{const mine=completed().filter(a=>assigned(a)===i);return '<section class="d-card"><div class="d-row">'+avatar(p.name)+'<div><strong>'+p.name+'</strong><small>'+p.role+'</small></div></div><div><small>Ocupação hoje</small><div class="d-progress"><span style="width:'+occupancy(i)+'%"></span></div><strong>'+occupancy(i)+'%</strong></div><div class="d-team-metrics"><div><small>Atendimentos no mês</small><b>'+(p.base+mine.length)+'</b></div><div><small>Receita no mês</small><b>'+money(p.revenue+mine.reduce((n,a)=>n+serviceList[a.service].price,0))+'</b></div></div>'+go("agenda","Ver agenda")+'</section>'}).join("")+'</div>'}
+function insights(){const least=staff.reduce((a,p,i)=>occupancy(i)<occupancy(a)?i:a,0);return heading("Insights inteligentes","Diagnóstico ilustrativo a partir dos indicadores da demonstração.")+'<div class="d-grid">'+card("Qual é o seu objetivo?",'<div class="d-actions">'+tabs("goal",[["occupation","Aumentar ocupação"],["revenue","Melhorar resultado"]],state.goal)+'</div><div class="d-actions">'+act("generate",icon("insights")+" Gerar diagnóstico","","d-primary")+'</div>'+(state.diagnosis?(state.goal==="occupation"?'<div class="d-insight"><strong>Oportunidade de ocupação</strong><p>'+staff[least].name+' está com '+occupancy(least)+'% de ocupação. Priorize horários livres na recepção IA.</p></div><div class="d-actions">'+go("ia","Simular atendimento")+'</div>':'<div class="d-insight"><strong>Resultado atual: '+money(revenue()-costs())+'</strong><p>Há '+money(bookedRevenue())+' em serviços confirmados. Registre conclusões e acompanhe despesas para atualizar o resultado.</p></div><div class="d-actions">'+go("finance","Ver financeiro")+'</div>'):""))+card("Indicadores analisados",'<div class="d-row"><strong>Ocupação da equipe</strong><div class="d-spacer"></div><strong>'+average()+'%</strong></div><div class="d-row"><strong>Receita realizada</strong><div class="d-spacer"></div><strong>'+money(revenue())+'</strong></div><div class="d-row"><strong>Resultado</strong><div class="d-spacer"></div><strong>'+money(revenue()-costs())+'</strong></div><div class="d-row"><strong>Agendamentos de hoje</strong><div class="d-spacer"></div><strong>'+today().length+'</strong></div>')+'</div>'}
+const renderers={dashboard,agenda,ia:reception,clients,services,finance,team,insights};
+let timer;
+function flash(t){notice.textContent=t;clearTimeout(timer);timer=setTimeout(()=>notice.textContent="",3800)}
+let prevPage="",focusDrawer=false,restoreCalendarFocus=null;
+function closeDrawer(){state.selectedAppointment=null;state.openBooking=false;state.editAppointment=null;state.prebook=null;state.cancelConfirm=null}
+function render(){const old=panel.querySelector("#dAgScroll"),top=old?.scrollTop||0,left=old?.scrollLeft||0;panel.innerHTML=renderers[state.page]();document.getElementById("dPageLabel").textContent=nav[state.page];root.querySelectorAll("[data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===state.page?"page":"false"));const current=panel.querySelector("#dAgScroll");if(current&&prevPage==="agenda"){current.scrollTop=top;current.scrollLeft=left}prevPage=state.page;const d=panel.querySelector(".d-ag-drawer");if(focusDrawer&&d){d.querySelector("button")?.focus();focusDrawer=false}else if(!d&&restoreCalendarFocus){const {a,v}=restoreCalendarFocus;const target=[...panel.querySelectorAll("[data-action]")].find(b=>b.dataset.action===a&&b.dataset.value===v);target?.focus();restoreCalendarFocus=null}}
+function select(p,book=false){if(!renderers[p])return;if(p!=="agenda")closeDrawer();state.page=p;if(book){state.openBooking=true;state.editAppointment=null;state.prebook=null;state.selectedAppointment=null;focusDrawer=true;}root.classList.remove("d-menu-open");root.querySelector(".d-mobile-toggle").setAttribute("aria-expanded","false");render();document.getElementById("dMain").scrollTop=0}
+root.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n){select(n.dataset.nav);return}const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action,v=b.dataset.value;
+switch(a){case "menu":{const open=root.classList.toggle("d-menu-open");b.setAttribute("aria-expanded",String(open));return;}
+case "navigate":select(v,b.textContent.includes("Novo agendamento")||b.textContent.includes("Criar agendamento"));return;
+case "day":state.day=v;closeDrawer();break;
+case "cal-view":state.calView=v;if(v==="week"&&state.calPerson<0)state.calPerson=0;if(v==="day")state.calPerson=-1;closeDrawer();break;
+case "cal-density":state.calDensity=state.calDensity==="compact"?"comfortable":"compact";break;
+case "cal-slot":{const [day,person,time]=v.split("|");state.day=day;state.prebook={person:+person,time};state.openBooking=true;state.editAppointment=null;state.selectedAppointment=null;state.cancelConfirm=null;restoreCalendarFocus={a,v};focusDrawer=true;break}
+case "cal-event":{const ap=state.appointments.find(x=>x.id===+v);if(!ap)return;state.day=ap.day;state.selectedAppointment=ap.id;state.openBooking=false;state.editAppointment=null;state.cancelConfirm=null;restoreCalendarFocus={a,v};focusDrawer=true;break}
+case "cal-clear":closeDrawer();break;
+case "cal-edit":state.editAppointment=+v;state.prebook=null;state.openBooking=true;focusDrawer=true;break;
+case "cancel-ask":state.cancelConfirm=+v;focusDrawer=true;break;
+case "cancel-abort":state.cancelConfirm=null;focusDrawer=true;break;
+case "period":state.period=v;break;
+case "booking-toggle":if(state.openBooking)closeDrawer();else{closeDrawer();state.openBooking=true;restoreCalendarFocus={a,v};focusDrawer=true;}break;
+case "complete":{const ap=state.appointments.find(x=>x.id===+v);if(ap&&ap.status==="Confirmado"){ap.status="Concluído";focusDrawer=true;flash("Atendimento concluído. Receita registrada no financeiro.")}break}
+case "cancel":{const ap=state.appointments.find(x=>x.id===+v);if(ap&&ap.status==="Confirmado"){ap.status="Cancelado";closeDrawer();flash("Agendamento cancelado. Horário liberado.")}break}
+case "prompt":state.prompt=v;break;
+case "ia-book":{const time=nextSlot("today",4,0,null,6);if(!time)return;state.appointments.push({id:state.next++,day:"today",time,client:6,service:4,status:"Confirmado",source:"IA"});flash("Agendamento incluído na agenda e nos indicadores.");break}
+case "ia-move":{const ap=state.appointments.find(a=>a.day==="tomorrow"&&a.client===4&&a.status==="Confirmado"),time=ap?nextSlot("tomorrow",5,assigned(ap),null,4):"";if(ap&&time){ap.time=time;flash("Horário remarcado na agenda de amanhã.")}break}
+case "client-toggle":state.openClient=!state.openClient;break;case "goal":state.goal=v;state.diagnosis=false;break;case "generate":state.diagnosis=true;flash("Diagnóstico demonstrativo atualizado.");break;default:return}render()});
+root.addEventListener("submit",e=>{const f=e.target.closest("[data-form]");if(!f)return;e.preventDefault();const d=new FormData(f);
+if(f.dataset.form==="book"){const day=d.get("day"),time=d.get("time"),service=+d.get("service"),client=+d.get("client"),person=d.get("staff")===undefined||d.get("staff")===null?serviceList[service]?.staff:+d.get("staff");if(!dayKeys.includes(day)||!isFree(day,time,service,state.editAppointment,person,client)){flash("Horário indisponível para este profissional. Escolha outro.");return}const editing=state.appointments.find(a=>a.id===state.editAppointment);if(editing){Object.assign(editing,{day,time,client,service,staff:person});flash("Agendamento alterado. Indicadores atualizados.")}else{state.appointments.push({id:state.next++,day,time,client,service,staff:person,status:"Confirmado"});flash("Agendamento registrado. Indicadores atualizados.")}state.day=day;state.openBooking=false;state.editAppointment=null;state.prebook=null;state.selectedAppointment=null;state.cancelConfirm=null}
+else if(f.dataset.form==="client"){const name=String(d.get("name")).trim();if(!name)return;state.clients.push({id:Math.max(...state.clients.map(c=>c.id))+1,name});state.openClient=false;state.clientQuery="";flash("Cliente cadastrado e disponível na agenda.")}
+else if(f.dataset.form==="expense"){const name=String(d.get("name")).trim(),amount=+d.get("amount");if(!name||!Number.isFinite(amount)||amount<=0)return;state.expenses.push({name,amount});flash("Despesa registrada. Resultado atualizado.")}
+render()});
+root.addEventListener("change",e=>{if(e.target.id==="dBookingService"){const sel=document.getElementById("dBookingStaff"),i=+e.target.value,old=+sel.value;sel.innerHTML=staffOptions(i,skillsFor(i).includes(old)?old:serviceList[i].staff);return}if(e.target.id==="dCalPerson"){state.calPerson=+e.target.value;closeDrawer();render()}});
+root.addEventListener("cancel",e=>{if(state.page==="agenda"&&(state.openBooking||state.selectedAppointment!==null)){e.preventDefault();closeDrawer();render()}});
+root.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const d=panel.querySelector(".d-ag-drawer");if(!d)return;const items=[...d.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')];if(!items.length)return;const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+root.addEventListener("input",e=>{if(e.target.id==="dClientSearch"){state.clientQuery=e.target.value;document.getElementById("dClientTable").innerHTML=clientTable(state.clients.filter(c=>c.name.toLowerCase().includes(state.clientQuery.toLowerCase())))}});
+// Pointer Events: the same drag gesture works with a mouse, touch or pen.
+let drag=null,blockClickUntil=0,dragFrame=0;
+function canMove(a,day,time,person){if(!a||a.status!=="Confirmado")return "Somente atendimentos confirmados podem ser movidos.";if(!skillsFor(a.service).includes(person))return "Profissional não habilitado para este serviço.";if(!isFree(day,time,a.service,a.id,person,a.client))return "Horário indisponível ou conflito de agenda.";return ""}
+function moveAppointment(id,day,time,person){const a=state.appointments.find(x=>x.id===id),error=canMove(a,day,time,person);if(error){flash(error);return false}if(a.day===day&&a.time===time&&assigned(a)===person)return false;Object.assign(a,{day,time,staff:person});state.day=day;flash("Agendamento atualizado: "+dateLabel(day)+" às "+time+" · "+staff[person].name+". Indicadores sincronizados.");return true}
+function clearDragTarget(){if(drag?.lane){drag.lane.classList.remove("d-drag-valid","d-drag-invalid");drag.lane=null}drag?.preview?.remove();if(drag)drag.preview=null}
+function updateDrag(){if(!drag?.active)return;const {x,y,appointment:a}=drag;const el=document.elementFromPoint(x,y),lane=el?.closest(".d-ag-lane");clearDragTarget();drag.target=null;const tip=drag.tip;
+if(lane&&root.contains(lane)){
+ const rect=lane.getBoundingClientRect(),hour=rect.height/12,day=lane.dataset.day,person=+lane.dataset.person,minutes=serviceList[a.service].duration;
+ const raw=480+(y-rect.top-drag.grabRatio*minutes/60*hour)/hour*60;
+ const rounded=Math.round(raw/15)*15,minute=Math.min(1200-minutes,Math.max(480,rounded)),time=formatTime(minute),error=canMove(a,day,time,person);
+ drag.target={day,time,person,error};drag.lane=lane;lane.classList.add(error?"d-drag-invalid":"d-drag-valid");const box=document.createElement("div");box.className="d-ag-drag-preview"+(error?" invalid":"");box.style.setProperty("--start",String((minute-480)/60));box.style.setProperty("--duration",String(minutes/60));box.innerHTML="<strong>"+esc(clientName(a.client))+"</strong><span>"+time+"–"+formatTime(minute+minutes)+" · "+esc(staff[person].name.split(" ")[0])+"</span>";lane.append(box);drag.preview=box;tip.classList.toggle("invalid",!!error);tip.textContent=error||"Solte para mover · "+time+" · "+staff[person].name.split(" ")[0];
+}else{tip.classList.add("invalid");tip.textContent="Arraste até uma coluna da agenda."}
+tip.style.left=Math.max(8,Math.min(x+14,window.innerWidth-tip.offsetWidth-10))+"px";tip.style.top=Math.max(8,Math.min(y+18,window.innerHeight-tip.offsetHeight-10))+"px";
+}
+function scrollDrag(){if(!drag?.active)return;const sc=document.getElementById("dAgScroll");if(sc){const r=sc.getBoundingClientRect(),edge=52;let dx=0,dy=0;if(drag.x>=r.left&&drag.x<=r.right&&drag.y>=r.top&&drag.y<=r.bottom){if(drag.y>r.bottom-edge)dy=Math.ceil((drag.y-r.bottom+edge)/5);else if(drag.y<r.top+edge+55)dy=-Math.ceil((r.top+edge+55-drag.y)/6);if(drag.x>r.right-edge)dx=Math.ceil((drag.x-r.right+edge)/6);else if(drag.x<r.left+edge)dx=-Math.ceil((r.left+edge-drag.x)/6);if(dx||dy){const before=[sc.scrollLeft,sc.scrollTop];sc.scrollBy(dx,dy);if(before[0]!==sc.scrollLeft||before[1]!==sc.scrollTop)updateDrag()}}}dragFrame=requestAnimationFrame(scrollDrag)}
+function finishDrag(commit){if(!drag)return;const data=drag;cancelAnimationFrame(dragFrame);clearDragTarget();data.tip?.remove();data.source.classList.remove("d-drag-source");root.classList.remove("d-dragging");drag=null;if(data.source.hasPointerCapture?.(data.pointer))data.source.releasePointerCapture(data.pointer);if(!data.active)return;blockClickUntil=Date.now()+400;if(commit&&data.target){if(data.target.error)flash(data.target.error);else if(moveAppointment(data.appointment.id,data.target.day,data.target.time,data.target.person))render()}else if(commit)flash("Movimentação cancelada. O horário original foi preservado.")}
+root.addEventListener("pointerdown",e=>{if(state.page!=="agenda"||e.button!==0||drag)return;const source=e.target.closest(".d-ag-event.movable");if(!source)return;const a=state.appointments.find(x=>x.id===+source.dataset.value);if(!a||a.status!=="Confirmado")return;const r=source.getBoundingClientRect();drag={source,appointment:a,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,grabRatio:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),active:false,lane:null,preview:null,target:null}});
+root.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.pointer)return;drag.x=e.clientX;drag.y=e.clientY;if(!drag.active){if(Math.hypot(drag.x-drag.startX,drag.y-drag.startY)<7)return;drag.active=true;drag.source.setPointerCapture?.(e.pointerId);drag.source.classList.add("d-drag-source");root.classList.add("d-dragging");const tip=document.createElement("div");tip.className="d-ag-drag-tip";tip.setAttribute("role","status");root.append(tip);drag.tip=tip;dragFrame=requestAnimationFrame(scrollDrag)}e.preventDefault();updateDrag()},{passive:false});
+root.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.pointer)return;if(drag.active){drag.x=e.clientX;drag.y=e.clientY;updateDrag();e.preventDefault()}finishDrag(true)});
+root.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.pointer)finishDrag(false)});
+root.addEventListener("lostpointercapture",e=>{if(drag&&e.pointerId===drag.pointer)finishDrag(false)});
+root.addEventListener("pointerleave",()=>{if(drag&&!drag.active)finishDrag(false)});
+root.addEventListener("click",e=>{if(Date.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+root.addEventListener("keydown",e=>{if(e.key==="Escape"&&drag){e.preventDefault();finishDrag(false)}});
+root.addEventListener("close",()=>finishDrag(false));
+
+document.querySelectorAll('[data-open="demo"]').forEach(b=>b.addEventListener("click",()=>select("dashboard")));
+root.querySelector(".d-nav").innerHTML=Object.entries(nav).map(([k,l])=>'<button type="button" data-nav="'+k+'">'+icon(k)+'<span>'+l+'</span></button>').join("");
+root.querySelector(".d-mobile-toggle").innerHTML=icon("menu");render();
+})();
+
+</script>
+
+<script>
+/* Real-time liquid refraction. The embedded artwork is the texture, not a backdrop. */
+(()=>{
+"use strict";
+const asset="/kiara/cristal.webp";
+const floorAsset="/kiara/piso.webp";
+const floorSource=[0.5564, 0.7003, 0.8411, 0.703];
+const crystal=document.getElementById("crystalCanvas"), wave=document.getElementById("liquidWaves");
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+const image=new Image();
+let cleaned=null,gl=null,renderCrystal=null,renderWaves=null,last=0,raf=0,origin=performance.now();
+let crystalFeet=[.24,.935,.76,.935];
+const smooth=(a,b,x)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function cleanTexture(){
+  const c=document.createElement("canvas");c.width=image.naturalWidth;c.height=image.naturalHeight;
+  const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(image,0,0);
+  const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;
+  // Remove low-opacity haze outside the glass entirely. Preserve antialiased silhouette.
+  for(let i=0;i<p.length;i+=4){const a=p[i+3]/255;p[i+3]=Math.round(255*smooth(.34,.79,a))}
+  // Locate the actual low point of each lobe in the clean alpha silhouette.
+  const w=c.width,h=c.height;
+  function foot(x0,x1){
+    let yBottom=-1;
+    const minX=Math.floor(w*x0),maxX=Math.floor(w*x1);
+    for(let y=h-1;y>=0;y--){let n=0;for(let x=minX;x<maxX;x++){if(p[(y*w+x)*4+3]>175)n++}if(n>=5){yBottom=y;break}}
+    if(yBottom<0)return [(x0+x1)/2,.935];
+    let sum=0,count=0;for(let y=Math.max(0,yBottom-5);y<=yBottom;y++){for(let x=minX;x<maxX;x++){if(p[(y*w+x)*4+3]>175){sum+=x;count++}}}
+    return [count?sum/count/w:(x0+x1)/2,yBottom/h];
+  }
+  crystalFeet=[...foot(.04,.49),...foot(.50,.97)];
+  ctx.putImageData(d,0,0);return c;
+}
+function dimensions(c,square=false){
+  const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.7);
+  let w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(square){w=h=Math.min(1100,Math.max(w,h))}
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+}
+function initGL(){
+ const canvas=crystal;
+ gl=canvas.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:true,powerPreference:"low-power"})||
+    canvas.getContext("experimental-webgl",{alpha:true,premultipliedAlpha:false});
+ if(!gl)throw Error("WebGL indisponível");
+ const vertex=`
+ attribute vec2 aPosition;
+ varying vec2 vUV;
+ void main(){vUV=vec2((aPosition.x+1.0)*.5,(1.0-aPosition.y)*.5);gl_Position=vec4(aPosition,0.0,1.0);}
+ `;
+ const frag=`
+ precision mediump float;
+ uniform sampler2D uImage;
+ uniform float uTime;
+ varying vec2 vUV;
+ void main(){
+  vec2 uv=vUV;
+  vec4 src=texture2D(uImage,uv);
+  float alpha=src.a;
+  if(alpha<0.006){gl_FragColor=vec4(0.0);return;}
+  float t=uTime;
+  // A smooth curl-like field circulates the refractive interior without altering its silhouette.
+  float a=sin(uv.y*11.0+sin(uv.x*8.0-t*.57)*1.55+t*.78);
+  float b=cos(uv.x*12.0+sin(uv.y*9.0+t*.43)*1.65-t*.65);
+  float c=sin((uv.x+uv.y)*14.0+t*.48);
+  vec2 offset=vec2(a*.026+b*.010,b*.030+c*.010);
+  float edge=1.0;
+  edge=min(edge,texture2D(uImage,uv+vec2(.017,0.0)).a);
+  edge=min(edge,texture2D(uImage,uv-vec2(.017,0.0)).a);
+  edge=min(edge,texture2D(uImage,uv+vec2(0.0,.017)).a);
+  edge=min(edge,texture2D(uImage,uv-vec2(0.0,.017)).a);
+  float inner=smoothstep(.5,.99,edge);
+  vec4 displaced=texture2D(uImage,uv+offset*inner);
+  vec3 col=mix(src.rgb,displaced.rgb,inner*.84*smoothstep(.55,.99,displaced.a));
+  // Thin streams of light move along a curved, time-varying field inside each lobe.
+  float field=uv.y*13.5+uv.x*4.7+sin(uv.x*8.2+t*.42)*1.85+sin(uv.y*7.2-t*.51)*.82;
+  float stream=pow(.5+.5*sin(field-t*1.46),18.0);
+  float strand=pow(.5+.5*sin(field*1.76+t*.99+.48*sin(uv.x*12.0)),32.0);
+  // The same travelling phase reaches the base from the floor and continues through the glass.
+  float travel=(1.0-uv.y)*4.4+sin(uv.x*7.0+uv.y*3.0)*.34*(1.0-uv.y);
+  float pulse=.5+.5*sin(6.2+travel-t*.63);
+  float backflow=.5+.5*sin(6.2-travel-t*.63+.46);
+  float shared=pow(pulse,3.0);
+  float returning=pow(backflow,4.0);
+  vec3 hue=mix(vec3(.72,.19,1.0),vec3(.04,.9,1.0),smoothstep(.3,.75,uv.x));
+  float film=pow(.5+.5*sin(uv.x*14.0+uv.y*8.0-t*.6+sin(uv.y*12.0+t*.5)),7.0);
+  col+=inner*(hue*(stream*.29+strand*.15+film*.044)*(0.58+shared*.82)+vec3(.95,.88,1.0)*stream*.105);
+  col+=inner*hue*(shared*.071+returning*.028);
+  col*=1.0+inner*(.029*sin(field*.7+t*.9)+.051*shared);
+  gl_FragColor=vec4(clamp(col,0.0,1.0),alpha);
+ }
+ `;
+ function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(program,"aPosition");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cleaned);gl.uniform1i(gl.getUniformLocation(program,"uImage"),0);
+ const time=gl.getUniformLocation(program,"uTime");
+ return t=>{dimensions(canvas,true);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(time,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+}
+function initFallback(){
+ // Canvas 2D fallback retains the exact clean silhouette and flowing light on older devices.
+ let canvas=document.getElementById("crystalCanvas");
+ if(gl){const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh}
+ const ctx=canvas.getContext("2d");if(!ctx)return ()=>{};
+ return t=>{
+  dimensions(canvas,true);const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);ctx.drawImage(cleaned,0,0,w,h);
+  ctx.globalCompositeOperation="source-atop";
+  for(let i=0;i<4;i++){
+   const y=h*(.13+((t*.058+i*.245)%1));
+   const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"rgba(217,108,255,.02)");g.addColorStop(.27,"rgba(224,153,255,.43)");g.addColorStop(.53,"rgba(255,255,255,.08)");g.addColorStop(.78,"rgba(107,243,255,.43)");g.addColorStop(1,"rgba(28,228,255,.03)");
+   ctx.beginPath();ctx.moveTo(-w*.07,y);ctx.bezierCurveTo(w*.28,y-h*.23*Math.sin(t*.4+i),w*.57,y+h*.16*Math.cos(t*.46+i),w*1.07,y-h*.05);ctx.lineWidth=w*.010;ctx.strokeStyle=g;ctx.shadowBlur=w*.025;ctx.shadowColor="rgba(173,142,255,.5)";ctx.stroke();
+  }
+  ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
+ };
+}
+
+
+/* Fine, interlacing liquid crystal filaments. No rectangular texture or filled sea. */
+function filamentSize(c){
+ const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.45);
+ const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+}
+function crystalAnchors(c){
+ const r=c.getBoundingClientRect(),k=document.getElementById("crystalCanvas").getBoundingClientRect();
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // The WebGL canvas is square with object-fit:contain. Account for any letterbox.
+ const side=Math.min(k.width,k.height),left=k.left+(k.width-side)/2,top=k.top+(k.height-side)/2;
+ const px=x=>clamp((left+side*x-r.left)/Math.max(r.width,1),.06,.96);
+ const py=y=>clamp((top+side*y+5-r.top)/Math.max(r.height,1),.035,.98);
+ return [px(crystalFeet[0]),py(crystalFeet[1]),px(crystalFeet[2]),py(crystalFeet[3])];
+}
+/* Reference-derived liquid glass floor, mapped onto the real K base positions. */
+function prepareFloor(im){
+ const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
+ const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ for(let i=0;i<p.length;i+=4){
+   const a=p[i+3]/255,brightness=Math.max(p[i],p[i+1],p[i+2])/255;
+   p[i+3]=Math.round(255*a*smooth(.018,.105,a)*smooth(.012,.09,brightness));
+ }
+ x.putImageData(d,0,0);return c;
+}
+function initReferenceGL(texture){
+ const c=wave;
+ const wg=c.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:true,powerPreference:"low-power"})||
+ c.getContext("experimental-webgl",{alpha:true,premultipliedAlpha:false});
+ if(!wg)throw Error("WebGL indisponível");
+ const oceanVert=`
+ attribute vec2 aPosition;varying vec2 uv;
+ void main(){uv=vec2((aPosition.x+1.0)*.5,(1.0-aPosition.y)*.5);gl_Position=vec4(aPosition,0.0,1.0);}
+ `;
+ const oceanFrag=`
+ precision mediump float;
+ uniform float uTime;
+ uniform float uMobile;
+ uniform vec4 uAnchor;
+ uniform vec4 uSource;
+ uniform sampler2D uFloor;
+ varying vec2 uv;
+ float sq(float v){return v*v;}
+ float remapX(float x,float a,float b,float sa,float sb){
+  if(x<a)return x*sa/max(a,.001);
+  if(x<b)return mix(sa,sb,(x-a)/max(b-a,.001));
+  return mix(sb,1.0,(x-b)/max(1.0-b,.001));
+ }
+ void main(){
+   vec2 p=uv;float t=uTime;
+   vec2 a=uAnchor.xy,b=uAnchor.zw;
+   if(uMobile>.5){a=vec2(.57,.54);b=vec2(.86,.54);}
+   a+=vec2(.0047*sin(t*.698+.20),.0090*sin(t*.698+.55));
+   b+=vec2(.0048*sin(t*.698+.65),.0094*sin(t*.698+.93));
+   // Map the original two reflected light pools exactly onto the moving crystal feet.
+   float x=remapX(p.x,a.x,b.x,uSource.x,uSource.z);
+   float blend=smoothstep(a.x,b.x,p.x);
+   float targetY=mix(a.y,b.y,blend);
+   float sourceY=mix(uSource.y,uSource.w,blend);
+   float y=p.y<targetY?p.y*sourceY/max(targetY,.01):mix(sourceY,1.0,(p.y-targetY)/max(1.0-targetY,.01));
+   float distanceToFeet=min(abs(p.x-a.x),abs(p.x-b.x));
+   float freeMotion=1.0-exp(-sq(distanceToFeet/.080)-sq((p.y-targetY)/.17));
+   // Fluid flow is inside the glass, not movement of a flat picture.
+   float longSwell=sin(p.x*8.0-t*.48+sin(p.x*4.0+t*.24)*.83);
+   float secondSwell=sin(p.x*14.0+t*.31+sin(p.y*6.0-t*.34));
+   float swaying=sin(p.x*9.0+p.y*12.0-t*.39);
+   float reflectedDepth=smoothstep(targetY,1.0,p.y);
+   float reflectedFlow=sin(p.x*11.0+p.y*14.0-t*.698);
+   vec2 offset=vec2(swaying*.0082+secondSwell*.0041+reflectedFlow*.0048*reflectedDepth,
+                    (longSwell*.032+secondSwell*.0135)*freeMotion+reflectedFlow*.007*reflectedDepth);
+   vec2 q=vec2(x,y)+offset*freeMotion;
+   if(q.y<0.0){gl_FragColor=vec4(0.0);return;}
+   q.y=min(q.y,.9995);
+   q.x=clamp(q.x,.001,.999);
+   vec4 src=texture2D(uFloor,q);
+   if(src.a<.003){gl_FragColor=vec4(0.0);return;}
+   // Subtle caustic refraction and soft moving highlights, using the actual glass texture.
+   float caustic=sin(p.x*17.0+p.y*21.0-t*.63+sin(p.x*8.0+t*.33)*1.2);
+   vec2 shift=vec2(sin(p.y*15.0-p.x*10.0+t*.51)*.0044,caustic*.0085)*freeMotion;
+   vec4 ref=texture2D(uFloor,q+shift);
+   vec3 col=mix(src.rgb,ref.rgb,.31*min(src.a,ref.a));
+   float incoming=.5+.5*sin(6.2-distanceToFeet*10.5-t*.63);
+   float outgoing=.5+.5*sin(6.2+distanceToFeet*10.5-t*.63);
+   float energy=.92+.13*pow(incoming,2.3)+.11*pow(outgoing,2.8);
+   float sheen=.98+.075*caustic*freeMotion;
+   col*=energy*sheen;
+   float fadeTop=smoothstep(0.0,.065,p.y);
+   float alpha=src.a*fadeTop*(uMobile>.5?.75:1.0);
+   gl_FragColor=vec4(clamp(col,0.0,1.0),alpha);
+ }
+ `;
+ function shader(kind,src){const sh=wg.createShader(kind);wg.shaderSource(sh,src);wg.compileShader(sh);if(!wg.getShaderParameter(sh,wg.COMPILE_STATUS))throw Error(wg.getShaderInfoLog(sh));return sh}
+ const program=wg.createProgram();wg.attachShader(program,shader(wg.VERTEX_SHADER,oceanVert));wg.attachShader(program,shader(wg.FRAGMENT_SHADER,oceanFrag));wg.linkProgram(program);if(!wg.getProgramParameter(program,wg.LINK_STATUS))throw Error(wg.getProgramInfoLog(program));wg.useProgram(program);
+ const buf=wg.createBuffer();wg.bindBuffer(wg.ARRAY_BUFFER,buf);wg.bufferData(wg.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),wg.STATIC_DRAW);
+ const loc=wg.getAttribLocation(program,"aPosition");wg.enableVertexAttribArray(loc);wg.vertexAttribPointer(loc,2,wg.FLOAT,false,0,0);
+ const tex=wg.createTexture();wg.activeTexture(wg.TEXTURE0);wg.bindTexture(wg.TEXTURE_2D,tex);wg.texParameteri(wg.TEXTURE_2D,wg.TEXTURE_WRAP_S,wg.CLAMP_TO_EDGE);wg.texParameteri(wg.TEXTURE_2D,wg.TEXTURE_WRAP_T,wg.CLAMP_TO_EDGE);wg.texParameteri(wg.TEXTURE_2D,wg.TEXTURE_MIN_FILTER,wg.LINEAR);wg.texParameteri(wg.TEXTURE_2D,wg.TEXTURE_MAG_FILTER,wg.LINEAR);wg.pixelStorei(wg.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);wg.texImage2D(wg.TEXTURE_2D,0,wg.RGBA,wg.RGBA,wg.UNSIGNED_BYTE,texture);
+ wg.uniform1i(wg.getUniformLocation(program,"uFloor"),0);wg.uniform4fv(wg.getUniformLocation(program,"uSource"),floorSource);
+ const tm=wg.getUniformLocation(program,"uTime"),mobile=wg.getUniformLocation(program,"uMobile"),anchor=wg.getUniformLocation(program,"uAnchor");
+ c.addEventListener("webglcontextlost",e=>{e.preventDefault();renderWaves=initReferenceFallback(texture);restart()},{once:true});
+ return t=>{filamentSize(c);wg.viewport(0,0,c.width,c.height);wg.clearColor(0,0,0,0);wg.clear(wg.COLOR_BUFFER_BIT);wg.uniform1f(tm,t);wg.uniform1f(mobile,innerWidth<=760?1:0);wg.uniform4fv(anchor,crystalAnchors(c));wg.drawArrays(wg.TRIANGLE_STRIP,0,4)};
+}
+function initReferenceFallback(texture){
+ const old=document.getElementById("liquidWaves"),c=old.cloneNode(false);old.replaceWith(c);
+ const ctx=c.getContext("2d");if(!ctx)return ()=>{};
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ function mapX(x,a,b){if(x<a)return x*floorSource[0]/Math.max(a,.001);if(x<b)return lerp(floorSource[0],floorSource[2],(x-a)/Math.max(b-a,.001));return lerp(floorSource[2],1,(x-b)/Math.max(1-b,.001))}
+ return t=>{
+  filamentSize(c);const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+  const a=innerWidth<=760?[.57,.54,.86,.54]:crystalAnchors(c),n=110;
+  for(let j=0;j<n;j++){
+   const x=j/n,x1=(j+1)/n,sx=mapX(x,a[0],a[2]),sx1=mapX(x1,a[0],a[2]);
+   const k=Math.min(1,Math.max(0,(x-a[0])/Math.max(a[2]-a[0],.01)));
+   const sy=lerp(floorSource[1],floorSource[3],k),ty=lerp(a[1],a[3],k);
+   const motion=(Math.sin(x*8-t*.48)*.021+Math.sin(x*14+t*.31)*.0075)*h;
+   const sh=texture.height,sw=texture.width,dx=x*w,dw=w/n+1;
+   const ssx=Math.max(0,sx*sw),ssw=Math.max(1,(sx1-sx)*sw);
+   ctx.drawImage(texture,ssx,0,ssw,Math.max(1,sy*sh),dx,motion,dw,Math.max(1,ty*h));
+   ctx.drawImage(texture,ssx,sy*sh,ssw,Math.max(1,(1-sy)*sh),dx,ty*h+motion,dw,Math.max(1,(1-ty)*h+2));
+  }
+ };
+}
+function frame(now){
+ raf=0;if(document.hidden)return;
+ if(!last||now-last>=(window.innerWidth<=760?24:15)||reduce.matches){
+  const t=reduce.matches?0:(now-origin)*.001;
+  renderWaves?.(t);renderCrystal?.(t);
+  const glow=document.querySelector(".crystal-reflection");if(glow)glow.style.opacity=String(innerWidth<=760?.56+.23*(.5+.5*Math.sin(6.2-t*.63)):.09);
+  last=now;
+ }
+ if(!reduce.matches)raf=requestAnimationFrame(frame);
+}
+function restart(){if(raf)cancelAnimationFrame(raf);last=0;if(!document.hidden)raf=requestAnimationFrame(frame)}
+const floorImage=new Image();
+floorImage.onload=()=>{const tex=prepareFloor(floorImage);try{renderWaves=initReferenceGL(tex)}catch(_){renderWaves=initReferenceFallback(tex)}restart()};
+floorImage.src=floorAsset;
+image.onload=()=>{cleaned=cleanTexture();try{renderCrystal=initGL()}catch(_){renderCrystal=initFallback()}restart()};
+image.onerror=()=>{restart()};image.src=asset;
+document.addEventListener("visibilitychange",restart);window.addEventListener("resize",restart,{passive:true});reduce.addEventListener?.("change",restart);
+restart();
+})();
+</script>
+</body>
+</html>
