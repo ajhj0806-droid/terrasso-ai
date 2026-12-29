@@ -403,6 +403,20 @@ input{width:100%;min-height:48px;border:1px solid #7b729a56;border-radius:12px;b
 #loginForm button:disabled{opacity:.6;cursor:default}
 .footer a{color:#a9a6c2}
 @media(max-width:860px){.acessos a{display:none}}
+/* cabe na tela inteira, sem rolar: tamanhos acompanham a altura da janela */
+html,body{height:100%;overflow:hidden}
+.shell{height:100svh;min-height:0}
+@media(min-width:761px){
+.header{padding-top:clamp(14px,4.2svh,66px)}
+.brand{width:clamp(150px,min(21vw,30svh),275px)}
+.hero{min-height:0;padding-top:clamp(8px,2.5svh,60px);padding-bottom:clamp(8px,3svh,76px)}
+h1{font-size:clamp(34px,min(5.35vw,9.2svh),88px);margin-bottom:clamp(12px,2.6svh,27px)}
+.hero-copy p{font-size:clamp(15px,min(1.55vw,2.6svh),24px);margin-bottom:clamp(16px,4svh,42px)}
+.cta{min-height:clamp(46px,7svh,60px);padding-block:clamp(10px,1.8svh,17px)}
+.visual{width:min(100%,calc(100svh - 190px));max-height:calc(100svh - 190px);justify-self:center}
+.footer{padding-bottom:clamp(8px,2svh,22px)}
+}
+@media(max-width:760px){html,body{overflow:auto}.shell{height:auto;min-height:100svh}}
 </style>
 </head>
 <body>
