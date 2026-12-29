@@ -1,4 +1,4 @@
-/* K.IA.RA: identidade do espaço e trilha sonora (compartilhado por monitor e música) */
+/* KIARA: identidade do espaço e trilha sonora (compartilhado por monitor e música) */
 /* Shared venue identity. Legacy storage key preserves existing monitor preferences. */
 (function(){
  const key='aura-monitor';
@@ -10,7 +10,7 @@
  function put(id,text){const e=document.getElementById(id);if(e){e.textContent=text;e.hidden=!text}}
  put('salon',name);put('salon-description-display',description);put('venue-name',name);put('venue-description',description);
  for(const id of ['venue-card','venue-spotlight']){const card=document.getElementById(id);if(card){card.hidden=!(name||description);card.dataset.motion=v.venueMotion===false?'off':'on'}}
- document.querySelectorAll('[data-venue-name]').forEach(e=>e.textContent=name||'K.IA.RA Beauty Studio');
+ document.querySelectorAll('[data-venue-name]').forEach(e=>e.textContent=name||'KIARA Beauty Studio');
  if(location.protocol==='file:')document.querySelectorAll('a[href^="portal.html"]').forEach(e=>e.href='portal.html#venue='+encodeURIComponent(JSON.stringify({name,description,venueMotion:v.venueMotion!==false,venueTransparency:transparency(v)})));
  }
  window.KiaraVenue={read,render,transparency};

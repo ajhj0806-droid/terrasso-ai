@@ -1,46 +1,70 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b1c"><title>K.IA.RA Música</title>
+<meta name="theme-color" content="#0B0A18"><title>KIARA Música</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:radial-gradient(ellipse at 72% 40%,#3c4e6355,transparent 45%),radial-gradient(ellipse at 40% 110%,#44305490,transparent 64%),#0d0a1a;color:#fff5eb;font-family:Manrope,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 78% 38%,#1d1545 0,transparent 46%),radial-gradient(ellipse at 0% 100%,#200d43 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#06323f 0,transparent 40%),linear-gradient(120deg,#080614,#070a19 72%,#071320);color:#F4F2FF;font-family:Inter,system-ui,Arial,sans-serif;overflow-x:hidden}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.wrap{max-width:960px;margin:0 auto;padding:6vh 24px 60px}
+.cristal{position:fixed;right:-6vw;top:50%;width:min(52vw,92vh);transform:translateY(-50%);opacity:.32;z-index:-1;pointer-events:none;filter:blur(1px) drop-shadow(0 0 60px #735AFF55);animation:flutua 10s ease-in-out infinite}
+body.tocando .cristal{opacity:.5;animation-duration:5s}
+@keyframes flutua{0%,100%{transform:translateY(-50%) rotate(-1deg)}50%{transform:translateY(-54%) rotate(1.5deg)}}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(18px,4.5vh,56px) clamp(20px,5vw,60px) 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.brand{font:400 34px 'Cormorant Garamond',serif;letter-spacing:.14em;color:#fff5eb;text-decoration:none}
-.brand sup{font-size:.4em;color:#efd2b9}
-.back{color:#d6c0d8;font-size:12px;text-decoration:none;border:1px solid #e9d9fa30;border-radius:20px;padding:8px 14px}
-.back:hover{background:#a98db52b}
-h1{font:400 clamp(44px,6vw,86px)/.95 'Cormorant Garamond',serif;letter-spacing:-.03em;margin:7vh 0 12px}
-h1 em{color:#eccca8}
-.sub{color:#d9c9d8;font-size:14px;line-height:1.8;margin:0 0 34px;max-width:520px}
-.label{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#c9b3d3;margin:30px 0 12px}
+.brand{display:block;width:clamp(150px,15vw,220px);line-height:0;color:#fff}.brand svg{width:100%;height:auto;overflow:visible}
+.back{color:#DCD6F5;font-size:13px;text-decoration:none;border:1px solid rgba(164,154,241,.55);background:rgba(13,12,32,.46);border-radius:40px;padding:10px 20px}
+.back:hover{border-color:#9beeff;background:#1b1740}
+h1{font-weight:200;font-size:clamp(38px,5.4vw,78px);line-height:1;letter-spacing:-.06em;margin:clamp(22px,6vh,64px) 0 12px}
+h1 em{font-style:normal;font-weight:500;background:linear-gradient(105deg,#c04af7 -5%,#8a67ff 42%,#20caef 85%,#06ecf0);color:transparent;-webkit-background-clip:text;background-clip:text}
+.sub{color:#A9A3C8;font-size:15px;font-weight:300;line-height:1.7;margin:0 0 clamp(16px,4vh,34px);max-width:560px}
+.label{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#8E86B5;margin:clamp(14px,3vh,28px) 0 12px;display:flex;align-items:center;gap:12px}
+.label:after{content:'';height:1px;width:40px;background:linear-gradient(90deg,#B548F8,#00DFF0)}
 .styles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.styles button,.moods button{border:1px solid #f2d6b833;border-radius:16px;background:#21112980;color:#e8d4e9;padding:18px 16px;text-align:left;cursor:pointer;font:inherit;transition:.25s}
-.styles button strong{display:block;font:500 26px 'Cormorant Garamond',serif;color:#ffe4bc}
-.styles button span{display:block;font-size:11px;line-height:1.6;color:#c9b3d3;margin-top:6px}
-.styles button[aria-pressed="true"],.moods button[aria-pressed="true"]{border-color:#efd3b2;background:#3a2348cc;box-shadow:0 0 30px #efd3b222}
-.styles button:hover,.moods button:hover{border-color:#efd3b288}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e7c4a3;outline-offset:3px}
+.styles button,.moods button{border:1px solid #3a3360;border-radius:18px;background:#14112ACC;backdrop-filter:blur(10px);color:#DCD6F5;padding:18px 18px 16px;text-align:left;cursor:pointer;font:inherit;transition:.25s;position:relative;overflow:hidden}
+.styles button:before{content:'';display:block;width:34px;height:34px;border-radius:11px;margin-bottom:12px;background:var(--ic);box-shadow:0 0 22px var(--glow)}
+.styles button[data-style="calma"]{--ic:linear-gradient(135deg,#7C6CF5,#4FC3E8);--glow:#4FC3E855}
+.styles button[data-style="discoteca"]{--ic:linear-gradient(135deg,#E04AF7,#F59E0B);--glow:#E04AF755}
+.styles button[data-style="romantica"]{--ic:linear-gradient(135deg,#F472B6,#A855F7);--glow:#F472B655}
+.styles button[data-style="cosmica"]{--ic:linear-gradient(135deg,#6D28D9,#06ECF0);--glow:#06ECF055}
+.styles button strong{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em;color:#fff}
+.styles button span{display:block;font-size:12px;line-height:1.5;color:#A9A3C8;margin-top:5px;font-weight:300}
+.styles button[aria-pressed="true"],.moods button[aria-pressed="true"]{border-color:transparent;background:linear-gradient(#1A1636,#1A1636) padding-box,linear-gradient(105deg,#bd42f9,#735aff,#00dcf4) border-box;box-shadow:-4px 0 24px #9d3bf833,5px 0 24px #00d9f322}
+.styles button:hover,.moods button:hover{border-color:#735AFF}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #22D3EE;outline-offset:3px}
 .moods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.moods button{text-align:center;font-size:13px;letter-spacing:.06em}
-.player{margin-top:36px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;padding:22px 24px;border:1px solid #e9d9fa25;background:#170e25b3;backdrop-filter:blur(16px);border-radius:22px}
-#play{border:0;border-radius:40px;background:#e9d5c0;color:#37253e;font:600 14px Manrope;padding:16px 28px;cursor:pointer;min-width:190px}
+.moods button{text-align:center;font-size:14px;font-weight:500;padding:14px}
+.player{margin-top:clamp(18px,4vh,36px);display:flex;flex-wrap:wrap;gap:22px;align-items:center;padding:20px 24px;border:1.5px solid transparent;background:linear-gradient(#100c25e6,#100c25e6) padding-box,linear-gradient(105deg,#bd42f966,#735aff66,#00dcf466) border-box;border-radius:24px;box-shadow:0 20px 70px #0007}
+#play{border:0;border-radius:40px;background:linear-gradient(105deg,#8B3BE8,#4F5BEA,#0EA5C6);color:#fff;font:600 15px Inter;padding:16px 30px;cursor:pointer;min-width:190px;box-shadow:0 8px 30px #735AFF55}
+#play[aria-pressed="true"]{background:#1A1636;box-shadow:inset 0 0 0 1.5px #735AFF}
 #play:disabled{opacity:.6;cursor:wait}
-.vol{flex:1;min-width:220px;font-size:11px;color:#c9b3d3;letter-spacing:.1em}
-.vol input{width:100%;accent-color:#dbbbda;margin-top:10px}
-.auto{font-size:12px;color:#d9c9d8;display:flex;gap:10px;align-items:center}
-.auto select{background:#281b37;color:#ead3c3;border:1px solid #bd9ac544;border-radius:14px;padding:7px 10px;font:12px Manrope}
-.now{width:100%;font:italic 20px 'Cormorant Garamond',serif;color:#f0ddda;margin:0}
-.note{font-size:11px;color:#9f8aa8;line-height:1.7;margin-top:26px}
-@media(max-width:720px){.styles{grid-template-columns:1fr 1fr}.moods{grid-template-columns:1fr}#play{width:100%}}
+.eq{display:flex;gap:4px;align-items:flex-end;height:28px}.eq i{width:4px;height:6px;border-radius:2px;background:linear-gradient(0deg,#8B3BE8,#06ECF0)}
+body.tocando .eq i{animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s!important}.eq i:nth-child(3){animation-delay:.4s!important}.eq i:nth-child(4){animation-delay:.1s!important}.eq i:nth-child(5){animation-delay:.3s!important}
+@keyframes eq{0%,100%{height:6px}50%{height:28px}}
+.vol{flex:1;min-width:220px;font-size:11px;font-weight:600;color:#8E86B5;letter-spacing:.14em}
+.vol input{width:100%;accent-color:#8B5CF6;margin-top:10px}
+.auto{font-size:13px;color:#C9C3E6;display:flex;gap:10px;align-items:center}
+.auto select{background:#1A1636;color:#F4F2FF;border:1px solid #735AFF55;border-radius:12px;padding:8px 10px;font:13px Inter}
+.now{width:100%;font-size:15px;font-weight:300;color:#E9E5FF;margin:0;min-height:1.4em}
+.now:not(:empty):before{content:'● ';color:#22D3EE}
+.note{font-size:12px;color:#7D779E;line-height:1.7;margin-top:22px;max-width:720px}
+@media(max-width:720px){.styles{grid-template-columns:1fr 1fr}.moods{grid-template-columns:1fr}#play{width:100%}.cristal{width:90vw;opacity:.18}}
+@media(prefers-reduced-motion:reduce){.cristal,.eq i{animation:none!important}}
 </style></head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
+<img class="cristal" src="/kiara/cristal.webp" alt="" aria-hidden="true">
 <div class="wrap">
-  <div class="top"><a class="brand" href="/">K.IA.RA<sup>✧</sup></a><a class="back" href="/">← Início</a></div>
+  <div class="top"><a class="brand" href="/" aria-label="KIARA — início"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)">
+<path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/>
+<path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/>
+</g><g fill="none" stroke="#F8FAFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+<path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/>
+<path d="M509 131 V253"/>
+<path d="M568 253 L624 143 Q635 123 646 143 L702 253"/>
+<path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/>
+<path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/>
+</g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></a><a class="back" href="/">← Início</a></div>
   <h1>Música para o <em>seu espaço.</em></h1>
   <p class="sub">Trilhas instrumentais originais, sem voz, para tocar na recepção e nas salas. Deixe esta página aberta no computador ligado ao som.</p>
 
@@ -60,7 +84,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </div>
 
   <div class="player">
-    <button id="play" aria-pressed="false">♫ &nbsp; Tocar</button>
+    <button id="play" aria-pressed="false">♫ &nbsp; Tocar</button><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
     <label class="vol">VOLUME · <span id="vv">30%</span><input id="vol" type="range" min="0" max="100" value="30" aria-label="Volume"></label>
     <label class="auto">Trocar o momento a cada
       <select id="auto"><option value="0">não trocar</option><option value="180000">3 min</option><option value="300000" selected>5 min</option><option value="600000">10 min</option></select>
@@ -84,6 +108,7 @@ function render(){
   document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===st.style)));
   document.querySelectorAll('#moods button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scene)===scene)));
   const p=$('#play');p.disabled=st.loading;p.textContent=st.loading?'♫  Preparando…':st.enabled?'Ⅱ  Pausar':'♫  Tocar';p.setAttribute('aria-pressed',String(st.enabled));
+  document.body.classList.toggle('tocando',!!(st.enabled&&!st.loading));
   $('#now').textContent=st.enabled&&!st.loading?'Tocando: '+st.styles[st.style]+' · '+st.titles[scene]:'';
 }
 function setScene(n){scene=n;prefs.scene=n;save();st.sync(scene,false);armAuto()}
@@ -97,6 +122,6 @@ render();armAuto();
 (()=>{const c=$('#stars'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let w,h,p=[];
 function size(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);p=Array.from({length:Math.min(120,Math.floor(w*h/11000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.1+.2,s:Math.random()*.14+.03,a:Math.random()*6.28}))}
 addEventListener('resize',size);size();
-function draw(t){x.clearRect(0,0,w,h);for(const q of p){q.y-=q.s*(st.enabled?2:1);if(q.y<-5)q.y=h+5;q.x+=Math.sin(t*.0001+q.a)*.07;x.fillStyle=`rgba(255,226,207,${.12+(Math.sin(t*.00065+q.a)+1)*.2})`;x.beginPath();x.arc(q.x,q.y,q.r,0,6.283);x.fill()}requestAnimationFrame(draw)}requestAnimationFrame(draw)})();
+function draw(t){x.clearRect(0,0,w,h);for(const q of p){q.y-=q.s*(st.enabled?2:1);if(q.y<-5)q.y=h+5;q.x+=Math.sin(t*.0001+q.a)*.07;x.fillStyle=`rgba(200,190,255,${.12+(Math.sin(t*.00065+q.a)+1)*.2})`;x.beginPath();x.arc(q.x,q.y,q.r,0,6.283);x.fill()}requestAnimationFrame(draw)}requestAnimationFrame(draw)})();
 </script>
 </body></html>
