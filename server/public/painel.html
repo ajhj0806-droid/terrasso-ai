@@ -1297,40 +1297,40 @@
   body.fora .msg { top:20px; }
 
   /* ===== modo escuro (opção de cada pessoa, salva neste aparelho) ===== */
-  body.escuro { --bg:#0B0A18; --card:#14112A; --ink:#F2F0FF; --muted:#ABA7C4; --line:rgba(204,197,255,.16); --grid:rgba(204,197,255,.08); --track:#221E3D;
-    --brand:#A78BFA; --acc:#A78BFA; --acc-hover:#C4B5FD; --tint:#221A45; --acc-tint:#221A45; --novo:#22D3EE; --sage:#22D3EE; --campo:#0F0C22;
-    --side:#0B0A18; --side-on:#221A45; --sombra:none; --k-serv:#A78BFA; --k-serv-bg:#221A45; --k-uso:#F472B6; --k-uso-bg:#3A1230; color-scheme:dark; }
-  body.escuro header { background:#0B0A18; }
+  body.escuro { --bg:#070D1A; --card:#0E1729; --ink:#EEF4FF; --muted:#9DB0CE; --line:rgba(160,195,255,.16); --grid:rgba(160,195,255,.08); --track:#1A2742;
+    --brand:#60A5FA; --acc:#60A5FA; --acc-hover:#93C5FD; --tint:#132A4D; --acc-tint:#132A4D; --novo:#22D3EE; --sage:#22D3EE; --campo:#0A1222;
+    --side:#070D1A; --side-on:#132A4D; --sombra:none; --k-serv:#60A5FA; --k-serv-bg:#132A4D; --k-uso:#F472B6; --k-uso-bg:#3A1230; color-scheme:dark; }
+  body.escuro header { background:#070D1A; }
   body.escuro .k-logo { color:#F8FAFF; }
-  body.escuro .sub-abas { background:#0B0A18; }
-  body.escuro button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):not(.lnk):not(.al-txt):not([data-sa]):not(#kgBtn):not(#btnKiara):not(.seg *):not(.tabs-cx *):not(.mcal-grid *):not(.d-abas *):not(.sug *):not(.ap-bt *):not(.k-secnav *):not(.ge-ord *) { background:linear-gradient(90deg,#8B3BE8,#4F5BEA 55%,#0EA5C6); color:#fff; box-shadow:none; }
+  body.escuro .sub-abas { background:#070D1A; }
+  body.escuro button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):not(.lnk):not(.al-txt):not([data-sa]):not(#kgBtn):not(#btnKiara):not(.seg *):not(.tabs-cx *):not(.mcal-grid *):not(.d-abas *):not(.sug *):not(.ap-bt *):not(.k-secnav *):not(.ge-ord *) { background:linear-gradient(90deg,#4F46E5,#2563EB 50%,#0891B2); color:#fff; box-shadow:none; }
   body.escuro button:not(.ghost):not(.danger):not(.grp-bt):not(.info-bt):not(.xcanc):not(.lnk):not(.al-txt):not([data-sa]):not(#kgBtn):not(#btnKiara):not(.seg *):not(.tabs-cx *):not(.mcal-grid *):not(.d-abas *):not(.sug *):not(.ap-bt *):not(.k-secnav *):not(.ge-ord *):hover { filter:brightness(1.12); }
-  body.escuro .grp.on .grp-bt { background:#221A45; color:#fff; box-shadow:inset 0 -2px 0 #A78BFA; }
-  body.escuro .grp-menu button.on { color:#C4B5FD !important; }
-  body.escuro .hoje-pill, body.escuro .mcal-grid button.sel { background:#A78BFA !important; color:#160E33 !important; }
-  body.escuro .mcal-grid button.sel[data-oc]::after { background:#160E33; }
-  body.escuro #kgBtn { background:linear-gradient(#14112A,#14112A) padding-box, var(--kgrad) border-box; color:#C4B5FD; }
-  body.escuro tbody tr:hover td { background:#1A1636; }
-  body.escuro .pop > .actions:last-child { background:#110E26; }
+  body.escuro .grp.on .grp-bt { background:#132A4D; color:#fff; box-shadow:inset 0 -2px 0 #60A5FA; }
+  body.escuro .grp-menu button.on { color:#93C5FD !important; }
+  body.escuro .hoje-pill, body.escuro .mcal-grid button.sel { background:#60A5FA !important; color:#071A36 !important; }
+  body.escuro .mcal-grid button.sel[data-oc]::after { background:#071A36; }
+  body.escuro #kgBtn { background:linear-gradient(#0E1729,#0E1729) padding-box, var(--kgrad) border-box; color:#93C5FD; }
+  body.escuro tbody tr:hover td { background:#132038; }
+  body.escuro .pop > .actions:last-child { background:#0B1424; }
   body.escuro .pop:not(.hidden) { box-shadow:0 0 0 100vmax rgba(0,0,0,.6), 0 16px 40px rgba(0,0,0,.5); }
   body.escuro .grade .ap.cm-sem, body.escuro .ag-leg .l-sem { background:#0F2A1D; color:#C2F5D9; box-shadow:inset 0 0 0 1px #34C17A; }
   body.escuro .grade .ap.cm-aberta, body.escuro .ag-leg .l-aberta { background:#2E2408; color:#FBE3A1; box-shadow:inset 0 0 0 1px #E9B530; }
   body.escuro .grade .ap.cm-fechada, body.escuro .ag-leg .l-fechada { background:#1C2033; color:#CBD2E6; box-shadow:inset 0 0 0 1px #6E7898; }
   body.escuro .grade .ap.no_show, body.escuro .ag-leg .l-falta { background:#3A1218; color:#FFC9CD; box-shadow:inset 0 0 0 1px #F0606A; }
   body.escuro .cm-fechada .ic-st { color:#AEB7D1; } body.escuro .cm-aberta .ic-st { color:#E9B530; } body.escuro .cm-sem .ic-st { color:#34C17A; } body.escuro .no_show .ic-st { color:#F0606A; }
-  body.escuro .grade .bloq, body.escuro .ag-leg .l-bloq { background:repeating-linear-gradient(135deg,#221E3D 0 4px,#1A1733 4px 9px); color:#ABA7C4; box-shadow:inset 0 0 0 1px #3A3560; }
-  body.escuro .cel.fora, body.escuro .ag-leg .l-fora { background:#100E22; } body.escuro .cel.fora:hover { background:#16132C; }
-  body.escuro .grade > .gcat { background:#221A45; color:#DDD6FE; border-bottom-color:#6D28D9; }
+  body.escuro .grade .bloq, body.escuro .ag-leg .l-bloq { background:repeating-linear-gradient(135deg,#1A2742 0 4px,#121E36 4px 9px); color:#9DB0CE; box-shadow:inset 0 0 0 1px #2A3C5E; }
+  body.escuro .cel.fora, body.escuro .ag-leg .l-fora { background:#0A1222; } body.escuro .cel.fora:hover { background:#0F1A2F; }
+  body.escuro .grade > .gcat { background:#132A4D; color:#BFDBFE; border-bottom-color:#2563EB; }
   body.escuro .grade > .gcat.cat-alt { background:#0E2A33; color:#A5F3FC; border-bottom-color:#0E7490; }
-  body.escuro .grade > .gh.cat-alt { background:#151330; }
+  body.escuro .grade > .gh.cat-alt { background:#0D1830; }
   body.escuro .st.scheduled, body.escuro .st.confirmed { background:#0F2A1D; color:#C2F5D9; } body.escuro .st.checked_in, body.escuro .st.in_service { background:#0E2A33; color:#A5F3FC; }
   body.escuro .st.done { background:#1C2033; color:#CBD2E6; } body.escuro .st.no_show, body.escuro .st.cancelled { background:#3A1218; color:#FFC9CD; }
-  body.escuro .ag-kiara { background:linear-gradient(90deg,#1E1640,#0E2530); border-color:#3B2F73; }
+  body.escuro .ag-kiara { background:linear-gradient(90deg,#0F2347,#0E2530); border-color:#24467E; }
   body.escuro #agKpis .kpi.alerta { background:#3A1218; border-color:#7A2A33; color:#FFC9CD; } body.escuro #agKpis .kpi.alerta b { color:#FF8A92; }
   body.escuro #agKpis .kpi.aviso { background:#2E2408; border-color:#6B5317; color:#FBE3A1; } body.escuro #agKpis .kpi.aviso b { color:#E9B530; }
   body.escuro .livre-sug { background:rgba(34,211,238,.06); }
   body.escuro .msg.ok { background:#15803D; }
-  body.escuro .al-faixa { background:#2E2408; border-color:#6B5317; } body.escuro .al-faixa.urgente { background:#3A1218; border-color:#7A2A33; } body.escuro .al-faixa.info { background:#221A45; border-color:#3B2F73; }
+  body.escuro .al-faixa { background:#2E2408; border-color:#6B5317; } body.escuro .al-faixa.urgente { background:#3A1218; border-color:#7A2A33; } body.escuro .al-faixa.info { background:#132A4D; border-color:#24467E; }
   body.escuro #btnKiara.on { background:#0F2A1D; color:#86EFAC; border-color:#1F5C3B; } body.escuro #btnKiara.off { background:#3A1218; color:#FFC9CD; border-color:#7A2A33; }
   body.escuro .ofe-faixa { background:#2E2408; border-color:#6B5317; color:#FBE3A1; } body.escuro .ofe-faixa b { color:#FDE68A; }
   body.escuro .ofe-card, body.escuro .mn details, body.escuro .s-profs, body.escuro .cx-item, body.escuro .fx-chip { background:var(--card); border-color:var(--line); }
@@ -1338,38 +1338,38 @@
   body.escuro .kdiv { background:#3A1218; color:#FFC9CD; border-color:#7A2A33; }
   body.escuro .cx-bar.aberto { background:#0F2A1D; } body.escuro .cx-bar.fechado { background:#2E2408; }
   body.escuro .fx-tab th:first-child, body.escuro .fx-tab td:first-child { background:var(--card); }
-  body.escuro .fx-tab thead th, body.escuro .fx-tab thead th:first-child, body.escuro .fx-tab td.fx-tot, body.escuro .fx-tab th.fx-tot, body.escuro .fx-det thead th { background:#110E26; }
+  body.escuro .fx-tab thead th, body.escuro .fx-tab thead th:first-child, body.escuro .fx-tab td.fx-tot, body.escuro .fx-tab th.fx-tot, body.escuro .fx-det thead th { background:#0B1424; }
   body.escuro .fx-tab th, body.escuro .fx-tab td { border-bottom-color:var(--grid); }
-  body.escuro .fx-tab td.atual { background:#1A1636; }
+  body.escuro .fx-tab td.atual { background:#132038; }
   body.escuro .fx-tab td.c-a, body.escuro .fx-chip.a { background:#0F2A1D; color:#C2F5D9; }
   body.escuro .fx-tab td.c-p, body.escuro .fx-chip.p { background:#2E2408; color:#FBE3A1; }
-  body.escuro .fx-tab tr.fx-hist td, body.escuro .fx-tab tr.fx-hist td:first-child, body.escuro .fx-tab td.c-h, body.escuro .fx-chip.h { background:#151330; color:#CBD2E6; }
+  body.escuro .fx-tab tr.fx-hist td, body.escuro .fx-tab tr.fx-hist td:first-child, body.escuro .fx-tab td.c-h, body.escuro .fx-chip.h { background:#0D1830; color:#CBD2E6; }
   body.escuro .fx-tab td.c-m { background:var(--card); }
   body.escuro .ge-var.bom { background:#0F2A1D; } body.escuro .ge-var.ruim { background:#3A1218; }
   body.escuro .pill.off { background:#3A1218; color:#FFC9CD; }
   body.escuro .sug button { color:var(--ink); }
-  body.escuro #agTip { background:#221E3D; }
+  body.escuro #agTip { background:#1A2742; }
   body.escuro .d-abas button { background:var(--card); color:var(--ink); }
   body.escuro .kz-ac button.ghost, body.escuro button.ghost { background:transparent; color:var(--ink); }
   body.escuro input[type=date]::-webkit-calendar-picker-indicator { filter:invert(.85); }
-  body.escuro #agCompacto.on { background:transparent; color:#C4B5FD; border-color:#A78BFA; }
-  body.escuro .seg button.on, body.escuro .tabs-cx button.on { background:#2A2350; color:#fff; }
+  body.escuro #agCompacto.on { background:transparent; color:#93C5FD; border-color:#60A5FA; }
+  body.escuro .seg button.on, body.escuro .tabs-cx button.on { background:#1B3461; color:#fff; }
   body.escuro .ge-k, body.escuro #cDetalhe .c-topo, body.escuro #cDetalhe .resp, body.escuro .pj-mais, body.escuro .itipo-seg button, body.escuro .kadd input, body.escuro .kadd select,
   body.escuro .ksec, body.escuro #kgDrawer, body.escuro .ar-seg button, body.escuro .kadd #iAdd, body.escuro .fx-det thead th, body.escuro #agKpis .kg-info, body.escuro .p-chip input, body.escuro .fx-l::before { background:var(--card); color:var(--ink); }
   body.escuro .itipo-seg button { border-color:var(--line); } body.escuro .kadd #iAdd { color:var(--kc); }
-  body.escuro .k-secnav button.on { background:#2A2350; color:#fff; }
+  body.escuro .k-secnav button.on { background:#1B3461; color:#fff; }
   body.escuro .pop > .actions:last-child > button:not(.ghost):not(.danger) ~ button:not(.ghost):not(.danger) { background:transparent; color:var(--ink); }
-  body.escuro .ge-k.dest, body.escuro .cd-kg.op .ge-k.dest { background:#221A45; }
+  body.escuro .ge-k.dest, body.escuro .cd-kg.op .ge-k.dest { background:#132A4D; }
   body.escuro .cd-kpis .ge-k.alerta { background:#3A1218; border-color:#7A2A33; } body.escuro .cd-kpis .ge-k.alerta b { color:#FF8A92; }
-  body.escuro .cx-bar { background:#1A1636; }
-  body.escuro { --k-prod-bg:#0F2A1D; --k-prod:#34C17A; --k-pac-bg:#2E2408; --k-pac:#E9B530; --k-outro-bg:#221E3D; --k-outro:#ABA7C4; }
+  body.escuro .cx-bar { background:#132038; }
+  body.escuro { --k-prod-bg:#0F2A1D; --k-prod:#34C17A; --k-pac-bg:#2E2408; --k-pac:#E9B530; --k-outro-bg:#1A2742; --k-outro:#9DB0CE; }
   body.escuro .k-topo .kt { background:var(--card); }
   body.escuro .k-topo .kt-al { background:#3A1218; border-color:#7A2A33; } body.escuro .k-topo .kt-al b { color:#FF8A92; }
   body.escuro .k-topo .kt-ok { background:#0F2A1D; border-color:#1F5C3B; } body.escuro .k-topo .kt-ok b { color:#86EFAC; }
-  body.escuro .k-topo .kt-dest { background:#221A45; }
-  body.escuro .k-secnav { background:#1A1636; } body.escuro .k-secnav .kb { background:#2A2350; color:#DDD6FE; } body.escuro .k-secnav .kb.al { background:#3A1218; color:#FFC9CD; }
-  body.escuro .k-secnav button.on, body.escuro .k-secnav button.on:hover { background:#2A2350 !important; color:#fff; }
-  body.escuro #agNovo .n-topo, body.escuro #agNovo .n-hist { background:#1A1636; border-color:var(--line); }
+  body.escuro .k-topo .kt-dest { background:#132A4D; }
+  body.escuro .k-secnav { background:#132038; } body.escuro .k-secnav .kb { background:#1B3461; color:#BFDBFE; } body.escuro .k-secnav .kb.al { background:#3A1218; color:#FFC9CD; }
+  body.escuro .k-secnav button.on, body.escuro .k-secnav button.on:hover { background:#1B3461 !important; color:#fff; }
+  body.escuro #agNovo .n-topo, body.escuro #agNovo .n-hist { background:#132038; border-color:var(--line); }
   body.escuro #agNovo .n-outros { background:#111A33; border-color:#2A3B66; } body.escuro #agNovo .n-outros h4 { color:#BFD3F5; }
   body.escuro #agNovo .n-outros td { border-bottom-color:#22304F; } body.escuro #agNovo .n-outros tr:hover td, body.escuro #agDetalhe .d-outros tr:hover td { background:#1A2747; }
   body.escuro #agDetalhe tr.k-sess td, body.escuro #nOutros tr.n-rep td { background:#2E2408; }
@@ -1382,13 +1382,13 @@
   body.escuro .agora { border-top-color:#F0606A; }
   body.escuro .cd-tab tr.alerta td, body.escuro .ag-kiara .kz-i.ruim b, body.escuro .xcanc { color:#FF8A92; }
   body.escuro .s-lista tr.s-grp, body.escuro .ar-lista .ar-cat, body.escuro .calc-sub > td, body.escuro .ar-kresp, body.escuro #cMsgs, body.escuro .h-perdatas,
-  body.escuro .s-lista .pj-mais, body.escuro .ofe-card, body.escuro .fx-l::before, body.escuro .fx-chip { background:#1A1636; color:var(--ink); }
-  body.escuro .s-lista tr.s-grp:hover { background:#221A45; }
-  body.escuro #kLista tr.k-linha:hover td { background:#1A1636; }
-  body.escuro .p-chip-com { background:#2A2350; } body.escuro .p-chip input { color:var(--ink); }
-  body.escuro .info-bt.on, body.escuro .k-secnav .info-bt.on, body.escuro .k-secnav .info-bt:hover { background:#A78BFA; color:#160E33; }
-  body.escuro .ktag { color:#160E33; }
-  body.escuro .ap-bt .feito { background:transparent; color:#C4B5FD; border-color:#4C3D8F; }
+  body.escuro .s-lista .pj-mais, body.escuro .ofe-card, body.escuro .fx-l::before, body.escuro .fx-chip { background:#132038; color:var(--ink); }
+  body.escuro .s-lista tr.s-grp:hover { background:#132A4D; }
+  body.escuro #kLista tr.k-linha:hover td { background:#132038; }
+  body.escuro .p-chip-com { background:#1B3461; } body.escuro .p-chip input { color:var(--ink); }
+  body.escuro .info-bt.on, body.escuro .k-secnav .info-bt.on, body.escuro .k-secnav .info-bt:hover { background:#60A5FA; color:#071A36; }
+  body.escuro .ktag { color:#071A36; }
+  body.escuro .ap-bt .feito { background:transparent; color:#93C5FD; border-color:#4C3D8F; }
   body.escuro .fx-tab tr.fx-lin-a td:first-child, body.escuro .fx-chip.a { color:#86EFAC; }
   body.escuro .fx-tab tr.fx-lin-p td:first-child, body.escuro .fx-chip.p, body.escuro .fx-gl b { color:#FBD38D; }
   body.escuro .fx-tab tr.fx-g.fx-gh td, body.escuro .fx-tab tr.fx-lin-h td:first-child { color:#BFD3F5; }
@@ -1409,6 +1409,125 @@
   body.escuro [style*="color:#1f7a52"], body.escuro [style*="color:#1a7f37"] { color:#86EFAC !important; }
   body.escuro [style*="color:#555"], body.escuro [style*="color:#666"], body.escuro [style*="color:#777"], body.escuro [style*="color:#888"] { color:var(--muted) !important; }
   body.escuro [style*="color:#222"], body.escuro [style*="color:#444"] { color:var(--ink) !important; }
+</style>
+<style id="agenda-nova">
+  /* ===== Agenda redesenhada (2026-12-30): topo com resumo, faixa de datas, cabeçalho de profissional com sigla, gaveta lateral ===== */
+  #tab-agenda .ag-cab { padding:14px 16px 12px; }
+  #tab-agenda .ag-cab .ag-top { gap:8px 10px; }
+  #tab-agenda .ag-titulo { flex:1 1 230px; display:flex; flex-direction:column; min-width:0; line-height:1.2; }
+  #tab-agenda .ag-titulo #agDiaNome { font-size:19px; font-weight:700; letter-spacing:-.01em; }
+  #tab-agenda .ag-sub { font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tab-agenda .ag-cx { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }
+  #tab-agenda .ag-cx i { width:7px; height:7px; border-radius:50%; background:#F59E0B; box-shadow:0 0 0 3px rgba(245,158,11,.18); }
+  #tab-agenda .ag-cx .lnk { font-size:11.5px; padding:0; min-height:0; }
+  #tab-agenda .ag-nav, #tab-agenda .ag-mais { display:inline-flex; align-items:center; gap:4px; }
+  #tab-agenda .ag-quebra { flex-basis:100%; height:0; }
+  #tab-agenda .ag-mais { margin-left:auto; }
+  #tab-agenda .ag-top button.ghost { min-height:30px; height:30px; padding:0 10px; font-size:12.5px; border-radius:9px; }
+  #tab-agenda .ag-nav #agAntes, #tab-agenda .ag-nav #agDepois { width:30px; padding:0; font-size:16px; }
+  #tab-agenda .ag-nav #agData { width:132px; height:30px; min-height:30px; font-size:12.5px; padding:0 8px; border-radius:9px; }
+  #tab-agenda .ag-filtro select { min-width:0; width:178px; height:30px; min-height:30px; font-size:12.5px; padding:0 8px; border-radius:9px; }
+  #tab-agenda .ag-filtro select.on { border-color:var(--acc); background:var(--tint); }
+  #tab-agenda #agNovoBtn { height:34px; padding:0 14px; border-radius:10px; font-weight:600; }
+  #tab-agenda #agSemCaixa { display:none !important; }
+  /* resumo do dia */
+  #tab-agenda #agKpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px; margin-top:12px; position:relative; }
+  #tab-agenda .kt { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); min-width:0; }
+  #tab-agenda .kt-ic { flex:none; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--tint); }
+  #tab-agenda .kt-ic svg { width:18px; height:18px; fill:none; stroke:var(--acc); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #tab-agenda .kt-tx { display:flex; flex-direction:column; min-width:0; flex:1; }
+  #tab-agenda .kt-tx > b { font-size:18px; font-weight:700; line-height:1.15; }
+  #tab-agenda .kt-tx > .kt-t { font-size:11.5px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  #tab-agenda .kt-tx > small { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tab-agenda .kt .barra { display:block; height:3px; border-radius:3px; background:var(--track); margin-top:5px; overflow:hidden; }
+  #tab-agenda .kt .barra i { display:block; height:100%; background:var(--acc); border-radius:3px; }
+  #tab-agenda .kt-al { gap:6px; flex-wrap:wrap; border-style:dashed; }
+  #tab-agenda .kt-chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; }
+  #tab-agenda .kt-chip svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; }
+  #tab-agenda .kt-chip.aviso { background:#FFF3D6; color:#7A5300; } #tab-agenda .kt-chip.alerta { background:#FDECEC; color:#B42323; }
+  #tab-agenda #agKpis .kg-info { right:0; left:auto; top:100%; }
+  /* faixa de datas */
+  #tab-agenda .ag-dias { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:6px; margin-top:10px; }
+  body #tab-agenda .ag-dia { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:1px; height:auto; min-height:0; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); box-shadow:none; text-align:left; cursor:pointer; }
+  body #tab-agenda .ag-dia span { font-size:10.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  body #tab-agenda .ag-dia b { font-size:15px; font-weight:700; }
+  body #tab-agenda .ag-dia i { position:absolute; right:7px; top:50%; transform:translateY(-50%); font-style:normal; font-size:11px; font-weight:700; min-width:20px; height:20px; line-height:20px; text-align:center; border-radius:6px; background:var(--track); color:var(--muted); padding:0 4px; }
+  body #tab-agenda .ag-dia:hover { border-color:var(--acc); }
+  body #tab-agenda .ag-dia.hoje b { color:var(--acc); }
+  body #tab-agenda .ag-dia.passado { opacity:.7; }
+  body #tab-agenda .ag-dia.sel { border-color:var(--acc); background:var(--tint); box-shadow:0 0 0 1px var(--acc) inset; }
+  body #tab-agenda .ag-dia.sel i { background:var(--acc); color:#fff; }
+  body #tab-agenda .ag-dia.mais { align-items:center; justify-content:center; }
+  /* opções discretas (legenda, Kiara) */
+  #tab-agenda .ag-opc { display:inline-flex; gap:4px; margin-left:auto; }
+  #tab-agenda .ag-vis .ag-leg { margin-left:0; flex-basis:100%; order:9; }
+  #tab-agenda .ag-tg { min-height:28px; height:28px; padding:0 10px; font-size:12px; border-radius:8px; color:var(--muted); }
+  #tab-agenda .ag-tg.on { color:var(--acc); border-color:var(--acc); }
+  #tab-agenda .tg-n { display:inline-block; min-width:16px; height:16px; line-height:16px; font-size:10.5px; border-radius:8px; background:var(--acc); color:#fff; text-align:center; margin-left:3px; }
+  #tab-agenda .ag-kiara { margin-top:10px; }
+  .ag-leg .l-enc { background:transparent; box-shadow:none; border:1.5px dashed #F59E0B; }
+  /* cabeçalho do profissional: sigla colorida + nome menor + serviço principal + ocupação */
+  #tab-agenda .grade > .gh { padding:8px 8px 10px !important; overflow:visible; }
+  #tab-agenda .ph { --pc:#60A5FA; display:flex; align-items:center; gap:8px; width:100%; min-width:0; }
+  body #tab-agenda .ph-sig { flex:none; width:30px; height:30px; min-height:0; padding:0; border-radius:9px; display:grid; place-items:center; font-size:11.5px; font-weight:700; letter-spacing:.02em;
+    color:var(--pc); background:color-mix(in srgb, var(--pc) 16%, var(--card)); border:1px solid color-mix(in srgb, var(--pc) 55%, transparent); box-shadow:none; font-family:inherit; }
+  body #tab-agenda button.ph-sig { cursor:pointer; } body #tab-agenda button.ph-sig:hover, body #tab-agenda button.ph-sig:focus-visible { box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--pc); outline:none; }
+  #tab-agenda .ph-tx { display:flex; flex-direction:column; min-width:0; flex:1; line-height:1.2; }
+  #tab-agenda .ph-nm { font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); }
+  #tab-agenda .ph-nm.av-cad { cursor:pointer; } #tab-agenda .ph-nm.av-cad:hover, #tab-agenda .ph-nm.av-cad:focus-visible { text-decoration:underline; outline:none; color:var(--acc); }
+  #tab-agenda .ph-sv { font-size:11px; font-weight:400; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tab-agenda .ph-pct { flex:none; font-size:11px; font-weight:700; color:var(--pc); }
+  #tab-agenda .ph .vez { flex:none; margin:0; }
+  #tab-agenda .gh .oc { left:46px; right:8px; bottom:4px; height:3px; }
+  #tab-agenda .gh .oc i { background:var(--pc, var(--acc)); }
+  #tab-agenda .grade.estreita .ph-tx, #tab-agenda .grade.estreita .ph-pct, #tab-agenda .grade.estreita .ph .vez { display:none; }
+  #tab-agenda .grade.estreita .ph { justify-content:center; } #tab-agenda .grade.estreita .gh .oc { left:4px; right:4px; }
+  #tab-agenda .grade.compacto .ph-sig { width:24px; height:24px; font-size:10px; border-radius:7px; }
+  .cor-inp { position:fixed; width:1px; height:1px; opacity:0; pointer-events:none; border:0; padding:0; }
+  /* cartões e arrastar */
+  #tab-agenda .grade .ap { border-radius:8px; border-left-width:3px; }
+  #tab-agenda .grade.arrastando .ap:not(.arrastando), #tab-agenda .grade.arrastando .livre-sug, #tab-agenda .grade.arrastando .bloq { pointer-events:none; }
+  #tab-agenda .grade .ap.arrastando { opacity:.4; }
+  #tab-agenda .grade .col.alvo { background:color-mix(in srgb, var(--acc) 6%, transparent); }
+  #tab-agenda .drop-ind { position:absolute; left:3px; right:3px; z-index:8; pointer-events:none; border:2px dashed var(--acc); border-radius:8px; background:color-mix(in srgb, var(--acc) 14%, transparent); color:var(--acc); font-size:11px; font-weight:700; padding:2px 7px; overflow:hidden; white-space:nowrap; }
+  #tab-agenda .drop-ind { background:color-mix(in srgb, var(--acc) 22%, var(--card)); }
+  #tab-agenda .drop-ind.enc { border-color:#F59E0B; color:#B45309; background:color-mix(in srgb, #F59E0B 22%, var(--card)); }
+  #tab-agenda .drop-ind.bloq { border-color:#EF4444; color:#B91C1C; background:color-mix(in srgb, #EF4444 18%, var(--card)); }
+  #tab-agenda .ap-enc { color:#B45309; font-weight:700; }
+  #tab-agenda .grade:not(.compacto) .ap .ap-h { display:block; font-size:10.5px; font-weight:600; opacity:.85; letter-spacing:.01em; padding-right:64px; }
+  #tab-agenda .grade:not(.compacto) .ap b { font-size:12.5px; }
+  #tab-agenda .grade.compacto .ap .ap-f { display:none; }
+  #tab-agenda .grade.compacto .ap .ap-h { font-weight:700; }
+  #agNovo #nSemCaixa { font-size:12px; padding:6px 10px; background:transparent; border:1px solid rgba(245,158,11,.45); color:var(--muted); border-radius:9px; }
+  #agNovo #nSemCaixa b { color:#B45309; font-weight:600; }
+  body.escuro #agNovo #nSemCaixa b { color:#FCD34D; }
+  /* novo atendimento / edição / bloqueio: gaveta lateral sobre a agenda */
+  #agNovo.pop:not(.hidden), #agBloq.pop:not(.hidden) { top:0; right:0; bottom:0; left:auto; transform:none; width:min(560px, 100vw); height:100vh; height:100dvh; max-height:none; border-radius:0 !important; margin:0;
+    border-left:1px solid var(--line); padding:20px 22px 0; box-shadow:0 0 0 100vmax rgba(6,12,24,.42), -16px 0 40px rgba(0,0,0,.25) !important; animation:agGaveta .2s ease-out; }
+  #agNovo.pop > .actions:last-child, #agBloq.pop > .actions:last-child { border-radius:0; margin:16px -22px 0; padding:12px 22px; bottom:0; }
+  #agNovo .row, #agBloq .row { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 12px; }
+  #agNovo h2, #agBloq h2 { font-size:20px; }
+  #agNovo label, #agBloq label { font-size:12.5px; }
+  @keyframes agGaveta { from { transform:translateX(40px); opacity:0; } to { transform:none; opacity:1; } }
+  @media (max-width:600px) { #agNovo .row, #agBloq .row { grid-template-columns:1fr; } #tab-agenda .ag-filtro select { flex:1; width:auto; } #tab-agenda #agKpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } #tab-agenda .kt { padding:8px; gap:8px; } #tab-agenda .kt-ic { width:28px; height:28px; } #tab-agenda .kt-al { grid-column:1 / -1; } }
+  /* ----- modo escuro: azuis com contraste ----- */
+  body.escuro #tab-agenda .kt { background:linear-gradient(180deg, #101C33, #0D1729); border-color:rgba(120,170,255,.16); }
+  body.escuro #tab-agenda .kt-ic { background:rgba(59,130,246,.14); box-shadow:inset 0 0 0 1px rgba(96,165,250,.25); }
+  body.escuro #tab-agenda .kt-ic svg { stroke:#7CC4FF; }
+  body.escuro #tab-agenda .kt .barra i { background:linear-gradient(90deg, #3B82F6, #22D3EE); }
+  body.escuro #tab-agenda .kt-chip.aviso { background:#2E2408; color:#FBE3A1; } body.escuro #tab-agenda .kt-chip.alerta { background:#3A1218; color:#FFC9CD; }
+  body.escuro #tab-agenda .ag-dia { background:#0D1729; border-color:rgba(120,170,255,.16); }
+  body.escuro #tab-agenda .ag-dia.sel { background:linear-gradient(180deg, #16305A, #102447); border-color:#60A5FA; box-shadow:0 0 0 1px #60A5FA inset, 0 4px 16px rgba(37,99,235,.25); }
+  body.escuro #tab-agenda .ag-dia.sel i { background:#3B82F6; color:#fff; }
+  body.escuro #tab-agenda .ag-dia.hoje b { color:#7CC4FF; }
+  body.escuro #tab-agenda .ph-sig { color:color-mix(in srgb, var(--pc) 70%, #fff); background:color-mix(in srgb, var(--pc) 22%, #0E1729); }
+  body.escuro #tab-agenda .ph-pct { color:color-mix(in srgb, var(--pc) 70%, #fff); }
+  body.escuro #tab-agenda .grade > .gh { background:#0E1729; }
+  body.escuro #tab-agenda .grade-wrap { background:#0B1424; }
+  body.escuro #tab-agenda .drop-ind.enc { color:#FCD34D; } body.escuro #tab-agenda .drop-ind.bloq { color:#FCA5A5; }
+  body.escuro #tab-agenda .ap-enc { color:#FCD34D; }
+  body.escuro #agNovo.pop:not(.hidden), body.escuro #agBloq.pop:not(.hidden) { background:linear-gradient(180deg, #0F1A2F, #0B1424); box-shadow:0 0 0 100vmax rgba(2,6,14,.6), -16px 0 40px rgba(0,0,0,.5) !important; }
+  body.escuro #agNovo.pop > .actions:last-child, body.escuro #agBloq.pop > .actions:last-child { background:#0B1424; }
 </style>
 </head>
 <body>
@@ -1504,22 +1623,30 @@
 
     <!-- Agenda do dia -->
     <div id="tab-agenda">
-      <div class="card">
+      <div class="card ag-cab">
         <div class="ag-top">
-          <button class="ghost" id="agAntes" aria-label="Dia anterior">‹</button>
-          <input type="date" id="agData" class="campo-chave">
-          <button class="ghost" id="agDepois" aria-label="Próximo dia">›</button>
-          <button class="ghost" id="agHoje">Hoje</button>
-          <b id="agDiaNome" style="flex:1"></b>
-          <span class="ag-filtro"><span class="muted">Filtro:</span>
-            <select id="agfCli" aria-label="Filtrar por cliente agendada no dia" title="Mostra só os horários desta cliente no dia"></select>
-            <select id="agfProf" aria-label="Filtrar por profissional" title="Mostra só a agenda deste profissional"></select>
-            <button type="button" class="lnk hidden" id="agfLimpar">limpar</button></span>
-          <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">Comandas</button>
-          <button class="ghost" id="agBloqBtn">Bloquear horário</button>
+          <div class="ag-titulo"><b id="agDiaNome"></b><span class="ag-sub" id="agSub">Todos os profissionais</span></div>
+          <span class="ag-cx hidden" id="agCxPill" role="status"></span>
           <button id="agNovoBtn">+ Novo agendamento</button>
+          <span class="ag-quebra" aria-hidden="true"></span>
+          <span class="ag-nav">
+            <button class="ghost" id="agAntes" aria-label="Dia anterior" title="Dia anterior">‹</button>
+            <button class="ghost" id="agHoje">Hoje</button>
+            <button class="ghost" id="agDepois" aria-label="Próximo dia" title="Próximo dia">›</button>
+            <input type="date" id="agData" aria-label="Escolher a data" title="Escolher a data">
+          </span>
+          <span class="ag-filtro">
+            <select id="agfProf" aria-label="Filtrar por profissional" title="Mostra só a agenda deste profissional"></select>
+            <select id="agfServ" aria-label="Filtrar por serviço" title="Mostra só os horários deste serviço"></select>
+            <select id="agfCli" aria-label="Filtrar por cliente agendada no dia" title="Mostra só os horários desta cliente no dia"></select>
+            <button type="button" class="lnk hidden" id="agfLimpar">limpar</button></span>
+          <span class="ag-mais">
+            <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">Comandas</button>
+            <button class="ghost" id="agBloqBtn" title="Bloquear um horário (folga, almoço, curso)">Bloquear</button>
+          </span>
         </div>
         <div class="kpis" id="agKpis"></div>
+        <div class="ag-dias" id="agDias" role="tablist" aria-label="Dias"></div>
         <div class="ag-kiara hidden" id="agKiara" role="status" aria-live="polite"></div>
         <div class="sem-caixa hidden" id="agSemCaixa" role="status"></div>
       </div>
@@ -1604,14 +1731,14 @@
           <button type="button" class="ghost ag-lado-bt" id="agLadoBtn" title="Ocultar o calendário e os filtros" aria-label="Ocultar o calendário e os filtros">‹</button>
           <span class="seg"><button type="button" data-agvis="prof" class="on">Por profissional</button><button type="button" data-agvis="serv">Por serviço</button></span>
           <button type="button" class="ghost" id="agCompacto" title="Mostra todas as colunas na tela. Clique num horário ou coluna para ampliar de novo.">Ver todos</button>
-          <span class="ag-leg"><span><i class="l-sem"></i>○ Agendado</span><span><i class="l-aberta"></i>● Comanda aberta</span><span><i class="l-fechada"></i>✓✓ Pago</span><span><i class="l-falta"></i>✕ Falta</span><span><i class="l-bloq"></i>Bloqueado</span><span><i class="l-livre"></i>Livre</span><span><i class="l-fora"></i>Fora do expediente</span></span>
+          <span class="ag-opc"><button type="button" class="ghost ag-tg" id="agLegBtn" aria-pressed="false" title="Mostrar ou ocultar a legenda das cores">Legenda</button><button type="button" class="ghost ag-tg" id="agKzBtn" aria-pressed="false" title="Mostrar ou ocultar o resumo da Kiara (intervalos livres, ofertas, faltas)">Kiara</button></span><span class="ag-leg hidden" id="agLeg"><span><i class="l-sem"></i>○ Agendado</span><span><i class="l-aberta"></i>● Comanda aberta</span><span><i class="l-fechada"></i>✓✓ Pago</span><span><i class="l-falta"></i>✕ Falta</span><span><i class="l-bloq"></i>Bloqueado</span><span><i class="l-livre"></i>Livre</span><span><i class="l-enc"></i>Encaixe</span><span><i class="l-fora"></i>Fora do expediente</span></span>
         </div>
         <div class="grade-box">
           <button type="button" class="ag-seta esq hidden" id="agEsq" aria-label="Voltar colunas">‹</button>
           <div class="grade-wrap" id="agWrap"><div class="grade" id="agGrade"></div></div>
           <button type="button" class="ag-seta dir hidden" id="agDir" aria-label="Avançar colunas">›</button>
         </div>
-        <p class="muted" id="agAjuda" style="font-size:12px;margin-bottom:0">Clique num espaço livre para marcar. Arraste um horário para remarcar. Clique num bloqueio (listrado, com cadeado) para removê-lo. Clique na situação para avançar: Agendado → Atendendo → Concluído ("Atrasado" é agendado com o horário já passado). "Feito" abre a comanda para lançar no caixa; o ✕ cancela o horário e conta na classificação da cliente. Clique no horário para ver mais opções. Áreas em cinza claro ficam fora do horário de trabalho. A linha colorida com o horário marca a hora atual. A borda esquerda de cada horário tem a cor do profissional; o fundo mostra a comanda (○ verde sem comanda, ● amarelo aberta, ✓✓ cinza-azulado pago) e ✕ vermelho é falta. O tracejado "Livre" mostra o próximo intervalo de 1 hora ou mais ainda sem cliente de cada profissional. A barrinha sob o nome do profissional é a ocupação do dia dele. Com nenhuma categoria marcada, aparecem todas. "Ver todos" encolhe a grade para caber todas as colunas (os nomes viram iniciais); clique numa coluna ou horário para ampliar de novo. O cabeçalho com os nomes fica fixo ao rolar. As setas azuis passam as colunas para os lados. "Por serviço" mostra uma coluna para cada serviço marcado no dia, com o profissional em cada horário. Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele ("limpar" volta a mostrar tudo). O botão ‹ ao lado de "Por profissional" esconde o calendário e os filtros laterais; › mostra de novo. A agenda se atualiza sozinha a cada minuto.</p>
+        <p class="muted" id="agAjuda" style="font-size:12px;margin-bottom:0">Clique num espaço livre para marcar; o agendamento abre na lateral. Arraste um cartão para cima ou para baixo para trocar a hora, ou para outra coluna para trocar o profissional; em cima de outro horário, ele fica encaixado (o tracejado mostra a hora antes de soltar). Clique na situação para avançar: Agendado → Atendendo → Concluído ("Atrasado" é agendado com o horário já passado). "Comanda" abre a comanda; o ✕ cancela o horário. Clique num bloqueio (listrado) para removê-lo. A borda esquerda do cartão tem a cor do profissional e o fundo mostra a comanda (○ verde sem comanda, ● amarelo aberta, ✓✓ cinza-azulado pago, ✕ vermelho falta); veja em "Legenda". No cabeçalho: clique no nome para abrir o cadastro e, se for administrador, na sigla colorida para trocar a cor. A faixa de datas no topo mostra quantos horários cada dia tem. "Ver todos" encolhe a grade para caber todas as colunas; clique numa coluna para ampliar. "Kiara" mostra os intervalos livres, as ofertas e as faltas do dia. A agenda se atualiza sozinha a cada minuto.</p>
       </div>
       </div>
       </div>
@@ -2335,6 +2462,10 @@
 </details>
 
 <details data-p="rec adm pro"><summary>4. Agenda <span class="mn-pap">todos</span></summary>
+<p><b>Topo da agenda</b>: o dia escolhido, os filtros (profissional, serviço e cliente do dia; "limpar" volta a mostrar tudo) e o botão <b>+ Novo agendamento</b>. Logo abaixo, o <b>resumo do dia</b>: atendimentos, concluídos, <b>tempo livre</b> (horário de trabalho menos bloqueios e horários marcados) e, para o administrador, a <b>receita prevista</b> com o realizado. Atrasados e faltas só aparecem quando existem. A <b>faixa de datas</b> mostra hoje e os próximos dias com o número de horários marcados em cada um; clique para ir ao dia. Quando o caixa de hoje ainda não foi aberto, aparece um aviso pequeno no topo ("Caixa de hoje não aberto").</p>
+<p><b>Cabeçalho do profissional</b>: a sigla colorida, o nome (clique para abrir o cadastro), o serviço principal (o que ele mais fez nos últimos 90 dias), quantos atendimentos tem no dia e a ocupação. O administrador clica na <b>sigla</b> para trocar a cor do profissional (fica gravada no cadastro).</p>
+<p><b>Novo agendamento e edição</b> abrem numa <b>gaveta lateral</b>, por cima da agenda. <b>Legenda</b> e <b>Kiara</b> (resumo de intervalos livres, ofertas e faltas) ficam ocultas e aparecem pelos botões acima da grade.</p>
+<p><b>Arrastar</b>: arraste um cartão para cima ou para baixo (troca a hora, de 5 em 5 minutos) ou para a coluna de outro profissional. Enquanto arrasta, o quadro tracejado mostra a nova hora; se ficar em cima de outro horário, aparece "encaixe". Ao soltar, o sistema confirma o horário sobreposto e pede quem pediu e o motivo. Se o profissional já estiver no limite de clientes ao mesmo tempo, o horário é gravado como <b>Encaixe</b> (aparece no cartão). A Kiara no WhatsApp e a fila da vez continuam respeitando o limite.</p>
 <p>Mostra os horários por profissional (ou "Por serviço"). A agenda sempre abre em <b>Ver todos</b>, já posicionada no <b>primeiro horário com agendamento</b> do dia. No cabeçalho, os profissionais ficam agrupados pela <b>especialidade principal</b> do cadastro (faixa colorida acima dos nomes, alternando as cores) e em ordem alfabética dentro de cada uma; linhas verticais suaves separam os profissionais e uma linha mais forte separa as especialidades. A <b>★</b> amarela ao lado do nome mostra o <b>profissional da vez</b> de cada especialidade. O painel lateral tem calendário e filtros por especialidade e profissional, que se esconde ou aparece pelo botão ‹ › ao lado de "Por profissional". Em "Filtro", no topo, escolha uma cliente agendada no dia para ver só os horários dela, ou um profissional para ver só a agenda dele; "limpar" volta a mostrar tudo. A agenda se atualiza sozinha a cada minuto.</p>
 <p><b>Cores dos cartões</b>: ○ verde = sem comanda; ● amarelo = comanda aberta; ✓✓ cinza-azulado = pago (comanda fechada); ✕ vermelho = falta; tracejado "Livre" = próximo intervalo de 1 hora ou mais sem cliente do profissional; listrado = bloqueio; "Kiara" no cartão = marcado pelo WhatsApp; cinza claro liso = fora do expediente. A borda esquerda do cartão tem a cor do profissional. A linha colorida com o horário marca a hora atual.</p>
 <p><b>Barra da Kiara</b> (acima da grade): quantos horários livres ainda há no dia, quantas ofertas sugeridas e quantas faltas, com atalhos para Ofertas do dia e Alertas. Sob o nome de cada profissional, a barrinha mostra a <b>ocupação do dia</b> (tempo marcado ÷ horário de trabalho, sem os bloqueios). No calendário lateral, o traço sob cada dia mostra o movimento do dia comparado aos outros do mês.</p>
@@ -5273,7 +5404,7 @@ setInterval(() => { if (tenantId && !$("tab-agenda").classList.contains("hidden"
 let agJuntando = false;
 async function carregarAgenda(silencioso) {
   if (!tenantId) return;
-  if (!ehProf()) avisoSemCaixa("agSemCaixa");
+  if (!ehProf()) pillCaixa();
   const data = $("agData").value || hojeLocal();
   const ini = localParaUtc(data, "00:00"), fim = localParaUtc(somarDias(data, 1), "00:00");
   const [a, e, b] = await Promise.all([
@@ -5309,7 +5440,7 @@ async function carregarAgenda(silencioso) {
   }
   const [ay, am, ad] = data.split("-").map(Number);
   $("agDiaNome").innerHTML = esc(DIAS[diaSemana(data)] + ", " + ad + " de " + new Date(Date.UTC(ay, am - 1, 1)).toLocaleDateString("pt-BR", { month: "long", timeZone: "UTC" })) + (data === hojeLocal() ? ' <span class="hoje-pill">hoje</span>' : "");
-  desenharKpis(); desenharLado(); desenharGrade(); desenharKiaraAg();
+  desenharKpis(); desenharDias(); desenharLado(); desenharGrade(); desenharKiaraAg(); carregarServPrincipal();
   if (agSel) {
     const x = agenda.ags.find(y => y.id === agSel);
     if (!x) $("agDetalhe").classList.add("hidden");
@@ -5319,29 +5450,87 @@ async function carregarAgenda(silencioso) {
   }
 }
 
+const IC_AG = {
+  cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></svg>',
+  livre: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  rec: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8"/></svg>',
+  oc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 3.5-4"/></svg>',
+  at: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 19.5h18L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg>',
+};
+const horasMin = (m) => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? String(r).padStart(2, "0") + "min" : ""}` : `${r}min`; };
 function desenharKpis() {
-  const vivos = agenda.ags.filter(a => a.status !== "cancelled");
+  const vivos = agenda.ags.filter(a => a.status !== "cancelled" && (!ehProf() || meusProfs().includes(a.professional_id)));
   const n = (...st) => vivos.filter(a => st.includes(a.status)).length;
-  const soma = (l) => reais(l.reduce((t, a) => t + a.price_cents, 0));
-  const nAtr = vivos.filter(atrasado).length, nFal = n("no_show");
-  const kpi = ([t, v, cls]) => `<div class="kpi ${cls || ""}"><b>${v}</b>${t}</div>`;
-  const grupo = (cls, titulo, itens) => `<div class="kg ${cls}"><span class="kg-t">${titulo}</span><div class="kg-l">${itens.map(kpi).join("")}</div></div>`;
+  const nAtr = vivos.filter(atrasado).length, nFal = n("no_show"), total = vivos.length - nFal;
   const prev = vivos.filter(a => a.status !== "no_show").reduce((t, a) => t + a.price_cents, 0), real = vivos.filter(a => a.status === "done").reduce((t, a) => t + a.price_cents, 0);
   const pct = (x) => Math.max(0, Math.min(100, Math.round(x)));
-  const oc = ocupacaoDia();
-  $("agKpis").innerHTML = grupo("op", "Operação do dia", [
-      ["Horários", n("scheduled", "confirmed", "checked_in", "in_service", "done", "no_show")],
-      ["A atender", n("scheduled", "confirmed")],
-      ["Atendendo", n("checked_in", "in_service")],
-      ["Concluídos", n("done")],
-    ])
-    + grupo("al", "Precisa de atenção", [["Atrasados", nAtr, nAtr ? "aviso" : ""], ["Faltas", nFal, nFal ? "alerta" : ""]])
-    + (ehAdmin() ? grupo("fin", `Financeiro do dia <button type="button" class="info-bt kg-ibt" id="agFinInfo" title="Como é calculado">i</button>`, [[`Realizado <small>de ${reais(prev)} previsto</small><span class="barra"><i style="width:${prev ? pct(real / prev * 100) : 0}%"></i></span>`, reais(real)]])
-      .replace(/<\/div>$/, `<div class="kg-info hidden" id="agFinTxt"><b>Previsto</b>: soma do valor de todos os agendamentos do dia, menos os cancelados e as faltas.<br><b>Realizado</b>: soma do valor só dos agendamentos marcados como Serviço concluído.<br>Nos dois, o valor é o preço do serviço no agendamento: não entram desconto, produtos nem o que foi pago na comanda.</div></div>`) : "")
-    + (oc.base ? grupo("ocu", "Ocupação", [[`do dia<span class="barra"><i style="width:${pct(oc.pct)}%"></i></span>`, Math.round(oc.pct) + "%"]]) : "");
+  const oc = ocupacaoDia(), livreMin = Math.max(0, oc.base - oc.marc);
+  const tile = (ic, v, t, sub, cls = "", extra = "") => `<div class="kt ${cls}"><span class="kt-ic">${IC_AG[ic]}</span><div class="kt-tx"><span class="kt-t">${t}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ""}${extra}</div></div>`;
+  $("agKpis").innerHTML = tile("cal", total, "Atendimentos", `${n("scheduled", "confirmed")} a atender · ${n("checked_in", "in_service")} atendendo`)
+    + tile("ok", n("done"), "Concluídos", total ? `de ${total}` : "")
+    + (oc.base ? tile("livre", horasMin(livreMin), "Tempo livre", `ocupação ${Math.round(oc.pct)}%`, "", `<span class="barra"><i style="width:${pct(oc.pct)}%"></i></span>`) : "")
+    + (ehAdmin() ? tile("rec", reais(prev), `Receita prevista <button type="button" class="info-bt kg-ibt" id="agFinInfo" title="Como é calculado">i</button>`, `realizado ${reais(real)}`, "", `<span class="barra"><i style="width:${prev ? pct(real / prev * 100) : 0}%"></i></span>`) : "")
+    + (nAtr || nFal ? `<div class="kt kt-al">${nAtr ? `<span class="kt-chip aviso" title="Agendados com o horário já passado">${IC_AG.at}${nAtr} ${nAtr === 1 ? "atrasado" : "atrasados"}</span>` : ""}${nFal ? `<span class="kt-chip alerta">${nFal} ${nFal === 1 ? "falta" : "faltas"}</span>` : ""}</div>` : "")
+    + (ehAdmin() ? `<div class="kg-info hidden" id="agFinTxt"><b>Receita prevista</b>: soma do valor de todos os agendamentos do dia, menos os cancelados e as faltas.<br><b>Realizado</b>: soma do valor só dos agendamentos marcados como Serviço concluído.<br>Nos dois, o valor é o preço do serviço no agendamento: não entram desconto, produtos nem o que foi pago na comanda. <b>Tempo livre</b>: horário de trabalho dos profissionais menos bloqueios e horários marcados.</div>` : "");
   const ib = $("agFinInfo"); if (ib) ib.onclick = (ev) => { ev.stopPropagation(); const t = $("agFinTxt"); t.classList.toggle("hidden"); ib.classList.toggle("on", !t.classList.contains("hidden")); };
 }
-
+// Faixa de datas: hoje e os próximos dias, com o número de horários marcados em cada um
+let agDiasCache = { de: null, t: 0, n: {} };
+async function desenharDias() {
+  const box = $("agDias"); if (!box || !agenda.data) return;
+  const hoje = hojeLocal(), sel = agenda.data, N = 7;
+  let de = hoje;
+  if (sel < hoje || sel > somarDias(hoje, N - 1)) de = somarDias(sel, -3);
+  const dias = Array.from({ length: N }, (_, i) => somarDias(de, i));
+  const pinta = () => {
+    const c = agDiasCache.de === de ? agDiasCache.n : {};
+    const fora = sel !== hoje && !dias.includes(hoje);
+    box.innerHTML = (fora ? `<button type="button" class="ghost ag-dia volta" data-agdia="${hoje}" title="Voltar para hoje"><span>Hoje</span><b>${hoje.slice(8)}/${hoje.slice(5, 7)}</b></button>` : "")
+      + dias.map(d => { const [, m, dd] = d.split("-"); const nome = d === hoje ? "Hoje" : d === somarDias(hoje, 1) ? "Amanhã" : DIAS[diaSemana(d)].slice(0, 3);
+        const q = c[d]; return `<button type="button" class="ghost ag-dia${d === sel ? " sel" : ""}${d === hoje ? " hoje" : ""}${d < hoje ? " passado" : ""}" data-agdia="${d}" role="tab" aria-selected="${d === sel}"><span>${nome}</span><b>${dd}/${m}</b>${q != null ? `<i title="${q} ${q === 1 ? "horário marcado" : "horários marcados"}">${q}</i>` : ""}</button>`; }).join("")
+      + `<button type="button" class="ghost ag-dia mais" data-agdiamais="1" title="Próxima semana"><span>Depois</span><b>›</b></button>`;
+    box.querySelectorAll("[data-agdia]").forEach(b => b.onclick = () => { $("agData").value = b.dataset.agdia; mcMes = null; carregarAgenda(); });
+    box.querySelector("[data-agdiamais]").onclick = () => { $("agData").value = somarDias(dias[N - 1], 1); mcMes = null; carregarAgenda(); };
+  };
+  pinta();
+  if (agDiasCache.de === de && Date.now() - agDiasCache.t < 120000) return;
+  const ini = localParaUtc(de, "00:00"), fim = localParaUtc(somarDias(de, N), "00:00");
+  let q = sb.from("appointments").select("period, professional_id").eq("tenant_id", tenantId).not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(ini, fim)).limit(5000);
+  if (ehProf()) q = q.in("professional_id", meusProfs());
+  const { data, error } = await q; if (error) return;
+  const nn = {}; for (const a of data) { const d = diaLocal(lerFaixa(a.period).ini); nn[d] = (nn[d] || 0) + 1; }
+  agDiasCache = { de, t: Date.now(), n: nn };
+  if (agenda.data === sel) pinta();
+}
+// Aviso discreto no topo: caixa de hoje ainda não aberto
+async function pillCaixa() {
+  const el = $("agCxPill"); if (!el) return;
+  const l = await caixasAbertosHoje();
+  const sem = Array.isArray(l) && !l.length;
+  el.classList.toggle("hidden", !sem);
+  if (!sem) return;
+  el.innerHTML = `<i aria-hidden="true"></i>Caixa de hoje não aberto${ehAdmin() ? ' <button type="button" class="lnk" data-cx-abrir>Abrir</button>' : ""}`;
+  el.title = "Agendamentos e comandas funcionam normalmente; os pagamentos só podem ser recebidos depois que o caixa for aberto." + (ehAdmin() ? "" : " Peça ao administrador para abrir.");
+  const b = el.querySelector("[data-cx-abrir]"); if (b) b.onclick = () => irParaAba("caixadia");
+}
+// Serviço principal de cada profissional (o que mais fez nos últimos 90 dias), mostrado sob o nome na agenda
+let servPrincipal = null, servPrincipalT = 0;
+async function carregarServPrincipal() {
+  if (servPrincipal && Date.now() - servPrincipalT < 3600000) return;
+  servPrincipalT = Date.now(); servPrincipal = servPrincipal || {};
+  const de = new Date(Date.now() - 90 * 86400000), ate = new Date(Date.now() + 30 * 86400000);
+  const { data, error } = await sb.from("appointments").select("professional_id, service_id").eq("tenant_id", tenantId).not("status", "in", "(cancelled,no_show)").overlaps("period", faixa(de, ate)).limit(10000);
+  if (error || !data) return;
+  const c = {}; for (const a of data) { const k = a.professional_id; (c[k] ||= {}); c[k][a.service_id] = (c[k][a.service_id] || 0) + 1; }
+  const r = {}; for (const [p, m] of Object.entries(c)) { const sv = Object.keys(m).sort((a, b) => m[b] - m[a])[0]; const nm = servicos.find(s => s.id === sv)?.name; if (nm) r[p] = nm; }
+  servPrincipal = r; if (agenda.data) desenharGrade();
+}
+function servPrincipalDe(pid) {
+  if (servPrincipal?.[pid]) return servPrincipal[pid];
+  const v = vinculos.filter(x => x.professional_id === pid).map(x => servicos.find(s => s.id === x.service_id)).filter(s => s?.active);
+  return v.length === 1 ? v[0].name : especialidadeDe(pid);
+}
 // Ocupação do dia de um profissional: tempo marcado ÷ (escala − bloqueios), em minutos. Mesma conta do Gerencial.
 function ocupacaoProf(pid) {
   const wd = diaSemana(agenda.data), turnos = escalaDo(pid, wd), ini = agenda.ini;
@@ -5353,7 +5542,7 @@ function ocupacaoProf(pid) {
 function ocupacaoDia() {
   let base = 0, marc = 0;
   for (const p of profissionais.filter(x => x.active && (!ehProf() || meusProfs().includes(x.id)))) { const o = ocupacaoProf(p.id); base += o.base; marc += Math.min(o.marc, o.base); }
-  return { base, pct: base ? marc / base * 100 : 0 };
+  return { base, marc, pct: base ? marc / base * 100 : 0 };
 }
 // Intervalos livres de 1 hora ou mais (na escala, sem cliente nem bloqueio; hoje, só do agora em diante)
 function livresDoProf(pid) {
@@ -5373,7 +5562,7 @@ function livresDoProf(pid) {
 let ofeCont = { dia: null, n: null, t: 0 };
 async function desenharKiaraAg() {
   const box = $("agKiara"); if (!box) return;
-  if (ehProf() || !agenda.data || agenda.data < hojeLocal()) { box.classList.add("hidden"); return; }
+  if (ehProf() || !agenda.data || agenda.data < hojeLocal()) { box.classList.add("hidden"); $("agKzBtn")?.classList.add("hidden"); return; }
   const profs = profissionais.filter(p => p.active), livres = profs.flatMap(p => livresDoProf(p.id));
   const minLivre = livres.reduce((t, [a, b]) => t + (b - a), 0), faltas = agenda.ags.filter(a => a.status === "no_show").length;
   const pend = typeof alPendentes === "function" ? alPendentes().length : 0;
@@ -5386,7 +5575,8 @@ async function desenharKiaraAg() {
       + `<span class="kz-i ${faltas ? "ruim" : ""}"><b>${faltas}</b> ${faltas === 1 ? "falta" : "faltas"}</span>`
       + `<span class="kz-ac">${podeVer("ofertas") ? '<button type="button" class="ghost" data-kz="ofertas">Ver ofertas do dia</button>' : ""}${podeVer("alertas") ? `<button type="button" class="ghost" data-kz="alertas">Ver alertas${pend ? ` (${pend})` : ""}</button>` : ""}</span>`;
     box.querySelectorAll("[data-kz]").forEach(b => b.onclick = () => document.querySelector(`#menu button[data-tab="${b.dataset.kz}"]`)?.click());
-    box.classList.remove("hidden");
+    box.classList.toggle("hidden", !agKzOn);
+    const kb = $("agKzBtn"); if (kb) { kb.classList.remove("hidden"); kb.innerHTML = `Kiara${nOfe ? ` <span class="tg-n">${nOfe}</span>` : ""}`; }
   };
   pinta();
   // ofertas: conta do mesmo cálculo de Agenda › Ofertas do dia (refaz a cada 10 minutos)
@@ -5416,7 +5606,15 @@ async function movimentoDoMes() {
 function escalaDo(profId, wd) { return agenda.escalas.filter(s => s.professional_id === profId && s.weekday === wd && escalaVale(s, agenda.data)).map(s => [hm(s.start_time), hm(s.end_time)]); }
 function hm(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
 
-let agCmd = {}, agLado = true, agfCats = [], agfOcultos = [], mcMes = null;
+let agCmd = {}, agLado = true, agfCats = [], agfOcultos = [], mcMes = null, agKzOn = false, agLegOn = false;
+try { agKzOn = localStorage.getItem("agKz") === "1"; agLegOn = localStorage.getItem("agLeg") === "1"; } catch (e) {}
+function desenharToggles() {
+  $("agLeg").classList.toggle("hidden", !agLegOn); $("agLegBtn").classList.toggle("on", agLegOn); $("agLegBtn").setAttribute("aria-pressed", String(agLegOn));
+  $("agKzBtn").classList.toggle("on", agKzOn); $("agKzBtn").setAttribute("aria-pressed", String(agKzOn));
+}
+$("agLegBtn").onclick = () => { agLegOn = !agLegOn; try { localStorage.setItem("agLeg", agLegOn ? "1" : "0"); } catch (e) {} desenharToggles(); };
+$("agKzBtn").onclick = () => { agKzOn = !agKzOn; try { localStorage.setItem("agKz", agKzOn ? "1" : "0"); } catch (e) {} desenharToggles(); desenharKiaraAg(); };
+desenharToggles();
 try { agLado = localStorage.getItem("agLado") !== "0"; agfCats = JSON.parse(localStorage.getItem("agfCats") || "[]"); agfOcultos = JSON.parse(localStorage.getItem("agfOcultos") || "[]"); } catch (e) {}
 const salvarFiltrosAg = () => { try { localStorage.setItem("agfCats", JSON.stringify(agfCats)); localStorage.setItem("agfOcultos", JSON.stringify(agfOcultos)); localStorage.setItem("agLado", agLado ? "1" : "0"); } catch (e) {} };
 const catsDoProf = (pid) => vinculos.filter(v => v.professional_id === pid).map(v => servicos.find(s => s.id === v.service_id)?.category).filter(Boolean);
@@ -5487,23 +5685,30 @@ $("mcAntes").onclick = () => { const b = mcMes || ($("agData").value || hojeLoca
 $("mcDepois").onclick = () => { const b = mcMes || ($("agData").value || hojeLocal()).slice(0, 7); mcMes = somarDias(b + "-28", 7).slice(0, 7); desenharLado(); };
 
 // Filtro rápido do topo: uma cliente agendada no dia e/ou um profissional (vale só nesta tela, não fica salvo)
-let agfCli = "", agfProf = "";
+let agfCli = "", agfProf = "", agfServ = "";
 function desenharFiltroTopo(profsBase) {
   const cliMap = new Map();
   for (const a of [...agenda.ags].sort((x, y) => x.ini - y.ini)) if (a.status !== "cancelled" && a.client_id && !cliMap.has(a.client_id) && minutoNoDia(a.ini, agenda.ini) >= 0 && minutoNoDia(a.ini, agenda.ini) < 1440) cliMap.set(a.client_id, { nome: a.clients?.full_name || "Cliente", h: hhmm(minutoNoDia(a.ini, agenda.ini)) });
   if (agfCli && !cliMap.has(agfCli)) agfCli = "";
   if (agfProf && !profsBase.some(p => p.id === agfProf)) agfProf = "";
   const clis = [...cliMap].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR"));
-  $("agfCli").innerHTML = `<option value="">${clis.length ? "Escolher cliente" : "Nenhuma cliente agendada"}</option>` + clis.map(([id, c]) => `<option value="${id}">${esc(c.nome)} · ${c.h}</option>`).join("");
+  $("agfCli").innerHTML = `<option value="">${clis.length ? "Todas as clientes" : "Nenhuma cliente no dia"}</option>` + clis.map(([id, c]) => `<option value="${id}">${esc(c.nome)} · ${c.h}</option>`).join("");
   $("agfCli").value = agfCli; $("agfCli").disabled = !clis.length;
-  $("agfProf").innerHTML = '<option value="">Escolher profissional</option>' + [...profsBase].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  $("agfProf").innerHTML = '<option value="">Todos os profissionais</option>' + [...profsBase].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("agfProf").value = agfProf;
-  $("agfCli").classList.toggle("on", !!agfCli); $("agfProf").classList.toggle("on", !!agfProf);
-  $("agfLimpar").classList.toggle("hidden", !agfCli && !agfProf);
+  const svs = servicos.filter(x => x.active || agenda.ags.some(a => a.service_id === x.id)).sort((a, b) => (a.category || "").localeCompare(b.category || "", "pt-BR") || a.name.localeCompare(b.name, "pt-BR"));
+  if (agfServ && !svs.some(x => x.id === agfServ)) agfServ = "";
+  $("agfServ").innerHTML = '<option value="">Todos os serviços</option>' + svs.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("agfServ").value = agfServ;
+  $("agfCli").classList.toggle("on", !!agfCli); $("agfProf").classList.toggle("on", !!agfProf); $("agfServ").classList.toggle("on", !!agfServ);
+  $("agfLimpar").classList.toggle("hidden", !agfCli && !agfProf && !agfServ);
+  const pn = agfProf && profsBase.find(p => p.id === agfProf)?.name, sn = agfServ && servicos.find(x => x.id === agfServ)?.name, cn = agfCli && cliMap.get(agfCli)?.nome;
+  $("agSub").textContent = [pn || (ehProf() ? "Sua agenda" : "Todos os profissionais"), sn, cn].filter(Boolean).join(" · ");
 }
 $("agfCli").onchange = () => { agfCli = $("agfCli").value; $("agWrap").scrollLeft = 0; desenharGrade(); };
 $("agfProf").onchange = () => { agfProf = $("agfProf").value; $("agWrap").scrollLeft = 0; desenharGrade(); };
-$("agfLimpar").onclick = () => { agfCli = ""; agfProf = ""; desenharGrade(); };
+$("agfServ").onchange = () => { agfServ = $("agfServ").value; $("agWrap").scrollLeft = 0; desenharGrade(); };
+$("agfLimpar").onclick = () => { agfCli = ""; agfProf = ""; agfServ = ""; desenharGrade(); };
 
 let agVis = "prof", agCompacto = false, agRolouDia = null;
 // a agenda sempre abre no modo "Ver todos" (todas as colunas na tela); clicar numa coluna amplia
@@ -5532,6 +5737,8 @@ function abrirCadastroProfDaAgenda(id) {
   $("pVoltarAg").classList.remove("hidden");
 }
 $("agGrade").addEventListener("click", (ev) => {
+  const cor = ev.target.closest("[data-corprof]");
+  if (cor) { ev.stopPropagation(); ev.preventDefault(); trocarCorProf(cor.dataset.corprof, cor); return; }
   const cad = ev.target.closest("[data-cadprof]");
   if (cad) { ev.stopPropagation(); ev.preventDefault(); abrirCadastroProfDaAgenda(cad.dataset.cadprof); return; }
   if (!agCompacto) return;
@@ -5546,6 +5753,72 @@ $("agGrade").addEventListener("click", (ev) => {
 }, true);
 $("agGrade").addEventListener("keydown", (ev) => { const cad = ev.target.closest?.("[data-cadprof]"); if (cad && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); abrirCadastroProfDaAgenda(cad.dataset.cadprof); } });
 $("pVoltarAg").onclick = () => { $("pVoltarAg").classList.add("hidden"); document.querySelector('.tabs button[data-tab="agenda"]').click(); };
+// Sigla colorida do profissional no cabeçalho: clique para trocar a cor (grava no cadastro)
+function trocarCorProf(id, btn) {
+  const p = profissionais.find(x => x.id === id); if (!p || !ehAdmin()) return;
+  let inp = $("agCorInp");
+  if (!inp) { inp = document.createElement("input"); inp.type = "color"; inp.id = "agCorInp"; inp.className = "cor-inp"; inp.setAttribute("aria-label", "Cor do profissional"); document.body.append(inp); }
+  const c0 = String(corProf(p)); inp.value = /^#[0-9a-f]{6}$/i.test(c0) ? c0 : "#3b82f6";
+  const r = btn.getBoundingClientRect(); inp.style.left = r.left + "px"; inp.style.top = r.bottom + "px";
+  inp.onchange = async () => {
+    const c = inp.value; if (c.toLowerCase() === c0.toLowerCase()) return;
+    const igual = profissionais.find(x => x.id !== id && x.active && String(x.color || "").toLowerCase() === c.toLowerCase());
+    if (igual && !confirm(`${igual.name} já usa essa cor. Na agenda, quando duas pessoas têm a mesma cor, uma delas ganha outra cor automaticamente. Usar mesmo assim?`)) return;
+    const { error } = await sb.from("professionals").update({ color: c }).eq("id", id);
+    if (error) return erro(error);
+    p.color = c; corProfCache = null;
+    aviso(`Cor de ${p.name} trocada.`); desenharLado(); desenharGrade();
+  };
+  try { inp.showPicker(); } catch (e) { inp.click(); }
+}
+// Arrastar na agenda: solta em qualquer ponto da coluna (troca de horário e de profissional); em cima de outro horário vira encaixe
+let agArr = null; // { id, dur, off } off = minutos entre o início do cartão e o ponto em que foi pego
+function ligarArrasteAgenda(de, px) {
+  const g = $("agGrade");
+  g.querySelectorAll("[draggable=true]").forEach(el => {
+    el.ondragstart = (ev) => {
+      const a = agenda.ags.find(x => x.id === el.dataset.ag); if (!a) return;
+      ev.dataTransfer.setData("text/plain", a.id); ev.dataTransfer.effectAllowed = "move";
+      const r = el.getBoundingClientRect();
+      agArr = { id: a.id, dur: Math.round((a.fim - a.ini) / 60000), off: Math.max(0, Math.round((ev.clientY - r.top) / px)) };
+      $("agTip").classList.add("hidden");
+      requestAnimationFrame(() => { el.classList.add("arrastando"); g.classList.add("arrastando"); });
+    };
+    el.ondragend = () => { el.classList.remove("arrastando"); g.classList.remove("arrastando"); g.querySelectorAll(".drop-ind").forEach(x => x.remove()); g.querySelectorAll(".col.alvo").forEach(x => x.classList.remove("alvo")); agArr = null; };
+  });
+  const minDe = (col, ev) => { const r = col.getBoundingClientRect(); const m = de + (ev.clientY - r.top) / px - (agArr?.off || 0); return Math.max(0, Math.min(24 * 60 - 5, Math.round(m / 5) * 5)); };
+  g.querySelectorAll(".col[data-dropprof]").forEach(col => {
+    col.ondragover = (ev) => {
+      if (!agArr) return; ev.preventDefault(); ev.dataTransfer.dropEffect = "move";
+      const m = minDe(col, ev), pid = col.dataset.dropprof; agArr.m = m; agArr.pid = pid;
+      g.querySelectorAll(".col.alvo").forEach(x => x !== col && x.classList.remove("alvo")); col.classList.add("alvo");
+      let ind = col.querySelector(".drop-ind");
+      if (!ind) { g.querySelectorAll(".drop-ind").forEach(x => x.remove()); ind = document.createElement("div"); ind.className = "drop-ind"; col.append(ind); }
+      const ini = localParaUtc(agenda.data, hhmm(m)), fim = new Date(ini.getTime() + agArr.dur * 60000);
+      const sobre = agenda.ags.some(a => a.id !== agArr.id && a.professional_id === pid && !["cancelled", "no_show"].includes(a.status) && a.ini < fim && a.fim > ini);
+      const bloq = bloqueado(pid, ini, fim);
+      ind.className = "drop-ind" + (bloq ? " bloq" : sobre ? " enc" : "");
+      ind.style.top = (m - de) * px + "px"; ind.style.height = Math.max(16, agArr.dur * px - 2) + "px";
+      ind.textContent = `${hhmm(m)}–${hhmm(m + agArr.dur)}${bloq ? " · bloqueado" : sobre ? " · encaixe" : ""}`;
+    };
+    col.ondragleave = (ev) => { if (!col.contains(ev.relatedTarget)) { col.classList.remove("alvo"); col.querySelector(".drop-ind")?.remove(); } };
+    col.ondrop = (ev) => {
+      if (!agArr) return; ev.preventDefault();
+      const id = agArr.id, pid = col.dataset.dropprof, m = agArr.pid === pid && agArr.m != null ? agArr.m : minDe(col, ev);
+      g.querySelectorAll(".drop-ind").forEach(x => x.remove()); col.classList.remove("alvo");
+      moverHorario(id, pid, agenda.data, hhmm(m));
+    };
+  });
+}
+// Encaixe acima do limite "ao mesmo tempo" do profissional: depois que a recepção confirmou o horário sobreposto,
+// se o banco recusar pelo limite, grava de novo marcado como encaixe (o banco aceita). Devolve o erro que sobrar, ou null.
+async function comEncaixe(error, refazer) {
+  if (!error || error.code !== "23P01" || ehProf() || !/ao mesmo tempo/.test(error.message || "")) return error;
+  const r = await refazer({ encaixe: true });
+  if (r.error && /encaixe/i.test(r.error.message || "")) { aviso("Para encaixar acima do limite de clientes ao mesmo tempo, rode no Supabase o SQL 20261230000100_encaixe_livre.sql.", "err"); return { cancelado: true }; }
+  if (!r.error) aviso("Encaixado acima do limite de atendimentos ao mesmo tempo do profissional.");
+  return r.error || null;
+}
 // Atendimentos que se sobrepõem na mesma coluna ficam lado a lado
 function emFaixas(lista) {
   const ord = [...lista].sort((x, y) => x.ini - y.ini || x.fim - y.fim);
@@ -5586,10 +5859,12 @@ function desenharGrade() {
   // o profissional escolhido no topo aparece mesmo se estiver desmarcado no painel lateral
   let profs = agfProf ? profsBase.filter(p => p.id === agfProf) : profsBase.filter(profNoFiltro);
   if (agfCli) { const daCli = new Set(agenda.ags.filter(a => a.client_id === agfCli && a.status !== "cancelled").map(a => a.professional_id)); profs = profs.filter(p => daCli.has(p.id)); }
-  if (profsBase.length && !profs.length) { $("agGrade").style.gridTemplateColumns = "1fr"; $("agGrade").innerHTML = agfCli || agfProf ? '<p class="muted">Nenhum horário com esse filtro. Clique em "limpar", ao lado do filtro, para ver a agenda toda.</p>' : '<p class="muted">Nenhum profissional com esses filtros. Marque profissionais ou especialidades no painel lateral (botão ‹ › ao lado de "Por profissional").</p>'; setasAgenda(); return; }
+  // filtro por serviço: profissionais que fazem o serviço ou têm esse serviço marcado no dia
+  if (agfServ) { const fazem = new Set(vinculos.filter(v => v.service_id === agfServ).map(v => v.professional_id).concat(agenda.ags.filter(a => a.service_id === agfServ && a.status !== "cancelled").map(a => a.professional_id))); profs = profs.filter(p => fazem.has(p.id)); }
+  if (profsBase.length && !profs.length) { $("agGrade").style.gridTemplateColumns = "1fr"; $("agGrade").innerHTML = agfCli || agfProf || agfServ ? '<p class="muted">Nenhum horário com esse filtro. Clique em "limpar", ao lado do filtro, para ver a agenda toda.</p>' : '<p class="muted">Nenhum profissional com esses filtros. Marque profissionais ou especialidades no painel lateral (botão ‹ › ao lado de "Por profissional").</p>'; setasAgenda(); return; }
   if (!profs.length) { $("agGrade").innerHTML = ehProf() ? '<p class="muted">Seu login ainda não está ligado a um profissional. Peça ao administrador para ligar na aba Profissionais.</p>' : '<p class="muted">Cadastre os profissionais na aba Profissionais.</p>'; setasAgenda(); return; }
   const balcao = !ehProf(), porServ = agVis === "serv";
-  const visiveis = agenda.ags.filter(a => a.status !== "cancelled" && profs.some(p => p.id === a.professional_id) && (!agfCli || a.client_id === agfCli));
+  const visiveis = agenda.ags.filter(a => a.status !== "cancelled" && profs.some(p => p.id === a.professional_id) && (!agfCli || a.client_id === agfCli) && (!agfServ || a.service_id === agfServ));
   // faixa de horas: do primeiro turno ao último, cobrindo os atendimentos
   let de = Infinity, ate = -Infinity;
   for (const p of profs) for (const [a, b] of escalaDo(p.id, wd)) { de = Math.min(de, a); ate = Math.max(ate, b); }
@@ -5611,8 +5886,8 @@ function desenharGrade() {
     const cm = ["cancelled", "no_show"].includes(a.status) ? "" : agCmd[a.id] === "closed" ? "cm-fechada" : agCmd[a.id] === "open" ? "cm-aberta" : "cm-sem";
     return `<div class="ap ${a.status} ${cm} ${agSel === a.id ? "sel" : ""}" data-ag="${a.id}" ${arrasta ? 'draggable="true"' : ""} style="${pos}top:${top(ini)}px;height:${Math.max(18, (fim - ini) * px - 2)}px;border-left-color:${esc(corProf(p))}">
       ${aberto && n === 1 && a.status !== "scheduled" ? `<span class="ap-bt"><button class="feito" data-feito="${a.id}" title="Abrir a comanda deste atendimento">Comanda</button></span>` : ""}
-      <b>${a.status === "no_show" ? '<span class="ic-st" title="Faltou">✕</span>' : cm === "cm-fechada" ? '<span class="ic-st" title="Pago (comanda fechada)">✓✓</span>' : cm === "cm-aberta" ? '<span class="ic-st" title="Comanda aberta">●</span>' : cm ? '<span class="ic-st" title="Sem comanda">○</span>' : ""}${hhmm(minutoNoDia(a.ini, agenda.ini))} ${esc(a.clients?.full_name || "Cliente")}</b> ${estrela(a.client_id)}<br>
-      ${extra} ${seloStatus(a)}${aberto ? `<button class="xcanc" data-canc="${a.id}" title="Cancelar horário">✕</button>` : ""}${a.source === "whatsapp_ai" ? ' <span class="ap-wa" title="Marcado pela Kiara no WhatsApp">Kiara</span>' : ""}${a.client_package_item_id ? ' <span class="ap-wa" title="Usa 1 sessão do pacote da cliente">Pacote</span>' : Number(a.credit_cents) > 0 ? ` <span class="ap-wa" title="Usa ${reais(a.credit_cents)} do crédito antecipado">Crédito</span>` : ""}</div>`;
+      <span class="ap-h">${a.status === "no_show" ? '<span class="ic-st" title="Faltou">✕</span>' : cm === "cm-fechada" ? '<span class="ic-st" title="Pago (comanda fechada)">✓✓</span>' : cm === "cm-aberta" ? '<span class="ic-st" title="Comanda aberta">●</span>' : cm ? '<span class="ic-st" title="Sem comanda">○</span>' : ""}${hhmm(minutoNoDia(a.ini, agenda.ini))}<span class="ap-f">–${hhmm(minutoNoDia(a.fim, agenda.ini))}</span></span> <b>${esc(a.clients?.full_name || "Cliente")}</b> ${estrela(a.client_id)}<br>
+      ${extra} ${seloStatus(a)}${aberto ? `<button class="xcanc" data-canc="${a.id}" title="Cancelar horário">✕</button>` : ""}${a.source === "whatsapp_ai" ? ' <span class="ap-wa" title="Marcado pela Kiara no WhatsApp">Kiara</span>' : ""}${a.encaixe ? ' <span class="ap-wa ap-enc" title="Encaixado acima do limite de atendimentos ao mesmo tempo">Encaixe</span>' : ""}${a.client_package_item_id ? ' <span class="ap-wa" title="Usa 1 sessão do pacote da cliente">Pacote</span>' : Number(a.credit_cents) > 0 ? ` <span class="ap-wa" title="Usa ${reais(a.credit_cents)} do crédito antecipado">Crédito</span>` : ""}</div>`;
   };
 
   let titulos, colunas, cabCat = "", iniCat = new Set(), catAlt = new Set();
@@ -5628,7 +5903,18 @@ function desenharGrade() {
       .sort((a, b) => (a.last_turn_at || "") < (b.last_turn_at || "") ? -1 : (a.last_turn_at || "") > (b.last_turn_at || "") ? 1 : a.name.localeCompare(b.name));
     for (const g of grupos) { const p = fila.find(x => catDe(x) === g.c); if (p) daVez.add(p.id); }
     const cadOk = podeVer("profissionais");
-    titulos = profs.map(p => `<span class="av${cadOk ? " av-cad" : ""}" ${cadOk ? `data-cadprof="${p.id}" role="button" tabindex="0"` : ""} style="background:${esc(corProf(p))}" title="${esc(p.name)}${daVez.has(p.id) ? " · profissional da vez" : ""}${cadOk ? " · clique para abrir o cadastro" : ""}"><span class="nm">${esc(p.name)}</span><span class="ini">${esc(iniciaisProf(p.name))}</span></span>${daVez.has(p.id) ? '<span class="vez" title="Profissional da vez nesta categoria">★</span>' : ""}${(() => { const o = ocupacaoProf(p.id); return o.base ? `<span class="oc" title="Ocupação do dia: ${Math.round(o.pct)}% (tempo marcado ÷ horário de trabalho)"><i style="width:${Math.round(o.pct)}%"></i></span><span class="oc-n">${Math.round(o.pct)}%</span>` : ""; })()}`);
+    const podeCor = ehAdmin() && podeVer("profissionais");
+    titulos = profs.map(p => {
+      const cor = esc(corProf(p)), o = ocupacaoProf(p.id), nAt = visiveis.filter(a => a.professional_id === p.id && a.status !== "no_show").length, sv = servPrincipalDe(p.id);
+      const vez = daVez.has(p.id);
+      return `<div class="ph" style="--pc:${cor}">`
+        + `<${podeCor ? `button type="button" class="ghost ph-sig" data-corprof="${p.id}" title="${esc(p.name)} · clique para trocar a cor"` : `span class="ph-sig" title="${esc(p.name)}"`}>${esc(iniciaisProf(p.name))}</${podeCor ? "button" : "span"}>`
+        + `<span class="ph-tx"><span class="ph-nm${cadOk ? " av-cad" : ""}" ${cadOk ? `data-cadprof="${p.id}" role="button" tabindex="0"` : ""} title="${esc(p.name)}${vez ? " · profissional da vez" : ""}${cadOk ? " · clique para abrir o cadastro" : ""}">${esc(p.name)}</span>`
+        + `<span class="ph-sv" title="Serviço principal · atendimentos no dia">${esc(sv)} · ${nAt} atend.</span></span>`
+        + (vez ? '<span class="vez" title="Profissional da vez nesta categoria">★</span>' : "")
+        + (o.base ? `<span class="ph-pct" title="Ocupação do dia: ${Math.round(o.pct)}% (tempo marcado ÷ horário de trabalho)">${Math.round(o.pct)}%</span><span class="oc"><i style="width:${Math.round(o.pct)}%"></i></span>` : "")
+        + `</div>`;
+    });
     colunas = profs.map(p => {
       const turnos = escalaDo(p.id, wd);
       const cels = [];
@@ -5666,7 +5952,7 @@ function desenharGrade() {
   $("agGrade").classList.toggle("comcat", !!cabCat);
   const ini = (i) => porServ ? "" : (i > 0 && iniCat.has(profs[i].id) ? " cat-ini" : "") + (catAlt.has(profs[i].id) ? " cat-alt" : "");
   $("agGrade").innerHTML = cabCat + `<div class="gh0"></div>` + titulos.map((t, i) => `<div class="gh${ini(i)}" data-colidx="${i}" title="${agCompacto ? "Clique para ampliar" : ""}">${t}</div>`).join("")
-    + `<div class="horas" style="height:${altura}px">${horas.join("")}</div>` + colunas.map((c, i) => `<div class="col${ini(i)}" data-colidx="${i}" style="height:${altura}px">${c.html}${linhaAgora(i)}</div>`).join("");
+    + `<div class="horas" style="height:${altura}px">${horas.join("")}</div>` + colunas.map((c, i) => `<div class="col${ini(i)}" data-colidx="${i}" ${!porServ && balcao ? `data-dropprof="${profs[i].id}"` : ""} style="height:${altura}px">${c.html}${linhaAgora(i)}</div>`).join("");
   // colunas estreitas: o nome do profissional vira as iniciais no cabeçalho
   const gh1 = $("agGrade").querySelector(".gh"); $("agGrade").classList.toggle("estreita", !porServ && !!gh1 && gh1.offsetWidth < 86);
   // ao entrar num dia, rola até o primeiro horário com agendamento (sem agendamento: hora atual, se for hoje)
@@ -5684,15 +5970,8 @@ function desenharGrade() {
   $("agGrade").querySelectorAll("[data-livreserv]").forEach(el => el.onclick = () => { const [sv, m] = el.dataset.livreserv.split("|"); novoHorario(null, hhmm(Number(m)), sv); });
   $("agGrade").querySelectorAll("[data-livre]").forEach(el => {
     el.onclick = () => { const [p, m] = el.dataset.livre.split("|"); novoHorario(p, hhmm(Number(m))); };
-    el.ondragover = (ev) => { ev.preventDefault(); el.classList.add("alvo"); };
-    el.ondragleave = () => el.classList.remove("alvo");
-    el.ondrop = (ev) => {
-      ev.preventDefault(); el.classList.remove("alvo");
-      const id = ev.dataTransfer.getData("text/plain"), [p, m] = el.dataset.livre.split("|");
-      if (id) moverHorario(id, p, agenda.data, hhmm(Number(m)));
-    };
   });
-  $("agGrade").querySelectorAll("[draggable=true]").forEach(el => el.ondragstart = (ev) => { ev.dataTransfer.setData("text/plain", el.dataset.ag); ev.dataTransfer.effectAllowed = "move"; });
+  ligarArrasteAgenda(de, px);
   $("agGrade").querySelectorAll("[data-bloq]").forEach(el => el.onclick = async (ev) => {
     ev.stopPropagation();
     const b = agenda.bloqueios.find(x => x.id === el.dataset.bloq); if (!b) return;
@@ -5742,7 +6021,10 @@ async function moverHorario(id, profId, data, hora) {
   if (!(await confirmarSobreposto(profId, ini, fim, [a.id], a.services?.name || ""))) return;
   const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}.${aviso1}${aviso2}`);
   if (!mot) return;
-  const { error } = await atualizarAg(id, { professional_id: profId, period: faixa(ini, fim), reminder_sent_at: null, ...mot, updated_at: new Date().toISOString() });
+  const up = { professional_id: profId, period: faixa(ini, fim), reminder_sent_at: null, ...mot, updated_at: new Date().toISOString() };
+  let { error } = await atualizarAg(id, up);
+  if (error) error = await comEncaixe(error, (x) => atualizarAg(id, { ...up, ...x }));
+  if (error?.cancelado) return;
   if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário.`), "err") : erro(error);
   aviso(`Remarcado para ${hora} com ${prof?.name}. Avise a cliente pelo WhatsApp.`);
   carregarAgenda();
@@ -6737,7 +7019,9 @@ async function salvarEdicaoAg(a) {
   }
   $("nSalvar").disabled = true;
   try {
-    const { error } = await atualizarAg(a.id, up);
+    let { error } = await atualizarAg(a.id, up);
+    if (error) error = await comEncaixe(error, (x) => atualizarAg(a.id, { ...up, ...x }));
+    if (error?.cancelado) return;
     if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
     // comanda aberta: leva serviço, profissional, valor e desconto para o item (menos sessão de pacote)
     if (s.id !== a.service_id || profId !== a.professional_id || preco !== a.price_cents || desc !== Number(a.discount_cents || 0)) {
@@ -6792,11 +7076,14 @@ async function marcarExtras(clientId, data, extras, feitos) {
     if (!xDentro && !confirm(`${l.hora} fica fora do horário de trabalho de ${xp?.name} (${sv.name}). Marcar mesmo assim?`)) return void parou(`${sv.name} não foi marcado.`);
     if (data === agenda.data && bloqueado(xProf, xIni, xFim)) return void parou(`${l.hora} está bloqueado na agenda de ${xp?.name} (${sv.name}).`);
     if (!(await confirmarSobreposto(xProf, xIni, xFim, [], sv.name))) return void parou(`${sv.name} não foi marcado.`);
-    const xr = await sb.from("appointments").insert({
+    const xNovo = {
       tenant_id: tenantId, client_id: clientId, professional_id: xProf, service_id: sv.id,
       period: faixa(xIni, xFim), price_cents: xPreco, source: "reception", by_turn: xVez,
       notes: $("nObs").value.trim() || null, created_by: usuarioId,
-    });
+    };
+    const xr = await sb.from("appointments").insert(xNovo);
+    if (xr.error) xr.error = await comEncaixe(xr.error, (x) => sb.from("appointments").insert({ ...xNovo, ...x }));
+    if (xr.error?.cancelado) return void parou(`${sv.name} não foi marcado.`);
     if (xr.error) return void parou(`${sv.name} com ${xp?.name}: ${xr.error.code === "23P01" ? ocupado(xr.error, xp?.name, `${xp?.name} já tem atendimento às ${l.hora}.`) : xr.error.message}`);
     feitos.push(`${sv.name} com ${xp?.name}${xVez ? " (da vez)" : ""} às ${l.hora}`);
   }
@@ -6847,11 +7134,14 @@ $("nSalvar").onclick = async () => {
     if (remarcando) {
       const mot = await pedirMotivo("remarcar", `${remarcando.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name || ""}.`);
       if (!mot) return;
-      const { error } = await atualizarAg(remarcando.id, {
+      const upR = {
         service_id: s.id, professional_id: profId, period: faixa(ini, fim), price_cents: preco,
         notes: $("nObs").value.trim() || null, reminder_sent_at: null, updated_at: new Date().toISOString(),
         ...(vez ? { by_turn: true } : profId !== remarcando.professional_id ? { by_turn: false } : {}), ...mot,
-      });
+      };
+      let { error } = await atualizarAg(remarcando.id, upR);
+      if (error) error = await comEncaixe(error, (x) => atualizarAg(remarcando.id, { ...upR, ...x }));
+      if (error?.cancelado) return;
       if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
       aviso(`Remarcado: ${s.name} com ${prof?.name}${vez ? " (da vez)" : ""}, ${data.split("-").reverse().join("/")} às ${hora}. Avise a cliente pelo WhatsApp.`);
       agSel = remarcando.id; remarcando = null; $("nObs").value = "";
@@ -6860,11 +7150,14 @@ $("nSalvar").onclick = async () => {
       return carregarAgenda();
     }
     if (!clientId) { try { clientId = clienteAchado ? clienteAchado.id : await acharOuCriarCliente(tel, nome, !tel && $("nSemCel").checked); } catch (e) { return erro(e); } }
-    const { error } = await sb.from("appointments").insert({
+    const novo = {
       tenant_id: tenantId, client_id: clientId, professional_id: profId, service_id: s.id,
       period: faixa(ini, fim), price_cents: preco, source: "reception", by_turn: vez,
       notes: $("nObs").value.trim() || null, created_by: usuarioId,
-    });
+    };
+    let { error } = await sb.from("appointments").insert(novo);
+    if (error) error = await comEncaixe(error, (x) => sb.from("appointments").insert({ ...novo, ...x }));
+    if (error?.cancelado) return;
     if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
     const feitos = [`${s.name} com ${prof?.name}${vez ? " (da vez)" : ""} às ${hora}`];
     if (!(await marcarExtras(clientId, data, extras, feitos))) return;
@@ -8345,7 +8638,9 @@ $("keSalvar").onclick = async () => {
   }
   $("keSalvar").disabled = true;
   try {
-    const { error } = await atualizarAg(a.id, up);
+    let { error } = await atualizarAg(a.id, up);
+    if (error) error = await comEncaixe(error, (x) => atualizarAg(a.id, { ...up, ...x }));
+    if (error?.cancelado) return;
     if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário. Escolha outro horário.`), "err") : erro(error);
     if (outroDia) { const d = await sb.from("comanda_items").delete().eq("id", x.id); if (d.error) return aviso(d.error.message, "err"); }
     else {
