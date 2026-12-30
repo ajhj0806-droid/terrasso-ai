@@ -1542,9 +1542,25 @@
   #agNovo.pop > .actions:last-child, #agBloq.pop > .actions:last-child { border-radius:0; margin:16px -22px 0; padding:12px 22px; bottom:0; }
   #agNovo .row, #agBloq .row { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 12px; }
   #agNovo h2, #agBloq h2 { font-size:20px; }
+  #agNovo .n-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px 12px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  #agNovo .n-grid > div { min-width:0; } #agNovo .n-grid label { display:block; margin:0 0 4px; }
+  #agNovo .n-grid input, #agNovo .n-grid select { width:100%; margin:0; }
+  #agNovo .n-serv, #agNovo .n-prof { grid-column:1 / -1; }
+  #agNovo .n-serv-in { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:8px; }
+  #agNovo #nClienteBox .row > div { min-width:0; }
+  #agNovo #nFila { font-size:12px !important; line-height:1.45; padding:8px 10px; border-radius:9px; background:var(--tint); margin-top:10px !important; }
+  #agNovo #nFila:empty { display:none; }
+  #agNovo #nAddServ { margin-top:10px; }
+  #agNovo > label[for="nObs"] { display:block; margin-top:12px; }
+  #agNovo.pop:not(.hidden) { box-shadow:-18px 0 48px rgba(0,0,0,.4) !important; border-left:3px solid var(--acc); }
+  body:has(#agNovo.pop:not(.hidden))::after, body:has(#agBloq.pop:not(.hidden))::after { content:""; position:fixed; inset:0; z-index:59; background:rgba(2,6,23,.55); backdrop-filter:blur(1.5px); pointer-events:none; }
+  body.escuro:has(#agNovo.pop:not(.hidden))::after, body.escuro:has(#agBloq.pop:not(.hidden))::after { background:rgba(1,4,12,.7); }
+  body.escuro #agNovo.pop:not(.hidden), body.escuro #agBloq.pop:not(.hidden) { background:#13203A; }
+  body.escuro #agNovo input, body.escuro #agNovo select { background:#0B1426; }
+  body.escuro #agNovo #nFila { background:#0E1A31; }
   #agNovo label, #agBloq label { font-size:12.5px; }
   @keyframes agGaveta { from { transform:translateX(40px); opacity:0; } to { transform:none; opacity:1; } }
-  @media (max-width:600px) { #agNovo .row, #agBloq .row { grid-template-columns:1fr; } #tab-agenda .ag-filtro select { flex:1; width:auto; } #tab-agenda #agKpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } #tab-agenda .kt { padding:8px; gap:8px; } #tab-agenda .kt-ic { width:28px; height:28px; } #tab-agenda .kt-al { grid-column:1 / -1; } }
+  @media (max-width:600px) { #agNovo .row, #agBloq .row, #agNovo .n-grid { grid-template-columns:1fr; } #agNovo .n-serv-in { grid-template-columns:1fr; } #tab-agenda .ag-filtro select { flex:1; width:auto; } #tab-agenda #agKpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } #tab-agenda .kt { padding:8px; gap:8px; } #tab-agenda .kt-ic { width:28px; height:28px; } #tab-agenda .kt-al { grid-column:1 / -1; } }
   /* ----- modo escuro: azuis com contraste ----- */
   body.escuro #tab-agenda .kt { background:linear-gradient(180deg, #101C33, #0D1729); border-color:rgba(120,170,255,.16); }
   body.escuro #tab-agenda .kt-ic { background:rgba(59,130,246,.14); box-shadow:inset 0 0 0 1px rgba(96,165,250,.25); }
@@ -1697,9 +1713,9 @@
           </div>
         </div>
         <p class="muted" id="nClienteInfo" style="font-size:13px;margin:6px 0 0"></p>
-        <div class="row">
-          <div><label for="nServBusca">Serviço</label><input id="nServBusca" placeholder="Digite para filtrar" autocomplete="off" style="margin-bottom:4px"><select id="nServ"></select></div>
-          <div><label for="nProf">Profissional</label><select id="nProf"></select></div>
+        <div class="n-grid">
+          <div class="n-serv"><label for="nServ">Serviço</label><div class="n-serv-in"><input id="nServBusca" placeholder="Filtrar serviço" autocomplete="off" aria-label="Filtrar serviço"><select id="nServ"></select></div></div>
+          <div class="n-prof"><label for="nProf">Profissional</label><select id="nProf"></select></div>
           <div><label for="nData">Data</label><input id="nData" type="date"></div>
           <div><label for="nHora">Hora</label><input id="nHora" type="time" step="300"></div>
           <div><label for="nPreco">Preço (R$)</label><input id="nPreco" inputmode="decimal"></div>
