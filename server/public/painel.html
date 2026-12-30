@@ -1413,8 +1413,8 @@
 <style id="agenda-nova">
   /* ===== Agenda redesenhada (2026-12-30): topo com resumo, faixa de datas, cabeçalho de profissional com sigla, gaveta lateral ===== */
   #tab-agenda .ag-cab { padding:14px 16px 12px; }
-  #tab-agenda .ag-cab .ag-top { gap:8px 10px; }
-  #tab-agenda .ag-titulo { flex:1 1 230px; display:flex; flex-direction:column; min-width:0; line-height:1.2; }
+  #tab-agenda .ag-cab .ag-top { gap:8px 8px; }
+  #tab-agenda .ag-titulo { flex:0 1 auto; margin-right:6px; display:flex; flex-direction:column; min-width:0; line-height:1.2; }
   #tab-agenda .ag-titulo #agDiaNome { font-size:19px; font-weight:700; letter-spacing:-.01em; }
   #tab-agenda .ag-sub { font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #tab-agenda .ag-cx { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }
@@ -1423,11 +1423,45 @@
   #tab-agenda .ag-nav, #tab-agenda .ag-mais { display:inline-flex; align-items:center; gap:4px; }
   #tab-agenda .ag-quebra { flex-basis:100%; height:0; }
   #tab-agenda .ag-mais { margin-left:auto; }
+  #tab-agenda .ag-fgr { display:inline-flex; align-items:stretch; }
+  #tab-agenda .ag-fgr select { border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; }
+  body #tab-agenda .ag-top button.ag-res { width:30px; padding:0; margin-left:-1px; border-top-left-radius:0; border-bottom-left-radius:0; display:grid; place-items:center; }
+  #tab-agenda .ag-res svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  body #tab-agenda .ag-cx { background:#DC2626; border-color:#DC2626; color:#fff; font-weight:600; font-size:12px; padding:5px 12px; border-radius:8px; }
+  body #tab-agenda .ag-cx i { display:none; }
+  body #tab-agenda .ag-cx .lnk { color:#fff !important; text-decoration:underline; font-weight:700; font-size:12px; background:none; border:0; box-shadow:none; height:auto; min-height:0; padding:0; }
+  #tab-agenda .ag-faixa { display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  #tab-agenda .ag-faixa .ag-dias { flex:1 1 520px; margin-top:0 !important; }
+  /* resumo em janela */
+  .ag-res-pop { position:fixed; inset:0; z-index:95; display:flex; align-items:flex-start; justify-content:center; padding:6vh 16px 16px; background:rgba(2,6,23,.62); backdrop-filter:blur(2px); }
+  .ag-res-pop .card { width:min(820px, 100%); max-height:86vh; margin:0; display:flex; flex-direction:column; padding:0; overflow:hidden; border-top:3px solid var(--acc); box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  .ag-res-pop .rp-cab { display:flex; align-items:center; gap:10px; padding:14px 18px 10px; border-bottom:1px solid var(--line); }
+  .ag-res-pop .rp-cab h2 { margin:0; font-size:17px; } .ag-res-pop .rp-cab .muted { font-size:12px; }
+  .ag-res-pop .rp-cab .rp-x { margin-left:auto; }
+  .ag-res-pop .rp-corpo { overflow:auto; padding:6px 18px 16px; }
+  .ag-res-pop table { width:100%; font-size:13px; } .ag-res-pop td, .ag-res-pop th { padding:7px 8px; vertical-align:top; }
+  .ag-res-pop tr[data-rpag] { cursor:pointer; } .ag-res-pop tr[data-rpag]:hover td { background:var(--tint); }
+  .ag-res-pop .rp-h { white-space:nowrap; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ag-res-pop .rp-p { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } .ag-res-pop .rp-p i { width:8px; height:8px; border-radius:50%; background:var(--pc); }
+  .ag-res-pop .rp-st { font-size:11px; font-weight:600; padding:1px 8px; border-radius:999px; background:var(--track); white-space:nowrap; }
+  .ag-res-pop .rp-st.done { background:rgba(16,185,129,.16); color:#047857; } .ag-res-pop .rp-st.and { background:rgba(245,158,11,.18); color:#B45309; } .ag-res-pop .rp-st.falta { background:rgba(220,38,38,.14); color:#B91C1C; }
+  .ag-res-pop .rp-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; margin-top:8px; }
+  .ag-res-pop .rp-prof { border:1px solid var(--line); border-left:4px solid var(--pc); border-radius:12px; padding:10px 12px; }
+  .ag-res-pop .rp-prof .rp-ph { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .ag-res-pop .rp-prof .rp-ph .ph-sig { flex:none; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:11px; font-weight:700; color:var(--pc); background:color-mix(in srgb, var(--pc) 16%, transparent); }
+  .ag-res-pop .rp-prof .rp-ph b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ag-res-pop .rp-pn { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
+  .ag-res-pop .rp-prof .rp-ph small { color:var(--muted); white-space:nowrap; font-size:11.5px; }
+  .ag-res-pop .rp-prof ul { list-style:none; margin:0; padding:0; } .ag-res-pop .rp-prof li { display:flex; gap:8px; padding:4px 0; border-top:1px dashed var(--line); font-size:12.5px; cursor:pointer; } .ag-res-pop .rp-prof li:hover { color:var(--acc); }
+  .ag-res-pop .rp-prof li span:last-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ag-res-pop .rp-vazio { font-size:12px; color:var(--muted); margin-top:10px; }
+  body.escuro .ag-res-pop .rp-st.done { color:#6EE7B7; } body.escuro .ag-res-pop .rp-st.and { color:#FCD34D; } body.escuro .ag-res-pop .rp-st.falta { color:#FCA5A5; }
   #tab-agenda .ag-top button.ghost { min-height:30px; height:30px; padding:0 10px; font-size:12.5px; border-radius:9px; }
   #tab-agenda .ag-nav #agAntes, #tab-agenda .ag-nav #agDepois { width:30px; padding:0; font-size:16px; }
   #tab-agenda .ag-nav #agData { width:132px; height:30px; min-height:30px; font-size:12.5px; padding:0 8px; border-radius:9px; }
-  #tab-agenda .ag-filtro select { min-width:0; width:178px; height:30px; min-height:30px; font-size:12.5px; padding:0 8px; border-radius:9px; }
+  #tab-agenda .ag-filtro select { min-width:0; width:158px; height:30px; min-height:30px; font-size:12.5px; padding:0 8px; border-radius:9px; }
   #tab-agenda .ag-filtro select.on { border-color:var(--acc); background:var(--tint); }
+  #tab-agenda .ag-filtro #agfProf { width:176px; }
   #tab-agenda #agNovoBtn { height:34px; padding:0 14px; border-radius:10px; font-weight:600; }
   #tab-agenda #agSemCaixa { display:none !important; }
   /* resumo do dia */
@@ -1500,6 +1534,7 @@
   #tab-agenda .grade.compacto .ap .ap-h { font-weight:700; }
   #agNovo #nSemCaixa { font-size:12px; padding:6px 10px; background:transparent; border:1px solid rgba(245,158,11,.45); color:var(--muted); border-radius:9px; }
   #agNovo #nSemCaixa b { color:#B45309; font-weight:600; }
+  body #agNovo #nSemCaixa .d-mini { display:inline; background:none !important; border:0; box-shadow:none; padding:0; margin-left:4px; min-height:0; height:auto; font-size:12px; font-weight:600; color:var(--acc) !important; text-decoration:underline; cursor:pointer; }
   body.escuro #agNovo #nSemCaixa b { color:#FCD34D; }
   /* novo atendimento / edição / bloqueio: gaveta lateral sobre a agenda */
   #agNovo.pop:not(.hidden), #agBloq.pop:not(.hidden) { top:0; right:0; bottom:0; left:auto; transform:none; width:min(560px, 100vw); height:100vh; height:100dvh; max-height:none; border-radius:0 !important; margin:0;
@@ -1626,27 +1661,28 @@
       <div class="card ag-cab">
         <div class="ag-top">
           <div class="ag-titulo"><b id="agDiaNome"></b><span class="ag-sub" id="agSub">Todos os profissionais</span></div>
+          <span class="ag-filtro">
+            <span class="ag-fgr"><select id="agfProf" aria-label="Filtrar por profissional" title="Mostra só a agenda deste profissional"></select><button type="button" class="ghost ag-res" id="agResProf" title="Resumo por profissional: horários e serviços do dia" aria-label="Resumo por profissional"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.7.6 2.8 2.2 3.1 4.7"/></svg></button></span>
+            <select id="agfServ" aria-label="Filtrar por serviço" title="Mostra só os horários deste serviço"></select>
+            <span class="ag-fgr"><select id="agfCli" aria-label="Filtrar por cliente agendada no dia" title="Mostra só os horários desta cliente no dia"></select><button type="button" class="ghost ag-res" id="agResAg" title="Resumo dos agendamentos do dia" aria-label="Resumo dos agendamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button></span>
+            <button type="button" class="lnk hidden" id="agfLimpar">limpar</button></span>
           <span class="ag-cx hidden" id="agCxPill" role="status"></span>
+          <span class="ag-mais">
+            <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">Comandas</button>
+            <button class="ghost" id="agBloqBtn" title="Bloquear um horário (folga, almoço, curso)">Bloquear</button>
+          </span>
           <button id="agNovoBtn">+ Novo agendamento</button>
-          <span class="ag-quebra" aria-hidden="true"></span>
+        </div>
+        <div class="kpis" id="agKpis"></div>
+        <div class="ag-faixa">
           <span class="ag-nav">
             <button class="ghost" id="agAntes" aria-label="Dia anterior" title="Dia anterior">‹</button>
             <button class="ghost" id="agHoje">Hoje</button>
             <button class="ghost" id="agDepois" aria-label="Próximo dia" title="Próximo dia">›</button>
             <input type="date" id="agData" aria-label="Escolher a data" title="Escolher a data">
           </span>
-          <span class="ag-filtro">
-            <select id="agfProf" aria-label="Filtrar por profissional" title="Mostra só a agenda deste profissional"></select>
-            <select id="agfServ" aria-label="Filtrar por serviço" title="Mostra só os horários deste serviço"></select>
-            <select id="agfCli" aria-label="Filtrar por cliente agendada no dia" title="Mostra só os horários desta cliente no dia"></select>
-            <button type="button" class="lnk hidden" id="agfLimpar">limpar</button></span>
-          <span class="ag-mais">
-            <button class="ghost" id="agComandasBtn" title="Lista de comandas com filtros">Comandas</button>
-            <button class="ghost" id="agBloqBtn" title="Bloquear um horário (folga, almoço, curso)">Bloquear</button>
-          </span>
+          <div class="ag-dias" id="agDias" role="tablist" aria-label="Dias"></div>
         </div>
-        <div class="kpis" id="agKpis"></div>
-        <div class="ag-dias" id="agDias" role="tablist" aria-label="Dias"></div>
         <div class="ag-kiara hidden" id="agKiara" role="status" aria-live="polite"></div>
         <div class="sem-caixa hidden" id="agSemCaixa" role="status"></div>
       </div>
@@ -2462,7 +2498,7 @@
 </details>
 
 <details data-p="rec adm pro"><summary>4. Agenda <span class="mn-pap">todos</span></summary>
-<p><b>Topo da agenda</b>: o dia escolhido, os filtros (profissional, serviço e cliente do dia; "limpar" volta a mostrar tudo) e o botão <b>+ Novo agendamento</b>. Logo abaixo, o <b>resumo do dia</b>: atendimentos, concluídos, <b>tempo livre</b> (horário de trabalho menos bloqueios e horários marcados) e, para o administrador, a <b>receita prevista</b> com o realizado. Atrasados e faltas só aparecem quando existem. A <b>faixa de datas</b> mostra hoje e os próximos dias com o número de horários marcados em cada um; clique para ir ao dia. Quando o caixa de hoje ainda não foi aberto, aparece um aviso pequeno no topo ("Caixa de hoje não aberto").</p>
+<p><b>Topo da agenda</b>: numa linha só, o dia escolhido, os filtros (profissional, serviço e cliente do dia; "limpar" volta a mostrar tudo), o aviso vermelho de caixa não aberto, Comandas, Bloquear e o botão <b>+ Novo agendamento</b>. O botão ao lado do filtro de profissional abre o <b>resumo por profissional</b> (horários, serviços e clientes de cada um no dia) e o botão ao lado do filtro de cliente abre o <b>resumo dos agendamentos</b> do dia em lista, por hora; clique numa linha para abrir o agendamento. Logo abaixo, o <b>resumo do dia</b>: atendimentos, concluídos, <b>tempo livre</b> (horário de trabalho menos bloqueios e horários marcados) e, para o administrador, a <b>receita prevista</b> com o realizado. Atrasados e faltas só aparecem quando existem. A <b>faixa de datas</b> (com ‹ Hoje › e o calendário no começo) mostra hoje e os próximos dias com o número de horários marcados em cada um; clique para ir ao dia. Quando o caixa de hoje ainda não foi aberto, aparece o aviso vermelho "Caixa de hoje não aberto" no topo.</p>
 <p><b>Cabeçalho do profissional</b>: a sigla colorida, o nome (clique para abrir o cadastro), o serviço principal (o que ele mais fez nos últimos 90 dias), quantos atendimentos tem no dia e a ocupação. O administrador clica na <b>sigla</b> para trocar a cor do profissional (fica gravada no cadastro).</p>
 <p><b>Novo agendamento e edição</b> abrem numa <b>gaveta lateral</b>, por cima da agenda. <b>Legenda</b> e <b>Kiara</b> (resumo de intervalos livres, ofertas e faltas) ficam ocultas e aparecem pelos botões acima da grade.</p>
 <p><b>Arrastar</b>: arraste um cartão para cima ou para baixo (troca a hora, de 5 em 5 minutos) ou para a coluna de outro profissional. Enquanto arrasta, o quadro tracejado mostra a nova hora; se ficar em cima de outro horário, aparece "encaixe". Ao soltar, o sistema confirma o horário sobreposto e pede quem pediu e o motivo. Se o profissional já estiver no limite de clientes ao mesmo tempo, o horário é gravado como <b>Encaixe</b> (aparece no cartão). A Kiara no WhatsApp e a fila da vez continuam respeitando o limite.</p>
@@ -5514,6 +5550,49 @@ async function pillCaixa() {
   el.title = "Agendamentos e comandas funcionam normalmente; os pagamentos só podem ser recebidos depois que o caixa for aberto." + (ehAdmin() ? "" : " Peça ao administrador para abrir.");
   const b = el.querySelector("[data-cx-abrir]"); if (b) b.onclick = () => irParaAba("caixadia");
 }
+// Resumo do dia em janela: lista dos agendamentos por hora, ou por profissional
+function agsDoResumo() {
+  return agenda.ags.filter(a => a.status !== "cancelled" && (!ehProf() || meusProfs().includes(a.professional_id))
+    && (!agfProf || a.professional_id === agfProf) && (!agfServ || a.service_id === agfServ) && (!agfCli || a.client_id === agfCli))
+    .sort((x, y) => x.ini - y.ini);
+}
+function abrirResumoAg(tipo) {
+  document.getElementById("agResPop")?.remove();
+  const ags = agsDoResumo(), h = (d) => hhmm(minutoNoDia(d, agenda.ini));
+  const [, m, dd] = agenda.data.split("-"), dia = `${DIAS[diaSemana(agenda.data)].toLowerCase()}, ${dd}/${m}`;
+  const filtro = agfProf || agfServ || agfCli ? " · com o filtro do topo" : "";
+  const stCls = (st) => st === "done" ? "done" : st === "no_show" ? "falta" : ["checked_in", "in_service"].includes(st) ? "and" : "";
+  const profDe = (id) => profissionais.find(p => p.id === id);
+  const servDe = (a) => a.services?.name || servicos.find(x => x.id === a.service_id)?.name || "";
+  let corpo;
+  if (tipo === "ag") {
+    const admin = ehAdmin();
+    corpo = ags.length ? `<table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviço</th><th>Profissional</th><th>Situação</th>${admin ? '<th class="n">Valor</th>' : ""}</tr></thead><tbody>`
+      + ags.map(a => { const p = profDe(a.professional_id); return `<tr data-rpag="${a.id}"><td class="rp-h">${h(a.ini)}–${h(a.fim)}</td><td><b>${esc(a.clients?.full_name || "Cliente")}</b></td><td>${esc(servDe(a))}${a.encaixe ? ' <span class="rp-st">Encaixe</span>' : ""}</td><td><span class="rp-p" style="--pc:${corProf(p)}"><i></i>${esc(p?.name || "")}</span></td><td><span class="rp-st ${stCls(a.status)}">${esc(STATUS[a.status] || a.status)}</span></td>${admin ? `<td class="n">${reais(a.price_cents || 0)}</td>` : ""}</tr>`; }).join("")
+      + "</tbody></table>" : '<p class="rp-vazio">Nenhum agendamento neste dia.</p>';
+  } else {
+    const grupos = new Map();
+    for (const a of ags) { if (!grupos.has(a.professional_id)) grupos.set(a.professional_id, []); grupos.get(a.professional_id).push(a); }
+    const lista = [...grupos.keys()].map(profDe).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    const semAg = agfProf || agfServ || agfCli ? [] : profissionais.filter(p => p.active && !grupos.has(p.id) && (!ehProf() || meusProfs().includes(p.id))).map(p => p.name).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    corpo = (lista.length ? `<div class="rp-grid">` + lista.map(p => { const l = grupos.get(p.id);
+      return `<section class="rp-prof" style="--pc:${corProf(p)}"><div class="rp-ph"><span class="ph-sig">${esc(iniciaisProf(p.name))}</span><span class="rp-pn"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${l.length} ${l.length === 1 ? "atendimento" : "atendimentos"} · ${h(l[0].ini)} às ${h(l[l.length - 1].fim)}</small></span></div><ul>`
+        + l.map(a => `<li data-rpag="${a.id}"><span class="rp-h">${h(a.ini)}</span><span>${esc(servDe(a))} · ${esc(a.clients?.full_name || "Cliente")}</span></li>`).join("") + "</ul></section>"; }).join("") + "</div>" : '<p class="rp-vazio">Nenhum agendamento neste dia.</p>')
+      + (semAg.length ? `<p class="rp-vazio">Sem horários marcados: ${semAg.map(esc).join(", ")}.</p>` : "");
+  }
+  const el = document.createElement("div"); el.className = "ag-res-pop"; el.id = "agResPop";
+  el.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Resumo do dia"><div class="rp-cab"><div><h2>${tipo === "ag" ? "Agendamentos" : "Profissionais"} de ${dia}</h2><span class="muted">${ags.length} ${ags.length === 1 ? "horário" : "horários"}${filtro}</span></div><button type="button" class="ghost rp-x" aria-label="Fechar">Fechar</button></div><div class="rp-corpo">${corpo}</div></div>`;
+  document.body.appendChild(el);
+  const fechar = () => { window.removeEventListener("keydown", tecla, true); el.remove(); };
+  const tecla = (ev) => { if (ev.key === "Escape") { ev.stopImmediatePropagation(); ev.preventDefault(); fechar(); } };
+  window.addEventListener("keydown", tecla, true);
+  el.onclick = (ev) => { if (ev.target === el) fechar(); };
+  el.querySelector(".rp-x").onclick = fechar;
+  el.querySelectorAll("[data-rpag]").forEach(r => r.onclick = () => { fechar(); abrirAgendamento(r.dataset.rpag); });
+  el.querySelector(".rp-x").focus();
+}
+$("agResAg").onclick = () => abrirResumoAg("ag");
+$("agResProf").onclick = () => abrirResumoAg("prof");
 // Serviço principal de cada profissional (o que mais fez nos últimos 90 dias), mostrado sob o nome na agenda
 let servPrincipal = null, servPrincipalT = 0;
 async function carregarServPrincipal() {
@@ -6019,14 +6098,15 @@ async function moverHorario(id, profId, data, hora) {
   if (data === agenda.data && bloqueado(profId, ini, fim)) return aviso(`Esse horário está bloqueado na agenda de ${prof?.name}. Escolha outro horário ou remova o bloqueio.`, "err");
   const aviso2 = "";
   if (!(await confirmarSobreposto(profId, ini, fim, [a.id], a.services?.name || ""))) return;
-  const mot = await pedirMotivo("remarcar", `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}.${aviso1}${aviso2}`);
+  const trocaProf = profId !== a.professional_id, profAnt = profissionais.find(p => p.id === a.professional_id)?.name;
+  const mot = await pedirMotivo(trocaProf ? "profissional" : "remarcar", trocaProf ? `${a.clients?.full_name || "Cliente"} · ${a.services?.name || ""}\nDe ${profAnt || "?"} para ${prof?.name}, ${data.split("-").reverse().join("/")} às ${hora}.${aviso1}${aviso2}` : `${a.clients?.full_name || "Cliente"} para ${data.split("-").reverse().join("/")} às ${hora} com ${prof?.name}.${aviso1}${aviso2}`);
   if (!mot) return;
   const up = { professional_id: profId, period: faixa(ini, fim), reminder_sent_at: null, ...mot, updated_at: new Date().toISOString() };
   let { error } = await atualizarAg(id, up);
   if (error) error = await comEncaixe(error, (x) => atualizarAg(id, { ...up, ...x }));
   if (error?.cancelado) return;
   if (error) return error.code === "23P01" ? aviso(ocupado(error, prof?.name, `${prof?.name} já tem atendimento nesse horário.`), "err") : erro(error);
-  aviso(`Remarcado para ${hora} com ${prof?.name}. Avise a cliente pelo WhatsApp.`);
+  aviso(trocaProf ? `Profissional alterado para ${prof?.name}, às ${hora}. Avise a cliente pelo WhatsApp.` : `Remarcado para ${hora} com ${prof?.name}. Avise a cliente pelo WhatsApp.`);
   carregarAgenda();
 }
 
@@ -6228,7 +6308,7 @@ async function avisoSemCaixa(id) {
   const l = await caixasAbertosHoje();
   const sem = Array.isArray(l) && !l.length;
   el.classList.toggle("hidden", !sem);
-  if (sem) el.innerHTML = `<b>Caixa de hoje não foi aberto.</b> Agendamentos e comandas funcionam normalmente, mas os pagamentos só podem ser recebidos depois que o caixa for aberto.${ehAdmin() ? ' <button type="button" class="d-mini" data-sc-abrir>Abrir caixa</button>' : " Peça ao administrador para abrir o caixa."}`;
+  if (sem) el.innerHTML = `<b>Caixa de hoje não aberto.</b> Pagamentos só serão recebidos com o caixa aberto.${ehAdmin() ? ' <button type="button" class="d-mini" data-sc-abrir>Abrir caixa</button>' : " Peça ao administrador."}`;
   const b = el.querySelector("[data-sc-abrir]"); if (b) b.onclick = () => { editando = null; $("agNovo").classList.add("hidden"); irParaAba("caixadia"); };
 }
 // Reabre comanda de dia anterior (ou fechada) para receber no caixa de hoje; grava observação automática.
@@ -6644,17 +6724,17 @@ const MOTIVOS_SUG = {
 // Pergunta quem pediu (cliente, profissional ou salão) e o motivo. Devolve { change_by, change_reason } ou null se desistiu.
 function pedirMotivo(tipo, texto) {
   return new Promise((ok) => {
-    const cancelar = tipo === "cancelar", el = document.createElement("div");
+    const cancelar = tipo === "cancelar", troca = tipo === "profissional", el = document.createElement("div");
     el.className = "mot-pop"; el.id = "motPop";
     el.innerHTML = `<div class="card" role="dialog" aria-modal="true">
-      <h2 style="margin:0 0 4px">${cancelar ? "Cancelar horário" : "Remarcar horário"}</h2>
+      <h2 style="margin:0 0 4px">${cancelar ? "Cancelar horário" : troca ? "Alterar o profissional?" : "Remarcar horário"}</h2>
       <p class="muted" style="font-size:13px;margin:0 0 6px;white-space:pre-line">${esc(texto || "")}</p>
-      <b style="font-size:13px">Quem pediu ${cancelar ? "o cancelamento" : "a remarcação"}?</b>
+      <b style="font-size:13px">Quem pediu ${cancelar ? "o cancelamento" : troca ? "a troca" : "a remarcação"}?</b>
       <div class="mot-quem">${Object.entries(QUEM_PEDIU).map(([k, n]) => `<label><input type="radio" name="motQuem" value="${k}"> ${n}</label>`).join("")}</div>
       <label for="motTxt">Motivo</label><input id="motTxt" maxlength="300" placeholder="Ex.: imprevisto no trabalho" autocomplete="off">
       <div class="mot-sug" id="motSug"></div>
       ${cancelar ? '<p class="muted" style="font-size:12px;margin:8px 0 0">Só o cancelamento pedido pela cliente conta na classificação dela.</p>' : ""}
-      <div class="actions"><button id="motOk">${cancelar ? "Confirmar cancelamento" : "Confirmar remarcação"}</button><button class="ghost" id="motNao">Voltar</button></div></div>`;
+      <div class="actions"><button id="motOk">${cancelar ? "Confirmar cancelamento" : troca ? "Alterar o profissional" : "Confirmar remarcação"}</button><button class="ghost" id="motNao">Voltar</button></div></div>`;
     document.body.appendChild(el);
     const fim = (v) => { window.removeEventListener("keydown", tecla, true); el.remove(); ok(v); };
     const tecla = (ev) => { if (ev.key === "Escape") { ev.stopImmediatePropagation(); ev.preventDefault(); fim(null); } else if (ev.key === "Enter" && ev.target.id === "motTxt") { ev.preventDefault(); el.querySelector("#motOk").click(); } };
