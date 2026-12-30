@@ -84,7 +84,7 @@ export async function registrarFalha(tenantId: string, f: Falha, extra: Record<s
     const { data: num } = await db.from("wa_numbers").select("phone_number_id").eq("tenant_id", tenantId).order("created_at").limit(1).maybeSingle();
     if (!num) return;
     // texto livre: só chega se o administrador mandou mensagem para o número do salão nas últimas 24h
-    await sendText(num.phone_number_id, fone.startsWith("+") ? fone : `+${fone}`, `ALERTA Terrasso: ${f.titulo}. ${f.corpo}`)
+    await sendText(num.phone_number_id, fone.startsWith("+") ? fone : `+${fone}`, `ALERTA KIARA: ${f.titulo}. ${f.corpo}`)
       .catch((e) => console.warn("alerta para o administrador não foi enviado", e?.message ?? e));
   } catch (e: any) {
     console.error("registrarFalha", e?.message ?? e);

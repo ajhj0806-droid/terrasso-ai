@@ -1143,7 +1143,9 @@
   @media (max-width:700px) { .sub-abas { position:static; } }
   /* menu lateral escuro, como a identidade */
   body.lateral #menu { background:var(--side); }
-  body.lateral .lat-marca { font-family:Inter, sans-serif; font-weight:700; letter-spacing:.02em; background:var(--kgrad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  body.lateral .lat-marca { font-family:Inter, sans-serif; color:#F8FAFF; padding:6px 8px 10px; }
+  body.lateral .lat-marca svg { display:block; width:150px; height:auto; }
+  body.lateral .lat-marca small { display:block; margin:2px 0 0 4px; font-size:8.5px; font-weight:600; letter-spacing:.22em; color:#9C97BD; white-space:nowrap; }
   body.lateral .grp-menu button.on { background:var(--side-on) !important; color:#fff !important; box-shadow:inset 3px 0 0 #B548F8 !important; }
   /* cartões, campos e botões */
   .card { border-color:var(--line); box-shadow:var(--sombra); }
@@ -1373,6 +1375,40 @@
   body.escuro #agDetalhe tr.k-sess td, body.escuro #nOutros tr.n-rep td { background:#2E2408; }
   body.escuro .m-alerta { background:#2E2408; color:#FBE3A1; border-color:#6B5317; }
   body.escuro img.logo-salao { background:#fff; border-radius:8px; }
+  /* ===== modo escuro: contraste das fontes (popups, listas e avisos que ainda tinham fundo claro ou texto escuro) ===== */
+  body.escuro { --danger:#FF8A92; --ok:#4ADE80; }
+  body.escuro .msg.err, body.escuro .badge, body.escuro .pj-barra-pct.ruim > i, body.escuro .fx-gb i.res.neg { background:#B91C1C; }
+  body.escuro .msg.ok, body.escuro #dAcoes .d-salvar { background:#15803D; } body.escuro #dAcoes .d-salvar { box-shadow:none; }
+  body.escuro .agora { border-top-color:#F0606A; }
+  body.escuro .cd-tab tr.alerta td, body.escuro .ag-kiara .kz-i.ruim b, body.escuro .xcanc { color:#FF8A92; }
+  body.escuro .s-lista tr.s-grp, body.escuro .ar-lista .ar-cat, body.escuro .calc-sub > td, body.escuro .ar-kresp, body.escuro #cMsgs, body.escuro .h-perdatas,
+  body.escuro .s-lista .pj-mais, body.escuro .ofe-card, body.escuro .fx-l::before, body.escuro .fx-chip { background:#1A1636; color:var(--ink); }
+  body.escuro .s-lista tr.s-grp:hover { background:#221A45; }
+  body.escuro #kLista tr.k-linha:hover td { background:#1A1636; }
+  body.escuro .p-chip-com { background:#2A2350; } body.escuro .p-chip input { color:var(--ink); }
+  body.escuro .info-bt.on, body.escuro .k-secnav .info-bt.on, body.escuro .k-secnav .info-bt:hover { background:#A78BFA; color:#160E33; }
+  body.escuro .ktag { color:#160E33; }
+  body.escuro .ap-bt .feito { background:transparent; color:#C4B5FD; border-color:#4C3D8F; }
+  body.escuro .fx-tab tr.fx-lin-a td:first-child, body.escuro .fx-chip.a { color:#86EFAC; }
+  body.escuro .fx-tab tr.fx-lin-p td:first-child, body.escuro .fx-chip.p, body.escuro .fx-gl b { color:#FBD38D; }
+  body.escuro .fx-tab tr.fx-g.fx-gh td, body.escuro .fx-tab tr.fx-lin-h td:first-child { color:#BFD3F5; }
+  body.escuro .fx-tab tr.fx-sub td { border-top-color:var(--line); }
+  /* avisos vermelhos, amarelos e verdes: fundo escuro e texto claro */
+  body.escuro .kdiv, body.escuro #kAlerta, body.escuro .pa-resumo.alerta, body.escuro .sem-caixa, body.escuro #agDetalhe .d-tcx, body.escuro .pj-veredito.ruim, body.escuro .pj-soma.ruim,
+  body.escuro .calc-margem.ruim td, body.escuro .al-faixa.urgente, body.escuro .pill.al-urg, body.escuro .pill.pa-fim.urg, body.escuro #clDash .cdb-st.vencido, body.escuro #clDash .cdb-st.cancelado,
+  body.escuro .ma-st.revisao, body.escuro .h-x:hover, body.escuro .pj-rm:hover, body.escuro button.ghost.danger-lnk:hover, body.escuro #btnKiara.off, body.escuro .ap.no_show, body.escuro .ap.cancelled
+    { background:#3A1218 !important; color:#FFC9CD !important; border-color:#7A2A33 !important; }
+  body.escuro .pa-resumo.alerta b, body.escuro .k-topo .kt-al b, body.escuro .sem-caixa b { color:#FF8A92; }
+  body.escuro .m-alerta, body.escuro .mn-dica, body.escuro .calc-margem.aviso td, body.escuro .pill.al-avi, body.escuro .pill.pa-fim, body.escuro .pill.nf-sem, body.escuro #mPorProf button.m-nf.nf-sem, body.escuro .ma-st.proposta
+    { background:#2E2408 !important; color:#FBE3A1 !important; border-color:#6B5317 !important; }
+  body.escuro .pj-veredito.ok, body.escuro .pj-soma.ok, body.escuro .pill.nf-ok, body.escuro #mPorProf button.m-nf.nf-ok, body.escuro .ma-st.aceita, body.escuro .pill.cx-ab, body.escuro #cMargemLin:not(.ruim):not(.aviso) td
+    { background:#0F2A1D !important; color:#C2F5D9 !important; border-color:#1F5C3B !important; }
+  body.escuro .pj input.ed, body.escuro input.ed { background:#2E2408; color:#FDE68A; border-color:#6B5317; }
+  body.escuro [style*="background:#fdecea"] { background:#3A1218 !important; color:#FFC9CD !important; }
+  body.escuro [style*="color:#8a1f17"], body.escuro [style*="color:#b3261e"] { color:#FF8A92 !important; }
+  body.escuro [style*="color:#1f7a52"], body.escuro [style*="color:#1a7f37"] { color:#86EFAC !important; }
+  body.escuro [style*="color:#555"], body.escuro [style*="color:#666"], body.escuro [style*="color:#777"], body.escuro [style*="color:#888"] { color:var(--muted) !important; }
+  body.escuro [style*="color:#222"], body.escuro [style*="color:#444"] { color:var(--ink) !important; }
 </style>
 </head>
 <body>
@@ -1384,7 +1420,7 @@
   <a class="k-logo" href="/" title="KIARA · portal de entrada"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)"><path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/><path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/></g><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/><path d="M509 131 V253"/><path d="M568 253 L624 143 Q635 123 646 143 L702 253"/><path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/><path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/></g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></a>
   <h1>Painel</h1>
   <nav class="tabs hidden" id="menu" aria-label="Menu principal">
-    <div class="lat-marca">Terrasso</div>
+    <div class="lat-marca" aria-label="KIARA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-hidden="true"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)"><path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/><path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/></g><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/><path d="M509 131 V253"/><path d="M568 253 L624 143 Q635 123 646 143 L702 253"/><path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/><path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/></g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg><small>GESTÃO INTELIGENTE · BELEZA</small></div>
     <div class="grp" data-grp="agenda"><button type="button" class="grp-bt">Agenda</button><div class="grp-menu">
       <button data-tab="agenda" class="on">Agenda</button>
       <button data-tab="horarios">Horários</button>
@@ -2252,7 +2288,7 @@
           <h2 style="margin:0">Manual do sistema</h2>
           <span class="actions" style="margin:0"><input id="mnBusca" placeholder="Buscar no manual (ex.: dívida, pacote)" style="width:260px"><button class="ghost" id="mnAbrir">Abrir tudo</button><button class="ghost" id="mnImprimir">Imprimir</button></span>
         </div>
-        <p class="muted" style="font-size:13px">Terrasso.AI é o sistema do salão: agenda, atendimento pelo WhatsApp com a Kiara, comandas, caixa, comissões e relatórios. Cada pessoa entra com o próprio e-mail e vê só o que a função dela permite. Cada assunto explica para que serve e traz caixas <b>"Como..."</b> com o passo a passo. Os termos do sistema estão no <b>Glossário</b>, no fim.</p>
+        <p class="muted" style="font-size:13px">A KIARA é o sistema do salão: agenda, atendimento pelo WhatsApp com a Kiara, comandas, caixa, comissões e relatórios. Cada pessoa entra com o próprio e-mail e vê só o que a função dela permite. Cada assunto explica para que serve e traz caixas <b>"Como..."</b> com o passo a passo. Os termos do sistema estão no <b>Glossário</b>, no fim.</p>
         <div class="mn-filtro"><span class="muted">Mostrar para:</span><span class="seg" id="mnPapel"><button type="button" data-mnp="" class="on">Todos</button><button type="button" data-mnp="rec">Recepção</button><button type="button" data-mnp="adm">Administrador</button><button type="button" data-mnp="pro">Profissional</button></span></div>
         <div id="mnCorpo" class="mn">
 
@@ -2357,11 +2393,11 @@
 <ol>
 <li>Em Clientes, clique em <b>Classificação</b>.</li>
 <li>Crie as faixas: nome (ex.: Ouro), cor da estrela e mínimo de pontos.</li>
-<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, em todo o histórico da cliente (todos os anos). Visitas e gasto somam as comandas do Terrasso e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
+<li>Clique em <b>Salvar classificação</b>. Os pontos são automáticos: +1 por visita, −1 por cancelamento e −2 por falta, em todo o histórico da cliente (todos os anos). Visitas e gasto somam as comandas da KIARA e as importadas do sistema anterior (mesmo dia conta uma visita só).</li>
 <li>Em todos os cadastros (Clientes, Produtos, Serviços, Profissionais) a tela abre na lista com os filtros. <b>+ Novo</b> e <b>Editar</b> abrem o formulário numa janela sobre a lista; feche no ✕, em <b>Fechar</b> ou com Esc. Ao salvar, a janela fecha sozinha.</li>
 <li>A lista só aparece depois de clicar em <b>Buscar</b> (ou Enter na busca): escolha os filtros antes, ou deixe em branco para ver todas. Em <b>Produtos</b> é igual: filtros de nome/código, categoria, marca, estoque (para repor, sem estoque) e situação, depois Buscar.</li>
 <li>Acima da lista há filtros por <b>Classificação</b> e por <b>Última visita</b> (no ano, no mês, no dia, antes de uma data ou sem visita). Eles combinam com a busca por nome ou celular.</li>
-<li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas do Terrasso, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
+<li>O botão <b>Histórico</b> na linha da cliente (e <b>Histórico da cliente</b> no agendamento, na Agenda) mostra as comandas da KIARA, as comandas importadas e os agendamentos que não viraram comanda (futuros, cancelados e faltas).</li>
 </ol></div>
 <p><b>Cliente sem celular</b>: marque "Cliente sem celular (por enquanto)". O sistema grava um número provisório (começa com 55 00, que não existe), a observação "Cliente sem celular" no cadastro e no agendamento, e a Kiara não manda mensagem para ele. Quando tiver o celular, edite o cadastro e digite o número certo.</p>
 <p><b>Crédito e dívida no cadastro</b> (administrador): no cadastro da cliente, "Adicionar crédito" soma ao saldo de crédito antecipado (ajuste, sem entrar no faturamento) e "Adicionar dívida" lança uma dívida que aparece em vermelho na próxima comanda, com Receber (também não entra no faturamento; o que for recebido entra no caixa como dívida antiga recebida). Use para trazer saldos do sistema anterior.</p>
@@ -2550,7 +2586,7 @@
 <p><b>Metas</b> (Finanças › Metas): defina a meta de faturamento em serviços de cada profissional para o mês (e, se quiser, a de atendimentos e o combinado). <b>Copiar do mês anterior</b> e <b>Sugerir pela média + 10%</b> preenchem a tabela; nada é gravado até <b>Salvar metas</b>. O profissional responde na Área do Profissional; a situação aparece na tabela (aguardando, combinada ou pediu revisão, com o comentário). Mudar o valor depois volta a meta para "aguardando". A meta do salão é a soma das metas. Clique em <b>Ver</b> para o detalhe do profissional (gráficos e serviços que mais rendem por hora).</p>
 <p><b>Pergunte à Kiara</b> (botão no topo, administrador): responde em linguagem natural sobre o salão ou um profissional, por exemplo "Como está o mês?", "Como foi outubro comparado ao ano passado?" ou "Quem está mais longe da meta?". Usa os mesmos números do Gerencial e das Metas.</p>
 <p><b>Gerencial</b>: indicadores do período comparados ao período anterior (faturamento, despesas, resultado, ticket médio, atendimentos, agendamentos, cancelamentos, faltas, ocupação), gráficos por dia, rankings de clientes, profissionais, serviços e produtos e exportação para Excel. Use ‹ › para andar de período. Cores: terracota = dinheiro, verde = operação. A <b>ocupação</b> conta a partir do primeiro agendamento real no sistema.</p>
-<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe, que abre num popup com o total. No popup: lançamento do caixa (limpeza, outras despesas) e item do sistema anterior podem ser editados ou excluídos ali mesmo, e a exclusão avisa que apaga o lançamento de origem; comanda e agendamento têm o botão <b>Abrir comanda</b> ou <b>Abrir na agenda</b>, onde valem as regras de sempre. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de faturamento (receita total) e resultado por mês; um * no mês indica ajuste manual na projeção (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção do Terrasso e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
+<p><b>Fluxo de caixa</b> (Finanças › Fluxo de caixa): sempre 12 meses lado a lado; ‹ › anda de 1 em 1 mês e <b>Mês atual</b> volta para a janela padrão (3 meses antes e 8 depois). Em <b>Mostrar</b> marque <b>Realizado</b> (comandas fechadas, mesma conta do Caixa), <b>Agendado</b> (agendamentos ainda sem comanda fechada, em verde claro) e <b>Projeção</b> (listrado em dourado). Receitas: serviços, produtos vendidos e usados, pacotes, créditos vendidos, receitas planejadas e (−) uso de crédito. Despesas: comissões, custo dos produtos, taxas de cartão, limpeza, outras despesas, sede e despesas planejadas (vales a profissionais aparecem só como informação, porque já estão nas comissões). Embaixo, o dinheiro: fiado (dívidas em aberto), dívidas recebidas, retiradas, saldo do mês e acumulado. A projeção usa a média dos últimos meses fechados e o crescimento ao mês (em <b>Premissas da projeção</b>); clique num valor projetado para ajustar (vazio volta ao automático) e num valor realizado para ver o detalhe, que abre num popup com o total. No popup: lançamento do caixa (limpeza, outras despesas) e item do sistema anterior podem ser editados ou excluídos ali mesmo, e a exclusão avisa que apaga o lançamento de origem; comanda e agendamento têm o botão <b>Abrir comanda</b> ou <b>Abrir na agenda</b>, onde valem as regras de sempre. O ícone de barras ao lado de Baixar planilha mostra ou oculta o gráfico de faturamento (receita total) e resultado por mês; um * no mês indica ajuste manual na projeção (começa oculto). <b>Sistema anterior</b> mostra, numa linha própria das receitas, o faturamento das comandas importadas do sistema anterior em cada mês (clique para ver as comandas). Esse valor soma nas receitas e no saldo do fluxo, mas não entra no Caixa, no Gerencial nem nas comissões; como o sistema anterior não trouxe comissões, taxas nem custos, eles aparecem como <b>estimados</b> nas despesas: comissão pelo % de cada profissional no serviço, taxas pela proporção da KIARA e custo dos produtos pelo cadastro. Nas premissas, <b>usar também o histórico do sistema anterior</b> vem marcado (a média dos meses-base soma serviços e produtos importados) e você pode escolher a base <b>mesmo mês do ano anterior (sazonal)</b>. Baixe em Excel.</p>
 <p><b>Faturamento</b>: lista dos itens de comandas fechadas no período, com filtro por profissional e por serviço ou produto, e o botão <b>Baixar planilha</b>.</p>
 <div class="mn-passo"><b>Como fazer uma projeção de resultado</b>
 <ol>
@@ -2697,7 +2733,7 @@
 </details>
 
 <details data-p="rec adm"><summary>18. Ofertas sugeridas <span class="mn-pap">recepção e administrador</span></summary>
-<p>O sistema sugere até 3 ofertas por cliente, tiradas do histórico real (comandas do sistema anterior e do Terrasso). <b>Nada é enviado à cliente</b>: quem atende oferece pessoalmente e marca a resposta. Aparecem em <b>Agenda › Ofertas do dia</b> (todas as clientes do dia, para preparar antes de elas chegarem) e na comanda aberta (faixa amarela no topo e seção <b>Ofertas</b>).</p>
+<p>O sistema sugere até 3 ofertas por cliente, tiradas do histórico real (comandas do sistema anterior e da KIARA). <b>Nada é enviado à cliente</b>: quem atende oferece pessoalmente e marca a resposta. Aparecem em <b>Agenda › Ofertas do dia</b> (todas as clientes do dia, para preparar antes de elas chegarem) e na comanda aberta (faixa amarela no topo e seção <b>Ofertas</b>).</p>
 <p><b>Tipos</b> (só entra o que tem dado suficiente):</p>
 <ul>
 <li><b>Próximo horário</b>: ela está fazendo hoje um serviço que repete com ritmo (3 vezes ou mais, a cada 7 a 120 dias) e não tem o próximo marcado. Sugere a data pelo ritmo dela.</li>
@@ -2985,7 +3021,7 @@
           <h2 style="margin:0">Classificação de clientes</h2>
           <button class="ghost" id="tFechar">Fechar</button>
         </div>
-        <p class="muted" style="font-size:13px">A classificação é automática. Cada cliente soma pontos em todo o histórico (Terrasso e sistema anterior, todos os anos): <b>+1 por visita</b> (comanda fechada), <b>−1 por cancelamento</b> e <b>−2 por falta</b>. Ela fica na maior classificação cujo mínimo de pontos alcança.</p>
+        <p class="muted" style="font-size:13px">A classificação é automática. Cada cliente soma pontos em todo o histórico (KIARA e sistema anterior, todos os anos): <b>+1 por visita</b> (comanda fechada), <b>−1 por cancelamento</b> e <b>−2 por falta</b>. Ela fica na maior classificação cujo mínimo de pontos alcança.</p>
         <table><thead><tr><th>Classificação</th><th>A partir de</th><th></th></tr></thead><tbody id="tLista"></tbody></table>
         <div id="tForm">
           <input type="hidden" id="tId">
@@ -5093,11 +5129,11 @@ async function vigiarConversas() {
   const n = data.filter(c => !c.clients?.blocked_at).filter(c => esperando(c) || (c.handoff_reason && !c.ai_paused && !c.assigned_user_id)).length;
   $("cBadge").textContent = n; $("cBadge").classList.toggle("hidden", !n);
   $("cBadgeGrp").textContent = n; $("cBadgeGrp").classList.toggle("hidden", !n);
-  document.title = (n ? `(${n}) ` : "") + "Painel Terrasso";
+  document.title = (n ? `(${n}) ` : "") + "KIARA · Painel";
   if (n > ultimoPendente) {
     bip();
     if ("Notification" in window && Notification.permission === "granted" && document.hidden)
-      new Notification("Terrasso", { body: n === 1 ? "Uma cliente está esperando resposta da equipe." : `${n} clientes esperando resposta da equipe.` });
+      new Notification("KIARA", { body: n === 1 ? "Uma cliente está esperando resposta da equipe." : `${n} clientes esperando resposta da equipe.` });
     if (!$("tab-conversas").classList.contains("hidden")) carregarConversas();
   }
   ultimoPendente = n;
@@ -8983,7 +9019,7 @@ async function carregarFluxo(forcar) {
   const bmT = base.filter(m => R[m] && R[m].rec > 0), bm = hb ? base.filter(m => (R[m] && R[m].rec > 0) || fxHv(m) > 0) : bmT;
   const B = {}, soma = (k) => bmT.reduce((t, m) => t + R[m].val(k), 0);
   for (const k of FX_MEDIA) B[k] = bm.length ? bm.reduce((t, m) => t + (R[m]?.val(k) || 0) + hl(m, k), 0) / bm.length : 0;
-  // proporções (comissão, custos, taxas) vêm só do Terrasso: o sistema anterior não trouxe comissão nem taxa
+  // proporções (comissão, custos, taxas) vêm só da KIARA: o sistema anterior não trouxe comissão nem taxa
   const recBase = bmT.reduce((t, m) => t + R[m].rec, 0);
   const ativos = profissionais.filter(p => p.active !== false && p.commission_pct != null);
   const comPad = ativos.length ? ativos.reduce((t, p) => t + Number(p.commission_pct || 0), 0) / ativos.length / 100 : 0;

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2c2039"><title>K.IA.RA Profissional</title>
+<meta name="theme-color" content="#2c2039"><title>KIARA Profissional</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b99aca;outline-offset:2px}
 .hidden{display:none!important}
 .top{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff5eb;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font:500 24px 'Cormorant Garamond',serif;letter-spacing:.12em}.brand sup{font-size:.45em;color:var(--gold)}
+.brand{font:500 24px 'Cormorant Garamond',serif;letter-spacing:.12em;line-height:0}.brand svg{height:30px;width:auto;display:inline-block}div[style*="font-size:34px"].brand svg{height:46px}.brand sup{font-size:.45em;color:var(--gold)}
 .who{font-size:12px;color:#d9c9d8;text-align:right;line-height:1.3;max-width:52vw}.who b,.who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who b{color:#fff5eb;font-size:14px}
 .sair{background:none;border:1px solid #ffffff33;color:#e8d4e9;border-radius:20px;padding:6px 12px;font-size:12px;margin-left:10px}
 .demo{background:#fff3d6;color:#6b4e12;text-align:center;font-size:12px;padding:8px 14px;border-bottom:1px solid #f0dfb3}
@@ -90,7 +90,7 @@ input.f,select.f{width:100%;border:1px solid #ddd2e4;background:#fff;border-radi
 <div class="demo hidden" id="demoBar">Demonstração com dados fictícios. Nada aqui é salvo no sistema.</div>
 
 <section class="login hidden" id="vLogin">
-  <div style="text-align:center;margin-bottom:22px"><div class="brand" style="color:var(--deep);font-size:34px">K.IA.RA<sup>✧</sup></div><div style="color:var(--muted);font-size:13px;margin-top:6px">Área do Profissional</div></div>
+  <div style="text-align:center;margin-bottom:22px"><div class="brand" style="color:var(--deep);font-size:34px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)"><path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/><path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/></g><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/><path d="M509 131 V253"/><path d="M568 253 L624 143 Q635 123 646 143 L702 253"/><path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/><path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/></g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></div><div style="color:var(--muted);font-size:13px;margin-top:6px">Área do Profissional</div></div>
   <div class="card">
     <label class="f" for="email">E-mail</label><input class="f" id="email" type="email" autocomplete="username" inputmode="email">
     <label class="f" for="senha">Senha</label><input class="f" id="senha" type="password" autocomplete="current-password">
@@ -106,7 +106,7 @@ input.f,select.f{width:100%;border:1px solid #ddd2e4;background:#fff;border-radi
 </section>
 
 <div id="vApp" class="hidden">
-  <header class="top"><div class="brand">K.IA.RA<sup>✧</sup></div><div style="display:flex;align-items:center"><div class="who"><b id="nome"></b><span id="salao"></span></div><button class="sair" id="btnSair">Sair</button></div></header>
+  <header class="top"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="110 70 1080 240" role="img" aria-label="KIARA"><g transform="translate(68 0)"><g transform="translate(62 85) scale(.82) translate(-62 -29)"><path fill="#AE42F0" d="M111 29 C84 29 62 50 62 77 C62 96 73 109 87 122 C99 133 104 144 104 160 C104 177 99 189 87 200 C73 213 62 227 62 246 C62 272 84 293 111 293 C138 293 160 272 160 246 C160 227 149 213 135 200 C122 188 118 176 118 160 C118 144 122 132 135 120 C149 107 160 95 160 77 C160 50 138 29 111 29Z"/><path fill="#00CDE4" d="M278 29 C304 29 325 50 325 77 C325 103 304 124 278 124 C266 124 252 118 240 119 C214 121 201 137 201 160 C201 183 214 199 240 201 C252 202 266 196 278 196 C304 196 325 217 325 243 C325 270 304 291 278 291 C252 291 233 272 231 247 C229 227 215 206 195 199 C176 192 164 177 164 160 C164 142 176 128 195 121 C215 114 229 93 231 73 C233 48 252 29 278 29Z"/></g><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M353 131 V253 M353 195 Q375 181 396 163 L443 131 M370 184 Q395 210 443 253"/><path d="M509 131 V253"/><path d="M568 253 L624 143 Q635 123 646 143 L702 253"/><path d="M771 253 V146 Q771 131 786 131 H837 C879 131 900 144 900 167 C900 190 878 204 837 204 H772 M837 204 Q866 228 899 253"/><path d="M961 253 L1017 143 Q1028 123 1039 143 L1095 253"/></g><g fill="#AE42F0"><circle cx="476" cy="247" r="9.5"/><circle cx="736" cy="247" r="9.5"/></g></g></svg></div><div style="display:flex;align-items:center"><div class="who"><b id="nome"></b><span id="salao"></span></div><button class="sair" id="btnSair">Sair</button></div></header>
   <main>
     <!-- Minha agenda -->
     <section id="p-agenda">
